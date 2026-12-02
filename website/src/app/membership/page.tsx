@@ -28,6 +28,51 @@ const sections: MarketingSection[] = [
     ],
     note: 'No account registration, payment, or subscription is available on this site today.',
   },
+  {
+    eyebrow: 'A considered free starting point',
+    title: 'Build your presence before choosing extra tools.',
+    copy: 'The planned free option is intended to let members introduce their work and explore the professional community.',
+    bullets: [
+      'Create a business profile with fields you choose to share.',
+      'Discover businesses and professionals in the network.',
+      'Learn the community rules and privacy choices before connecting.',
+      'See clear information about any features reserved for another plan.',
+    ],
+    note: 'These features are under consideration and are not available for registration today.',
+  },
+  {
+    eyebrow: 'Optional premium tools',
+    title: 'Added value should be clear before anyone pays.',
+    copy: 'A premium plan is being explored for members who may want additional business tools. Its final scope and suitability are still under review.',
+    cards: [
+      { title: 'More ways to present', copy: 'Profile customization ideas are being considered; final inclusions are not set.', tone: 'sun' },
+      { title: 'Deeper discovery', copy: 'Advanced search or category tools may be explored as the directory develops.', tone: 'blue' },
+      { title: 'Useful insights', copy: 'Any analytics feature would need clear definitions and privacy safeguards.', tone: 'coral' },
+    ],
+  },
+  {
+    eyebrow: 'Fair and clear pricing',
+    title: 'Understand the full commitment upfront.',
+    copy: 'If paid membership launches, the offer should make its price and terms easy to compare before checkout.',
+    bullets: [
+      'Show the total price, applicable taxes, and billing period.',
+      'Explain renewal timing and how to cancel.',
+      'State what happens to access when a plan ends or changes.',
+      'Publish refund terms and a route for billing questions.',
+    ],
+    note: 'Pricing, payment provider, renewals, and refund terms have not been decided.',
+  },
+  {
+    eyebrow: 'Choose when it is right for you',
+    title: 'Membership should fit the way you work.',
+    copy: 'The planned options are intended to support different business needs. No one should need to upgrade to understand the network or its rules.',
+    cards: [
+      { title: 'Explore first', copy: 'Review the community purpose and planned product before deciding whether to join.', tone: 'gold' },
+      { title: 'Compare the details', copy: 'Check final plan features, limits, and terms when they are published.', tone: 'blue' },
+      { title: 'Change with confidence', copy: 'Any live plan will need clear instructions for cancellation or changing membership.', tone: 'coral' },
+    ],
+    note: 'Membership is still in planning. There is no application, waitlist, or subscription form on this page.',
+  },
 ];
 
 export default function MembershipPage() {

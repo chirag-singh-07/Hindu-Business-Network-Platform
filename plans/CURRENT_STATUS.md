@@ -1,5 +1,5 @@
 # Current Status and AI Handoff
-**As of:** 2026-12-02 | **Phase:** 01 backend foundation; public website routes implemented.
+**As of:** 2026-12-03 | **Phase:** 01 backend foundation; public website routes implemented.
 
 ## Completed
 - Phase 00 repository/logo audit and initial planning baseline.
@@ -13,6 +13,9 @@
 - Fixed navbar route changes to reset scroll instantly to the top and reinitialize GSAP/ScrollTrigger on pathname changes so destination pages do not inherit stale reveal triggers.
 - Addressed follow-up route-transition console reports: added Next's `data-scroll-behavior="smooth"` marker and guarded home-only orbit tweens so secondary routes do not emit missing-target warnings. Website ESLint, TypeScript, and optimized production build pass.
 - Added a branded intro on every full page load and a thin progress cue for internal navigation, with reduced-motion support.
+- Expanded each of the five legal policy drafts with four additional sections and added four guidance sections to the Legal Centre. New policy text keeps unconfirmed operations clearly labeled as planned.
+- Expanded each remaining interior marketing route (Purpose, How it Works, Platform Plan, and Membership) with four sections; the home/landing page was left unchanged. Added a responsive dark maroon scrollbar treatment.
+- Added a reduced-motion-aware scrolling text ribbon to the homepage and a planned mobile-app section with Google Play and App Store badges marked Coming soon; refined tablet and mobile layouts.
 - Backend structure, configuration validation, Nest bootstrap, security defaults, Mongoose connection and MongoDB readiness route.
 - MongoDB single-node replica-set Compose config, `.env.example`, installed backend npm dependencies and generated lockfile.
 - Product owner choices recorded: MongoDB and Flutter/Dart.

@@ -32,6 +32,50 @@ const sections: MarketingSection[] = [
     ],
     note: 'Registration, business listings, messaging, paid membership, analytics, and advertising are not currently available.',
   },
+  {
+    eyebrow: 'A useful foundation',
+    title: 'Start with the details that make discovery work.',
+    copy: 'A dependable business profile and thoughtful directory can create a strong foundation for the wider network.',
+    cards: [
+      { title: 'A considered profile', copy: 'Present your business and the work you do in a clear, useful way.', tone: 'sun' },
+      { title: 'Relevant discovery', copy: 'Find businesses using practical context such as category and location.', tone: 'blue' },
+      { title: 'Member connections', copy: 'Build professional relationships with clear expectations and consent.', tone: 'coral' },
+    ],
+  },
+  {
+    eyebrow: 'Privacy and safety by design',
+    title: 'Build the guardrails before opening the doors.',
+    copy: 'Interactive features need privacy choices and working support processes alongside the interface.',
+    bullets: [
+      'Make profile visibility understandable before any details are published.',
+      'Protect private contact information in discovery and communications.',
+      'Prepare reporting, moderation, and appeal workflows before user content launches.',
+      'Explain account, security, and data practices in accessible language.',
+    ],
+    note: 'These protections describe planning priorities; unfinished systems are not represented as active safeguards.',
+  },
+  {
+    eyebrow: 'A staged roadmap',
+    title: 'Introduce capabilities when their foundations are ready.',
+    copy: 'HBN plans to develop core member tools before adding more complex commercial and communication features.',
+    cards: [
+      { title: 'First, the essentials', copy: 'Profile creation, discovery, and member controls need to work together.', tone: 'gold' },
+      { title: 'Then, deeper exchange', copy: 'Connections and community features require clear rules and operational support.', tone: 'blue' },
+      { title: 'Later, optional tools', copy: 'Messaging, premium features, and ads need final pricing, privacy, and service terms.', tone: 'coral' },
+    ],
+  },
+  {
+    eyebrow: 'A transparent product',
+    title: 'Know what is ready and what is still being shaped.',
+    copy: 'The platform pages will distinguish working features from ideas still under consideration so members can make informed choices.',
+    bullets: [
+      'No public launch dates or reach claims until they are confirmed.',
+      'Publish membership entitlements and prices before enrollment.',
+      'Explain any future advertising and sponsored placement clearly.',
+      'Update product information as decisions are finalized.',
+    ],
+    note: 'All platform capabilities on this page are planned; the member product is not open.',
+  },
 ];
 
 export default function PlatformPlanPage() {

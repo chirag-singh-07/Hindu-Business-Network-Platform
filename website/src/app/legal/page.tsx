@@ -44,6 +44,28 @@ export default function LegalCentrePage() {
             </Link>
           ))}
         </section>
+        <section className="legal-readiness-grid" aria-label="Using and completing these drafts">
+          <article className="legal-readiness-card legal-card-sun">
+            <p className="legal-document-number">01 · PURPOSE</p>
+            <h2>What these drafts cover</h2>
+            <p>The documents describe the informational website as it exists today and outline topics that need decisions before accounts, community content, paid memberships, or advertising are introduced.</p>
+          </article>
+          <article className="legal-readiness-card legal-card-blue">
+            <p className="legal-document-number">02 · OPEN ITEMS</p>
+            <h2>What still needs confirmation</h2>
+            <p>The operating organization, service and privacy contacts, hosting and other providers, retention practices, membership terms, and live support procedures have not all been confirmed.</p>
+          </article>
+          <article className="legal-readiness-card legal-card-coral">
+            <p className="legal-document-number">03 · BEFORE LAUNCH</p>
+            <h2>Complete an operational review</h2>
+            <p>Match each policy to the actual product, test its support and reporting routes, confirm applicable requirements with qualified counsel, and publish accurate effective dates before collecting member information or payment.</p>
+          </article>
+          <article className="legal-readiness-card legal-card-gold">
+            <p className="legal-document-number">04 · UPDATES</p>
+            <h2>Review changes before relying on them</h2>
+            <p>These are working drafts and may change as product decisions are made. Check the date and draft status on each policy; no page in this centre should be treated as a final member contract.</p>
+          </article>
+        </section>
         <section className="legal-source-note" aria-labelledby="legal-sources-title">
           <p className="eyebrow">Official reference material</p>
           <h2 id="legal-sources-title">Starting points for owner and counsel review.</h2>

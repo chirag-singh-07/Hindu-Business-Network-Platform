@@ -40,6 +40,50 @@ const sections: MarketingSection[] = [
     ],
     note: 'These are product principles in development. HBN has not opened membership or member services yet.',
   },
+  {
+    eyebrow: 'The value of a shared network',
+    title: 'Make the first introduction feel more useful.',
+    copy: 'A network can help people move beyond a name or logo and understand the work, experience, and needs behind a business.',
+    cards: [
+      { title: 'Show the context', copy: 'Present services, expertise, and business goals in one considered profile.', tone: 'sun' },
+      { title: 'Find a closer fit', copy: 'Discover people whose work, location, or experience is relevant to what you need.', tone: 'blue' },
+      { title: 'Start with respect', copy: 'Make introductions with clear intent and room for the other person to respond.', tone: 'coral' },
+    ],
+  },
+  {
+    eyebrow: 'Trust takes practice',
+    title: 'A strong community is shaped by how people show up.',
+    copy: 'Shared identity can create a starting point for connection. Long-term trust still comes from thoughtful business practices and reliable participation.',
+    bullets: [
+      'Keep business information clear and current.',
+      'Be transparent about paid relationships and commercial interests.',
+      'Respect privacy, boundaries, and different ways of doing business.',
+      'Use community tools to support genuine professional exchange.',
+    ],
+    note: 'These expectations are being developed for a future member experience; community features are not live.',
+  },
+  {
+    eyebrow: 'Built around real work',
+    title: 'A home for businesses at different stages.',
+    copy: 'HBN is intended to serve people building a first venture, growing an established company, or contributing specialist expertise.',
+    cards: [
+      { title: 'Early ideas', copy: 'Find peers and practical perspectives while shaping a new business.', tone: 'gold' },
+      { title: 'Growing teams', copy: 'Build new relationships with customers, suppliers, and collaborators.', tone: 'blue' },
+      { title: 'Deep experience', copy: 'Share specialist knowledge and create room for meaningful partnerships.', tone: 'coral' },
+    ],
+  },
+  {
+    eyebrow: 'A considered beginning',
+    title: 'Useful before it is busy.',
+    copy: 'The product is being planned around quality of discovery and clear participation rules, with a staged approach to new capabilities.',
+    bullets: [
+      'Start with clear business identity and useful discovery.',
+      'Explain privacy and visibility before profile details are shared.',
+      'Prepare support and community safeguards before member content opens.',
+      'Publish confirmed membership details before enrollment begins.',
+    ],
+    note: 'HBN is in development. No member onboarding or business directory is available today.',
+  },
 ];
 
 export default function WhyHbnPage() {

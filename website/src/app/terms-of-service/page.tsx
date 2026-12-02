@@ -70,6 +70,38 @@ const sections: LegalSection[] = [
       'The legal operator, service address, support contact, governing law, and dispute venue are not yet confirmed. They must be added and reviewed before these terms are finalized or used as an agreement.',
     ],
   },
+  {
+    id: 'eligibility',
+    title: 'Eligibility and accurate information',
+    paragraphs: [
+      'The member service is planned for entrepreneurs and professionals. HBN has not finalized age, geographic, business-category, or verification requirements. The final eligibility rules will be shown before account creation.',
+      'If accounts become available, members will be expected to provide information they are authorized to share and keep material business details reasonably current. Any verification process and its limits will be explained before use.',
+    ],
+  },
+  {
+    id: 'account-security',
+    title: 'Account security and access',
+    paragraphs: [
+      'There are no member accounts on this public website. If accounts are introduced, final terms will describe sign-in responsibilities, available security controls, how to report suspected unauthorized access, and how access may be restored.',
+      'Members should not share credentials or attempt to access another person’s account. The actual account recovery and security process must be operational before onboarding begins.',
+    ],
+  },
+  {
+    id: 'third-parties',
+    title: 'External links and independent businesses',
+    paragraphs: [
+      'Public pages or future member content may refer to third-party websites or businesses. A link or directory listing is not by itself an endorsement, guarantee, agency relationship, or confirmation that a business has been independently checked.',
+      'Members should assess a business and its offer for themselves before sharing information, making a purchase, or entering a commercial relationship. HBN has no member listings or transaction service live at this time.',
+    ],
+  },
+  {
+    id: 'service-changes',
+    title: 'Service availability and changes',
+    paragraphs: [
+      'The public website and planned member features may change as the project develops. No uptime commitment or launch date is offered by this draft. HBN will provide appropriate notice for material changes to a live paid or member service under the final terms.',
+      'Any applicable notice, transition, export, or account-closure arrangements remain to be designed and reviewed before member features launch.',
+    ],
+  },
 ];
 
 export default function TermsOfServicePage() {

@@ -157,6 +157,18 @@ export default function HomePage() {
           <span>Progress through community</span>
         </div>
 
+        <div className="home-ticker">
+          <p className="visually-hidden">Trust that travels. Business with purpose. Stronger through community. Growth, shared.</p>
+          <div className="home-ticker-track" aria-hidden="true">
+            {[0, 1].map((copy) => (
+              <div className="home-ticker-group" key={copy}>
+                <span>Trust that travels</span><i>✳</i><span>Business with purpose</span><i>✳</i>
+                <span>Stronger through community</span><i>✳</i><span>Growth, shared</span><i>✳</i>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <section className="intro-section section-wrap" id="why-hbn" aria-labelledby="why-title">
           <div className="section-aside" data-reveal>
             <p className="eyebrow">A network with intention</p>
@@ -292,6 +304,56 @@ export default function HomePage() {
             </article>
           </div>
           <p className="membership-disclaimer" data-reveal>Plans and exact features will be published before member onboarding opens. No account registration or subscriptions are available yet.</p>
+        </section>
+
+        <section className="mobile-app-section" id="mobile-app" aria-labelledby="mobile-app-title">
+          <div className="mobile-app-inner section-wrap">
+            <div className="mobile-app-copy" data-reveal>
+              <p className="eyebrow eyebrow-light">HBN in your pocket</p>
+              <h2 id="mobile-app-title">Take your network <em>with you.</em></h2>
+              <p>We’re planning a dedicated HBN mobile app for Android and iPhone, so discovering businesses and keeping up with your professional community can feel natural wherever the day takes you.</p>
+              <ul className="mobile-app-features">
+                <li><span>01</span> A thoughtful business profile</li>
+                <li><span>02</span> Relevant people and businesses to discover</li>
+                <li><span>03</span> Connections that stay on your terms</li>
+              </ul>
+              <div className="app-store-badges" aria-label="Mobile app availability">
+                <div className="app-store-badge" aria-label="Google Play — coming soon">
+                  <svg className="play-store-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#34A853" d="M7 4.8c-.6.7-1 1.6-1 2.7v33c0 1.1.4 2 1 2.7L25.6 24 7 4.8Z" />
+                    <path fill="#4285F4" d="m7 43.2 22.8-13.1-4.2-6.1L7 43.2Z" />
+                    <path fill="#FBBC04" d="m29.8 29.9 9.1-5.2c2-1.1 2-2.3 0-3.4l-9.1-5.2L25.6 24l4.2 5.9Z" />
+                    <path fill="#EA4335" d="M7 4.8 29.8 18l-4.2 6L7 4.8Z" />
+                  </svg>
+                  <span><small>Coming soon on</small><strong>Google Play</strong></span>
+                </div>
+                <div className="app-store-badge" aria-label="Apple App Store — coming soon">
+                  <svg className="apple-store-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M32.4 25.3c0-4.1 3.4-6.1 3.6-6.2-1.9-2.8-4.8-3.2-5.8-3.2-2.5-.3-4.9 1.5-6.2 1.5-1.3 0-3.3-1.5-5.4-1.4-2.8 0-5.4 1.6-6.9 4.1-3 5-.8 12.4 2.1 16.5 1.4 2 3.1 4.2 5.2 4.1 2.1-.1 2.9-1.3 5.4-1.3s3.2 1.3 5.4 1.3c2.2 0 3.7-2 5.1-4 1.6-2.3 2.2-4.6 2.2-4.7-.1 0-4.7-1.8-4.7-6.7ZM28.4 13.3c1.1-1.3 1.8-3.1 1.6-4.9-1.6.1-3.5 1.1-4.7 2.4-1 1.1-1.9 2.9-1.7 4.7 1.8.1 3.7-.9 4.8-2.2Z" />
+                  </svg>
+                  <span><small>Coming soon on the</small><strong>App Store</strong></span>
+                </div>
+              </div>
+              <p className="app-availability-note">The app is in development. Store listings and downloads are not live yet.</p>
+            </div>
+            <div className="mobile-app-visual" aria-hidden="true" data-reveal>
+              <div className="app-orbit app-orbit-one"></div>
+              <div className="app-orbit app-orbit-two"></div>
+              <div className="app-phone">
+                <div className="app-phone-camera"></div>
+                <div className="app-phone-screen">
+                  <div className="app-phone-topline"><span>HBN</span><i>✳</i></div>
+                  <Image src="/hbn-logo.jpg" alt="" width={76} height={76} className="app-phone-logo" />
+                  <span className="app-phone-kicker">BUSINESS, TOGETHER</span>
+                  <strong>Meet your<br />next connection.</strong>
+                  <span className="app-phone-search">⌕ &nbsp; Find a business</span>
+                  <span className="app-phone-card"><i>✳</i><b>Built on trust</b><small>Discover your community</small></span>
+                </div>
+              </div>
+              <span className="app-visual-label app-label-top">DESIGNED FOR YOUR DAY</span>
+              <span className="app-visual-label app-label-bottom">ANDROID · iOS</span>
+            </div>
+          </div>
         </section>
 
         <section className="closing-section section-wrap" aria-labelledby="closing-title">

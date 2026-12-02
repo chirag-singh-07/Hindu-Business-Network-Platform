@@ -59,6 +59,39 @@ const sections: LegalSection[] = [
       'These are draft principles dated 28 November 2026, not an active moderation contract. HBN will publish final guidelines, contact information, and enforcement details before opening community features.',
     ],
   },
+  {
+    id: 'inclusive-community',
+    title: 'An inclusive professional community',
+    bullets: [
+      'Make room for people with different backgrounds, experience levels, and business perspectives.',
+      'Do not use caste, language, region, gender, disability, or other personal characteristics as a basis for abuse or exclusion.',
+      'Discuss business practices and ideas without turning disagreement into intimidation or personal attacks.',
+    ],
+  },
+  {
+    id: 'responsible-outreach',
+    title: 'Responsible introductions and outreach',
+    paragraphs: [
+      'Ask before making an introduction that reveals someone’s identity or contact details. Give people room to decline a meeting or offer without repeated follow-up.',
+      'If HBN introduces messaging or promotion tools, the final rules will explain frequency limits, blocking controls, and how people can report unwanted solicitation before those tools are enabled.',
+    ],
+  },
+  {
+    id: 'business-claims',
+    title: 'Honest business claims and recommendations',
+    paragraphs: [
+      'Describe qualifications, pricing, results, and customer experiences honestly. Do not create fake testimonials, hide material conflicts, or present a paid placement as an independent recommendation.',
+      'Members should make clear when a recommendation reflects a business relationship that could affect how others understand it.',
+    ],
+  },
+  {
+    id: 'moderation-principles',
+    title: 'Fair and consistent enforcement',
+    paragraphs: [
+      'If moderation is introduced, HBN plans to apply published rules to the conduct and content involved, limit access to report information to people who need it for review, and consider the seriousness and context of a concern.',
+      'The final rules will explain notice, urgent restrictions, review, and appeals. These are proposed principles only; no moderation team or report workflow is operating on the public website today.',
+    ],
+  },
 ];
 
 export default function CommunityGuidelinesPage() {

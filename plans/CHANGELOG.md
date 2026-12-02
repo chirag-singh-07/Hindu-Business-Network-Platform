@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-03 — Homepage ticker, mobile app feature, responsive polish
+- Added an accessible, reduced-motion-aware scrolling message strip to the homepage and a planned mobile app section with Google Play and App Store style badges labeled Coming soon.
+- Refined homepage layouts for tablet and mobile widths, including more controlled hero scale, section grids, and app preview sizing.
+
+## 2026-12-03 — Expanded interior pages and scrollbar styling
+- Added four additional content sections to each non-home marketing page: purpose, how it works, platform plan, and membership.
+- Styled the browser scrollbar with a dark maroon thumb and warm neutral track, including a distinct hover state.
+
+## 2026-12-03 — Expanded legal page sections
+- Added four focused draft sections to each of the five policy documents, covering privacy controls, service use, community conduct, advertising operations, and browser storage topics.
+- Added four guidance sections to the Legal Centre and kept all new service behaviors clearly marked as planned or unconfirmed.
+
 ## 2026-12-02 — Reset scroll on page navigation
 - Navbar route links now jump to the top before navigation; GSAP reveals and ScrollTriggers are cleaned up and re-created for each route.
 - ESLint, TypeScript, and production build pass.

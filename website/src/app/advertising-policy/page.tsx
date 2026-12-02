@@ -50,6 +50,38 @@ const sections: LegalSection[] = [
       'The legal operator and advertising support contact are not yet supplied and must be added before this policy is finalized.',
     ],
   },
+  {
+    id: 'restricted-categories',
+    title: 'Restricted products and claims',
+    paragraphs: [
+      'Before accepting campaigns, HBN will publish the categories it does not accept and any categories that require additional review. The list, evidence standards, and applicable legal checks have not been finalized.',
+      'Campaigns must not use fabricated endorsements, misleading scarcity, unsupported health or financial outcomes, or claims that conceal material conditions. Applicable category-specific requirements will be disclosed before advertising opens.',
+    ],
+  },
+  {
+    id: 'advertiser-review',
+    title: 'Advertiser identity and substantiation',
+    paragraphs: [
+      'Advertisers may be asked to provide information showing who operates the advertised business and support for material claims. Verification requirements and document handling practices have not been set up.',
+      'Advertisers remain responsible for having the rights and approvals needed for campaign text, images, logos, offers, and claims. Final review criteria will be published before a campaign can be submitted.',
+    ],
+  },
+  {
+    id: 'campaign-changes',
+    title: 'Campaign changes, pauses, and cancellations',
+    paragraphs: [
+      'A future advertising service will explain how an advertiser may edit, pause, or cancel a campaign and what happens to delivery and charges after a change. HBN has not set campaign schedules, cancellation windows, or related fees.',
+      'HBN also plans to define when it may pause or reject a campaign for review or policy reasons, and how the advertiser will be notified and may request reconsideration.',
+    ],
+  },
+  {
+    id: 'delivery-reporting',
+    title: 'Delivery reporting and measurement',
+    paragraphs: [
+      'No campaign reporting or measurement system is live. If introduced, HBN will explain which delivery metrics are available, how they are calculated, and their limitations before advertisers rely on them.',
+      'Reports should use aggregated campaign information where practical and should not reveal private member identity or contact details to advertisers. The exact safeguards and reporting fields remain to be designed.',
+    ],
+  },
 ];
 
 export default function AdvertisingPolicyPage() {
