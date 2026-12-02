@@ -19,18 +19,29 @@ export default function MotionReveal() {
       const media = gsap.matchMedia();
       media.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
+          const staggerChildren = element.dataset.reveal === 'stagger'
+            ? Array.from(element.children)
+            : [];
+          const targets: HTMLElement[] = staggerChildren.length
+            ? staggerChildren as HTMLElement[]
+            : [element];
+
           gsap.fromTo(
-            element,
+            targets,
             { autoAlpha: 0, y: 22 },
             {
               autoAlpha: 1,
               y: 0,
               duration: 0.75,
               ease: 'power2.out',
-              scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+              stagger: staggerChildren.length ? 0.12 : 0,
+              scrollTrigger: { trigger: element, start: 'top 86%', once: true },
             },
           );
         });
+
+        gsap.to('.orbit-one', { rotation: '+=360', duration: 90, ease: 'none', repeat: -1, transformOrigin: '50% 50%' });
+        gsap.to('.orbit-two', { rotation: '-=360', duration: 120, ease: 'none', repeat: -1, transformOrigin: '50% 50%' });
       });
       revertAnimations = () => media.revert();
     };

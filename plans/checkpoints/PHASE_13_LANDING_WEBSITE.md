@@ -1,5 +1,5 @@
 # Phase 13 — LANDING WEBSITE
-**Status:** Implementation started; compilation and lint passed, build type-check and browser verification pending. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** Implementation complete; ESLint, TypeScript, production build, and dependency audit pass. Visual browser review is pending because Windows browser URL detection was rejected. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for LANDING WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -24,7 +24,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Next.js compilation and ESLint succeeded before the clean install attempt. The website dependency audit reports zero vulnerabilities after upgrading Sharp to 0.35.5. Build type-checking remains unverified because npm did not complete a clean install and package files were left incomplete. Browser rendering remains unverified. No member onboarding endpoint or subscription flow is implemented.
+ESLint, TypeScript, and production build pass. The website dependency audit reports zero vulnerabilities after upgrading Sharp to 0.35.5. Typography, art scale, and overflow were adjusted against the supplied screenshot, but browser rendering remains unverified because Windows browser URL detection failed. No member onboarding endpoint or subscription flow is implemented.
 
 ## Next phase dependency
 Record completed gates, outstanding issues and explicit next task. This phase remains incomplete until all applicable criteria are evidenced.

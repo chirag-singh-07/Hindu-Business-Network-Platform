@@ -1,10 +1,34 @@
 # Changelog
 
+## 2026-12-02 — Main navigation pages
+- Added dedicated Purpose, How it Works, What’s Planned, and Membership pages using the established HBN visual system and transparent pre-launch copy.
+- Connected the desktop/mobile navbar and footer to those routes and added all four public pages to the sitemap. ESLint, TypeScript, and production build pass.
+
+## 2026-11-28 — Legal centre and policy drafts
+- Added a legal centre with Privacy Notice, Terms of Use, Community Guidelines, Advertising Policy, and Cookie/Storage Notice routes, all linked in the shared footer.
+- Marked legal drafts `noindex` and explained current public-site behavior separately from planned member features. No operator identity, contacts, prices, vendors, retention periods, or procedures were fabricated.
+- Added `plans/LEGAL_READINESS.md` with official government references and a pre-launch completion checklist. ESLint, TypeScript, and static production build pass.
+
+## 2026-11-28 — Development CSP compatibility
+- Allow `unsafe-eval` in the Content Security Policy only in development so React's diagnostics work; production CSP continues to disallow it.
+- ESLint and the optimized production build pass.
+
+## 2026-11-28 — Landing page motion polish
+- Added a staged hero entrance, a soft seal reveal, and slow decorative motion on the sunburst and brand ribbon.
+- Preserved GSAP ScrollTrigger reveals and staggered content motion; reduced-motion preferences disable the added motion.
+- ESLint, TypeScript, and optimized production build pass.
+
 ## 2026-11-26 — Public landing website
 - Added a responsive Next.js public landing page with HBN branding, editorial typography, community and membership content, accessible FAQ disclosures, and clear onboarding status.
 - Added deferred GSAP/ScrollTrigger reveals, Animate.css entrance effects, reduced-motion handling, SEO metadata, sitemap and robots routes, image optimization, baseline security headers, and setup documentation.
 - Updated the root README and current project status. Fixed the npm-audit finding by moving Sharp to the patched 0.35.5 release line; website dependency audit now reports zero vulnerabilities.
 - Next.js compilation and ESLint succeeded. Full build type-checking remains unverified because npm could not complete a clean dependency install and Next.js type declarations are unavailable.
+
+## 2026-11-27 — Landing website visual refinement
+- Expanded the responsive content canvas, refreshed colors to match the yellow, saffron, vermilion, and blue HBN emblem, and fixed desktop/mobile navigation visibility.
+- Added the planned member journey, platform capability overview, and privacy/trust sections with product status clearly labeled. Added staggered GSAP reveals and subtle orbital motion.
+- Fixed the social metadata warning. Website ESLint, TypeScript, production build, and npm audit pass; Windows browser URL detection prevented visual browser review.
+- Reduced the hero font and artwork scale to fit standard desktop viewports, clipped decorative rings to prevent horizontal page overflow, and improved tablet/mobile breakpoints.
 
 ## 2026-11-26 — GitHub project README
 - Added root `README.md` with product overview, chosen MongoDB/Flutter stack, backend setup, current implementation limits, documentation links and security principles.

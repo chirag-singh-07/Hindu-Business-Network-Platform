@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
 
 const pillars = [
   {
@@ -20,12 +21,43 @@ const pillars = [
 ];
 
 const audiences = [
-  'Entrepreneurs',
-  'Professionals',
-  'Traders',
-  'Manufacturers',
-  'Service providers',
+  'Entrepreneurs & founders',
+  'Independent professionals',
+  'Traders & retailers',
+  'Manufacturers & makers',
+  'Service businesses',
   'Business organizations',
+];
+
+const experiences = [
+  {
+    number: '01',
+    icon: '◉',
+    title: 'A clearer business presence',
+    copy: 'Give people a useful first picture of what you do, who you serve, and how to start a conversation.',
+    color: 'sun',
+  },
+  {
+    number: '02',
+    icon: '⌕',
+    title: 'Discovery with context',
+    copy: 'Explore a directory shaped around business categories and locations, so the right introduction is easier to make.',
+    color: 'blue',
+  },
+  {
+    number: '03',
+    icon: '↗',
+    title: 'Connections that feel human',
+    copy: 'Move from finding a business to building a professional relationship with a clear, respectful next step.',
+    color: 'coral',
+  },
+  {
+    number: '04',
+    icon: '◌',
+    title: 'Privacy by choice',
+    copy: 'Plan your public presence with control over which business details and contact information you share.',
+    color: 'gold',
+  },
 ];
 
 const faqs = [
@@ -44,6 +76,14 @@ const faqs = [
   {
     question: 'Will there be a free membership?',
     answer: 'The product plan includes free and premium memberships. Final plans, pricing, and availability will be shared before members can subscribe.',
+  },
+  {
+    question: 'Will my personal contact information be public?',
+    answer: 'The product is being designed around member-controlled visibility. Final profile fields, privacy controls, and contact rules will be published before onboarding opens.',
+  },
+  {
+    question: 'Can I advertise my business through HBN?',
+    answer: 'Advertising is part of the product plan. Campaign formats, review standards, pricing, and availability will be documented before that feature launches.',
   },
 ];
 
@@ -71,31 +111,32 @@ export default function HomePage() {
 
         <section className="hero section-wrap" id="top" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow hero-eyebrow">
+            <p className="eyebrow hero-eyebrow hero-enter hero-enter-1">
               <span className="eyebrow-dot"></span>
               A business community rooted in trust
             </p>
-            <p className="hindi-line" lang="hi">विश्वास से विकास</p>
-            <h1 id="hero-title" className="hero-title animate__animated animate__fadeIn">
-              Business grows <em>stronger</em> together.
+            <p className="hindi-line hero-enter hero-enter-2" lang="hi">विश्वास से विकास</p>
+            <h1 id="hero-title" className="hero-title hero-enter hero-enter-3">
+              Business grows<br /><em>stronger</em><br />together.
             </h1>
-            <p className="hero-intro">
-              A considered place for Hindu entrepreneurs and professionals to be discovered, build relationships, and grow with their community.
+            <p className="hero-intro hero-enter hero-enter-4">
+              A trusted place for Hindu entrepreneurs and professionals to find one another, build lasting relationships, and move business forward together.
             </p>
-            <div className="hero-actions">
+            <div className="hero-actions hero-enter hero-enter-5">
               <a className="button button-dark" href="#why-hbn">Discover the network <ArrowMark /></a>
               <a className="text-link" href="#our-belief">What we believe <span aria-hidden="true">↓</span></a>
             </div>
-            <p className="hero-note">A shared space for work with purpose and people with ambition.</p>
+            <p className="hero-note hero-enter hero-enter-6"><span className="hero-note-mark" aria-hidden="true">✳</span> Rooted in community. Made for meaningful business.</p>
           </div>
 
           <div className="hero-art" aria-label="Hindu Business Network emblem and brand motifs">
             <div className="hero-art-wash"></div>
             <div className="orbit orbit-one"></div>
             <div className="orbit orbit-two"></div>
-            <span className="orbit-label orbit-label-top">विश्वास <i>•</i> भरोसा</span>
+            <div className="hero-sunburst" aria-hidden="true"></div>
+            <span className="orbit-label orbit-label-top animate__animated animate__fadeIn">विश्वास <i>•</i> भरोसा</span>
             <span className="orbit-label orbit-label-bottom">A community that moves business forward</span>
-            <div className="seal-frame animate__animated animate__fadeIn">
+            <div className="seal-frame hero-art-enter">
               <Image
                 className="hero-seal"
                 src="/hbn-logo.jpg"
@@ -151,6 +192,58 @@ export default function HomePage() {
           </ul>
         </section>
 
+        <section className="journey-section" id="how-it-works" aria-labelledby="journey-title">
+          <div className="journey-inner section-wrap">
+            <div className="journey-heading" data-reveal>
+              <p className="eyebrow">Simple by design</p>
+              <h2 id="journey-title">Good connections<br />start with <em>one clear step.</em></h2>
+              <p>HBN is being shaped to make professional discovery feel welcoming, useful, and easy to understand.</p>
+            </div>
+            <ol className="journey-steps" data-reveal="stagger">
+              <li><span className="journey-number">01</span><div><h3>Introduce your work</h3><p>Build a thoughtful business profile that tells people what you do.</p></div><span className="journey-arrow" aria-hidden="true">→</span></li>
+              <li><span className="journey-number">02</span><div><h3>Find your people</h3><p>Explore businesses and professionals by category and location.</p></div><span className="journey-arrow" aria-hidden="true">→</span></li>
+              <li><span className="journey-number">03</span><div><h3>Grow the relationship</h3><p>Start with a relevant introduction and let trust grow over time.</p></div><span className="journey-arrow" aria-hidden="true">✳</span></li>
+            </ol>
+            <p className="planned-note"><span aria-hidden="true">✳</span> Member features are in development. This website is an introduction to the vision.</p>
+          </div>
+        </section>
+
+        <section className="discover-section section-wrap" id="discover" aria-labelledby="discover-title">
+          <div className="discover-heading" data-reveal>
+            <p className="eyebrow">A network built around your work</p>
+            <h2 id="discover-title">Make it easier to<br /><em>be found, and to find.</em></h2>
+            <p>We’re bringing the practical pieces of business discovery together in one place, with community and privacy in mind.</p>
+          </div>
+          <div className="experience-grid" data-reveal="stagger">
+            {experiences.map((experience) => (
+              <article className={`experience-card experience-${experience.color}`} key={experience.number}>
+                <span className="experience-number">{experience.number}</span>
+                <span className="experience-icon" aria-hidden="true">{experience.icon}</span>
+                <h3>{experience.title}</h3>
+                <p>{experience.copy}</p>
+              </article>
+            ))}
+          </div>
+          <p className="feature-status">Planned product direction · Final features and availability will be confirmed before launch.</p>
+        </section>
+
+        <section className="privacy-section" id="privacy" aria-labelledby="privacy-title">
+          <div className="privacy-inner section-wrap">
+            <div className="privacy-emblem" aria-hidden="true"><span>ॐ</span><i></i><b></b></div>
+            <div className="privacy-copy" data-reveal>
+              <p className="eyebrow">Built on respect</p>
+              <h2 id="privacy-title">A stronger network<br />begins with <em>trust.</em></h2>
+              <p>Good business relationships need more than visibility. They need clear expectations, considerate introductions, and confidence in how information is shared.</p>
+              <ul>
+                <li><span>01</span> Clear community standards</li>
+                <li><span>02</span> Thoughtful control over profile visibility</li>
+                <li><span>03</span> Privacy rules designed into the product</li>
+              </ul>
+              <p className="privacy-status">The detailed community and privacy policies will be published before member onboarding opens.</p>
+            </div>
+          </div>
+        </section>
+
         <section className="belief-section" id="our-belief" aria-labelledby="belief-title">
           <div className="belief-inner section-wrap">
             <div className="belief-quote" data-reveal>
@@ -159,7 +252,7 @@ export default function HomePage() {
               <p>We want the network to feel personal, dependable, and worthy of the relationships built through it.</p>
               <span className="belief-seal" lang="hi">संबंध&nbsp; • &nbsp;विश्वास&nbsp; • &nbsp;विकास</span>
             </div>
-            <div className="pillar-list" id="how-it-works">
+            <div className="pillar-list">
               {pillars.map((pillar) => (
                 <article className="pillar" key={pillar.number} data-reveal>
                   <span className="pillar-number">{pillar.number}</span>
@@ -228,24 +321,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="footer-main section-wrap">
-          <a className="brand footer-brand" href="#top" aria-label="Hindu Business Network home">
-            <span className="brand-mark"><Image src="/hbn-logo.jpg" alt="" width={44} height={44} sizes="44px" /></span>
-            <span className="brand-name"><strong>Hindu Business</strong><span>Network</span></span>
-          </a>
-          <p className="footer-note">A more connected business community, built on trust.</p>
-          <nav className="footer-nav" aria-label="Footer navigation">
-            <a href="#why-hbn">Our purpose</a>
-            <a href="#membership">Membership</a>
-            <a href="#our-belief">Our belief</a>
-          </nav>
-        </div>
-        <div className="footer-bottom section-wrap">
-          <span>© {new Date().getFullYear()} Hindu Business Network</span>
-          <span>Made for meaningful business.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

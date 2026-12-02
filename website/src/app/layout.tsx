@@ -23,20 +23,20 @@ export const metadata: Metadata = {
     siteName: 'Hindu Business Network',
     title: 'Business grows stronger together',
     description: 'A trusted place for Hindu businesses to discover one another and build lasting relationships.',
-    images: [{ url: '/hbn-logo.jpg', width: 640, height: 640, alt: 'Hindu Business Network emblem' }],
+    ...(metadataBase ? { images: [{ url: '/hbn-logo.jpg', width: 640, height: 640, alt: 'Hindu Business Network emblem' }] } : {}),
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Hindu Business Network',
     description: 'Business grows stronger together.',
-    images: ['/hbn-logo.jpg'],
+    ...(metadataBase ? { images: ['/hbn-logo.jpg'] } : {}),
   },
   icons: { icon: '/favicon.svg', apple: '/hbn-logo.jpg' },
   robots: { index: process.env.NODE_ENV === 'production', follow: process.env.NODE_ENV === 'production' },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f7f2e9',
+  themeColor: '#fff9e8',
   colorScheme: 'light',
   width: 'device-width',
   initialScale: 1,

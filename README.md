@@ -9,7 +9,7 @@ A trusted digital business network for Hindu business owners, entrepreneurs, pro
 - **Backend API:** NestJS, TypeScript, MongoDB, and Mongoose.
 - **Member mobile app:** Flutter and Dart (planned; not scaffolded yet).
 - **Member website:** Next.js and TypeScript (planned).
-- **Public landing website:** Next.js and TypeScript (informational landing implemented; onboarding is not live).
+- **Public website:** Next.js and TypeScript (landing, Purpose, How it Works, What’s Planned, Membership, and legal draft pages; onboarding is not live).
 - **Admin panel:** planned in the existing `admin-panel/` directory.
 
 All clients will use the same server-authoritative API. Mobile and web clients must never connect directly to MongoDB.
@@ -100,6 +100,7 @@ The scaffold currently builds and passes lint. A test harness is present, but no
 - [Recommended skills and tooling](plans/development/RECOMMENDED_AI_SKILLS.md)
 - [Development roadmap](plans/ROADMAP.md)
 - [Current status and AI handoff](plans/CURRENT_STATUS.md)
+- [Legal page drafts and launch readiness](plans/LEGAL_READINESS.md)
 - [Open decisions and risks](plans/RISKS_AND_DECISIONS.md)
 
 Phase checklists live in [`plans/checkpoints/`](plans/checkpoints/). Read the current status and relevant checkpoint before making changes. Update the status, checkpoint, changelog, and technical documentation at the end of each meaningful development session.
