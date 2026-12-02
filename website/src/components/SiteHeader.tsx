@@ -11,7 +11,7 @@ const links = [
 export default function SiteHeader() {
   return (
     <header className="site-header">
-      <Link className="brand" href="/#top" aria-label="Hindu Business Network home">
+      <Link className="brand" href="/#top" scroll aria-label="Hindu Business Network home">
         <span className="brand-mark">
           <Image src="/hbn-logo.jpg" alt="" width={48} height={48} priority sizes="48px" />
         </span>
@@ -22,10 +22,10 @@ export default function SiteHeader() {
       </Link>
 
       <nav className="desktop-nav" aria-label="Main navigation">
-        {links.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+        {links.map((link) => <Link key={link.href} href={link.href} scroll>{link.label}</Link>)}
       </nav>
 
-      <Link className="header-cta" href="/membership">
+      <Link className="header-cta" href="/membership" scroll>
         Explore HBN <span aria-hidden="true">↗</span>
       </Link>
 
@@ -34,8 +34,8 @@ export default function SiteHeader() {
           <span></span><span></span>
         </summary>
         <nav aria-label="Mobile navigation">
-          {links.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-          <Link href="/membership">Explore HBN <span aria-hidden="true">↗</span></Link>
+          {links.map((link) => <Link key={link.href} href={link.href} scroll>{link.label}</Link>)}
+          <Link href="/membership" scroll>Explore HBN <span aria-hidden="true">↗</span></Link>
         </nav>
       </details>
     </header>

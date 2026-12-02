@@ -3,6 +3,7 @@ import 'animate.css/source/_base.css';
 import 'animate.css/source/fading_entrances/fadeIn.css';
 import './globals.css';
 import MotionReveal from '@/components/MotionReveal';
+import PageLoadingMotion from '@/components/PageLoadingMotion';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const metadataBase = siteUrl ? new URL(siteUrl) : undefined;
@@ -44,10 +45,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         {children}
+        <PageLoadingMotion />
         <MotionReveal />
       </body>
     </html>

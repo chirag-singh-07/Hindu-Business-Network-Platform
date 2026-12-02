@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-02 — Reset scroll on page navigation
+- Navbar route links now jump to the top before navigation; GSAP reveals and ScrollTriggers are cleaned up and re-created for each route.
+- ESLint, TypeScript, and production build pass.
+
+## 2026-12-02 — First-load and navigation loading motion
+- Added a branded intro animation on every full page load and a lightweight progress indicator for internal page navigation.
+- Set the intro sequence to five seconds total, including its final fade-out.
+- Kept loading cues accessible and disabled/reduced them when the visitor requests reduced motion.
+
+## 2026-12-02 — Route scroll and GSAP console fixes
+- Reset scroll to the top after pathname changes so Next.js route transitions cannot restore the previous page's bottom position; mark the intentional smooth-scroll setting on `<html>` as Next.js requests.
+- Guard home-only orbit animations on routes where those elements do not exist, preventing GSAP missing-target warnings. ESLint, TypeScript, and optimized production build pass.
+
 ## 2026-12-02 — Main navigation pages
 - Added dedicated Purpose, How it Works, What’s Planned, and Membership pages using the established HBN visual system and transparent pre-launch copy.
 - Connected the desktop/mobile navbar and footer to those routes and added all four public pages to the sitemap. ESLint, TypeScript, and production build pass.
