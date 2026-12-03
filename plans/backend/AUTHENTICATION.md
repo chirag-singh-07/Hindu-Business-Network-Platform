@@ -1,4 +1,34 @@
 # Authentication and Authorization
-Verify email/phone according to owner policy; hash passwords with Argon2id or vetted framework default; throttle login/recovery and use generic errors. Rotate refresh tokens, hash at rest, detect reuse, revoke sessions. Browser sessions use Secure HttpOnly SameSite cookies and CSRF protection; mobile uses OS secure storage. Admin MFA and stronger session rules. Social login only after account-link and recovery decisions.
 
-Authorization is deny-by-default: staff RBAC plus resource policies for owner, status, relationship, visibility, entitlement and state. Frontend checks are explanatory only. Lifecycle: pending verification, active, suspended/locked, deletion requested, deleted/anonymized subject to retention. Support recovery, session revocation, export/deletion, audit sensitive admin actions, redact tokens/PII from logs.
+## Phase 02 implementation
+
+Member authentication is implemented in `backend/src/modules/identity/` as a NestJS module. It currently supports:
+
+- `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, and `POST /api/v1/auth/verify-email/resend` for member-only signup with six-digit email codes.
+- `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, and `GET /api/v1/auth/me` for sessions.
+- `POST /api/v1/auth/password/forgot`, `/password/reset`, and authenticated `/password/change`.
+
+Passwords use Node's scrypt KDF with a random salt. Access tokens are signed HS256 JWTs with a configurable short lifetime. Refresh credentials are opaque, high-entropy tokens; only their SHA-256 hashes are stored. Rotation revokes the previous session, and reuse of a revoked refresh token revokes the user's remaining sessions. OTP hashes are keyed with the server signing secret, expire after the configured interval, and allow at most five verification attempts per code. Signup never grants a staff role.
+
+Native clients receive access and refresh tokens in JSON and must keep them in OS secure storage. Send `X-Client-Type: browser` from the member website: the API keeps the refresh token in an HttpOnly, SameSite=Lax cookie and returns a readable CSRF cookie plus `X-CSRF-Token` response header. Browser refresh and logout must send that value in the `X-CSRF-Token` request header and include credentials. Access tokens remain short-lived bearer tokens. Production must use HTTPS; cross-site hosting may require an explicit cookie-domain/SameSite decision.
+
+Email codes use the Resend REST API. Configure `RESEND_API_KEY` and a verified `EMAIL_FROM` value in the ignored `backend/.env`; without both, email-dependent operations return service unavailable and do not reveal a code. The cloud MongoDB URI was supplied in the local environment, but a successful ping has not yet been established.
+
+## Admin authentication slice
+
+The admin panel uses separate `POST /api/v1/auth/admin/login` and `/admin/verify` routes. Login accepts only active `admin`/`super_admin` accounts, then sends a five-minute one-time email code. Challenge identifiers are random opaque values stored as hashes; invalid attempts are capped at five and successful challenges are consumed atomically. The admin route `GET /admin/me` combines the access-token guard with a staff-role guard. Browser refresh credentials remain HttpOnly and refresh/logout are CSRF-protected. The first super admin is created through `npm run admin:bootstrap`; there is no public role promotion endpoint.
+
+Admin provisioning, detailed permission scopes, audit trails, session retention/cleanup, and recovery/incident workflows still require implementation. The bootstrap path and admin MFA cannot be exercised until MongoDB and Resend are reachable/configured.
+
+## Remaining authentication work
+
+- Staff role/permission management, account suspension tooling and audit views remain for the admin phase.
+- Add session cleanup/retention policy before enabling automatic deletion of expired session records.
+- Add real MongoDB integration and end-to-end authorization checks against the configured replica set.
+- Confirm browser origin/domain topology and deploy with HTTPS, a strong production signing secret, rate-limit storage shared across instances, and the configured Resend sender.
+
+Social login remains out of scope until account linking and recovery decisions are made.
+
+## Authorization requirements
+
+Authorization is deny-by-default. Staff RBAC and resource policies enforce ownership, account status, relationships, visibility, entitlement, and resource state. Frontend checks are explanatory only. Account lifecycle includes pending verification, active, suspended/locked, deletion requested, and deleted/anonymized states subject to retention rules. Sensitive staff actions must be audited; logs must not contain tokens, OTPs, passwords, or unnecessary personal data.

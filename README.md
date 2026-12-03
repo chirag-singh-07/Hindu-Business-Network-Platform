@@ -2,7 +2,7 @@
 
 A trusted digital business network for Hindu business owners, entrepreneurs, professionals, traders, manufacturers, service providers, and organizations. The platform is planned for web and mobile, with shared accounts, profiles, connections, membership, messaging, reputation, and advertising.
 
-> **Project status:** Planning is complete; the NestJS/MongoDB backend foundation and public Next.js landing page are scaffolded. Authentication and member features are not implemented yet. The member website, admin panel, and Flutter app are still planned. See [Current Status](plans/CURRENT_STATUS.md) before using or extending the project.
+> **Project status:** The NestJS/MongoDB backend foundation, member email/password authentication, admin sign-in foundation, and public Next.js landing page are implemented. Member profiles/features, admin management/dashboard tools, member website, and Flutter app remain planned. See [Current Status](plans/CURRENT_STATUS.md) before using or extending the project.
 
 ## Product surfaces
 
@@ -10,7 +10,7 @@ A trusted digital business network for Hindu business owners, entrepreneurs, pro
 - **Member mobile app:** Flutter and Dart (planned; not scaffolded yet).
 - **Member website:** Next.js and TypeScript (planned).
 - **Public website:** Next.js and TypeScript (landing, Purpose, How it Works, What’s Planned, Membership, and legal draft pages; onboarding is not live).
-- **Admin panel:** planned in the existing `admin-panel/` directory.
+- **Admin panel:** Next.js sign-in/MFA foundation in the existing `admin-panel/`; management tools remain planned.
 
 All clients will use the same server-authoritative API. Mobile and web clients must never connect directly to MongoDB.
 
@@ -70,7 +70,7 @@ The local `.env` contains development-only MongoDB credentials. It is ignored by
 - `GET http://localhost:3000/api/v1/health` — checks the MongoDB connection and readiness.
 - `http://localhost:3000/api/v1/docs` — Swagger documentation when `NODE_ENV` is not `production`.
 
-No registration, authentication, profile, feed, chat, subscription, advertising, or admin endpoints have been implemented yet. A successful health response only confirms API/database readiness; it does not indicate the product is feature-complete.
+Authentication routes are documented in [backend authentication](plans/backend/AUTHENTICATION.md): member registration, email verification, login, refresh/logout, password recovery/change, authenticated account lookup, and admin password-plus-email-MFA login. Profiles, feed, chat, subscriptions, advertising, and admin management endpoints are not implemented yet. A successful health response only confirms API/database readiness; it does not indicate the product is feature-complete.
 
 ### Useful backend commands
 
@@ -84,7 +84,7 @@ npm run typecheck
 npm run test
 ```
 
-The scaffold currently builds and passes lint. A test harness is present, but no behavior tests are implemented yet. MongoDB runtime readiness depends on Docker or another reachable MongoDB replica set.
+The backend foundation and member email/password authentication are implemented. MongoDB runtime readiness depends on Docker or a reachable cloud/local replica set. Authentication email delivery requires Resend credentials and a verified sender.
 
 ## Product and architecture documentation
 

@@ -1,19 +1,60 @@
 import { z } from 'zod';
 
 const environmentSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  API_PREFIX: z.string().regex(/^[a-zA-Z0-9/-]+$/).default('api/v1'),
-  CORS_ORIGINS: z.string().default('http://localhost:3001,http://localhost:3002'),
+  API_PREFIX: z
+    .string()
+    .regex(/^[a-zA-Z0-9/-]+$/)
+    .default('api/v1'),
+  CORS_ORIGINS: z
+    .string()
+    .default(
+      'http://localhost:3001,http://localhost:3002,http://localhost:3003',
+    ),
   MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//),
+  AUTH_ACCESS_TOKEN_SECRET: z.string().min(32),
+  AUTH_ACCESS_TOKEN_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .min(60)
+    .max(3600)
+    .default(900),
+  AUTH_REFRESH_TOKEN_TTL_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(90)
+    .default(30),
+  AUTH_EMAIL_OTP_TTL_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(30)
+    .default(10),
+  ADMIN_MFA_OTP_TTL_MINUTES: z.coerce.number().int().min(1).max(10).default(5),
+  RESEND_API_KEY: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(1).optional(),
+  ),
+  EMAIL_FROM: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().email().optional(),
+  ),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
 
-export function validateEnvironment(input: Record<string, unknown>): Environment {
+export function validateEnvironment(
+  input: Record<string, unknown>,
+): Environment {
   const parsed = environmentSchema.safeParse(input);
   if (!parsed.success) {
-    const details = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ');
+    const details = parsed.error.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ');
     throw new Error(`Invalid environment configuration: ${details}`);
   }
   return parsed.data;

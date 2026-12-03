@@ -2,7 +2,7 @@
 
 00 Audit and requirements — complete.
 01 Architecture, design system, backend foundation and environment setup — in progress.
-02 Backend authentication and authorization.
+02 Backend authentication and authorization — implementation in progress; cloud DB and email delivery verification remain.
 03 Member registration, business profiles and verification.
 04 Social feed, posts, comments and media.
 05 Directory and connections.
@@ -10,7 +10,7 @@
 07 Real-time chat and notifications.
 08 Reviews, points, rankings, reputation and badges.
 09 Advertisement creation, payment, approval and delivery.
-10 Admin dashboard and platform management.
+10 Admin dashboard and platform management — authentication foundation in progress; management modules remain planned.
 11 Flutter/Dart mobile app integration.
 12 Member website integration.
 13 Public landing website and SEO.

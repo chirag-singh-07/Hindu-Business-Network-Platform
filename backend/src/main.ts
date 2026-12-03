@@ -11,12 +11,27 @@ async function bootstrap(): Promise<void> {
   const env = config.getOrThrow<string>('NODE_ENV');
   const prefix = config.getOrThrow<string>('API_PREFIX');
   const port = config.getOrThrow<number>('PORT');
-  const origins = config.getOrThrow<string>('CORS_ORIGINS').split(',').map((value) => value.trim()).filter(Boolean);
+  const origins = config
+    .getOrThrow<string>('CORS_ORIGINS')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
 
   app.use(helmet());
-  app.enableCors({ origin: origins, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] });
+  app.enableCors({
+    origin: origins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    exposedHeaders: ['X-CSRF-Token'],
+  });
   app.setGlobalPrefix(prefix);
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   if (env !== 'production') {
     const options = new DocumentBuilder()
@@ -24,7 +39,11 @@ async function bootstrap(): Promise<void> {
       .setDescription('Versioned API for the Hindu Business Network platform')
       .setVersion('0.1.0')
       .build();
-    SwaggerModule.setup(`${prefix}/docs`, app, SwaggerModule.createDocument(app, options));
+    SwaggerModule.setup(
+      `${prefix}/docs`,
+      app,
+      SwaggerModule.createDocument(app, options),
+    );
   }
 
   await app.listen(port, '0.0.0.0');

@@ -1,20 +1,22 @@
 # Phase 10 — ADMIN DASHBOARD
-**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** In progress (authentication foundation). **Started:** 2026-12-03. **Depends on:** shared Phase 02 identity and email delivery configuration.
 
 ## Objective
 Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
-- [ ] Confirm phase requirements, owners and dependencies.
-- [ ] Design implementation and record material decisions (ADR).
-- [ ] Implement only approved backend, data/API, client and admin scope for this phase.
-- [ ] Update affected product/technical documentation and API/schema contracts.
+- [x] Confirm the first slice: secure, browser-only admin authentication with password plus email MFA.
+- [x] Implement staff-only login, one-time MFA challenge, admin-role guard, browser session, and admin account endpoint.
+- [x] Build the admin sign-in, MFA, recovery, and session restoration UI.
+- [x] Add one-time super-admin bootstrap tooling; no public promotion route exists.
+- [ ] Verify against reachable MongoDB and configured Resend credentials.
+- [ ] Add route-level authorization/integration checks and visually inspect browser behavior.
 
 ## Files/modules
-To be determined during phase planning; record exact changed files before closing this checkpoint.
+Backend `src/modules/identity/` admin challenge/role guard, auth controller/service, environment and bootstrap script; `admin-panel/app/page.tsx`, UI field/input components and local API configuration; API docs, admin PRD, status, changelog and this checkpoint.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+Adds `admin_auth_challenges` with hashed opaque challenge IDs, keyed OTP hashes, expiry, attempt count, and one-time consumption. Adds admin login/verify/csrf/me routes. Adds a partial unique `users.role` index for the single super-admin bootstrap invariant. Apply and verify production indexes before deployment; challenge cleanup/retention remains open.
 
 ## Verification and completion criteria
 - [ ] Unit/integration/authorization checks for changed behavior.
@@ -24,7 +26,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-None established; update with evidence.
+No admin accounts are provisioned by default. The bootstrap script needs a reachable database and trusted environment credentials. Atlas ping currently returns `ECONNREFUSED`; Resend key/sender are blank. Browser cookie behavior has not been visually checked. Staff management and role CRUD remain unimplemented.
 
 ## Next phase dependency
-Record completed gates, outstanding issues and explicit next task. This phase remains incomplete until all applicable criteria are evidenced.
+Next: provision the initial super admin, verify the email MFA flow against MongoDB/Resend, then continue with admin permissions and management after member identity gates. This checkpoint remains incomplete until applicable criteria are evidenced.

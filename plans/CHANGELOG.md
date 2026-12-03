@@ -1,5 +1,17 @@
 # Changelog
 
+# 2026-12-03 — Admin authentication foundation
+- Added staff-only admin password login followed by a short-lived, single-use email MFA challenge; member roles cannot use the admin login route.
+- Added admin-only identity guard, browser refresh-cookie/CSRF flow, admin session restoration, password recovery UI, and first-super-admin bootstrap command.
+- Built the admin panel sign-in experience for MFA, password reset, and secure session restore/logout. Added its development origin and port configuration.
+- Documented admin auth endpoints and role/bootstrap limits. Runtime MongoDB/Resend verification and broader admin permissions/management remain pending.
+
+# 2026-12-03 — Member authentication foundation
+- Added the Phase 02 identity module with member registration, email OTP verification/resend, login, refresh/logout, password reset/change, and authenticated account lookup.
+- Added Mongoose user/session schemas, scrypt password hashing, HS256 short-lived access tokens, hashed rotating refresh credentials, code attempt limits, and browser refresh-cookie CSRF protection.
+- Added the Resend email adapter and environment configuration for auth secrets, token lifetimes, OTP lifetime, sender, and API key. Credentials remain local and uncommitted.
+- Added auth unit checks and documented routes, security decisions, setup, verification gates, and the Phase 03 handoff. Build, lint, and unit checks pass; cloud MongoDB and Resend delivery still need live verification.
+
 ## 2026-12-03 — Homepage ticker, mobile app feature, responsive polish
 - Added an accessible, reduced-motion-aware scrolling message strip to the homepage and a planned mobile app section with Google Play and App Store style badges labeled Coming soon.
 - Refined homepage layouts for tablet and mobile widths, including more controlled hero scale, section grids, and app preview sizing.

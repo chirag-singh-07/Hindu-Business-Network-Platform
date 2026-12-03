@@ -5,16 +5,28 @@ NestJS API scaffold for the Hindu Business Network. Requires Node.js 24.15+ on t
 ## Local development
 1. Copy the template: `Copy-Item .env.example .env` (PowerShell).
 2. Install dependencies with `npm install`.
-3. Start MongoDB's local replica set: `docker compose up -d mongo` (Docker required).
+3. Start the local MongoDB replica set with Docker, or set `MONGODB_URI` to a reachable cloud/local replica set in `.env`.
 4. Start the API in watch mode: `npm run start:dev`.
 
 Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/api/v1/docs` in development only.
 
+## Authentication routes
+
+- `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, `POST /api/v1/auth/verify-email/resend`
+- `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
+- `POST /api/v1/auth/password/forgot`, `POST /api/v1/auth/password/reset`, `POST /api/v1/auth/password/change`
+- `POST /api/v1/auth/admin/login`, `POST /api/v1/auth/admin/verify`, `GET /api/v1/auth/admin/csrf`, `GET /api/v1/auth/admin/me`
+
+Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` after verifying the sender domain. Generate a unique `AUTH_ACCESS_TOKEN_SECRET` of at least 32 characters for each environment. Browser clients send `X-Client-Type: browser`, include credentials, and echo `X-CSRF-Token` for refresh/logout. Mobile clients use the token pair in JSON and store it in OS secure storage. See [authentication design](../plans/backend/AUTHENTICATION.md).
+
 ## Structure
 - `src/config`: validated runtime configuration.
 - `src/common`: cross-cutting HTTP behavior.
-- `src/modules`: domain boundaries; health is initialized.
+- `src/modules/health`: API/database readiness.
+- `src/modules/identity`: member accounts, verification codes, login and sessions.
 - MongoDB collections and Mongoose schemas are added within their feature modules.
-- `test`: test configuration; no behavior tests are implemented yet.
+- `test`: auth unit checks and test configuration.
 
-No product API feature is complete in this scaffold. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
+Member email/password authentication is implemented; member profiles, feed, chat, membership and staff administration are not implemented yet. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
+
+Create the first super admin only from a trusted shell by setting `BOOTSTRAP_SUPER_ADMIN_EMAIL` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD`, then running `npm run admin:bootstrap`. The script is one-time, refuses to promote an existing account, and uses the same password hash format as sign-in. Remove the bootstrap password from the environment immediately afterward. The initial admin must have a working email address because admin sign-in requires an email MFA code.
