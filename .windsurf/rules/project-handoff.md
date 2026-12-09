@@ -1,0 +1,3 @@
+# Windsurf Repository Rules
+
+Follow the canonical [`AGENTS.md`](../../AGENTS.md) for all project instructions. Read the current handoff and active checkpoint first. After meaningful changes, update status, changelog, checkpoint, and affected documentation; run relevant checks and record their actual outcomes; inspect changes for secrets and local environment files; commit and push to a `codex/<short-task-name>` branch; and open or update a draft pull request. Never push directly to `main`, force-push, or merge unless the owner explicitly asks. Respect requests to keep work local or omit a pull request.

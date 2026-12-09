@@ -1,0 +1,6 @@
+---
+description: Repository-wide project, security, documentation, verification, and Git delivery rules for AI coding agents.
+alwaysApply: true
+---
+
+Follow the canonical repository instructions in `AGENTS.md` for every task. Read the current status and relevant checkpoint before editing. Update status, changelog, active checkpoint, and affected documentation after meaningful work. Run relevant checks and accurately record results. Never commit secrets or local `.env` files. Commit and push on `codex/<short-task-name>`, then open or update a draft pull request; never push directly to `main`, force-push, or merge without the owner's explicit request. Respect an explicit request to keep changes local or skip a PR.

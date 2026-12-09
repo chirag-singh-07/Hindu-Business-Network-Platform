@@ -9,10 +9,13 @@
     "npm": ">=11"
   },
   "scripts": {
+    "prebuild": "node scripts/clean-dist.cjs",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
+    "prestart:dev": "node scripts/clean-dist.cjs",
     "start:dev": "nest start --watch",
+    "prestart:debug": "node scripts/clean-dist.cjs",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main.js",
     "admin:bootstrap": "ts-node -r tsconfig-paths/register scripts/bootstrap-super-admin.ts",

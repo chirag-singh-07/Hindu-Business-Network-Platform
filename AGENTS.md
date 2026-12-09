@@ -28,3 +28,24 @@ Before finishing any meaningful feature or fix, update:
 - `plans/CHANGELOG.md`
 - The active phase checkpoint in `plans/checkpoints/`
 - Any affected API, schema, or README docs.
+
+## Required AI-Coder Delivery Workflow
+These instructions apply to every AI coding assistant working in this repository. Complete this workflow after each requested code change unless the user explicitly asks to skip or defer a step:
+1. Read the current status, changelog, roadmap, and relevant checkpoint before editing.
+2. Review the final diff for correctness, scope, generated files, credentials, `.env` files, and personal or production data. Never commit secrets or local environment files.
+3. Run the relevant typecheck, lint, build, and requested tests. Do not claim checks passed unless they were run successfully; record skipped checks and the reason.
+4. Update `plans/CURRENT_STATUS.md`, `plans/CHANGELOG.md`, the active `plans/checkpoints/` file, and affected API/schema/README documentation. Keep these files accurate so the next AI coder can continue without asking for project status.
+5. Commit the completed changes and push them to GitHub on a task branch named `codex/<short-task-name>`. Do not push directly to `main` or force-push. If an existing task branch/PR is active, continue it instead of creating duplicates.
+6. Open or update a **draft pull request** against the project default branch and report its link, commit, checks, and any remaining work. Do not merge the PR unless the user explicitly asks.
+
+If credentials, network access, branch protection, or repository permissions prevent a push or PR, finish all local work, explain the exact blocker, and leave a clean handoff. Respect a user instruction to keep changes local, use another branch, or omit a PR. Do not ask for the routine push/PR permission again; the repository owner has authorized this workflow.
+
+## Repository Instruction Files
+- `AGENTS.md` is the canonical source for project-wide AI-coder rules.
+- `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/project-handoff.mdc`, and `.windsurf/rules/project-handoff.md` must point assistants back to this file and preserve its delivery workflow.
+
+## Active Phase Handoff (2026-12-10)
+- Phase 03 backend member/business profile API is in progress. Read `plans/CURRENT_STATUS.md` and `plans/checkpoints/PHASE_03_MEMBER_PROFILES.md` for exact scope and next task.
+- Profile routes live under `/api/v1/members`; every route requires a member access token. Derive owner identity from the token, never accept a user ID for self-service writes, and preserve response projections/visibility rules in `plans/features/MEMBER_PROFILES.md`.
+- `verificationStatus` is staff-controlled; GSTIN and account email must not appear in peer profile responses. Do not implement uploads or verification review without an approved storage and review policy.
+- Backend `npm run typecheck`, `npm run lint`, and `npm run build` pass for the current slice. Next: review privacy/authorization behavior and scope media storage and verification review. Resend credentials are intentionally deferred by the owner and are not a blocker for this phase.

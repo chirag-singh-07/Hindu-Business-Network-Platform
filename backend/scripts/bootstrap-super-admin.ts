@@ -90,7 +90,7 @@ async function main(): Promise<void> {
     await listSuperAdmins(users);
     if (!listOnly) {
       process.stdout.write(
-        '\nTo create another super admin, set BOOTSTRAP_SUPER_ADMIN_EMAIL and BOOTSTRAP_SUPER_ADMIN_PASSWORD (12–128 chars) and run `npm run admin:bootstrap`.\n',
+        '\nTo create another super admin, set BOOTSTRAP_SUPER_ADMIN_EMAIL and BOOTSTRAP_SUPER_ADMIN_PASSWORD (6–128 chars) and run `npm run admin:bootstrap`.\n',
       );
     }
     return;
@@ -100,11 +100,11 @@ async function main(): Promise<void> {
     !email ||
     !email.includes('@') ||
     !password ||
-    password.length < 12 ||
+    password.length < 6 ||
     password.length > 128
   ) {
     throw new Error(
-      'Set a valid bootstrap email and a 12–128 character password in the environment.',
+      'Set a valid bootstrap email and a 6–128 character password in the environment.',
     );
   }
 

@@ -6,8 +6,8 @@ MongoDB is the system of record. Use Mongoose schemas with explicit collection n
 - `users`: normalized email/phone, credentials/provider refs, status and timestamps; unique sparse indexes for optional normalized identities.
 - `auth_sessions`: user ID, hashed refresh token, device metadata and expiry/revocation; TTL index only where retention policy permits.
 - `roles` / `user_roles`: server-managed staff permission assignments.
-- `member_profiles`: user ID, name, photo, bio, location, field visibility and verification state.
-- `business_profiles`: owner ID, name/logo, category/industry, description, products/services, location, permitted contacts, optional GSTIN, experience and social links. Embed only bounded settings/social links; isolate gallery/documents.
+- `member_profiles` (Phase 03): unique user ID, owner-only full name, display name, headline, bio, coarse city/state/country location, profile visibility, location visibility, and timestamps. Never embed unbounded content or account credentials.
+- `business_profiles` (Phase 03): unique owner ID, name/type, category/industry, description, website, bounded products/services, coarse location, contact visibility, owner-only contact/GSTIN fields, staff-controlled verification status, and timestamps. Media, gallery, documents, and social links remain separate/deferred.
 - `business_media`, `business_documents`: object key, classification, processing state and owner.
 - `membership_plans`: versioned features, price/currency/interval/state; `subscriptions`: user, plan snapshot, state, dates and provider reference.
 - `payment_orders`, `payment_transactions`, `payment_webhook_events`, `refunds`: provider references, unique event IDs, amount/currency/state and audit metadata; never store payment secrets/card data.

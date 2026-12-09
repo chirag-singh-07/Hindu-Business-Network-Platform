@@ -11,4 +11,4 @@ Keep domains isolated under `src/modules/`; create implementation only at the ma
 - `advertising`: Phase 09.
 - `admin`, `moderation`, `privacy`: Phase 10+.
 
-Use Mongoose schemas with explicit field validation, indexes and collection names. Add MongoDB transactions only for workflows that span documents and ensure deployment uses a replica set. The `health` module is the only initialized domain module. This list is not a claim of completed functionality.
+Use Mongoose schemas with explicit field validation, indexes and collection names. Add MongoDB transactions only for workflows that span documents and ensure deployment uses a replica set. The initialized modules are `health`, `identity`, and `members`; see the Phase 03 checkpoint for the profile slice's status and remaining work.
