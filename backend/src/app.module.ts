@@ -6,6 +6,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { validateEnvironment } from './config/environment';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
+import { MembersModule } from './modules/members/members.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { IdentityModule } from './modules/identity/identity.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     HealthModule,
     IdentityModule,
+    MembersModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

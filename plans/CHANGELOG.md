@@ -1,6 +1,20 @@
 # Changelog
 
+## 2026-12-10 — Phase 03 member and business profile API slice
+- Added authenticated self-service member/business profile create, read, and update routes plus safe peer profile reads; all ownership is derived from the access token.
+- Added Mongoose schemas and validated DTOs with unique owner IDs, visibility settings, private-field projections, and staff-controlled business verification status.
+- Documented the profile API, collections, scope, and outstanding verification in the Phase 03 checkpoint and AI-coder handoff.
+- Backend typecheck, lint, and production build pass; member profile routes enforce member-role tokens. No tests or live database writes were run. Resend delivery is unrelated and remains deferred.
+
+## 2026-12-10 — AI-coder workflow and backend module dependency fix
+- Added shared end-of-task documentation, verification, commit, branch push, and draft-PR rules to the canonical AI instructions, with matching entry-point instructions for Gemini, Copilot, Cursor, and Windsurf.
+- Fixed `MembersModule` startup dependency resolution by importing `IdentityModule`, which exports `AuthGuard` and `AuthService`.
+- Backend typecheck/lint/build pass after the module wiring fix. The dev watcher compiled with zero errors; a read-only MongoDB ping returned `ECONNREFUSED`, so the API did not reach its local health endpoint and full Nest startup/DI resolution remains unverified until database connectivity is restored.
+- Pre-merge review restored the bootstrap super-admin password minimum to 12 characters to match the documented security policy.
+
 ## 2026-12-09 — Admin panel shadcn auth UI, direct login, multi-super-admin tooling, and handoff docs
+- Fixed backend dev startup failing to resolve `dist/modules/health/health.module` by cleaning generated output once before build/dev startup and disabling Nest's repeated output-directory deletion during watch recompiles; restored standard TypeScript watch compilation.
+- Verified `npm run start:dev` compiles with zero TypeScript errors and the freshly emitted health and app modules resolve from `dist`.
 - Removed the email OTP/MFA step from admin login per owner request (`POST /api/v1/auth/admin/login` now issues the browser session directly for active `admin`/`super_admin` accounts; removed `POST /api/v1/auth/admin/verify` and `AdminVerifyDto`).
 - Updated `UserSchema` and `scripts/bootstrap-super-admin.ts` to allow multiple `super_admin` accounts (for client and developer access), added `npm run admin:list` to display all `super_admin` accounts, and added automatic legacy unique `role_1` index cleanup.
 - Fixed Windows Node.js `querySrv ECONNREFUSED` failures via `backend/src/config/dns-fallback.ts`, normalized empty `.env` defaults in `environment.ts`, formatted `backend/.env.example`, and verified `admin:list` and `admin:bootstrap` against MongoDB Atlas.

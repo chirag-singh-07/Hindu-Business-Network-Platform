@@ -1,0 +1,124 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Types } from 'mongoose';
+import {
+  MemberProfileVisibility,
+  ProfileFieldVisibility,
+} from './member-profile.schema';
+
+export enum BusinessType {
+  SoleProprietorship = 'sole_proprietorship',
+  Partnership = 'partnership',
+  LimitedLiabilityPartnership = 'limited_liability_partnership',
+  PrivateLimited = 'private_limited',
+  PublicLimited = 'public_limited',
+  Other = 'other',
+}
+
+export enum BusinessVerificationStatus {
+  NotSubmitted = 'not_submitted',
+  Pending = 'pending',
+  Verified = 'verified',
+  Rejected = 'rejected',
+}
+
+@Schema({
+  timestamps: true,
+  collection: 'business_profiles',
+  versionKey: false,
+})
+export class BusinessProfile {
+  createdAt!: Date;
+  updatedAt!: Date;
+
+  @Prop({ type: Types.ObjectId, required: true, unique: true, immutable: true })
+  userId!: Types.ObjectId;
+
+  @Prop({ required: true, trim: true, maxlength: 160 })
+  businessName!: string;
+
+  @Prop({ required: true, enum: BusinessType })
+  businessType!: BusinessType;
+
+  @Prop({ required: true, trim: true, maxlength: 80 })
+  industry!: string;
+
+  @Prop({ trim: true, maxlength: 80, default: '' })
+  category!: string;
+
+  @Prop({ trim: true, maxlength: 1500, default: '' })
+  description!: string;
+
+  @Prop({ trim: true, maxlength: 2048, default: '' })
+  website!: string;
+
+  @Prop({
+    type: [{ type: String, trim: true, maxlength: 80 }],
+    default: [],
+    validate: {
+      validator: (values: string[]) => values.length <= 25,
+      message: 'A business profile can list at most 25 products or services',
+    },
+  })
+  productsAndServices!: string[];
+
+  @Prop({ trim: true, maxlength: 80, default: '' })
+  city!: string;
+
+  @Prop({ trim: true, maxlength: 80, default: '' })
+  state!: string;
+
+  @Prop({
+    trim: true,
+    uppercase: true,
+    minlength: 2,
+    maxlength: 2,
+    default: '',
+  })
+  countryCode!: string;
+
+  @Prop({
+    trim: true,
+    lowercase: true,
+    maxlength: 254,
+    select: false,
+    default: '',
+  })
+  contactEmail!: string;
+
+  @Prop({ trim: true, maxlength: 16, select: false, default: '' })
+  contactPhone!: string;
+
+  @Prop({
+    trim: true,
+    uppercase: true,
+    maxlength: 15,
+    select: false,
+    default: '',
+  })
+  gstin!: string;
+
+  @Prop({
+    required: true,
+    enum: MemberProfileVisibility,
+    default: MemberProfileVisibility.Members,
+  })
+  visibility!: MemberProfileVisibility;
+
+  @Prop({
+    required: true,
+    enum: ProfileFieldVisibility,
+    default: ProfileFieldVisibility.Private,
+  })
+  contactVisibility!: ProfileFieldVisibility;
+
+  // This field is intentionally absent from member write DTOs. Verification is staff controlled.
+  @Prop({
+    required: true,
+    enum: BusinessVerificationStatus,
+    default: BusinessVerificationStatus.NotSubmitted,
+  })
+  verificationStatus!: BusinessVerificationStatus;
+}
+
+export const BusinessProfileSchema =
+  SchemaFactory.createForClass(BusinessProfile);

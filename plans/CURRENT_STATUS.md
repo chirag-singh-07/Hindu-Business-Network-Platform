@@ -1,5 +1,5 @@
 # Current Status and AI Handoff
-**As of:** 2026-12-09 | **Phase:** 02 member auth & Phase 10 admin auth slice active; admin login/recovery UI, updated logo, and multi-super-admin bootstrap working.
+**As of:** 2026-12-10 | **Phase:** Phase 03 member/business profiles in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
 
 ## Completed
 - Phase 00 repository/logo audit and initial planning baseline.
@@ -7,10 +7,12 @@
 - Public Next.js landing website (`website/`) with HBN branding, responsive sections, GSAP scroll reveals, reduced-motion handling, legal draft pages, Purpose/How it Works/What’s Planned/Membership pages, metadata, and security headers.
 - Backend NestJS/MongoDB scaffold (`backend/`): configuration validation (`emptyToUndefined` preprocessing for optional/defaulted env vars), development loopback-DNS SRV fallback (`src/config/dns-fallback.ts`), security defaults, Mongoose connection, and MongoDB readiness route (`GET /api/v1/health`).
 - Implemented Phase 02 member email/password authentication: registration, verification and recovery codes, scrypt password hashing, signed HS256 access tokens, rotating refresh sessions, browser cookie/CSRF transport, and API contracts.
+- Implemented the initial Phase 03 backend profile slice: authenticated member/business self-profile create/read/update APIs, visibility-filtered peer profile reads, Mongoose schemas, validated DTOs, and API/database/feature documentation. Backend `npm run typecheck`, `npm run lint`, and `npm run build` pass. Resend delivery is not required for this profile slice.
+- Fixed member module dependency wiring: `MembersModule` imports `IdentityModule` to resolve `AuthGuard`'s `AuthService` dependency. Typecheck, lint, and build pass after the fix; dev watch compilation reports zero errors. A read-only MongoDB ping returned `ECONNREFUSED`, so HTTP readiness and full Nest startup/DI resolution could not be confirmed until the database is reachable.
 - Updated Phase 10 admin authentication slice:
   - Direct staff-only password login (`POST /api/v1/auth/admin/login`) for active `admin` and `super_admin` roles (email OTP/MFA step removed per owner decision; `POST /api/v1/auth/admin/verify` removed).
   - Role-protected admin identity route (`GET /api/v1/auth/admin/me`), CSRF issuance (`GET /api/v1/auth/admin/csrf`), refresh rotation, logout, and password reset/change support.
-  - Multi-super-admin support: removed the single-super-admin partial unique index from `UserSchema` (`backend/src/modules/identity/schemas/user.schema.ts`), updated `scripts/bootstrap-super-admin.ts` to list all `super_admin` accounts (`npm run admin:list`) and create additional `super_admin` accounts (`npm run admin:bootstrap`), and verified Atlas connectivity + creation of initial super admin `admin@gmail.com`.
+  - Multi-super-admin support: removed the single-super-admin partial unique index from `UserSchema` (`backend/src/modules/identity/schemas/user.schema.ts`), updated `scripts/bootstrap-super-admin.ts` to list all `super_admin` accounts (`npm run admin:list`) and create additional `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password, and verified Atlas connectivity + creation of initial super admin `admin@gmail.com`.
 - Updated `admin-panel/` (`http://localhost:3003`):
   - Replaced `admin-panel/public/hbn-logo.jpg` with the updated circular HBN emblem and added `BrandMark` and `ModeToggle` (light/dark/system).
   - Fixed the React Strict Mode infinite `"Checking your session…"` loading bug in `AdminAuthProvider` using per-effect `AbortController` + 4.5s timeout.
@@ -22,7 +24,7 @@
 - Configure `RESEND_API_KEY` and verified `EMAIL_FROM` in local `backend/.env` and verify live email-dependent flows (`/auth/register`, `/auth/verify-email`, `/auth/password/forgot`, `/auth/password/reset`).
 - Run `GET /api/v1/health` and live login/refresh/logout/change-password integration checks against the running backend and MongoDB Atlas.
 - Review production cookie domain/topology and session-retention policies.
-- Implement remaining Phase 03+ member features (profiles, directory, feed, connections, membership, chat, reviews, ads), Phase 10 admin dashboard CRUD/RBAC/audit modules, `member-website/`, and Phase 11 Flutter mobile app.
+- Complete Phase 03 profile privacy/authorization review, lint/build verification, media uploads, and business-verification submission/review policy; then implement directory, feed, connections, membership, chat, reviews, ads, Phase 10 admin management, `member-website/`, and Phase 11 Flutter mobile app.
 
 ## Files changed
 - Root: `AGENTS.md`, `CLAUDE.md`, `README.md`, `plans/` (`CURRENT_STATUS.md`, `CHANGELOG.md`, `checkpoints/PHASE_02_AUTHENTICATION.md`, `checkpoints/PHASE_10_ADMIN_DASHBOARD.md`, `backend/AUTHENTICATION.md`, `architecture/API_DOCUMENTATION.md`, `admin/ADMIN_PANEL_PRD.md`).
@@ -36,7 +38,7 @@
 - Flutter SDK health is unknown; Flutter app is planned for Phase 11.
 
 ## Exact next task
-Configure `RESEND_API_KEY` and `EMAIL_FROM` in `backend/.env`, start `backend` (`npm run start:dev`) and `admin-panel` (`npm run dev`), verify `GET /api/v1/health`, test end-to-end admin sign-in/refresh/change-password/logout in the browser, and then begin Phase 03 member profiles (`backend` + `member-website`).
+Restore MongoDB connectivity (check the configured cluster host and Atlas network access) and confirm the dev server reaches `/api/v1/health`; then review profile privacy/authorization behavior and scope profile media storage and business-verification workflows. Do not block this API work on Resend; the owner will provide its API key later.
 
 ## Handoff
 Read `AGENTS.md`, this file, `ROADMAP.md`, `RISKS_AND_DECISIONS.md`, `architecture/ADR-001-BACKEND-STACK.md`, and the relevant checkpoint. Preserve MongoDB/Mongoose and Flutter/Dart as active decisions, and preserve the `admin-panel/` shadcn `base-nova` preset (`bJMTbSeu`). Update status, checkpoint, and changelog each session.

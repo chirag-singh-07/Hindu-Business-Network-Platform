@@ -4,11 +4,11 @@ import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import mongoose from 'mongoose';
 import { ensureSrvDnsInDevelopment } from '../src/config/dns-fallback';
 import {
-  User,
   UserRole,
   UserSchema,
   UserStatus,
 } from '../src/modules/identity/schemas/user.schema';
+import type { User } from '../src/modules/identity/schemas/user.schema';
 
 const scrypt = (
   password: string,
@@ -52,9 +52,7 @@ async function listSuperAdmins(users: mongoose.Model<User>): Promise<void> {
     .sort({ createdAt: 1 })
     .lean<SuperAdminSummary[]>();
 
-  process.stdout.write(
-    `\nSuper Admins (${superAdmins.length} total):\n`,
-  );
+  process.stdout.write(`\nSuper Admins (${superAdmins.length} total):\n`);
   if (superAdmins.length === 0) {
     process.stdout.write('  (none found)\n');
     return;

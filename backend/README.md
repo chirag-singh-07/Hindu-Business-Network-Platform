@@ -16,6 +16,8 @@ Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/ap
 - `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
 - `POST /api/v1/auth/password/forgot`, `POST /api/v1/auth/password/reset`, `POST /api/v1/auth/password/change`
 - `POST /api/v1/auth/admin/login`, `GET /api/v1/auth/admin/csrf`, `GET /api/v1/auth/admin/me`
+- `GET/POST/PATCH /api/v1/members/me/profile`, `GET /api/v1/members/:userId/profile`
+- `GET/POST/PATCH /api/v1/members/me/business-profile`, `GET /api/v1/members/:userId/business-profile`
 
 Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` after verifying the sender domain. Generate a unique `AUTH_ACCESS_TOKEN_SECRET` of at least 32 characters for each environment. Browser clients send `X-Client-Type: browser`, include credentials, and echo `X-CSRF-Token` for refresh/logout. Mobile clients use the token pair in JSON and store it in OS secure storage. See [authentication design](../plans/backend/AUTHENTICATION.md).
 
@@ -24,9 +26,10 @@ Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` 
 - `src/common`: cross-cutting HTTP behavior.
 - `src/modules/health`: API/database readiness.
 - `src/modules/identity`: member accounts, verification codes, login and sessions.
+- `src/modules/members`: member/business profiles with owner-derived writes and visibility-filtered reads.
 - MongoDB collections and Mongoose schemas are added within their feature modules.
 - `test`: auth unit checks and test configuration.
 
-Member email/password authentication is implemented; member profiles, feed, chat, membership and staff administration are not implemented yet. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
+Member email/password authentication and the initial member/business profile API slice are implemented. Profile media, directory, feed, chat, membership, and staff administration remain unimplemented. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
 
 List existing `super_admin` accounts with `npm run admin:list`. Create `super_admin` accounts only from a trusted shell by setting `BOOTSTRAP_SUPER_ADMIN_EMAIL` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` (12–128 characters), then running `npm run admin:bootstrap`. The script refuses to promote or overwrite an existing non-super-admin account and uses the same scrypt password hash format as sign-in. Remove the bootstrap password from the environment immediately afterward.

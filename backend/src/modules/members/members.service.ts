@@ -1,0 +1,306 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Types } from 'mongoose';
+import type { Model } from 'mongoose';
+import type {
+  CreateBusinessProfileDto,
+  UpdateBusinessProfileDto,
+} from './dto/business-profile.dto';
+import type {
+  CreateMemberProfileDto,
+  UpdateMemberProfileDto,
+} from './dto/member-profile.dto';
+import { BusinessProfile } from './schemas/business-profile.schema';
+import {
+  MemberProfile,
+  MemberProfileVisibility,
+} from './schemas/member-profile.schema';
+
+type MemberProfileSelf = {
+  userId: string;
+  fullName: string;
+  displayName: string;
+  headline: string;
+  bio: string;
+  city: string;
+  state: string;
+  countryCode: string;
+  visibility: MemberProfileVisibility;
+  locationVisibility: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type MemberProfileView = Pick<
+  MemberProfileSelf,
+  'userId' | 'displayName' | 'headline' | 'bio' | 'createdAt' | 'updatedAt'
+> & { city?: string; state?: string; countryCode?: string };
+
+type BusinessProfileSelf = {
+  userId: string;
+  businessName: string;
+  businessType: string;
+  industry: string;
+  category: string;
+  description: string;
+  website: string;
+  productsAndServices: string[];
+  city: string;
+  state: string;
+  countryCode: string;
+  contactEmail: string;
+  contactPhone: string;
+  gstin: string;
+  visibility: string;
+  contactVisibility: string;
+  verificationStatus: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type BusinessProfileView = Pick<
+  BusinessProfileSelf,
+  | 'userId'
+  | 'businessName'
+  | 'businessType'
+  | 'industry'
+  | 'category'
+  | 'description'
+  | 'website'
+  | 'productsAndServices'
+  | 'city'
+  | 'state'
+  | 'countryCode'
+  | 'verificationStatus'
+  | 'createdAt'
+  | 'updatedAt'
+> & { contactEmail?: string; contactPhone?: string };
+
+@Injectable()
+export class MembersService {
+  constructor(
+    @InjectModel(MemberProfile.name)
+    private readonly memberProfiles: Model<MemberProfile>,
+    @InjectModel(BusinessProfile.name)
+    private readonly businessProfiles: Model<BusinessProfile>,
+  ) {}
+
+  async getOwnMemberProfile(userId: string): Promise<MemberProfileSelf | null> {
+    const profile = await this.memberProfiles
+      .findOne({ userId: this.toObjectId(userId) })
+      .select('+fullName');
+    return profile ? this.toMemberProfileSelf(profile) : null;
+  }
+
+  async createMemberProfile(
+    userId: string,
+    input: CreateMemberProfileDto,
+  ): Promise<MemberProfileSelf> {
+    try {
+      const profile = await this.memberProfiles.create({
+        ...input,
+        displayName: input.displayName ?? input.fullName,
+        userId: this.toObjectId(userId),
+      });
+      return this.toMemberProfileSelf(profile);
+    } catch (error) {
+      if (this.isDuplicateKey(error)) {
+        throw new ConflictException('A member profile already exists');
+      }
+      throw error;
+    }
+  }
+
+  async updateMemberProfile(
+    userId: string,
+    input: UpdateMemberProfileDto,
+  ): Promise<MemberProfileSelf> {
+    const update = { ...input };
+    const profile = await this.memberProfiles
+      .findOneAndUpdate(
+        { userId: this.toObjectId(userId) },
+        { $set: update },
+        { new: true, runValidators: true },
+      )
+      .select('+fullName');
+    if (!profile) throw new NotFoundException('Create a member profile first');
+    return this.toMemberProfileSelf(profile);
+  }
+
+  async getMemberProfile(userId: string): Promise<MemberProfileView> {
+    const profile = await this.memberProfiles.findOne({
+      userId: this.toObjectId(userId),
+    });
+    if (!profile || profile.visibility === MemberProfileVisibility.Private) {
+      throw new NotFoundException('Member profile not found');
+    }
+
+    const view: MemberProfileView = {
+      userId: profile.userId.toString(),
+      displayName: profile.displayName,
+      headline: profile.headline,
+      bio: profile.bio,
+      createdAt: profile.createdAt,
+      updatedAt: profile.updatedAt,
+    };
+    if (profile.locationVisibility === 'members') {
+      view.city = profile.city;
+      view.state = profile.state;
+      view.countryCode = profile.countryCode;
+    }
+    return view;
+  }
+
+  async getOwnBusinessProfile(
+    userId: string,
+  ): Promise<BusinessProfileSelf | null> {
+    const profile = await this.businessProfiles
+      .findOne({ userId: this.toObjectId(userId) })
+      .select('+contactEmail +contactPhone +gstin');
+    return profile ? this.toBusinessProfileSelf(profile) : null;
+  }
+
+  async createBusinessProfile(
+    userId: string,
+    input: CreateBusinessProfileDto,
+  ): Promise<BusinessProfileSelf> {
+    const ownerId = this.toObjectId(userId);
+    const memberProfile = await this.memberProfiles.exists({ userId: ownerId });
+    if (!memberProfile) {
+      throw new ConflictException(
+        'Create a member profile before adding a business profile',
+      );
+    }
+
+    try {
+      const profile = await this.businessProfiles.create({
+        ...input,
+        userId: ownerId,
+      });
+      return this.toBusinessProfileSelf(profile);
+    } catch (error) {
+      if (this.isDuplicateKey(error)) {
+        throw new ConflictException('A business profile already exists');
+      }
+      throw error;
+    }
+  }
+
+  async updateBusinessProfile(
+    userId: string,
+    input: UpdateBusinessProfileDto,
+  ): Promise<BusinessProfileSelf> {
+    const profile = await this.businessProfiles
+      .findOneAndUpdate(
+        { userId: this.toObjectId(userId) },
+        { $set: { ...input } },
+        { new: true, runValidators: true },
+      )
+      .select('+contactEmail +contactPhone +gstin');
+    if (!profile)
+      throw new NotFoundException('Create a business profile first');
+    return this.toBusinessProfileSelf(profile);
+  }
+
+  async getBusinessProfile(userId: string): Promise<BusinessProfileView> {
+    const ownerId = this.toObjectId(userId);
+    const [memberProfile, businessProfile] = await Promise.all([
+      this.memberProfiles.findOne({ userId: ownerId }),
+      this.businessProfiles
+        .findOne({ userId: ownerId })
+        .select('+contactEmail +contactPhone'),
+    ]);
+    if (
+      !memberProfile ||
+      memberProfile.visibility === MemberProfileVisibility.Private ||
+      !businessProfile ||
+      businessProfile.visibility === MemberProfileVisibility.Private
+    ) {
+      throw new NotFoundException('Business profile not found');
+    }
+
+    const view: BusinessProfileView = {
+      userId: businessProfile.userId.toString(),
+      businessName: businessProfile.businessName,
+      businessType: businessProfile.businessType,
+      industry: businessProfile.industry,
+      category: businessProfile.category,
+      description: businessProfile.description,
+      website: businessProfile.website,
+      productsAndServices: businessProfile.productsAndServices,
+      city: businessProfile.city,
+      state: businessProfile.state,
+      countryCode: businessProfile.countryCode,
+      verificationStatus: businessProfile.verificationStatus,
+      createdAt: businessProfile.createdAt,
+      updatedAt: businessProfile.updatedAt,
+    };
+    if (businessProfile.contactVisibility === 'members') {
+      if (businessProfile.contactEmail)
+        view.contactEmail = businessProfile.contactEmail;
+      if (businessProfile.contactPhone)
+        view.contactPhone = businessProfile.contactPhone;
+    }
+    return view;
+  }
+
+  private toMemberProfileSelf(profile: MemberProfile): MemberProfileSelf {
+    return {
+      userId: profile.userId.toString(),
+      fullName: profile.fullName,
+      displayName: profile.displayName,
+      headline: profile.headline,
+      bio: profile.bio,
+      city: profile.city,
+      state: profile.state,
+      countryCode: profile.countryCode,
+      visibility: profile.visibility,
+      locationVisibility: profile.locationVisibility,
+      createdAt: profile.createdAt,
+      updatedAt: profile.updatedAt,
+    };
+  }
+
+  private toBusinessProfileSelf(profile: BusinessProfile): BusinessProfileSelf {
+    return {
+      userId: profile.userId.toString(),
+      businessName: profile.businessName,
+      businessType: profile.businessType,
+      industry: profile.industry,
+      category: profile.category,
+      description: profile.description,
+      website: profile.website,
+      productsAndServices: profile.productsAndServices,
+      city: profile.city,
+      state: profile.state,
+      countryCode: profile.countryCode,
+      contactEmail: profile.contactEmail,
+      contactPhone: profile.contactPhone,
+      gstin: profile.gstin,
+      visibility: profile.visibility,
+      contactVisibility: profile.contactVisibility,
+      verificationStatus: profile.verificationStatus,
+      createdAt: profile.createdAt,
+      updatedAt: profile.updatedAt,
+    };
+  }
+
+  private toObjectId(value: string): Types.ObjectId {
+    if (!Types.ObjectId.isValid(value))
+      throw new NotFoundException('Member not found');
+    return new Types.ObjectId(value);
+  }
+
+  private isDuplicateKey(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 11000
+    );
+  }
+}

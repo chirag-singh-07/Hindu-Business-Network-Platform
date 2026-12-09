@@ -1,0 +1,111 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { AuthGuard } from '../identity/auth.guard';
+import { MembersRoleGuard } from './members-role.guard';
+import { MembersService } from './members.service';
+import {
+  CreateBusinessProfileDto,
+  UpdateBusinessProfileDto,
+} from './dto/business-profile.dto';
+import {
+  CreateMemberProfileDto,
+  UpdateMemberProfileDto,
+} from './dto/member-profile.dto';
+
+type AuthenticatedRequest = Request & { user: { id: string } };
+
+@ApiTags('members')
+@ApiBearerAuth()
+@UseGuards(AuthGuard, MembersRoleGuard)
+@Controller('members')
+export class MembersController {
+  constructor(
+    @Inject(MembersService) private readonly members: MembersService,
+  ) {}
+
+  @Get('me/profile')
+  @ApiOperation({
+    summary:
+      'Get the signed-in member profile, or null if it has not been created',
+  })
+  getOwnProfile(@Req() request: AuthenticatedRequest) {
+    return this.members.getOwnMemberProfile(request.user.id);
+  }
+
+  @Post('me/profile')
+  @ApiBody({ type: CreateMemberProfileDto })
+  @ApiOperation({ summary: 'Create the signed-in member profile' })
+  createProfile(
+    @Req() request: AuthenticatedRequest,
+    @Body() body: CreateMemberProfileDto,
+  ) {
+    return this.members.createMemberProfile(request.user.id, body);
+  }
+
+  @Patch('me/profile')
+  @ApiBody({ type: UpdateMemberProfileDto })
+  @ApiOperation({ summary: 'Update fields on the signed-in member profile' })
+  updateProfile(
+    @Req() request: AuthenticatedRequest,
+    @Body() body: UpdateMemberProfileDto,
+  ) {
+    return this.members.updateMemberProfile(request.user.id, body);
+  }
+
+  @Get(':userId/profile')
+  @ApiOperation({
+    summary: 'View another member’s safe, visibility-filtered profile',
+  })
+  getMemberProfile(@Param('userId') userId: string) {
+    return this.members.getMemberProfile(userId);
+  }
+
+  @Get('me/business-profile')
+  @ApiOperation({
+    summary: 'Get the signed-in member’s business profile, or null if missing',
+  })
+  getOwnBusinessProfile(@Req() request: AuthenticatedRequest) {
+    return this.members.getOwnBusinessProfile(request.user.id);
+  }
+
+  @Post('me/business-profile')
+  @ApiBody({ type: CreateBusinessProfileDto })
+  @ApiOperation({
+    summary: 'Create a business profile for the signed-in member',
+  })
+  createBusinessProfile(
+    @Req() request: AuthenticatedRequest,
+    @Body() body: CreateBusinessProfileDto,
+  ) {
+    return this.members.createBusinessProfile(request.user.id, body);
+  }
+
+  @Patch('me/business-profile')
+  @ApiBody({ type: UpdateBusinessProfileDto })
+  @ApiOperation({ summary: 'Update the signed-in member’s business profile' })
+  updateBusinessProfile(
+    @Req() request: AuthenticatedRequest,
+    @Body() body: UpdateBusinessProfileDto,
+  ) {
+    return this.members.updateBusinessProfile(request.user.id, body);
+  }
+
+  @Get(':userId/business-profile')
+  @ApiOperation({
+    summary: 'View another member’s safe, visibility-filtered business profile',
+  })
+  getBusinessProfile(@Param('userId') userId: string) {
+    return this.members.getBusinessProfile(userId);
+  }
+}
