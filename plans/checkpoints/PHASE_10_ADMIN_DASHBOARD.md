@@ -8,7 +8,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] Implement browser-only staff login (`POST /api/v1/auth/admin/login`), admin-role guard, CSRF issuance, browser session refresh/logout, and `GET /api/v1/auth/admin/me` (email MFA OTP removed per owner request).
 - [x] Build the modular shadcn/ui (`base-nova`, `stone`/`amber` theme) admin sign-in, password recovery/reset/change, session restoration, and console shell in `admin-panel/` with updated HBN logo (`public/hbn-logo.jpg`).
 - [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
-- [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`).
+- [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password requirement.
 - [x] Provision initial super admin (`admin@gmail.com`) against MongoDB Atlas.
 - [ ] Add route-level authorization/integration checks and visually inspect full browser flows against running backend + Resend.
 - [ ] Implement admin permissions, audit log, moderation, verification, and operational modules.

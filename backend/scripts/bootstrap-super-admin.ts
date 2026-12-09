@@ -4,11 +4,11 @@ import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import mongoose from 'mongoose';
 import { ensureSrvDnsInDevelopment } from '../src/config/dns-fallback';
 import {
-  User,
   UserRole,
   UserSchema,
   UserStatus,
 } from '../src/modules/identity/schemas/user.schema';
+import type { User } from '../src/modules/identity/schemas/user.schema';
 
 const scrypt = (
   password: string,
@@ -52,9 +52,7 @@ async function listSuperAdmins(users: mongoose.Model<User>): Promise<void> {
     .sort({ createdAt: 1 })
     .lean<SuperAdminSummary[]>();
 
-  process.stdout.write(
-    `\nSuper Admins (${superAdmins.length} total):\n`,
-  );
+  process.stdout.write(`\nSuper Admins (${superAdmins.length} total):\n`);
   if (superAdmins.length === 0) {
     process.stdout.write('  (none found)\n');
     return;
@@ -90,7 +88,7 @@ async function main(): Promise<void> {
     await listSuperAdmins(users);
     if (!listOnly) {
       process.stdout.write(
-        '\nTo create another super admin, set BOOTSTRAP_SUPER_ADMIN_EMAIL and BOOTSTRAP_SUPER_ADMIN_PASSWORD (6–128 chars) and run `npm run admin:bootstrap`.\n',
+        '\nTo create another super admin, set BOOTSTRAP_SUPER_ADMIN_EMAIL and BOOTSTRAP_SUPER_ADMIN_PASSWORD (12–128 chars) and run `npm run admin:bootstrap`.\n',
       );
     }
     return;
@@ -100,11 +98,11 @@ async function main(): Promise<void> {
     !email ||
     !email.includes('@') ||
     !password ||
-    password.length < 6 ||
+    password.length < 12 ||
     password.length > 128
   ) {
     throw new Error(
-      'Set a valid bootstrap email and a 6–128 character password in the environment.',
+      'Set a valid bootstrap email and a 12–128 character password in the environment.',
     );
   }
 

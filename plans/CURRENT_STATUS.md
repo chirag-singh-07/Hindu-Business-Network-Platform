@@ -12,7 +12,7 @@
 - Updated Phase 10 admin authentication slice:
   - Direct staff-only password login (`POST /api/v1/auth/admin/login`) for active `admin` and `super_admin` roles (email OTP/MFA step removed per owner decision; `POST /api/v1/auth/admin/verify` removed).
   - Role-protected admin identity route (`GET /api/v1/auth/admin/me`), CSRF issuance (`GET /api/v1/auth/admin/csrf`), refresh rotation, logout, and password reset/change support.
-  - Multi-super-admin support: removed the single-super-admin partial unique index from `UserSchema` (`backend/src/modules/identity/schemas/user.schema.ts`), updated `scripts/bootstrap-super-admin.ts` to list all `super_admin` accounts (`npm run admin:list`) and create additional `super_admin` accounts (`npm run admin:bootstrap`), and verified Atlas connectivity + creation of initial super admin `admin@gmail.com`.
+  - Multi-super-admin support: removed the single-super-admin partial unique index from `UserSchema` (`backend/src/modules/identity/schemas/user.schema.ts`), updated `scripts/bootstrap-super-admin.ts` to list all `super_admin` accounts (`npm run admin:list`) and create additional `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password, and verified Atlas connectivity + creation of initial super admin `admin@gmail.com`.
 - Updated `admin-panel/` (`http://localhost:3003`):
   - Replaced `admin-panel/public/hbn-logo.jpg` with the updated circular HBN emblem and added `BrandMark` and `ModeToggle` (light/dark/system).
   - Fixed the React Strict Mode infinite `"Checking your session…"` loading bug in `AdminAuthProvider` using per-effect `AbortController` + 4.5s timeout.

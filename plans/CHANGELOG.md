@@ -10,6 +10,7 @@
 - Added shared end-of-task documentation, verification, commit, branch push, and draft-PR rules to the canonical AI instructions, with matching entry-point instructions for Gemini, Copilot, Cursor, and Windsurf.
 - Fixed `MembersModule` startup dependency resolution by importing `IdentityModule`, which exports `AuthGuard` and `AuthService`.
 - Backend typecheck/lint/build pass after the module wiring fix. The dev watcher compiled with zero errors; a read-only MongoDB ping returned `ECONNREFUSED`, so the API did not reach its local health endpoint and full Nest startup/DI resolution remains unverified until database connectivity is restored.
+- Pre-merge review restored the bootstrap super-admin password minimum to 12 characters to match the documented security policy.
 
 ## 2026-12-09 — Admin panel shadcn auth UI, direct login, multi-super-admin tooling, and handoff docs
 - Fixed backend dev startup failing to resolve `dist/modules/health/health.module` by cleaning generated output once before build/dev startup and disabling Nest's repeated output-directory deletion during watch recompiles; restored standard TypeScript watch compilation.
