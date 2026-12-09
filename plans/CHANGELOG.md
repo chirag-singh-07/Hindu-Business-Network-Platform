@@ -6,6 +6,11 @@
 - Documented the profile API, collections, scope, and outstanding verification in the Phase 03 checkpoint and AI-coder handoff.
 - Backend typecheck, lint, and production build pass; member profile routes enforce member-role tokens. No tests or live database writes were run. Resend delivery is unrelated and remains deferred.
 
+## 2026-12-10 — AI-coder workflow and backend module dependency fix
+- Added shared end-of-task documentation, verification, commit, branch push, and draft-PR rules to the canonical AI instructions, with matching entry-point instructions for Gemini, Copilot, Cursor, and Windsurf.
+- Fixed `MembersModule` startup dependency resolution by importing `IdentityModule`, which exports `AuthGuard` and `AuthService`.
+- Backend typecheck/lint/build pass after the module wiring fix. The dev watcher compiled with zero errors and no longer throws the reported `AuthGuard` dependency exception; full HTTP readiness remains dependent on MongoDB connecting successfully.
+
 ## 2026-12-09 — Admin panel shadcn auth UI, direct login, multi-super-admin tooling, and handoff docs
 - Fixed backend dev startup failing to resolve `dist/modules/health/health.module` by cleaning generated output once before build/dev startup and disabling Nest's repeated output-directory deletion during watch recompiles; restored standard TypeScript watch compilation.
 - Verified `npm run start:dev` compiles with zero TypeScript errors and the freshly emitted health and app modules resolve from `dist`.

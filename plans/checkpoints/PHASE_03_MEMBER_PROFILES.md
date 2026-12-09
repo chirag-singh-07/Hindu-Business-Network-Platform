@@ -12,6 +12,7 @@ Deliver the approved scope for MEMBER PROFILES. See ../ROADMAP.md, product and d
 - [x] Backend `npm run typecheck` passes.
 - [x] Backend `npm run lint` passes.
 - [x] Backend `npm run build` passes.
+- [x] Import `IdentityModule` into `MembersModule` so the shared `AuthGuard` can resolve `AuthService` during Nest startup.
 - [ ] Review profile privacy/authorization edge cases and add/execute tests when requested.
 - [ ] Decide and implement profile media uploads and business verification submission/review workflow.
 
@@ -29,7 +30,7 @@ Added `member_profiles` (one per authenticated user; unique immutable owner ID) 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Backend typecheck, lint, and production build pass. Email sending is not part of this slice; Resend credentials remain deferred. Uploads, document verification, staff review UI, and member web/mobile clients are not implemented. No live database/profile integration was performed. Existing AuthGuard requires a valid member token. No tests were run because test execution was not requested.
+Backend typecheck, lint, and production build pass after importing `IdentityModule`. Dev watch compilation reports zero errors and the reported `AuthGuard` provider exception is gone. The API did not reach the local health route during the startup check, so MongoDB connection/readiness still needs an end-to-end check. Email sending is not part of this slice; Resend credentials remain deferred. Uploads, document verification, staff review UI, and member web/mobile clients are not implemented. No live database/profile integration was performed. No tests were run because test execution was not requested.
 
 ## Next phase dependency
 Next: review API authorization/privacy behavior and decide profile media upload/storage and business verification policy before implementation. Then plan member website integration. This phase remains incomplete until the remaining scope and applicable verification gates are evidenced.
