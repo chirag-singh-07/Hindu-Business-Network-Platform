@@ -8,7 +8,7 @@
 - Backend NestJS/MongoDB scaffold (`backend/`): configuration validation (`emptyToUndefined` preprocessing for optional/defaulted env vars), development loopback-DNS SRV fallback (`src/config/dns-fallback.ts`), security defaults, Mongoose connection, and MongoDB readiness route (`GET /api/v1/health`).
 - Implemented Phase 02 member email/password authentication: registration, verification and recovery codes, scrypt password hashing, signed HS256 access tokens, rotating refresh sessions, browser cookie/CSRF transport, and API contracts.
 - Implemented the initial Phase 03 backend profile slice: authenticated member/business self-profile create/read/update APIs, visibility-filtered peer profile reads, Mongoose schemas, validated DTOs, and API/database/feature documentation. Backend `npm run typecheck`, `npm run lint`, and `npm run build` pass. Resend delivery is not required for this profile slice.
-- Fixed member module startup dependency wiring: `MembersModule` imports `IdentityModule` to resolve `AuthGuard`'s `AuthService` dependency. Typecheck, lint, and build pass after the fix; dev watch compilation reports zero errors. HTTP readiness was not confirmed because startup did not reach the local health route during the MongoDB connection wait.
+- Fixed member module dependency wiring: `MembersModule` imports `IdentityModule` to resolve `AuthGuard`'s `AuthService` dependency. Typecheck, lint, and build pass after the fix; dev watch compilation reports zero errors. A read-only MongoDB ping returned `ECONNREFUSED`, so HTTP readiness and full Nest startup/DI resolution could not be confirmed until the database is reachable.
 - Updated Phase 10 admin authentication slice:
   - Direct staff-only password login (`POST /api/v1/auth/admin/login`) for active `admin` and `super_admin` roles (email OTP/MFA step removed per owner decision; `POST /api/v1/auth/admin/verify` removed).
   - Role-protected admin identity route (`GET /api/v1/auth/admin/me`), CSRF issuance (`GET /api/v1/auth/admin/csrf`), refresh rotation, logout, and password reset/change support.
@@ -38,7 +38,7 @@
 - Flutter SDK health is unknown; Flutter app is planned for Phase 11.
 
 ## Exact next task
-Review profile privacy/authorization behavior and scope profile media storage and business-verification workflows. Confirm MongoDB connectivity when completing end-to-end runtime checks. Do not block this API work on Resend; the owner will provide its API key later.
+Restore MongoDB connectivity (check the configured cluster host and Atlas network access) and confirm the dev server reaches `/api/v1/health`; then review profile privacy/authorization behavior and scope profile media storage and business-verification workflows. Do not block this API work on Resend; the owner will provide its API key later.
 
 ## Handoff
 Read `AGENTS.md`, this file, `ROADMAP.md`, `RISKS_AND_DECISIONS.md`, `architecture/ADR-001-BACKEND-STACK.md`, and the relevant checkpoint. Preserve MongoDB/Mongoose and Flutter/Dart as active decisions, and preserve the `admin-panel/` shadcn `base-nova` preset (`bJMTbSeu`). Update status, checkpoint, and changelog each session.
