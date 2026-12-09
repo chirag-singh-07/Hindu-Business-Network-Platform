@@ -1,5 +1,5 @@
 # Phase 02 — AUTHENTICATION
-**Status:** In progress. **Started:** 2026-12-03. **Depends on:** Phase 01 scaffold; cloud database reachability and email delivery configuration remain to be verified.
+**Status:** In progress. **Started:** 2026-12-03. **Depends on:** Phase 01 scaffold; Resend email delivery configuration and live integration tests remain to be verified.
 
 ## Objective
 Deliver the approved scope for AUTHENTICATION. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -9,26 +9,28 @@ Deliver the approved scope for AUTHENTICATION. See ../ROADMAP.md, product and do
 - [x] Implement identity schemas, password hashing, email OTP, sessions, API routes and transport rules.
 - [x] Document token and email delivery decisions in `../backend/AUTHENTICATION.md`.
 - [x] Update backend setup instructions.
-- [ ] Verify the configured cloud MongoDB with `GET /api/v1/health`.
-- [ ] Configure and verify the Resend API key and sender in local environment.
+- [x] Verify MongoDB Atlas connectivity and `super_admin` query/bootstrap via `dns-fallback.ts` and `npm run admin:list`.
+- [ ] Verify running API readiness via `GET /api/v1/health`.
+- [ ] Configure and verify `RESEND_API_KEY` and `EMAIL_FROM` in local environment for live OTP delivery.
 - [ ] Review cookie behavior with the actual production web origin/domain.
 
 ## Files/modules
-`backend/src/modules/identity/`, `backend/src/app.module.ts`, `backend/src/main.ts`, `backend/src/config/environment.ts`, `.env.example`, backend `README.md`, `test/modules/identity/auth.service.spec.ts`, `plans/backend/AUTHENTICATION.md`, status, changelog and this checkpoint.
+`backend/src/modules/identity/`, `backend/src/app.module.ts`, `backend/src/main.ts`, `backend/src/config/environment.ts`, `backend/src/config/dns-fallback.ts`, `.env.example`, `backend/README.md`, `test/modules/identity/auth.service.spec.ts`, `plans/backend/AUTHENTICATION.md`, status, changelog and this checkpoint.
 
 ## Data and API changes
-Adds `users` and `auth_sessions` Mongoose collections and the auth routes documented in `../architecture/API_DOCUMENTATION.md`. No existing data backfill is needed. Session retention/cleanup and production index rollout still need an operational decision.
+Adds `users` and `auth_sessions` Mongoose collections and the auth routes documented in `../architecture/API_DOCUMENTATION.md`. `UserSchema` uses a non-unique `{ role: 1 }` index to allow multiple `super_admin` accounts. Session retention/cleanup and production index rollout still need an operational decision.
 
 ## Verification and completion criteria
-- [x] Auth unit checks for password hashing, token signing, and refresh-token storage.
+- [x] Auth unit checks for password hashing, token signing, refresh-token storage, and admin sign-in (4/4 Jest specs pass).
+- [x] Backend `typecheck`, `lint`, and `build` pass.
 - [ ] MongoDB integration and route-level authorization checks.
 - [ ] Client accessibility/responsive/device checks where applicable.
 - [ ] Security, failure and abuse cases reviewed.
 - [ ] Build/release evidence and known issues recorded.
-- [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
+- [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-The configured Atlas URI was detected as an SRV URI; both sandboxed and elevated read-only ping attempts returned `ECONNREFUSED`. Resend credentials and sender are not configured in the local environment. Build, lint, and two auth unit checks pass. Browser cookie behavior and MongoDB-backed integration remain unverified.
+Resend credentials (`RESEND_API_KEY`) and sender (`EMAIL_FROM`) are not configured in the local environment, so live email verification and password reset emails cannot be sent yet. Browser cookie behavior under live HTTP requests and full MongoDB-backed route integration remain to be exercised.
 
 ## Next phase dependency
-Next: verify MongoDB readiness and Resend delivery, complete auth verification, then begin Phase 03 member profiles. This checkpoint remains incomplete until applicable criteria are evidenced.
+Next: configure Resend delivery, verify `GET /api/v1/health` and live auth routes against Atlas, then begin Phase 03 member profiles. This checkpoint remains incomplete until applicable criteria are evidenced.

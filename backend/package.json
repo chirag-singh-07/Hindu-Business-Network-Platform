@@ -16,6 +16,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main.js",
     "admin:bootstrap": "ts-node -r tsconfig-paths/register scripts/bootstrap-super-admin.ts",
+    "admin:list": "ts-node -r tsconfig-paths/register scripts/bootstrap-super-admin.ts --list",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "test": "jest",

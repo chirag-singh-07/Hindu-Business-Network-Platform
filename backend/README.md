@@ -15,7 +15,7 @@ Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/ap
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, `POST /api/v1/auth/verify-email/resend`
 - `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
 - `POST /api/v1/auth/password/forgot`, `POST /api/v1/auth/password/reset`, `POST /api/v1/auth/password/change`
-- `POST /api/v1/auth/admin/login`, `POST /api/v1/auth/admin/verify`, `GET /api/v1/auth/admin/csrf`, `GET /api/v1/auth/admin/me`
+- `POST /api/v1/auth/admin/login`, `GET /api/v1/auth/admin/csrf`, `GET /api/v1/auth/admin/me`
 
 Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` after verifying the sender domain. Generate a unique `AUTH_ACCESS_TOKEN_SECRET` of at least 32 characters for each environment. Browser clients send `X-Client-Type: browser`, include credentials, and echo `X-CSRF-Token` for refresh/logout. Mobile clients use the token pair in JSON and store it in OS secure storage. See [authentication design](../plans/backend/AUTHENTICATION.md).
 
@@ -29,4 +29,4 @@ Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` 
 
 Member email/password authentication is implemented; member profiles, feed, chat, membership and staff administration are not implemented yet. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
 
-Create the first super admin only from a trusted shell by setting `BOOTSTRAP_SUPER_ADMIN_EMAIL` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD`, then running `npm run admin:bootstrap`. The script is one-time, refuses to promote an existing account, and uses the same password hash format as sign-in. Remove the bootstrap password from the environment immediately afterward. The initial admin must have a working email address because admin sign-in requires an email MFA code.
+List existing `super_admin` accounts with `npm run admin:list`. Create `super_admin` accounts only from a trusted shell by setting `BOOTSTRAP_SUPER_ADMIN_EMAIL` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` (12–128 characters), then running `npm run admin:bootstrap`. The script refuses to promote or overwrite an existing non-super-admin account and uses the same scrypt password hash format as sign-in. Remove the bootstrap password from the environment immediately afterward.

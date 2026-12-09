@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09 — Admin panel shadcn auth UI, direct login, multi-super-admin tooling, and handoff docs
+- Removed the email OTP/MFA step from admin login per owner request (`POST /api/v1/auth/admin/login` now issues the browser session directly for active `admin`/`super_admin` accounts; removed `POST /api/v1/auth/admin/verify` and `AdminVerifyDto`).
+- Updated `UserSchema` and `scripts/bootstrap-super-admin.ts` to allow multiple `super_admin` accounts (for client and developer access), added `npm run admin:list` to display all `super_admin` accounts, and added automatic legacy unique `role_1` index cleanup.
+- Fixed Windows Node.js `querySrv ECONNREFUSED` failures via `backend/src/config/dns-fallback.ts`, normalized empty `.env` defaults in `environment.ts`, formatted `backend/.env.example`, and verified `admin:list` and `admin:bootstrap` against MongoDB Atlas.
+- Rebuilt `admin-panel/` auth routes (`/`, `/login`, `/forgot-password`, `/reset-password`, `/change-password`, `/verify` redirect) using shadcn/ui (`base-nova`, `stone`/`amber` theme), updated `public/hbn-logo.jpg`, fixed the React Strict Mode `"Checking your session…"` hang in `AdminAuthProvider`, fixed `ThemeHotkey` undefined `event.key` handling, and removed the nested `.git` folder in `admin-panel/`.
+- Added root `AGENTS.md` / `CLAUDE.md` and synchronized status, checkpoints, READMEs, and auth docs for AI developer handoff.
+
 # 2026-12-03 — Admin authentication foundation
 - Added staff-only admin password login followed by a short-lived, single-use email MFA challenge; member roles cannot use the admin login route.
 - Added admin-only identity guard, browser refresh-cookie/CSRF flow, admin session restoration, password recovery UI, and first-super-admin bootstrap command.

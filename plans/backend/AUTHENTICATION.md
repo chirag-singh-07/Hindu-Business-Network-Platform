@@ -16,9 +16,9 @@ Email codes use the Resend REST API. Configure `RESEND_API_KEY` and a verified `
 
 ## Admin authentication slice
 
-The admin panel uses separate `POST /api/v1/auth/admin/login` and `/admin/verify` routes. Login accepts only active `admin`/`super_admin` accounts, then sends a five-minute one-time email code. Challenge identifiers are random opaque values stored as hashes; invalid attempts are capped at five and successful challenges are consumed atomically. The admin route `GET /admin/me` combines the access-token guard with a staff-role guard. Browser refresh credentials remain HttpOnly and refresh/logout are CSRF-protected. The first super admin is created through `npm run admin:bootstrap`; there is no public role promotion endpoint.
+The admin panel uses `POST /api/v1/auth/admin/login`, `GET /api/v1/auth/admin/csrf`, `GET /api/v1/auth/admin/me`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, and `/auth/password/*`. Admin login accepts only active `admin`/`super_admin` accounts, verifies the scrypt password hash, and creates a browser session directly (setting the HttpOnly `hbn_refresh` cookie, `hbn_csrf` cookie, and `X-CSRF-Token` response header). The admin route `GET /api/v1/auth/admin/me` combines `AuthGuard` with `AdminRoleGuard`. Refresh and logout require `X-Client-Type: browser` and `X-CSRF-Token`. Super admin accounts are listed via `npm run admin:list` and provisioned via `npm run admin:bootstrap` (supporting multiple `super_admin` accounts; there is no public role promotion endpoint).
 
-Admin provisioning, detailed permission scopes, audit trails, session retention/cleanup, and recovery/incident workflows still require implementation. The bootstrap path and admin MFA cannot be exercised until MongoDB and Resend are reachable/configured.
+Admin provisioning, detailed permission scopes, audit trails, session retention/cleanup, and recovery/incident workflows still require implementation. Email-dependent password reset flows require `RESEND_API_KEY` and `EMAIL_FROM`.
 
 ## Remaining authentication work
 

@@ -23,31 +23,108 @@ const scrypt = (
     });
   });
 
-async function main(): Promise<void> {
-  const email = process.env.BOOTSTRAP_SUPER_ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.BOOTSTRAP_SUPER_ADMIN_PASSWORD;
-  if (!email || !password || password.length < 12 || password.length > 128) {
-    throw new Error(
-      'Set a valid bootstrap email and a 12–128 character password in the environment.',
-    );
+type SuperAdminSummary = {
+  email: string;
+  status: UserStatus;
+  createdAt?: Date;
+};
+
+async function ensureMultiSuperAdminIndex(
+  users: mongoose.Model<User>,
+): Promise<void> {
+  const indexes = await users.collection.indexes().catch(() => []);
+  const legacyUniqueRoleIndex = indexes.find(
+    (index) =>
+      index.name === 'role_1' &&
+      Boolean(index.unique) &&
+      index.partialFilterExpression?.role === UserRole.SuperAdmin,
+  );
+  if (legacyUniqueRoleIndex) {
+    await users.collection.dropIndex('role_1');
   }
+  await users.syncIndexes();
+}
+
+async function listSuperAdmins(users: mongoose.Model<User>): Promise<void> {
+  const superAdmins = await users
+    .find({ role: UserRole.SuperAdmin })
+    .select('email status createdAt')
+    .sort({ createdAt: 1 })
+    .lean<SuperAdminSummary[]>();
+
+  process.stdout.write(
+    `\nSuper Admins (${superAdmins.length} total):\n`,
+  );
+  if (superAdmins.length === 0) {
+    process.stdout.write('  (none found)\n');
+    return;
+  }
+
+  superAdmins.forEach((account, idx) => {
+    const created =
+      account.createdAt instanceof Date
+        ? account.createdAt.toISOString()
+        : 'unknown';
+    process.stdout.write(
+      `  ${idx + 1}. ${account.email} [status=${account.status}, created=${created}]\n`,
+    );
+  });
+}
+
+async function main(): Promise<void> {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required.');
   ensureSrvDnsInDevelopment(process.env.MONGODB_URI);
 
   await mongoose.connect(process.env.MONGODB_URI, {
     serverSelectionTimeoutMS: 10_000,
   });
+
   const users = mongoose.model<User>('User', UserSchema);
-  const existingSuperAdmin = await users.exists({ role: UserRole.SuperAdmin });
-  if (existingSuperAdmin)
+  await ensureMultiSuperAdminIndex(users);
+
+  const listOnly = process.argv.includes('--list');
+  const email = process.env.BOOTSTRAP_SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.BOOTSTRAP_SUPER_ADMIN_PASSWORD;
+
+  if (listOnly || (!email && !password)) {
+    await listSuperAdmins(users);
+    if (!listOnly) {
+      process.stdout.write(
+        '\nTo create another super admin, set BOOTSTRAP_SUPER_ADMIN_EMAIL and BOOTSTRAP_SUPER_ADMIN_PASSWORD (12–128 chars) and run `npm run admin:bootstrap`.\n',
+      );
+    }
+    return;
+  }
+
+  if (
+    !email ||
+    !email.includes('@') ||
+    !password ||
+    password.length < 12 ||
+    password.length > 128
+  ) {
     throw new Error(
-      'A super admin already exists; bootstrap is one-time only.',
+      'Set a valid bootstrap email and a 12–128 character password in the environment.',
     );
-  const existingAccount = await users.exists({ email });
-  if (existingAccount)
+  }
+
+  const existingAccount = await users
+    .findOne({ email })
+    .select('email role status')
+    .lean<{ email: string; role: UserRole; status: UserStatus } | null>();
+
+  if (existingAccount) {
+    if (existingAccount.role === UserRole.SuperAdmin) {
+      process.stdout.write(
+        `Super admin account already exists for ${existingAccount.email}.\n`,
+      );
+      await listSuperAdmins(users);
+      return;
+    }
     throw new Error(
-      'That email already belongs to an account; bootstrap will not promote it.',
+      `That email already belongs to a ${existingAccount.role} account; bootstrap will not promote or overwrite it.`,
     );
+  }
 
   const salt = randomBytes(16);
   const derived = (await scrypt(password, salt, 64, {
@@ -63,9 +140,11 @@ async function main(): Promise<void> {
     role: UserRole.SuperAdmin,
     status: UserStatus.Active,
   });
+
   process.stdout.write(
-    'Initial super admin created. Remove the bootstrap credentials from the environment now.\n',
+    `Super admin created for ${email}. Clear BOOTSTRAP_SUPER_ADMIN_PASSWORD from the environment when finished.\n`,
   );
+  await listSuperAdmins(users);
 }
 
 main()
@@ -77,7 +156,7 @@ main()
       'mongodb$1://***@',
     );
     process.stderr.write(
-      `Super admin bootstrap failed: ${safeMessage}\nCheck the environment, database, and one-time bootstrap conditions.\n`,
+      `Super admin bootstrap failed: ${safeMessage}\nCheck the environment and database connection.\n`,
     );
     process.exitCode = 1;
   })

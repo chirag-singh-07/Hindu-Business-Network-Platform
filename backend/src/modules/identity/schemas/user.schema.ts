@@ -53,10 +53,4 @@ export class User {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
-UserSchema.index(
-  { role: 1 },
-  {
-    unique: true,
-    partialFilterExpression: { role: UserRole.SuperAdmin },
-  },
-);
+UserSchema.index({ role: 1 });

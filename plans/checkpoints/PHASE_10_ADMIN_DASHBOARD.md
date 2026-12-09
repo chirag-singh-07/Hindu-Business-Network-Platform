@@ -5,28 +5,31 @@
 Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
-- [x] Confirm the first slice: secure, browser-only admin authentication with password plus email MFA.
-- [x] Implement staff-only login, one-time MFA challenge, admin-role guard, browser session, and admin account endpoint.
-- [x] Build the admin sign-in, MFA, recovery, and session restoration UI.
-- [x] Add one-time super-admin bootstrap tooling; no public promotion route exists.
-- [ ] Verify against reachable MongoDB and configured Resend credentials.
-- [ ] Add route-level authorization/integration checks and visually inspect browser behavior.
+- [x] Implement browser-only staff login (`POST /api/v1/auth/admin/login`), admin-role guard, CSRF issuance, browser session refresh/logout, and `GET /api/v1/auth/admin/me` (email MFA OTP removed per owner request).
+- [x] Build the modular shadcn/ui (`base-nova`, `stone`/`amber` theme) admin sign-in, password recovery/reset/change, session restoration, and console shell in `admin-panel/` with updated HBN logo (`public/hbn-logo.jpg`).
+- [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
+- [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`).
+- [x] Provision initial super admin (`admin@gmail.com`) against MongoDB Atlas.
+- [ ] Add route-level authorization/integration checks and visually inspect full browser flows against running backend + Resend.
+- [ ] Implement admin permissions, audit log, moderation, verification, and operational modules.
 
 ## Files/modules
-Backend `src/modules/identity/` admin challenge/role guard, auth controller/service, environment and bootstrap script; `admin-panel/app/page.tsx`, UI field/input components and local API configuration; API docs, admin PRD, status, changelog and this checkpoint.
+Backend: `src/modules/identity/` (`auth.controller.ts`, `auth.service.ts`, `admin-role.guard.ts`, `dto/auth.dto.ts`, `identity.module.ts`, `schemas/user.schema.ts`), `src/config/environment.ts`, `src/config/dns-fallback.ts`, `scripts/bootstrap-super-admin.ts`, `package.json`, `test/modules/identity/auth.service.spec.ts`.
+Admin Panel: `app/` (`layout.tsx`, `page.tsx`, `login/page.tsx`, `verify/page.tsx`, `forgot-password/page.tsx`, `reset-password/page.tsx`, `change-password/page.tsx`), `components/` (`admin-auth-provider.tsx`, `admin-console.tsx`, `brand-mark.tsx`, `mode-toggle.tsx`, `theme-provider.tsx`, `auth/*`, `ui/*`), `lib/admin-auth.ts`, `public/hbn-logo.jpg`, `README.md`.
 
 ## Data and API changes
-Adds `admin_auth_challenges` with hashed opaque challenge IDs, keyed OTP hashes, expiry, attempt count, and one-time consumption. Adds admin login/verify/csrf/me routes. Adds a partial unique `users.role` index for the single super-admin bootstrap invariant. Apply and verify production indexes before deployment; challenge cleanup/retention remains open.
+- `POST /api/v1/auth/admin/login` validates active `admin`/`super_admin` credentials directly and sets HttpOnly `hbn_refresh` + `hbn_csrf` cookies and `X-CSRF-Token` header (`POST /api/v1/auth/admin/verify` removed).
+- `UserSchema` updated to non-unique `{ role: 1 }` index to allow multiple `super_admin` accounts (`npm run admin:bootstrap` automatically migrates legacy `role_1` unique index if found).
 
 ## Verification and completion criteria
-- [ ] Unit/integration/authorization checks for changed behavior.
-- [ ] Client accessibility/responsive/device checks where applicable.
-- [ ] Security, failure and abuse cases reviewed.
-- [ ] Build/release evidence and known issues recorded.
-- [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
+- [x] Backend `typecheck`, `lint`, `build`, Jest unit checks (4/4), and `npm run admin:list` pass.
+- [x] Admin Panel `typecheck` (`tsc --noEmit`) and `lint` (`eslint`) pass.
+- [ ] End-to-end browser verification of live sign-in, session refresh, password change, and sign-out with running backend.
+- [ ] Role/RBAC matrix, audit trails, and admin CRUD modules.
+- [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-No admin accounts are provisioned by default. The bootstrap script needs a reachable database and trusted environment credentials. Atlas ping currently returns `ECONNREFUSED`; Resend key/sender are blank. Browser cookie behavior has not been visually checked. Staff management and role CRUD remain unimplemented.
+Resend credentials are blank in local `backend/.env` (required for `/forgot-password` and `/reset-password` email codes). Live Chrome DevTools browser inspection could not run in this environment because remote debugging was inactive. Staff management, role CRUD, and audit views remain unimplemented.
 
 ## Next phase dependency
-Next: provision the initial super admin, verify the email MFA flow against MongoDB/Resend, then continue with admin permissions and management after member identity gates. This checkpoint remains incomplete until applicable criteria are evidenced.
+Next: run live browser verification of `admin-panel` against `backend`, provision additional client/developer `super_admin` accounts via `npm run admin:bootstrap` as needed, then build admin permissions, audit logging, and operational modules after Phase 03+ domain models arrive.

@@ -10,7 +10,7 @@ A trusted digital business network for Hindu business owners, entrepreneurs, pro
 - **Member mobile app:** Flutter and Dart (planned; not scaffolded yet).
 - **Member website:** Next.js and TypeScript (planned).
 - **Public website:** Next.js and TypeScript (landing, Purpose, How it Works, What’s Planned, Membership, and legal draft pages; onboarding is not live).
-- **Admin panel:** Next.js sign-in/MFA foundation in the existing `admin-panel/`; management tools remain planned.
+- **Admin panel:** Next.js + shadcn/ui (`base-nova`) sign-in, password recovery/change, and console shell in `admin-panel/`; management modules remain planned.
 
 All clients will use the same server-authoritative API. Mobile and web clients must never connect directly to MongoDB.
 
@@ -70,7 +70,7 @@ The local `.env` contains development-only MongoDB credentials. It is ignored by
 - `GET http://localhost:3000/api/v1/health` — checks the MongoDB connection and readiness.
 - `http://localhost:3000/api/v1/docs` — Swagger documentation when `NODE_ENV` is not `production`.
 
-Authentication routes are documented in [backend authentication](plans/backend/AUTHENTICATION.md): member registration, email verification, login, refresh/logout, password recovery/change, authenticated account lookup, and admin password-plus-email-MFA login. Profiles, feed, chat, subscriptions, advertising, and admin management endpoints are not implemented yet. A successful health response only confirms API/database readiness; it does not indicate the product is feature-complete.
+Authentication routes are documented in [backend authentication](plans/backend/AUTHENTICATION.md): member registration, email verification, login, refresh/logout, password recovery/change, authenticated account lookup, and staff-only admin sign-in. Profiles, feed, chat, subscriptions, advertising, and admin management endpoints are not implemented yet. A successful health response only confirms API/database readiness; it does not indicate the product is feature-complete.
 
 ### Useful backend commands
 
