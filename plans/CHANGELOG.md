@@ -6,6 +6,11 @@
 - Recorded ADR-002 and updated the Phase 04 checkpoint, API/data docs, status, roadmap, and READMEs. Media, moderation/reporting, and clients remain deferred.
 - Backend typecheck, lint, and production build pass. No tests or live writes were run; MongoDB connectivity remains unavailable in the dev environment.
 
+## 2026-12-10 — Windows-safe backend dev watcher
+- Replaced the Nest CLI watch restart for `start:dev`/`start:debug` with a TypeScript watch launcher that stops only a live child process and continues watching when the API process exits.
+- This avoids the Windows `taskkill /pid ...` crash when Nest CLI tries to kill a process that has already exited. Database connectivity remains a separate runtime requirement.
+- Fixed social post/comment `deletedAt` Mongoose type metadata discovered on startup. Backend production build passes; a source rebuild kept the watcher alive without the `taskkill` crash.
+
 ## 2026-12-10 — Phase 03 member and business profile API slice
 - Added authenticated self-service member/business profile create, read, and update routes plus safe peer profile reads; all ownership is derived from the access token.
 - Added Mongoose schemas and validated DTOs with unique owner IDs, visibility settings, private-field projections, and staff-controlled business verification status.

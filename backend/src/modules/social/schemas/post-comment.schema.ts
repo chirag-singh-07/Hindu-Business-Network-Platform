@@ -18,7 +18,7 @@ export class PostComment {
   @Prop({ required: true, enum: PostStatus, default: PostStatus.Published })
   status!: PostStatus;
 
-  @Prop({ default: null })
+  @Prop({ type: Date, default: null })
   deletedAt!: Date | null;
 
   createdAt!: Date;

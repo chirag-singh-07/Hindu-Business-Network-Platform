@@ -10,6 +10,7 @@ Deliver the approved scope for SOCIAL NETWORKING. See ../ROADMAP.md, product and
 - [x] Implement backend posts, public/member feeds, comments, likes, and owner-derived writes.
 - [x] Update API, database, feature, README, and AI handoff documentation.
 - [x] Backend typecheck, lint, and production build.
+- [x] Replace the Windows-fragile Nest CLI watch process killer with a watcher that safely handles an already-exited app process.
 - [ ] Review authorization, validation, deletion, and cursor failure cases; tests not run unless requested.
 - [ ] Define media storage/scanning/deletion and reporting/moderation policies.
 - [ ] Implement clients, media, moderation, notifications, and load-specific feed aggregation.
@@ -28,7 +29,7 @@ Added `posts`, `comments`, and `post_reactions` schemas with timestamps, explici
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Phase 03's previously recorded MongoDB ping failed with `ECONNREFUSED`; end-to-end runtime readiness and persistence remain unverified. Text-only scope; media, reports/moderation, notifications, and client integration are deferred. Feed responses omit display names and contact data; clients can resolve member profiles using existing visibility-filtered endpoints. No tests or live writes were run.
+Phase 03's previously recorded MongoDB ping failed with `ECONNREFUSED`; end-to-end runtime readiness and persistence remain unverified. The Windows dev watcher was exercised through a source rebuild and remained alive without the Nest CLI `taskkill` crash. Text-only scope; media, reports/moderation, notifications, and client integration are deferred. Feed responses omit display names and contact data; clients can resolve member profiles using existing visibility-filtered endpoints. No tests or live writes were run.
 
 ## Next phase dependency
-Next: finish backend typecheck/lint/build, review the new authorization and cursor paths, then decide the media and reporting/moderation policies. Keep Phase 03 profile privacy and MongoDB readiness gates visible; Phase 04 does not close them. This phase remains incomplete until media/moderation and client requirements are completed or explicitly descoped.
+Next: review the new authorization and cursor paths, then decide the media and reporting/moderation policies. Keep Phase 03 profile privacy and MongoDB readiness gates visible; Phase 04 does not close them. This phase remains incomplete until media/moderation and client requirements are completed or explicitly descoped.
