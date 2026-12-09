@@ -20,11 +20,9 @@ import type { Model } from 'mongoose';
 import { EmailDeliveryService } from './email-delivery.service';
 import { AuthSession } from './schemas/auth-session.schema';
 import { User, UserRole, UserStatus } from './schemas/user.schema';
-import { AdminAuthChallenge } from './schemas/admin-auth-challenge.schema';
 import type { UserDocument } from './schemas/user.schema';
 import type {
   ChangePasswordDto,
-  AdminVerifyDto,
   LoginDto,
   RegisterDto,
   ResetPasswordDto,
@@ -66,8 +64,6 @@ export class AuthService {
     @InjectModel(User.name) private readonly users: Model<User>,
     @InjectModel(AuthSession.name)
     private readonly sessions: Model<AuthSession>,
-    @InjectModel(AdminAuthChallenge.name)
-    private readonly adminChallenges: Model<AdminAuthChallenge>,
     @Inject(ConfigService) private readonly config: ConfigService,
     @Inject(EmailDeliveryService)
     private readonly emailDelivery: EmailDeliveryService,
@@ -204,11 +200,11 @@ export class AuthService {
     };
   }
 
-  async beginAdminLogin(input: LoginDto): Promise<{
-    challengeToken: string;
-    expiresIn: number;
-    message: string;
-  }> {
+  async adminLogin(
+    input: LoginDto,
+  ): Promise<
+    TokenPair & { user: { id: string; email: string; role: UserRole } }
+  > {
     const user = await this.users
       .findOne({ email: this.normalizeEmail(input.email) })
       .select('+passwordHash');
@@ -221,79 +217,9 @@ export class AuthService {
       throw new UnauthorizedException('Invalid admin email or password');
     }
 
-    const challengeToken = randomBytes(32).toString('base64url');
-    const code = this.createCode();
-    const expiresIn =
-      this.config.getOrThrow<number>('ADMIN_MFA_OTP_TTL_MINUTES') * 60;
-    await this.adminChallenges.create({
-      userId: user._id,
-      challengeTokenHash: this.hashToken(challengeToken),
-      codeHash: this.hashCode(code),
-      expiresAt: new Date(Date.now() + expiresIn * 1000),
-      attempts: 0,
-      consumedAt: null,
-    });
-    await this.emailDelivery.sendCode(user.email, 'admin_mfa', code);
+    const pair = await this.createSession(user);
     return {
-      challengeToken,
-      expiresIn,
-      message: 'A sign-in code was sent to your admin email address.',
-    };
-  }
-
-  async verifyAdminLogin(
-    input: AdminVerifyDto,
-  ): Promise<
-    TokenPair & { user: { id: string; email: string; role: UserRole } }
-  > {
-    const challenge = await this.adminChallenges
-      .findOne({ challengeTokenHash: this.hashToken(input.challengeToken) })
-      .select('+challengeTokenHash +codeHash +expiresAt +attempts +consumedAt');
-    const invalid = () =>
-      new BadRequestException('Admin sign-in code is invalid or expired');
-    if (
-      !challenge ||
-      challenge.consumedAt ||
-      challenge.expiresAt <= new Date() ||
-      challenge.attempts >= 5
-    ) {
-      throw invalid();
-    }
-    if (
-      !this.isValidCode(input.code, challenge.codeHash, challenge.expiresAt)
-    ) {
-      await this.adminChallenges.updateOne(
-        {
-          _id: challenge._id,
-          attempts: { $lt: 5 },
-          consumedAt: null,
-          expiresAt: { $gt: new Date() },
-        },
-        { $inc: { attempts: 1 } },
-      );
-      throw invalid();
-    }
-
-    const consumed = await this.adminChallenges.findOneAndUpdate(
-      {
-        _id: challenge._id,
-        attempts: { $lt: 5 },
-        consumedAt: null,
-        expiresAt: { $gt: new Date() },
-      },
-      { $set: { consumedAt: new Date() } },
-      { new: true },
-    );
-    if (!consumed) throw invalid();
-
-    const user = await this.users.findOne({
-      _id: challenge.userId,
-      status: UserStatus.Active,
-      role: { $in: [UserRole.Admin, UserRole.SuperAdmin] },
-    });
-    if (!user) throw new UnauthorizedException('Admin account is unavailable');
-    return {
-      ...(await this.createSession(user)),
+      ...pair,
       user: { id: user.id, email: user.email, role: user.role },
     };
   }

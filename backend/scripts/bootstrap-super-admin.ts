@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import 'dotenv/config';
 import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import mongoose from 'mongoose';
+import { ensureSrvDnsInDevelopment } from '../src/config/dns-fallback';
 import {
   User,
   UserRole,
@@ -31,6 +32,7 @@ async function main(): Promise<void> {
     );
   }
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required.');
+  ensureSrvDnsInDevelopment(process.env.MONGODB_URI);
 
   await mongoose.connect(process.env.MONGODB_URI, {
     serverSelectionTimeoutMS: 10_000,
@@ -67,9 +69,15 @@ async function main(): Promise<void> {
 }
 
 main()
-  .catch(() => {
+  .catch((error: unknown) => {
+    const rawMessage =
+      error instanceof Error ? error.message : 'Unexpected bootstrap error.';
+    const safeMessage = rawMessage.replace(
+      /mongodb(\+srv)?:\/\/[^@\s]+@/gi,
+      'mongodb$1://***@',
+    );
     process.stderr.write(
-      'Super admin bootstrap failed. Check the environment, database, and one-time bootstrap conditions.\n',
+      `Super admin bootstrap failed: ${safeMessage}\nCheck the environment, database, and one-time bootstrap conditions.\n`,
     );
     process.exitCode = 1;
   })

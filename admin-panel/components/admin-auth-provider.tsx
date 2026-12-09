@@ -1,0 +1,272 @@
+"use client"
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react"
+import {
+  API_BASE,
+  CLIENT_HEADERS,
+  fetchAdminCsrf,
+  fetchAdminProfile,
+  getApiMessage,
+  getStoredCsrfToken,
+  refreshBrowserSession,
+  setStoredCsrfToken,
+  type AdminUser,
+  type AuthResponse,
+} from "@/lib/admin-auth"
+
+type AdminAuthContextValue = {
+  admin: AdminUser | null
+  accessToken: string
+  checkingSession: boolean
+  busy: boolean
+  pendingEmail: string
+  flashNotice: string
+  setPendingEmail: (email: string) => void
+  setFlashNotice: (notice: string) => void
+  login: (email: string, password: string) => Promise<AdminUser>
+  requestPasswordReset: (email: string) => Promise<string>
+  resetPassword: (
+    email: string,
+    code: string,
+    newPassword: string
+  ) => Promise<string>
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<string>
+  refreshSession: () => Promise<boolean>
+  signOut: () => Promise<void>
+}
+
+const AdminAuthContext = createContext<AdminAuthContextValue | null>(null)
+
+const SESSION_CHECK_TIMEOUT_MS = 4500
+
+export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
+  const [admin, setAdmin] = useState<AdminUser | null>(null)
+  const [accessToken, setAccessToken] = useState("")
+  const [checkingSession, setCheckingSession] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState("")
+  const [flashNotice, setFlashNotice] = useState("")
+
+  const establishSession = useCallback(
+    async (token: string, signal?: AbortSignal): Promise<AdminUser> => {
+      const user = await fetchAdminProfile(token, signal)
+      setAccessToken(token)
+      setAdmin(user)
+      return user
+    },
+    []
+  )
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let timedOut = false
+
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, SESSION_CHECK_TIMEOUT_MS)
+
+    async function restoreSession() {
+      try {
+        const csrfToken = await fetchAdminCsrf(controller.signal)
+        const session = await refreshBrowserSession(csrfToken, controller.signal)
+        await establishSession(session.accessToken, controller.signal)
+      } catch {
+        // Unauthenticated, offline, or timed-out: allow immediate access to sign-in.
+      } finally {
+        window.clearTimeout(timeoutId)
+        if (timedOut || !controller.signal.aborted) {
+          setCheckingSession(false)
+        }
+      }
+    }
+
+    void restoreSession()
+
+    return () => {
+      window.clearTimeout(timeoutId)
+      controller.abort()
+    }
+  }, [establishSession])
+
+  const login = useCallback(
+    async (email: string, password: string): Promise<AdminUser> => {
+      setBusy(true)
+      try {
+        const response = await fetch(`${API_BASE}/auth/admin/login`, {
+          method: "POST",
+          headers: CLIENT_HEADERS,
+          credentials: "include",
+          body: JSON.stringify({ email, password }),
+        })
+        if (!response.ok) throw new Error(await getApiMessage(response))
+        const session = (await response.json()) as AuthResponse
+        if (!session.user) {
+          throw new Error("Admin identity could not be verified.")
+        }
+        const csrf = response.headers.get("X-CSRF-Token") ?? ""
+        if (csrf) setStoredCsrfToken(csrf)
+        setAccessToken(session.accessToken)
+        setAdmin(session.user)
+        setPendingEmail(session.user.email)
+        setFlashNotice("")
+        return session.user
+      } finally {
+        setBusy(false)
+      }
+    },
+    []
+  )
+
+  const requestPasswordReset = useCallback(
+    async (email: string): Promise<string> => {
+      setBusy(true)
+      try {
+        const response = await fetch(`${API_BASE}/auth/password/forgot`, {
+          method: "POST",
+          headers: CLIENT_HEADERS,
+          body: JSON.stringify({ email }),
+        })
+        if (!response.ok) throw new Error(await getApiMessage(response))
+        setPendingEmail(email)
+        return await getApiMessage(response)
+      } finally {
+        setBusy(false)
+      }
+    },
+    []
+  )
+
+  const resetPassword = useCallback(
+    async (
+      email: string,
+      code: string,
+      newPassword: string
+    ): Promise<string> => {
+      setBusy(true)
+      try {
+        const response = await fetch(`${API_BASE}/auth/password/reset`, {
+          method: "POST",
+          headers: CLIENT_HEADERS,
+          body: JSON.stringify({ email, code, newPassword }),
+        })
+        if (!response.ok) throw new Error(await getApiMessage(response))
+        const message = await getApiMessage(response)
+        setPendingEmail(email)
+        setFlashNotice(message)
+        return message
+      } finally {
+        setBusy(false)
+      }
+    },
+    []
+  )
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string): Promise<string> => {
+      setBusy(true)
+      try {
+        let token = accessToken
+        if (!token) {
+          const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
+          const refreshed = await refreshBrowserSession(csrf)
+          token = refreshed.accessToken
+        }
+        const response = await fetch(`${API_BASE}/auth/password/change`, {
+          method: "POST",
+          headers: {
+            ...CLIENT_HEADERS,
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: "include",
+          body: JSON.stringify({ currentPassword, newPassword }),
+        })
+        if (!response.ok) throw new Error(await getApiMessage(response))
+        const message = await getApiMessage(response)
+        setStoredCsrfToken("")
+        setAccessToken("")
+        setAdmin(null)
+        setFlashNotice(message)
+        return message
+      } finally {
+        setBusy(false)
+      }
+    },
+    [accessToken]
+  )
+
+  const refreshSession = useCallback(async (): Promise<boolean> => {
+    setBusy(true)
+    try {
+      const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
+      const session = await refreshBrowserSession(csrf)
+      await establishSession(session.accessToken)
+      return true
+    } catch {
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }, [establishSession])
+
+  const signOut = useCallback(async () => {
+    setBusy(true)
+    try {
+      const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: "POST",
+        headers: { ...CLIENT_HEADERS, "X-CSRF-Token": csrf },
+        credentials: "include",
+        body: JSON.stringify({}),
+      })
+    } catch {
+      // Clear local session state even if API logout fails.
+    } finally {
+      setStoredCsrfToken("")
+      setAccessToken("")
+      setAdmin(null)
+      setFlashNotice("You have been signed out.")
+      setBusy(false)
+    }
+  }, [])
+
+  return (
+    <AdminAuthContext.Provider
+      value={{
+        admin,
+        accessToken,
+        checkingSession,
+        busy,
+        pendingEmail,
+        flashNotice,
+        setPendingEmail,
+        setFlashNotice,
+        login,
+        requestPasswordReset,
+        resetPassword,
+        changePassword,
+        refreshSession,
+        signOut,
+      }}
+    >
+      {children}
+    </AdminAuthContext.Provider>
+  )
+}
+
+export function useAdminAuth(): AdminAuthContextValue {
+  const ctx = useContext(AdminAuthContext)
+  if (!ctx) {
+    throw new Error("useAdminAuth must be used inside AdminAuthProvider")
+  }
+  return ctx
+}

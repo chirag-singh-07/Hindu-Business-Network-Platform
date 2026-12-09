@@ -13,7 +13,6 @@ describe('AuthService', () => {
     AUTH_ACCESS_TOKEN_TTL_SECONDS: 900,
     AUTH_REFRESH_TOKEN_TTL_DAYS: 30,
     AUTH_EMAIL_OTP_TTL_MINUTES: 10,
-    ADMIN_MFA_OTP_TTL_MINUTES: 5,
     NODE_ENV: 'test',
   };
   let users: {
@@ -24,12 +23,6 @@ describe('AuthService', () => {
     exists: jest.Mock;
     create: jest.Mock;
   };
-  let adminChallenges: {
-    create: jest.Mock;
-    findOne: jest.Mock;
-    findOneAndUpdate: jest.Mock;
-    updateOne: jest.Mock;
-  };
   let emailDelivery: { sendCode: jest.Mock };
   let service: AuthService;
 
@@ -39,12 +32,6 @@ describe('AuthService', () => {
       exists: jest.fn(),
       create: jest.fn().mockResolvedValue(undefined),
     };
-    adminChallenges = {
-      create: jest.fn().mockResolvedValue(undefined),
-      findOne: jest.fn(),
-      findOneAndUpdate: jest.fn(),
-      updateOne: jest.fn(),
-    };
     emailDelivery = { sendCode: jest.fn().mockResolvedValue(undefined) };
     const config = {
       getOrThrow: jest.fn((key: string) => configValues[key]),
@@ -52,7 +39,6 @@ describe('AuthService', () => {
     service = new AuthService(
       users as never,
       sessions as never,
-      adminChallenges as never,
       config,
       emailDelivery as never,
     );
@@ -116,7 +102,7 @@ describe('AuthService', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
-  it('requires an active staff role before starting admin MFA', async () => {
+  it('requires an active staff role for admin sign-in', async () => {
     const internals = service as unknown as {
       hashPassword(password: string): Promise<string>;
     };
@@ -134,16 +120,16 @@ describe('AuthService', () => {
     });
 
     await expect(
-      service.beginAdminLogin({
+      service.adminLogin({
         email: 'admin@example.com',
         password: 'correct horse battery staple',
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
-    expect(adminChallenges.create).not.toHaveBeenCalled();
+    expect(sessions.create).not.toHaveBeenCalled();
     expect(emailDelivery.sendCode).not.toHaveBeenCalled();
   });
 
-  it('sends a one-time email code for an active admin sign-in', async () => {
+  it('creates an active session directly for an active admin sign-in without OTP', async () => {
     const internals = service as unknown as {
       hashPassword(password: string): Promise<string>;
     };
@@ -153,6 +139,7 @@ describe('AuthService', () => {
     users.findOne.mockReturnValue({
       select: jest.fn().mockResolvedValue({
         _id: '507f1f77bcf86cd799439011',
+        id: '507f1f77bcf86cd799439011',
         email: 'admin@example.com',
         passwordHash,
         role: UserRole.Admin,
@@ -160,27 +147,20 @@ describe('AuthService', () => {
       }),
     });
 
-    const response = await service.beginAdminLogin({
+    const response = await service.adminLogin({
       email: 'admin@example.com',
       password: 'correct horse battery staple',
     });
-    const stored = adminChallenges.create.mock.calls[0][0] as {
-      challengeTokenHash: string;
-      codeHash: string;
-      expiresAt: Date;
-      attempts: number;
-    };
 
-    expect(response.challengeToken).toHaveLength(43);
-    expect(response.expiresIn).toBe(300);
-    expect(stored.challengeTokenHash).not.toBe(response.challengeToken);
-    expect(stored.codeHash).not.toBe(emailDelivery.sendCode.mock.calls[0][2]);
-    expect(stored.expiresAt.getTime()).toBeGreaterThan(Date.now());
-    expect(stored.attempts).toBe(0);
-    expect(emailDelivery.sendCode).toHaveBeenCalledWith(
-      'admin@example.com',
-      'admin_mfa',
-      expect.stringMatching(/^\d{6}$/),
-    );
+    expect(response.accessToken).toBeTruthy();
+    expect(response.refreshToken).toBeTruthy();
+    expect(response.tokenType).toBe('Bearer');
+    expect(response.user).toEqual({
+      id: '507f1f77bcf86cd799439011',
+      email: 'admin@example.com',
+      role: UserRole.Admin,
+    });
+    expect(sessions.create).toHaveBeenCalledTimes(1);
+    expect(emailDelivery.sendCode).not.toHaveBeenCalled();
   });
 });

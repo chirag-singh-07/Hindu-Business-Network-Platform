@@ -87,14 +87,3 @@ export class ChangePasswordDto {
   @MaxLength(128)
   newPassword!: string;
 }
-
-export class AdminVerifyDto {
-  @ApiProperty({ minLength: 40, maxLength: 100 })
-  @IsString()
-  @Length(40, 100)
-  challengeToken!: string;
-
-  @ApiProperty({ example: '123456', minLength: 6, maxLength: 6 })
-  @Matches(/^\d{6}$/)
-  code!: string;
-}

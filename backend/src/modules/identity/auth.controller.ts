@@ -20,7 +20,6 @@ import { AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
 import { AdminRoleGuard } from './admin-role.guard';
 import {
-  AdminVerifyDto,
   ChangePasswordDto,
   EmailDto,
   LoginDto,
@@ -41,27 +40,17 @@ export class AuthController {
   constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   @Post('admin/login')
-  @HttpCode(HttpStatus.ACCEPTED)
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ApiBody({ type: LoginDto })
-  @ApiOperation({ summary: 'Start admin sign-in and send an MFA code' })
-  adminLogin(@Body() body: LoginDto, @Req() request: AuthRequest) {
-    this.requireBrowser(request);
-    return this.auth.beginAdminLogin(body);
-  }
-
-  @Post('admin/verify')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @ApiBody({ type: AdminVerifyDto })
-  @ApiOperation({ summary: 'Complete admin sign-in with an email MFA code' })
-  async verifyAdmin(
-    @Body() body: AdminVerifyDto,
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiBody({ type: LoginDto })
+  @ApiOperation({ summary: 'Sign in an admin account and create a session' })
+  async adminLogin(
+    @Body() body: LoginDto,
     @Req() request: AuthRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
     this.requireBrowser(request);
-    const result = await this.auth.verifyAdminLogin(body);
+    const result = await this.auth.adminLogin(body);
     this.setBrowserSession(response, result.refreshToken);
     return {
       accessToken: result.accessToken,

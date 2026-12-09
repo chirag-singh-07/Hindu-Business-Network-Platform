@@ -1,48 +1,52 @@
 import { z } from 'zod';
 
+const emptyToUndefined = (value: unknown): unknown =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
 const environmentSchema = z.object({
-  NODE_ENV: z
-    .enum(['development', 'test', 'production'])
-    .default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  API_PREFIX: z
-    .string()
-    .regex(/^[a-zA-Z0-9/-]+$/)
-    .default('api/v1'),
-  CORS_ORIGINS: z
-    .string()
-    .default(
-      'http://localhost:3001,http://localhost:3002,http://localhost:3003',
-    ),
+  NODE_ENV: z.preprocess(
+    emptyToUndefined,
+    z.enum(['development', 'test', 'production']).default('development'),
+  ),
+  PORT: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(65535).default(3000),
+  ),
+  API_PREFIX: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^[a-zA-Z0-9/-]+$/)
+      .default('api/v1'),
+  ),
+  CORS_ORIGINS: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .default(
+        'http://localhost:3001,http://localhost:3002,http://localhost:3003',
+      ),
+  ),
   MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//),
   AUTH_ACCESS_TOKEN_SECRET: z.string().min(32),
-  AUTH_ACCESS_TOKEN_TTL_SECONDS: z.coerce
-    .number()
-    .int()
-    .min(60)
-    .max(3600)
-    .default(900),
-  AUTH_REFRESH_TOKEN_TTL_DAYS: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(90)
-    .default(30),
-  AUTH_EMAIL_OTP_TTL_MINUTES: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(30)
-    .default(10),
-  ADMIN_MFA_OTP_TTL_MINUTES: z.coerce.number().int().min(1).max(10).default(5),
-  RESEND_API_KEY: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().min(1).optional(),
+  AUTH_ACCESS_TOKEN_TTL_SECONDS: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(60).max(3600).default(900),
   ),
-  EMAIL_FROM: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().email().optional(),
+  AUTH_REFRESH_TOKEN_TTL_DAYS: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(90).default(30),
   ),
+  AUTH_EMAIL_OTP_TTL_MINUTES: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(30).default(10),
+  ),
+  ADMIN_MFA_OTP_TTL_MINUTES: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(10).default(5),
+  ),
+  RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().email().optional()),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
