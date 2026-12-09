@@ -1,0 +1,34 @@
+# Phase 04 — Social Feed
+
+## Initial backend scope
+
+This slice implements text posts, public/member feeds, comments, and one like per member per post. All write ownership is derived from the authenticated member token. Media uploads, reports, moderation queues, and notification fan-out are deferred until the storage and operational policies are defined.
+
+## Routes (base `/api/v1`)
+
+| Method | Route | Access | Purpose |
+|---|---|---|---|
+| GET | `/posts/public` | Public | Cursor-paginated public posts. |
+| GET | `/posts/public/:postId` | Public | Read one published public post. |
+| GET | `/posts/public/:postId/comments` | Public | Cursor-paginated comments on a public post. |
+| GET | `/posts/feed` | Member | Cursor-paginated public and member-only posts. |
+| POST | `/posts` | Member | Create a text post with `public` or `members` visibility. |
+| GET | `/posts/:postId` | Member | Read a published post visible to members. |
+| PATCH/DELETE | `/posts/:postId` | Owner | Edit or soft-delete an owned post. |
+| GET/POST | `/posts/:postId/comments` | Member | Read visible comments or add a comment. |
+| PATCH/DELETE | `/posts/comments/:commentId` | Owner | Edit or soft-delete an owned comment. |
+| POST/DELETE | `/posts/:postId/reaction` | Member | Idempotently like or unlike a visible post. |
+
+Paginated responses have `{ items, nextCursor }`. Cursors sort by `(createdAt DESC, _id DESC)` and are opaque to clients. Pages are bounded to 1–50 items. API responses are explicit projections and never include user email, credentials, raw Mongo documents, or arbitrary client-supplied ownership fields.
+
+## Data and access rules
+
+- `posts`, `comments`, and `post_reactions` are separate collections; comments and reactions are not embedded in posts.
+- Posts and comments are soft-deleted. Reads exclude deleted records; delete operations only match the requesting author's IDs.
+- Anonymous reads are limited to published public posts and their comments. Member feeds include both public and member-only posts. All writes and member-only reads require a member-role bearer token.
+- Unique `(postId, userId)` reaction index prevents duplicate likes. There is one `like` reaction type in this first slice.
+- No counters are maintained yet, avoiding multi-document consistency issues before feed load/aggregation requirements are known.
+
+## Deferred decisions
+
+Media is deferred pending object storage provider, private/public object policy, upload limits, scanning/transcoding, and deletion lifecycle. Reports and moderation are deferred pending reason taxonomy, staff workflow, appeals, and abuse response policy. Connection-aware feed ranking, saves, notifications, and member-web/mobile UI are later work.

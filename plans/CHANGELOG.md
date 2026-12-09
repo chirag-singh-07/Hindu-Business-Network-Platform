@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10 — Phase 04 initial social feed backend
+- Added text post creation/edit/soft-delete, public/member feed reads, comments, and member likes with unique reaction ownership and cursor pagination.
+- Added separate posts/comments/reactions collections, visibility/role guards, bounded DTO validation, and explicit response projections.
+- Recorded ADR-002 and updated the Phase 04 checkpoint, API/data docs, status, roadmap, and READMEs. Media, moderation/reporting, and clients remain deferred.
+- Backend typecheck, lint, and production build pass. No tests or live writes were run; MongoDB connectivity remains unavailable in the dev environment.
+
 ## 2026-12-10 — Phase 03 member and business profile API slice
 - Added authenticated self-service member/business profile create, read, and update routes plus safe peer profile reads; all ownership is derived from the access token.
 - Added Mongoose schemas and validated DTOs with unique owner IDs, visibility settings, private-field projections, and staff-controlled business verification status.

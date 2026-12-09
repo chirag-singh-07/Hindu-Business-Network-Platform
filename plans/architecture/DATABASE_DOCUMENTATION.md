@@ -12,7 +12,9 @@ MongoDB is the system of record. Use Mongoose schemas with explicit collection n
 - `membership_plans`: versioned features, price/currency/interval/state; `subscriptions`: user, plan snapshot, state, dates and provider reference.
 - `payment_orders`, `payment_transactions`, `payment_webhook_events`, `refunds`: provider references, unique event IDs, amount/currency/state and audit metadata; never store payment secrets/card data.
 - `connections`: canonical member pair, requester, state and timestamps; unique pair index prevents duplicates.
-- `posts`, `post_media`, `comments`, `post_reactions`, `comment_reactions`, `saved_posts`, `content_reports`: cursor indexes; do not embed unbounded comments/reactions in a post.
+- `posts` (Phase 04 initial slice): author, bounded text, public/member visibility, published/deleted state, timestamps; indexed by status/visibility/cursor, status/cursor, and author/cursor.
+- `comments` (Phase 04 initial slice): post/author IDs, bounded text, published/deleted state, timestamps; indexed by post/status/cursor and author/cursor.
+- `post_reactions` (Phase 04 initial slice): post/user IDs and creation time; unique post/user index makes likes idempotent. Future `post_media`, `comment_reactions`, `saved_posts`, and `content_reports` remain planned. Do not embed unbounded comments/reactions in a post.
 - `conversations`, `messages`, `message_receipts`, `member_blocks`: separate unbounded messages; index by conversation/time and unique client message ID per sender.
 - `reviews`, `points_rules`, `points_ledger`, `badges`, `badge_rules`, `member_badges`: append-only/deduplicated ledger and versioned award history.
 - `ad_campaigns`, `ad_creatives`, `ad_reviews`, `ad_events`, `ad_billing`: explicit transitions and deduplicated events; high-volume events remain separate or are aggregated by policy.

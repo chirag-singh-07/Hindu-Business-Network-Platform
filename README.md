@@ -2,7 +2,7 @@
 
 A trusted digital business network for Hindu business owners, entrepreneurs, professionals, traders, manufacturers, service providers, and organizations. The platform is planned for web and mobile, with shared accounts, profiles, connections, membership, messaging, reputation, and advertising.
 
-> **Project status:** The NestJS/MongoDB backend foundation, member email/password authentication, initial member/business profile API, admin sign-in foundation, and public Next.js landing page are implemented. Profile media and verification workflows, remaining member features, admin management/dashboard tools, member website, and Flutter app remain planned. See [Current Status](plans/CURRENT_STATUS.md) before using or extending the project.
+> **Project status:** The NestJS/MongoDB backend foundation, member email/password authentication, initial member/business profile API, text-post feed/comment/like API, admin sign-in foundation, and public Next.js landing page are implemented. Media and moderation workflows, remaining member features, admin management/dashboard tools, member website, and Flutter app remain planned. See [Current Status](plans/CURRENT_STATUS.md) before using or extending the project.
 
 ## Product surfaces
 
@@ -70,7 +70,7 @@ The local `.env` contains development-only MongoDB credentials. It is ignored by
 - `GET http://localhost:3000/api/v1/health` — checks the MongoDB connection and readiness.
 - `http://localhost:3000/api/v1/docs` — Swagger documentation when `NODE_ENV` is not `production`.
 
-Authentication routes are documented in [backend authentication](plans/backend/AUTHENTICATION.md): member registration, email verification, login, refresh/logout, password recovery/change, authenticated account lookup, and staff-only admin sign-in. Initial profile routes cover owner-managed member/business profiles and visibility-filtered reads; media, verification review, feed, chat, subscriptions, advertising, and admin management endpoints are not implemented yet. A successful health response only confirms API/database readiness; it does not indicate the product is feature-complete.
+Authentication routes are documented in [backend authentication](plans/backend/AUTHENTICATION.md): member registration, email verification, login, refresh/logout, password recovery/change, authenticated account lookup, and staff-only admin sign-in. Initial profile routes cover owner-managed member/business profiles and visibility-filtered reads; Phase 04 adds text posts, public/member feeds, comments, and likes. Media, moderation/reporting, verification review, chat, subscriptions, advertising, and admin management endpoints are not implemented yet. A successful health response only confirms API/database readiness; it does not indicate the product is feature-complete.
 
 ### Useful backend commands
 

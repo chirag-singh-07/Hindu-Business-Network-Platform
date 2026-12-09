@@ -16,6 +16,8 @@ Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/ap
 - `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
 - `POST /api/v1/auth/password/forgot`, `POST /api/v1/auth/password/reset`, `POST /api/v1/auth/password/change`
 - `POST /api/v1/auth/admin/login`, `GET /api/v1/auth/admin/csrf`, `GET /api/v1/auth/admin/me`
+- `GET /api/v1/posts/public`, `GET /api/v1/posts/public/:postId`, `GET /api/v1/posts/public/:postId/comments`
+- Member-only `/api/v1/posts/feed`, post CRUD, comments, and like/unlike routes (see the Phase 04 API contract).
 - `GET/POST/PATCH /api/v1/members/me/profile`, `GET /api/v1/members/:userId/profile`
 - `GET/POST/PATCH /api/v1/members/me/business-profile`, `GET /api/v1/members/:userId/business-profile`
 
@@ -27,9 +29,10 @@ Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` 
 - `src/modules/health`: API/database readiness.
 - `src/modules/identity`: member accounts, verification codes, login and sessions.
 - `src/modules/members`: member/business profiles with owner-derived writes and visibility-filtered reads.
+- `src/modules/social`: public/member text feeds, comments, and post likes with owner-derived writes.
 - MongoDB collections and Mongoose schemas are added within their feature modules.
 - `test`: auth unit checks and test configuration.
 
-Member email/password authentication and the initial member/business profile API slice are implemented. Profile media, directory, feed, chat, membership, and staff administration remain unimplemented. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
+Member email/password authentication, the initial member/business profile API slice, and Phase 04 text-feed backend slice are implemented. Profile/post media, reporting/moderation, directory, chat, membership, and staff administration remain unimplemented. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
 
 List existing `super_admin` accounts with `npm run admin:list`. Create `super_admin` accounts only from a trusted shell by setting `BOOTSTRAP_SUPER_ADMIN_EMAIL` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` (12–128 characters), then running `npm run admin:bootstrap`. The script refuses to promote or overwrite an existing non-super-admin account and uses the same scrypt password hash format as sign-in. Remove the bootstrap password from the environment immediately afterward.
