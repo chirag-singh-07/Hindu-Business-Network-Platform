@@ -8,6 +8,7 @@ import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { MembersModule } from './modules/members/members.module';
 import { SocialModule } from './modules/social/social.module';
+import { ConnectionsModule } from './modules/connections/connections.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { SocialModule } from './modules/social/social.module';
     IdentityModule,
     MembersModule,
     SocialModule,
+    ConnectionsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
