@@ -1,0 +1,367 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Types } from 'mongoose';
+import type { Model, QueryFilter } from 'mongoose';
+import type {
+  CreatePostCommentDto,
+  CreatePostDto,
+  FeedQueryDto,
+  UpdatePostCommentDto,
+  UpdatePostDto,
+} from './dto/post.dto';
+import { PostComment } from './schemas/post-comment.schema';
+import { PostReaction } from './schemas/post-reaction.schema';
+import { Post, PostStatus, PostVisibility } from './schemas/post.schema';
+
+type PostView = {
+  id: string;
+  authorId: string;
+  content: string;
+  visibility: PostVisibility;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type CommentView = {
+  id: string;
+  postId: string;
+  authorId: string;
+  content: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type Page<T> = { items: T[]; nextCursor: string | null };
+type ParsedCursor = { createdAt: Date; id: Types.ObjectId };
+type PostFilter = QueryFilter<Post>;
+type CommentFilter = QueryFilter<PostComment>;
+
+@Injectable()
+export class SocialService {
+  constructor(
+    @InjectModel(Post.name) private readonly posts: Model<Post>,
+    @InjectModel(PostComment.name)
+    private readonly comments: Model<PostComment>,
+    @InjectModel(PostReaction.name)
+    private readonly reactions: Model<PostReaction>,
+  ) {}
+
+  async createPost(authorId: string, input: CreatePostDto): Promise<PostView> {
+    const post = await this.posts.create({
+      authorId: this.toObjectId(authorId),
+      content: input.content,
+      visibility: input.visibility ?? PostVisibility.Public,
+    });
+    return this.toPostView(post);
+  }
+
+  async getPublicFeed(query: FeedQueryDto): Promise<Page<PostView>> {
+    return this.getPostPage(
+      { status: PostStatus.Published, visibility: PostVisibility.Public },
+      query,
+    );
+  }
+
+  async getMemberFeed(query: FeedQueryDto): Promise<Page<PostView>> {
+    return this.getPostPage({ status: PostStatus.Published }, query);
+  }
+
+  async getPublicPost(postId: string): Promise<PostView> {
+    const post = await this.posts.findOne({
+      _id: this.toObjectId(postId),
+      status: PostStatus.Published,
+      visibility: PostVisibility.Public,
+    });
+    if (!post) throw new NotFoundException('Post not found');
+    return this.toPostView(post);
+  }
+
+  async getMemberPost(postId: string): Promise<PostView> {
+    const post = await this.posts.findOne({
+      _id: this.toObjectId(postId),
+      status: PostStatus.Published,
+    });
+    if (!post) throw new NotFoundException('Post not found');
+    return this.toPostView(post);
+  }
+
+  async updatePost(
+    authorId: string,
+    postId: string,
+    input: UpdatePostDto,
+  ): Promise<PostView> {
+    const post = await this.posts.findOneAndUpdate(
+      {
+        _id: this.toObjectId(postId),
+        authorId: this.toObjectId(authorId),
+        status: PostStatus.Published,
+      },
+      { $set: { ...input } },
+      { new: true, runValidators: true },
+    );
+    if (!post) throw new NotFoundException('Post not found');
+    return this.toPostView(post);
+  }
+
+  async deletePost(
+    authorId: string,
+    postId: string,
+  ): Promise<{ deleted: true }> {
+    const result = await this.posts.updateOne(
+      {
+        _id: this.toObjectId(postId),
+        authorId: this.toObjectId(authorId),
+        status: PostStatus.Published,
+      },
+      { $set: { status: PostStatus.Deleted, deletedAt: new Date() } },
+    );
+    if (result.matchedCount === 0)
+      throw new NotFoundException('Post not found');
+    return { deleted: true };
+  }
+
+  async getPublicComments(
+    postId: string,
+    query: FeedQueryDto,
+  ): Promise<Page<CommentView>> {
+    const id = this.toObjectId(postId);
+    await this.requirePublicPost(id);
+    return this.getCommentPage(id, query);
+  }
+
+  async getMemberComments(
+    postId: string,
+    query: FeedQueryDto,
+  ): Promise<Page<CommentView>> {
+    const id = this.toObjectId(postId);
+    await this.requirePublishedPost(id);
+    return this.getCommentPage(id, query);
+  }
+
+  async createComment(
+    authorId: string,
+    postId: string,
+    input: CreatePostCommentDto,
+  ): Promise<CommentView> {
+    const id = this.toObjectId(postId);
+    await this.requirePublishedPost(id);
+    const comment = await this.comments.create({
+      postId: id,
+      authorId: this.toObjectId(authorId),
+      content: input.content,
+    });
+    return this.toCommentView(comment);
+  }
+
+  async updateComment(
+    authorId: string,
+    commentId: string,
+    input: UpdatePostCommentDto,
+  ): Promise<CommentView> {
+    const comment = await this.comments.findOneAndUpdate(
+      {
+        _id: this.toObjectId(commentId),
+        authorId: this.toObjectId(authorId),
+        status: PostStatus.Published,
+      },
+      { $set: { ...input } },
+      { new: true, runValidators: true },
+    );
+    if (!comment) throw new NotFoundException('Comment not found');
+    return this.toCommentView(comment);
+  }
+
+  async deleteComment(
+    authorId: string,
+    commentId: string,
+  ): Promise<{ deleted: true }> {
+    const result = await this.comments.updateOne(
+      {
+        _id: this.toObjectId(commentId),
+        authorId: this.toObjectId(authorId),
+        status: PostStatus.Published,
+      },
+      { $set: { status: PostStatus.Deleted, deletedAt: new Date() } },
+    );
+    if (result.matchedCount === 0)
+      throw new NotFoundException('Comment not found');
+    return { deleted: true };
+  }
+
+  async likePost(userId: string, postId: string): Promise<{ liked: true }> {
+    const id = this.toObjectId(postId);
+    await this.requirePublishedPost(id);
+    const filter = { postId: id, userId: this.toObjectId(userId) };
+    try {
+      await this.reactions.updateOne(
+        filter,
+        { $setOnInsert: filter },
+        { upsert: true },
+      );
+    } catch (error) {
+      if (!this.isDuplicateKey(error)) throw error;
+      const existing = await this.reactions.exists(filter);
+      if (!existing) throw new ConflictException('Could not add post reaction');
+    }
+    return { liked: true };
+  }
+
+  async unlikePost(userId: string, postId: string): Promise<{ liked: false }> {
+    const id = this.toObjectId(postId);
+    await this.requirePublishedPost(id);
+    await this.reactions.deleteOne({
+      postId: id,
+      userId: this.toObjectId(userId),
+    });
+    return { liked: false };
+  }
+
+  private async getPostPage(
+    baseFilter: PostFilter,
+    query: FeedQueryDto,
+  ): Promise<Page<PostView>> {
+    const filter = { ...baseFilter } as PostFilter;
+    const cursor = this.parseCursor(query.cursor);
+    if (cursor) {
+      filter.$or = [
+        { createdAt: { $lt: cursor.createdAt } },
+        { createdAt: cursor.createdAt, _id: { $lt: cursor.id } },
+      ];
+    }
+    const limit = query.limit ?? 20;
+    const rows = await this.posts
+      .find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit + 1)
+      .exec();
+    return this.makePage(rows, limit, (row) => this.toPostView(row));
+  }
+
+  private async getCommentPage(
+    postId: Types.ObjectId,
+    query: FeedQueryDto,
+  ): Promise<Page<CommentView>> {
+    const filter: CommentFilter = {
+      postId,
+      status: PostStatus.Published,
+    };
+    const cursor = this.parseCursor(query.cursor);
+    if (cursor) {
+      filter.$or = [
+        { createdAt: { $lt: cursor.createdAt } },
+        { createdAt: cursor.createdAt, _id: { $lt: cursor.id } },
+      ];
+    }
+    const limit = query.limit ?? 20;
+    const rows = await this.comments
+      .find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit + 1)
+      .exec();
+    return this.makePage(rows, limit, (row) => this.toCommentView(row));
+  }
+
+  private makePage<
+    TDocument extends { _id: Types.ObjectId; createdAt: Date },
+    TView,
+  >(
+    rows: TDocument[],
+    limit: number,
+    transform: (row: TDocument) => TView,
+  ): Page<TView> {
+    const hasMore = rows.length > limit;
+    const pageRows = hasMore ? rows.slice(0, limit) : rows;
+    const last = pageRows.at(-1);
+    return {
+      items: pageRows.map(transform),
+      nextCursor: hasMore && last ? this.encodeCursor(last) : null,
+    };
+  }
+
+  private encodeCursor(row: { _id: Types.ObjectId; createdAt: Date }): string {
+    return Buffer.from(
+      `${row.createdAt.toISOString()}|${row._id.toString()}`,
+    ).toString('base64url');
+  }
+
+  private parseCursor(cursor?: string): ParsedCursor | null {
+    if (!cursor) return null;
+    try {
+      const [dateString, id, extra] = Buffer.from(cursor, 'base64url')
+        .toString('utf8')
+        .split('|');
+      if (!dateString || !id || extra !== undefined) {
+        throw new Error('Invalid cursor');
+      }
+      const createdAt = new Date(dateString);
+      if (
+        !Number.isFinite(createdAt.getTime()) ||
+        !Types.ObjectId.isValid(id)
+      ) {
+        throw new Error('Invalid cursor');
+      }
+      return { createdAt, id: new Types.ObjectId(id) };
+    } catch {
+      throw new BadRequestException('Invalid pagination cursor');
+    }
+  }
+
+  private async requirePublishedPost(id: Types.ObjectId): Promise<void> {
+    const exists = await this.posts.exists({
+      _id: id,
+      status: PostStatus.Published,
+    });
+    if (!exists) throw new NotFoundException('Post not found');
+  }
+
+  private async requirePublicPost(id: Types.ObjectId): Promise<void> {
+    const exists = await this.posts.exists({
+      _id: id,
+      status: PostStatus.Published,
+      visibility: PostVisibility.Public,
+    });
+    if (!exists) throw new NotFoundException('Post not found');
+  }
+
+  private toPostView(post: Post): PostView {
+    return {
+      id: post._id.toString(),
+      authorId: post.authorId.toString(),
+      content: post.content,
+      visibility: post.visibility,
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
+    };
+  }
+
+  private toCommentView(comment: PostComment): CommentView {
+    return {
+      id: comment._id.toString(),
+      postId: comment.postId.toString(),
+      authorId: comment.authorId.toString(),
+      content: comment.content,
+      createdAt: comment.createdAt,
+      updatedAt: comment.updatedAt,
+    };
+  }
+
+  private toObjectId(value: string): Types.ObjectId {
+    if (!Types.ObjectId.isValid(value))
+      throw new NotFoundException('Not found');
+    return new Types.ObjectId(value);
+  }
+
+  private isDuplicateKey(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 11000
+    );
+  }
+}
