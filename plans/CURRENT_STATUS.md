@@ -1,6 +1,10 @@
 # Current Status and AI Handoff
 **As of:** 2026-12-10 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
 
+## Member website foundation
+- Phase 12 member website is set up under `member-website/` with Next.js 16, React 19, TypeScript, Tailwind v4, shadcn `base-nova` Base UI, white/orange theme, responsive homepage, About/How It Works/Membership content, legal centre and five policy drafts, and sign-in/registration/verification/recovery UI. Development port is 3005 because 3004 was occupied during preview.
+- Auth forms remain UI-only and clearly marked as a preview. Typecheck, scoped lint, and Webpack production build pass. Registry access prevented `npm ci`; an ignored local junction to the compatible admin package tree is being used for local checks/preview. The dev server prints ready on port 3005, but shell HTTP requests timed out; an existing port 3004 process was left untouched. See the Phase 12 checkpoint for exact evidence and next actions.
+
 ## Completed
 - Phase 00 repository/logo audit and initial planning baseline.
 - Root `README.md`, `AGENTS.md`, and `CLAUDE.md` for consistent multi-agent handoff across coding assistants.

@@ -22,6 +22,16 @@
 - Recorded ADR-004 and updated the Phase 06 checkpoint, API/database docs, backend README/module guide, status, and roadmap.
 - Backend typecheck, lint, and production build pass; tests and live database writes were not run.
 
+## 2026-12-10 — Member auth and legal UI
+- Added responsive member sign-in, registration, email verification, password recovery/reset screens and shared form/layout components using shadcn Base UI.
+- Added About, How It Works, Membership, Legal Centre, and five pre-launch policy pages with `noindex` on legal drafts; connected primary and footer navigation across screen widths.
+- Added package install/run notes and updated Phase 12/website handoff docs. Typecheck, lint, and Webpack production build pass. Registry installation stalled, so local checks use an ignored junction to the existing compatible admin package tree. Port 3004 was occupied during preview; scripts now use port 3005.
+
+## 2026-12-10 — Member website foundation
+- Set up `member-website/` as an independent Next.js 16 / React 19 App Router app on port 3005, using Tailwind CSS v4 and shadcn/ui `base-nova` Base UI components.
+- Added the first responsive HBN member welcome page, logo asset, and white/orange semantic theme tokens; login/register links remain placeholders pending auth integration.
+- Updated the Phase 12 checkpoint, member website PRD, and app README. Initial shadcn CLI and `npm ci` stalled on package registry access; typecheck was attempted but the interrupted install left missing implicit type definitions. Lint and build were not run because local dependencies were incomplete.
+
 ## 2026-12-10 — Phase 03 member and business profile API slice
 - Added authenticated self-service member/business profile create, read, and update routes plus safe peer profile reads; all ownership is derived from the access token.
 - Added Mongoose schemas and validated DTOs with unique owner IDs, visibility settings, private-field projections, and staff-controlled business verification status.

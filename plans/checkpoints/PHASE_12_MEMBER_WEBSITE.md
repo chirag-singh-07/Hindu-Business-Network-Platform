@@ -1,17 +1,20 @@
 # Phase 12 — MEMBER WEBSITE
-**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** UI foundation in progress. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
-- [ ] Confirm phase requirements, owners and dependencies.
-- [ ] Design implementation and record material decisions (ADR).
+- [x] Confirm initial app foundation requirements and dependencies from `plans/website/WEBSITE_PRD.md` and the adopted Next.js web stack.
+- [x] Establish a separate `member-website/` Next.js App Router app, shadcn/ui `base-nova` Base UI components, and white/orange semantic theme tokens.
+- [x] Add responsive home/about/how-it-works/membership pages, sign-in/registration/email-verification/password-recovery UI, and the legal centre plus five policy draft pages.
+- [ ] Connect auth screens to the member backend API and verify browser cookie/CSRF/session behavior.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
 - [ ] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
-To be determined during phase planning; record exact changed files before closing this checkpoint.
+- `member-website/`: app routes, Tailwind v4/shadcn config, reusable auth/legal components, page content, UI components, theme tokens, logo, and README.
+- Auth forms are presentation only; they do not call backend endpoints. No member profile, private route, or business workflow is implemented.
 
 ## Data and API changes
 Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
@@ -24,7 +27,9 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-None established; update with evidence.
+- Initial shadcn CLI initialization and `npm ci` stalled because npm registry access did not return. The member app currently uses an ignored local junction to the admin app's installed package tree for checks and local preview; the committed package manifest/lockfile remain independently installable once registry access is available. Port 3004 was already occupied during local preview, so member website scripts now use port 3005.
+- Typecheck, scoped lint, and Webpack production build pass. The dev server prints ready at `http://localhost:3005`; HTTP requests from this shell timed out, so route runtime/browser visual review remains outstanding. An existing dev process on port 3004 was left untouched.
+- No API/authenticated member flows are implemented in this UI slice.
 
 ## Next phase dependency
-Record completed gates, outstanding issues and explicit next task. This phase remains incomplete until all applicable criteria are evidenced.
+Next: complete scoped lint/build and responsive visual review; then connect sign-in/registration/recovery UI to the backend auth API and verify secure browser session transport before adding protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.
