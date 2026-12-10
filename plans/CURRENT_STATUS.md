@@ -1,6 +1,10 @@
 # Current Status and AI Handoff
 **As of:** 2026-12-10 | **Phase:** Phase 03 member/business profiles in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
 
+## Member website foundation
+- Started Phase 12 by creating `member-website/`: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, shadcn/ui `base-nova` Base UI, and a responsive white/orange HBN welcome page. Development port is 3004. Login/register links are placeholders; no member authentication or backend data integration is implemented.
+- Updated `plans/checkpoints/PHASE_12_MEMBER_WEBSITE.md` and `plans/website/WEBSITE_PRD.md`. shadcn CLI and `npm ci` stalled because package registry access was unavailable during setup; typecheck was attempted but the interrupted install left missing implicit type definitions. Lint and build were not run because dependencies are incomplete. Next: restore npm access, verify the app, then plan auth/session integration against the backend contract.
+
 ## Completed
 - Phase 00 repository/logo audit and initial planning baseline.
 - Root `README.md`, `AGENTS.md`, and `CLAUDE.md` for consistent multi-agent handoff across coding assistants.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-10 — Member website foundation
+- Set up `member-website/` as an independent Next.js 16 / React 19 App Router app on port 3004, using Tailwind CSS v4 and shadcn/ui `base-nova` Base UI components.
+- Added the first responsive HBN member welcome page, logo asset, and white/orange semantic theme tokens; login/register links remain placeholders pending auth integration.
+- Updated the Phase 12 checkpoint, member website PRD, and app README. Initial shadcn CLI and `npm ci` stalled on package registry access; typecheck was attempted but the interrupted install left missing implicit type definitions. Lint and build were not run because local dependencies were incomplete.
+
 ## 2026-12-10 — Phase 03 member and business profile API slice
 - Added authenticated self-service member/business profile create, read, and update routes plus safe peer profile reads; all ownership is derived from the access token.
 - Added Mongoose schemas and validated DTOs with unique owner IDs, visibility settings, private-field projections, and staff-controlled business verification status.
