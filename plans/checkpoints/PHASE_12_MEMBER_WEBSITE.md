@@ -1,18 +1,20 @@
 # Phase 12 — MEMBER WEBSITE
-**Status:** Foundation in progress. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** UI foundation in progress. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
 - [x] Confirm initial app foundation requirements and dependencies from `plans/website/WEBSITE_PRD.md` and the adopted Next.js web stack.
-- [x] Establish a separate `member-website/` Next.js App Router app, shadcn/ui `base-nova` Base UI components, and white/orange semantic theme tokens. Keep this first slice static; authentication and API integration are future work.
+- [x] Establish a separate `member-website/` Next.js App Router app, shadcn/ui `base-nova` Base UI components, and white/orange semantic theme tokens.
+- [x] Add responsive home/about/how-it-works/membership pages, sign-in/registration/email-verification/password-recovery UI, and the legal centre plus five policy draft pages.
+- [ ] Connect auth screens to the member backend API and verify browser cookie/CSRF/session behavior.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
 - [ ] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
-- `member-website/`: initial Next.js app, Tailwind v4/shadcn config, UI components, homepage, and README.
-- This initial visual foundation does not implement member auth, profile fetches, private route protection, or business workflows.
+- `member-website/`: app routes, Tailwind v4/shadcn config, reusable auth/legal components, page content, UI components, theme tokens, logo, and README.
+- Auth forms are presentation only; they do not call backend endpoints. No member profile, private route, or business workflow is implemented.
 
 ## Data and API changes
 Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
@@ -25,8 +27,9 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-- Initial shadcn CLI initialization and `npm ci` could not complete because npm registry access stalled. Typecheck was attempted and failed because the interrupted install left implicit type definitions missing; lint and build were not run because dependencies are incomplete. The scaffold was based on the existing admin app's pinned compatible Next/shadcn/Tailwind stack and components. Verify clean install and all checks when registry access is available.
-- No API/authenticated member flows or runtime visual review are included in this foundation slice.
+- Initial shadcn CLI initialization and `npm ci` stalled because npm registry access did not return. The member app currently uses an ignored local junction to the admin app's installed package tree for checks and local preview; the committed package manifest/lockfile remain independently installable once registry access is available. Port 3004 was already occupied during local preview, so member website scripts now use port 3005.
+- Typecheck, scoped lint, and Webpack production build pass. The dev server prints ready at `http://localhost:3005`; HTTP requests from this shell timed out, so route runtime/browser visual review remains outstanding. An existing dev process on port 3004 was left untouched.
+- No API/authenticated member flows are implemented in this UI slice.
 
 ## Next phase dependency
-Next: verify a clean member-website dependency install/build, then plan sign-in/onboarding and session transport against the backend auth contract before implementing protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.
+Next: complete scoped lint/build and responsive visual review; then connect sign-in/registration/recovery UI to the backend auth API and verify secure browser session transport before adding protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.

@@ -4,10 +4,10 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3004",
-    "build": "next build",
-    "start": "next start --port 3004",
-    "lint": "eslint",
+    "dev": "next dev --webpack --port 3005",
+    "build": "next build --webpack",
+    "start": "next start --port 3005",
+    "lint": "eslint app components lib next.config.ts",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit"
   },

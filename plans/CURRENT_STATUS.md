@@ -2,8 +2,8 @@
 **As of:** 2026-12-10 | **Phase:** Phase 03 member/business profiles in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
 
 ## Member website foundation
-- Started Phase 12 by creating `member-website/`: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, shadcn/ui `base-nova` Base UI, and a responsive white/orange HBN welcome page. Development port is 3004. Login/register links are placeholders; no member authentication or backend data integration is implemented.
-- Updated `plans/checkpoints/PHASE_12_MEMBER_WEBSITE.md` and `plans/website/WEBSITE_PRD.md`. shadcn CLI and `npm ci` stalled because package registry access was unavailable during setup; typecheck was attempted but the interrupted install left missing implicit type definitions. Lint and build were not run because dependencies are incomplete. Next: restore npm access, verify the app, then plan auth/session integration against the backend contract.
+- Phase 12 member website is set up under `member-website/` with Next.js 16, React 19, TypeScript, Tailwind v4, shadcn `base-nova` Base UI, white/orange theme, responsive homepage, About/How It Works/Membership content, legal centre and five policy drafts, and sign-in/registration/verification/recovery UI. Development port is 3005 because 3004 was occupied during preview.
+- Auth forms remain UI-only and clearly marked as a preview. Typecheck, scoped lint, and Webpack production build pass. Registry access prevented `npm ci`; an ignored local junction to the compatible admin package tree is being used for local checks/preview. The dev server prints ready on port 3005, but shell HTTP requests timed out; an existing port 3004 process was left untouched. See the Phase 12 checkpoint for exact evidence and next actions.
 
 ## Completed
 - Phase 00 repository/logo audit and initial planning baseline.

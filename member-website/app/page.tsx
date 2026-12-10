@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { SiteFooter } from "@/components/site/legal-document"
 
 const spaces = [
   { icon: UsersRound, title: "Member directory", description: "Find people and businesses across the network.", label: "Explore members" },
@@ -23,9 +24,19 @@ export default function HomePage() {
             <span className="text-sm font-semibold tracking-tight sm:text-base">Hindu Business Network</span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-            <Link href="#spaces" className="transition-colors hover:text-foreground">Explore</Link>
-            <Link href="#about" className="transition-colors hover:text-foreground">About HBN</Link>
+            <Link href="/how-it-works" className="transition-colors hover:text-foreground">How it works</Link>
+            <Link href="/about" className="transition-colors hover:text-foreground">About HBN</Link>
+            <Link href="/membership" className="transition-colors hover:text-foreground">Membership</Link>
           </nav>
+          <details className="relative md:hidden">
+            <summary className="cursor-pointer list-none rounded-lg border px-3 py-2 text-sm font-medium">Menu</summary>
+            <nav aria-label="Mobile navigation" className="absolute right-0 top-full mt-2 grid min-w-48 gap-1 rounded-xl border bg-popover p-2 text-sm shadow-lg">
+              <Link href="/how-it-works" className="rounded-lg px-3 py-2 hover:bg-muted">How it works</Link>
+              <Link href="/about" className="rounded-lg px-3 py-2 hover:bg-muted">About HBN</Link>
+              <Link href="/membership" className="rounded-lg px-3 py-2 hover:bg-muted">Membership</Link>
+              <Link href="/legal" className="rounded-lg px-3 py-2 hover:bg-muted">Legal centre</Link>
+            </nav>
+          </details>
           <div className="flex items-center gap-2">
             <Button variant="ghost" render={<Link href="/login" />}>Log in</Button>
             <Button render={<Link href="/register" />}>Become a member<ArrowRight data-icon="inline-end" /></Button>
@@ -82,7 +93,7 @@ export default function HomePage() {
           <Button size="lg" render={<Link href="/register" />}>Get started<ArrowRight data-icon="inline-end" /></Button>
         </div>
       </section>
-      <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8"><span>© {new Date().getFullYear()} Hindu Business Network</span><span>Built for community and shared success.</span></footer>
+      <SiteFooter />
     </main>
   )
 }

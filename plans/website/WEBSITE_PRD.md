@@ -4,4 +4,6 @@ Next.js/TypeScript proposed for public SEO pages and authenticated member worksp
 ## Member website foundation (2026-12-10)
 - `member-website/` is initialized as a Next.js 16 App Router / React 19 / TypeScript app with Tailwind CSS v4 and shadcn/ui `base-nova` Base UI components.
 - The initial public-facing landing shell uses white surfaces and orange primary/accent semantic tokens. Login and registration links are placeholders; those routes and authentication/API integration are not implemented.
-- Port is `3004`; theme tokens are in `member-website/app/globals.css`. See its README and Phase 12 checkpoint for verification and next steps.
+- Port is `3005`; theme tokens are in `member-website/app/globals.css`. See its README and Phase 12 checkpoint for verification and next steps.
+- The site now includes home, about, how-it-works, membership, legal centre, privacy, terms, community, advertising, cookie notice, sign-in, registration, email verification, and password recovery screens. Auth forms are UI-only and clearly labeled as preview; wire them to the member API before onboarding.
+- Policy copy reuses the pre-launch draft status and unresolved decisions documented in `plans/LEGAL_READINESS.md`; legal pages use `noindex` metadata.
