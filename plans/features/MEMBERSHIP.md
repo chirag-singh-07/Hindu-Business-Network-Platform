@@ -1,14 +1,18 @@
-# Membership System
-Version plans and named entitlements such as `chat.send`, `directory.advanced_filters`, `contact.view.premium`; support limits and effective dates. Free is explicit baseline. API evaluates current entitlement on restricted actions, with short-lived cache and invalidation.
+# Membership and Entitlements — Initial Backend Slice
 
-| Capability | Visitor | Free | Premium |
-|---|---|---|---|
-| Public directory/posts | Yes | Yes | Yes |
-| Own profile, posts, reactions, connections | No | Yes | Yes |
-| Explicit public contacts | Yes | Yes | Yes |
-| Premium-only permitted contacts | No | No | Yes, owner policy applies |
-| Initiate private chat | No | No | Yes, recipient eligible and unblocked |
-| Advanced discovery/visibility | No | No | Plan configured |
-| Approved advertisements | Yes | Yes | Yes |
+## Scope
 
-Lifecycle: draft/versioned plan → order → signature-verified idempotent webhook → active → renewal/past-due/grace (if defined) → cancel/expiry/refund. Redirect is not payment proof. Preserve plan snapshots and transactions. Manual grants require actor, reason, expiry, audit. Define tax, gateway, renewal, grace, refund, and whether recipients retain old message history after entitlement expiry before launch.
+Phase 06 starts with the plan catalog and a server-side effective-membership read path. It does not process purchases or create subscriptions. `GET /api/v1/membership/plans` lists a fixed Free baseline plus active configured plans (at most 50); `GET /api/v1/membership/me` requires an active member bearer token and returns effective tier, current subscription status, plan snapshot code/version, premium entitlements, and period end.
+
+The Free baseline is always available and costs zero. `entitlements` in the response lists only premium capabilities; standard free capabilities are defined in the product matrix and do not need individual grants. Premium entitlements currently recognized by the service are `directory.advanced_filters`, `contact.view.premium`, and `chat.send`.
+
+## Data and authorization
+
+- `membership_plans` stores versioned plan catalog entries, named entitlements, status, price amount in minor currency units, currency code, and billing interval. Only `active` entries are publicly listed.
+- `subscriptions` stores the account, a snapshot of the selected plan and its price/entitlements, state, and period dates. Entitlement checks use the immutable subscription snapshot and require status `active` with the current time inside the period.
+- Without an active in-period premium subscription, the effective tier is Free and the response exposes no premium entitlements. Status is still reported; an active row whose period ended is returned as `expired` in the read model.
+- No client can choose a user ID for `/membership/me`. Entitlement decisions belong to the backend through `MembershipService.requireEntitlement`; client state is not authorization.
+
+## Deferred policy and functionality
+
+No prices, currency, billing interval, payment gateway, tax treatment, renewal, grace, cancellation/refund behavior, or premium plan catalog entries have been invented. Purchase/checkout, signed payment webhooks, subscription writes, admin plan management/manual grants, audit history, invoices, notifications, and client UI remain deferred. Do not grant premium access manually until an audited staff workflow exists. `past_due`, `grace`, cancellation timing, overlapping subscriptions, and retained access after expiry need product decisions before payment launch.

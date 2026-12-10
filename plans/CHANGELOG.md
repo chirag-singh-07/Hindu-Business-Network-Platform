@@ -15,6 +15,11 @@
 - Added member-only request, accept, reject, withdraw, list, and remove endpoints with canonical pair uniqueness, current lifecycle state, and bounded cursor pages.
 - Enforced token-derived ownership, requester profile prerequisite, active target member visibility, role checks, and response projections that omit contact/profile fields.
 - Recorded ADR-003 and updated API/schema/module/status/checkpoint docs. Directory/search, recommendations, block/report, history retention policy, notifications, and clients remain deferred.
+
+## 2026-12-10 — Phase 06 membership read model
+- Added versioned membership plan/subscription schemas, the Free baseline, public active-plan catalog, member effective-membership endpoint, and server-side premium entitlement check.
+- Premium entitlements are granted only by an active subscription whose period includes the current time. No subscription mutation, checkout, payment provider, manual grant, or price was introduced.
+- Recorded ADR-004 and updated the Phase 06 checkpoint, API/database docs, backend README/module guide, status, and roadmap.
 - Backend typecheck, lint, and production build pass; tests and live database writes were not run.
 
 ## 2026-12-10 — Phase 03 member and business profile API slice

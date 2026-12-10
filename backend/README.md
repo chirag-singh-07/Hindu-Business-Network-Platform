@@ -21,6 +21,7 @@ Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/ap
 - `GET/POST/PATCH /api/v1/members/me/profile`, `GET /api/v1/members/:userId/profile`
 - `GET/POST/PATCH /api/v1/members/me/business-profile`, `GET /api/v1/members/:userId/business-profile`
 - `POST /api/v1/connections/requests`, `GET /api/v1/connections/requests`, `GET /api/v1/connections`, and member-scoped accept/reject/withdraw/remove operations.
+- `GET /api/v1/membership/plans`, `GET /api/v1/membership/me` (read-only plan/effective-entitlement slice)
 
 Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` after verifying the sender domain. Generate a unique `AUTH_ACCESS_TOKEN_SECRET` of at least 32 characters for each environment. Browser clients send `X-Client-Type: browser`, include credentials, and echo `X-CSRF-Token` for refresh/logout. Mobile clients use the token pair in JSON and store it in OS secure storage. See [authentication design](../plans/backend/AUTHENTICATION.md).
 
@@ -32,9 +33,10 @@ Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` 
 - `src/modules/members`: member/business profiles with owner-derived writes and visibility-filtered reads.
 - `src/modules/social`: public/member text feeds, comments, and post likes with owner-derived writes.
 - `src/modules/connections`: member connection requests and lifecycle operations; directory/search remains deferred.
+- `src/modules/membership`: public configured plan catalog and token-derived effective membership/entitlement reads; purchases are not implemented.
 - MongoDB collections and Mongoose schemas are added within their feature modules.
 - `test`: auth unit checks and test configuration.
 
-Member email/password authentication, the initial member/business profile API, Phase 04 text-feed backend slice, and Phase 05 connection lifecycle API are implemented. Profile/post media, reporting/moderation, directory/search, chat, membership, and staff administration remain unimplemented. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
+Member email/password authentication, the initial member/business profile API, Phase 04 text-feed backend slice, Phase 05 connection lifecycle API, and Phase 06 read-only membership/entitlement endpoints are implemented. Profile/post media, moderation, directory/search, checkout/subscription changes, chat, and staff administration remain unimplemented. Keep authorization in backend services/guards as feature modules arrive. See `../plans/` for requirements and phase handoff.
 
 List existing `super_admin` accounts with `npm run admin:list`. Create `super_admin` accounts only from a trusted shell by setting `BOOTSTRAP_SUPER_ADMIN_EMAIL` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` (12–128 characters), then running `npm run admin:bootstrap`. The script refuses to promote or overwrite an existing non-super-admin account and uses the same scrypt password hash format as sign-in. Remove the bootstrap password from the environment immediately afterward.

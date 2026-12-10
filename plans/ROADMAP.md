@@ -6,7 +6,7 @@
 03 Member registration and business profiles — backend profile API in progress; uploads and verification review remain pending.
 04 Social feed, posts, comments and media — initial text posts/comments/likes backend slice in progress; media/moderation and clients remain pending.
 05 Directory and connections — initial backend connection lifecycle slice in progress; directory/search and policy gates remain.
-06 Free/premium membership and subscription payments.
+06 Free/premium membership and subscription payments — read-only plan/effective-entitlement API in progress; billing policies remain open.
 07 Real-time chat and notifications.
 08 Reviews, points, rankings, reputation and badges.
 09 Advertisement creation, payment, approval and delivery.

@@ -1,30 +1,32 @@
 # Phase 06 — MEMBERSHIP
-**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** In progress (read-only membership catalog and effective-entitlement slice). **Depends on:** Phase 02 member auth. Billing remains gated on provider and commercial policy decisions.
 
 ## Objective
 Deliver the approved scope for MEMBERSHIP. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
-- [ ] Confirm phase requirements, owners and dependencies.
-- [ ] Design implementation and record material decisions (ADR).
-- [ ] Implement only approved backend, data/API, client and admin scope for this phase.
-- [ ] Update affected product/technical documentation and API/schema contracts.
+- [x] Confirm the unblocked read-only plan catalog and effective-entitlement scope; defer purchases and grants.
+- [x] Record the Free fallback, immutable plan snapshot, entitlement evaluation, and billing-policy deferrals in ADR-004.
+- [x] Implement versioned plan/subscription schemas, public plan catalog, member effective-membership endpoint, and server entitlement service.
+- [x] Update feature/API/database/module/backend README and AI handoff docs.
 
 ## Files/modules
-To be determined during phase planning; record exact changed files before closing this checkpoint.
+`backend/src/modules/membership/` (module, controller, service, role guard, plan/subscription schemas); `backend/src/app.module.ts`; backend module/README docs; `plans/features/MEMBERSHIP.md`; API/database docs; ADR-004; status, roadmap, changelog, AGENTS, and this checkpoint.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+Added versioned `membership_plans` with unique `(code,version)` and one active version per code, plus `subscriptions` with a plan/price/entitlement snapshot and period/status fields. No backfill, plan seed, subscription write, or live database write. Added public `GET /api/v1/membership/plans` and token-derived member `GET /api/v1/membership/me`; checkout and mutation routes remain deferred.
 
 ## Verification and completion criteria
-- [ ] Unit/integration/authorization checks for changed behavior.
+- [ ] Unit/integration/authorization checks for changed behavior (not run; no tests were requested).
 - [ ] Client accessibility/responsive/device checks where applicable.
 - [ ] Security, failure and abuse cases reviewed.
-- [ ] Build/release evidence and known issues recorded.
-- [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
+- [x] Backend `npm run typecheck` passes.
+- [x] Backend `npm run lint` passes.
+- [x] Backend `npm run build` passes.
+- [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-None established; update with evidence.
+Payment provider, prices/currency, tax, renewal, grace, cancellation/refund, and manual-grant audit policy remain undefined. No plan administration, purchase, subscription writes, or premium grants are available. No tests or live database writes were run.
 
 ## Next phase dependency
-Record completed gates, outstanding issues and explicit next task. This phase remains incomplete until all applicable criteria are evidenced.
+Next: review effective-tier edge cases; then get provider/commercial/audit decisions before implementing checkout, webhooks, subscription mutations, or premium grants. Keep Phase 03 profile privacy and database runtime verification gates visible. This phase remains incomplete until billing, policy, and applicable client/admin requirements are evidenced or explicitly descoped.
