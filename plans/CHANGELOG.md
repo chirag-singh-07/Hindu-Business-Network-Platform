@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10 — Phase 06 membership read model
+- Added versioned membership plan/subscription schemas, the Free baseline, public active-plan catalog, member effective-membership endpoint, and server-side premium entitlement check.
+- Premium entitlements are granted only by an active subscription whose period includes the current time. No subscription mutation, checkout, payment provider, manual grant, or price was introduced.
+- Recorded ADR-004 and updated the Phase 06 checkpoint, API/database docs, backend README/module guide, status, and roadmap.
+- Backend typecheck, lint, and production build pass; tests and live database writes were not run.
+
 ## 2026-12-10 — Phase 03 member and business profile API slice
 - Added authenticated self-service member/business profile create, read, and update routes plus safe peer profile reads; all ownership is derived from the access token.
 - Added Mongoose schemas and validated DTOs with unique owner IDs, visibility settings, private-field projections, and staff-controlled business verification status.

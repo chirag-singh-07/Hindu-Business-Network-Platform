@@ -9,7 +9,7 @@ MongoDB is the system of record. Use Mongoose schemas with explicit collection n
 - `member_profiles` (Phase 03): unique user ID, owner-only full name, display name, headline, bio, coarse city/state/country location, profile visibility, location visibility, and timestamps. Never embed unbounded content or account credentials.
 - `business_profiles` (Phase 03): unique owner ID, name/type, category/industry, description, website, bounded products/services, coarse location, contact visibility, owner-only contact/GSTIN fields, staff-controlled verification status, and timestamps. Media, gallery, documents, and social links remain separate/deferred.
 - `business_media`, `business_documents`: object key, classification, processing state and owner.
-- `membership_plans`: versioned features, price/currency/interval/state; `subscriptions`: user, plan snapshot, state, dates and provider reference.
+- `membership_plans` (Phase 06 initial slice): versioned entitlements, price/currency/interval/status; `subscriptions`: user, immutable plan/price/entitlement snapshot, status, period dates, and optional provider reference. Checkout and provider event collections remain future work.
 - `payment_orders`, `payment_transactions`, `payment_webhook_events`, `refunds`: provider references, unique event IDs, amount/currency/state and audit metadata; never store payment secrets/card data.
 - `connections`: canonical member pair, requester, state and timestamps; unique pair index prevents duplicates.
 - `posts`, `post_media`, `comments`, `post_reactions`, `comment_reactions`, `saved_posts`, `content_reports`: cursor indexes; do not embed unbounded comments/reactions in a post.

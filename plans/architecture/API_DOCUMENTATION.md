@@ -7,6 +7,8 @@ Admin auth routes: `POST /auth/admin/login` checks active `admin`/`super_admin` 
 
 Implemented Phase 03 profile routes (all require an active member access token): `GET/POST/PATCH /members/me/profile`; `GET /members/:userId/profile`; `GET/POST/PATCH /members/me/business-profile`; `GET /members/:userId/business-profile`. Ownership is token-derived; other-member routes return safe, visibility-filtered projections. See `../features/MEMBER_PROFILES.md`.
 
+Phase 06 initial membership routes: public `GET /membership/plans` lists the Free baseline and active configured plans; member-only `GET /membership/me` returns the token owner's effective tier and premium entitlements. No purchase or subscription mutation route is implemented. See `../features/MEMBERSHIP.md` and `ADR-004-MEMBERSHIP-ENTITLEMENTS.md`.
+
 Planned modules/routes: directory/filter/recommendations; posts/comments/reactions/saves/reports; connection request/accept/reject/withdraw/remove/list; plans/checkout/subscription/cancel/provider webhook; conversations/messages/receipts/block/report; reviews/leaderboards/badges; ad draft/submit/pause/performance and admin decisions; notifications/preferences/devices; scoped admin moderation, plans, audit and privacy requests.
 
 Enforce role, ownership, state, visibility, connection, entitlement and account status server-side. Use idempotency for financial/campaign/message writes, bounded inputs, allowlisted filters/sorts, rate limits and audit records. Use projections to avoid reading/serializing unnecessary PII. Responses omit private contacts, GSTIN, hidden profile attributes, message content, provider secrets and moderation data unless policy authorizes access.
