@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10 — Phase 05 initial connections backend
+- Added member-only request, accept, reject, withdraw, list, and remove endpoints with canonical pair uniqueness, current lifecycle state, and bounded cursor pages.
+- Enforced token-derived ownership, requester profile prerequisite, active target member visibility, role checks, and response projections that omit contact/profile fields.
+- Recorded ADR-003 and updated API/schema/module/status/checkpoint docs. Directory/search, recommendations, block/report, history retention policy, notifications, and clients remain deferred.
+- Backend typecheck, lint, and production build pass; tests and live database writes were not run.
+
 ## 2026-12-10 — Phase 03 member and business profile API slice
 - Added authenticated self-service member/business profile create, read, and update routes plus safe peer profile reads; all ownership is derived from the access token.
 - Added Mongoose schemas and validated DTOs with unique owner IDs, visibility settings, private-field projections, and staff-controlled business verification status.

@@ -45,7 +45,8 @@ If credentials, network access, branch protection, or repository permissions pre
 - `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/project-handoff.mdc`, and `.windsurf/rules/project-handoff.md` must point assistants back to this file and preserve its delivery workflow.
 
 ## Active Phase Handoff (2026-12-10)
-- Phase 03 backend member/business profile API is in progress. Read `plans/CURRENT_STATUS.md` and `plans/checkpoints/PHASE_03_MEMBER_PROFILES.md` for exact scope and next task.
+- Phase 03 member/business profiles and Phase 05 connection lifecycle backend slices are in progress. Read `plans/CURRENT_STATUS.md` and the relevant phase checkpoint for exact scope and next task.
 - Profile routes live under `/api/v1/members`; every route requires a member access token. Derive owner identity from the token, never accept a user ID for self-service writes, and preserve response projections/visibility rules in `plans/features/MEMBER_PROFILES.md`.
+- Connection routes live under `/api/v1/connections`; require a member bearer token, derive participant identity from the token, enforce recipient/requester state transitions, and return no profile/contact fields. Preserve the lifecycle contract in `plans/features/CONNECTIONS.md`.
 - `verificationStatus` is staff-controlled; GSTIN and account email must not appear in peer profile responses. Do not implement uploads or verification review without an approved storage and review policy.
-- Backend `npm run typecheck`, `npm run lint`, and `npm run build` pass for the current slice. Next: review privacy/authorization behavior and scope media storage and verification review. Resend credentials are intentionally deferred by the owner and are not a blocker for this phase.
+- Backend `npm run typecheck`, `npm run lint`, and `npm run build` pass for the current Phase 03/05 slices. MongoDB runtime readiness remains unverified. Next: review Phase 03 privacy/authorization and Phase 05 connection state transitions; define directory policy. Resend credentials remain deferred and are not a blocker.

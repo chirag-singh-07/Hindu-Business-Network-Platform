@@ -11,7 +11,7 @@ MongoDB is the system of record. Use Mongoose schemas with explicit collection n
 - `business_media`, `business_documents`: object key, classification, processing state and owner.
 - `membership_plans`: versioned features, price/currency/interval/state; `subscriptions`: user, plan snapshot, state, dates and provider reference.
 - `payment_orders`, `payment_transactions`, `payment_webhook_events`, `refunds`: provider references, unique event IDs, amount/currency/state and audit metadata; never store payment secrets/card data.
-- `connections`: canonical member pair, requester, state and timestamps; unique pair index prevents duplicates.
+- `connections` (Phase 05 initial slice): canonical member pair, requester, state and lifecycle timestamps; unique pair index prevents duplicates, with per-side/state/cursor indexes for bounded lists. Terminal pair state is reused on a later request; immutable history is deferred.
 - `posts`, `post_media`, `comments`, `post_reactions`, `comment_reactions`, `saved_posts`, `content_reports`: cursor indexes; do not embed unbounded comments/reactions in a post.
 - `conversations`, `messages`, `message_receipts`, `member_blocks`: separate unbounded messages; index by conversation/time and unique client message ID per sender.
 - `reviews`, `points_rules`, `points_ledger`, `badges`, `badge_rules`, `member_badges`: append-only/deduplicated ledger and versioned award history.

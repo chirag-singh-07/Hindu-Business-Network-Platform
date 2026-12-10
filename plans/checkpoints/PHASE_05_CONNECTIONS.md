@@ -1,30 +1,33 @@
 # Phase 05 — CONNECTIONS
-**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** In progress (initial backend connection lifecycle slice). **Depends on:** Phase 02 member auth and Phase 03 member profiles; directory/search remains gated on profile privacy review.
 
 ## Objective
 Deliver the approved scope for CONNECTIONS. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
-- [ ] Confirm phase requirements, owners and dependencies.
-- [ ] Design implementation and record material decisions (ADR).
-- [ ] Implement only approved backend, data/API, client and admin scope for this phase.
-- [ ] Update affected product/technical documentation and API/schema contracts.
+- [x] Confirm an initial connection request lifecycle from the product requirements and API contract; directory policy remains open.
+- [x] Record canonical-pair, state transition, authorization, response-projection, and history decisions in ADR-003.
+- [x] Implement initial backend request, accept, reject, withdraw, list, and remove operations.
+- [x] Update API, schema, feature, module, backend README, and AI handoff documentation.
 
 ## Files/modules
-To be determined during phase planning; record exact changed files before closing this checkpoint.
+`backend/src/modules/connections/` (controller, service, role guard, DTOs, schema); `backend/src/app.module.ts`; backend module/README docs; `plans/features/CONNECTIONS.md`; API/database docs; ADR-003; status, roadmap, changelog, AGENTS, and this checkpoint.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+Added `connections` with canonical `memberAId`/`memberBId`, `requestedById`, current state, request/response timestamps, and created/updated timestamps. A unique pair index prevents duplicate relationships; per-side/status/cursor indexes support bounded lists. No backfill or live database writes. The endpoints are documented in `plans/features/CONNECTIONS.md`. Terminal state reuse means no full action history is retained; retention/audit policy remains open.
 
 ## Verification and completion criteria
-- [ ] Unit/integration/authorization checks for changed behavior.
+- [ ] Unit/integration/authorization checks for changed behavior (not run; no tests were requested).
 - [ ] Client accessibility/responsive/device checks where applicable.
 - [ ] Security, failure and abuse cases reviewed.
-- [ ] Build/release evidence and known issues recorded.
+- [x] Backend `npm run typecheck` passes.
+- [x] Backend `npm run lint` passes.
+- [x] Backend `npm run build` passes.
+- [x] Build evidence and known issues recorded.
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-None established; update with evidence.
+Phase 03 profile privacy/authorization and Phase 04 feed reviews remain incomplete. Directory search/recommendations, mutual connections, block/report, connection-aware contact sharing, notifications, clients, and immutable relationship history are deferred. MongoDB runtime readiness is not established; no live writes were performed. Backend typecheck, lint, and build pass; tests were not run because they were not requested.
 
 ## Next phase dependency
-Record completed gates, outstanding issues and explicit next task. This phase remains incomplete until all applicable criteria are evidenced.
+Next: review Phase 03/04 privacy and authorization gates, then define directory discoverability/search filters and relationship-history retention before expanding Phase 05. This phase remains incomplete until directory requirements, applicable security verification, and client integration are evidenced or explicitly descoped.
