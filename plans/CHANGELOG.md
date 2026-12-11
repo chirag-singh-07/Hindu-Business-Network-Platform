@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Member website home page experience
+- Expanded the member home page with an announcement strip, orange community ticker, local editorial photo, community values, a three-step getting-started path, membership overview, and an FAQ section while keeping the white/orange HBN visual theme.
+- Added responsive content layouts, CSS entrance/float motion, card and icon hover feedback, and reduced-motion handling without introducing new dependencies or presenting planned services as live.
+- Updated the Phase 12 handoff and website README. Member website typecheck, scoped lint, and Webpack production build pass.
+
 ## 2026-12-10 — Phase 04 initial social feed backend
 - Added text post creation/edit/soft-delete, public/member feed reads, comments, and member likes with unique reaction ownership and cursor pagination.
 - Added separate posts/comments/reactions collections, visibility/role guards, bounded DTO validation, and explicit response projections.

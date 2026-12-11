@@ -12,7 +12,7 @@
 09 Advertisement creation, payment, approval and delivery.
 10 Admin dashboard and platform management — authentication foundation in progress; management modules remain planned.
 11 Flutter/Dart mobile app integration.
-12 Member website integration.
+12 Member website integration — responsive home experience, legal/auth UI preview, and theme foundation in progress; backend auth integration and browser review remain.
 13 Public landing website and SEO.
 14 Testing, security, performance and bug fixing.
 15 Production deployment and release.

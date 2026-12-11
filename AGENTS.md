@@ -11,7 +11,7 @@ Read these files before making any code or architecture changes:
 - **Backend (`backend/`)**: NestJS 11, TypeScript (strict), MongoDB + Mongoose 9, Zod environment validation, Swagger/OpenAPI (`/api/v1/docs` in non-production). Enforce authentication, RBAC, ownership, and field projections server-side with explicit DTOs.
 - **Admin Panel (`admin-panel/`)**: Next.js 16 App Router (`--port 3003`), React 19, Tailwind CSS v4, **shadcn/ui (`base-nova` style, `@base-ui/react`, `stone` + `amber` theme preset `bJMTbSeu`, `lucide-react` icons)**. Follow `.agents/skills/shadcn/SKILL.md` rules: use semantic tokens (`bg-background`, `bg-card`, `bg-primary`, `bg-sidebar`, `text-muted-foreground`), `FieldGroup` + `Field`, `InputGroup`, `Card`, `Alert`, `Badge`, `Avatar`, `Spinner`, and Base UI `render` props (not `asChild`).
 - **Public Website (`website/`)**: Next.js marketing and legal draft routes.
-- **Member Website (`member-website/`) & Mobile App (`mobile-app/`)**: Planned Next.js member web app and Flutter/Dart mobile app (not yet implemented).
+- **Member Website (`member-website/`)**: Next.js member web app with the white/orange UI foundation and auth/legal previews; auth forms are not yet connected to the backend. **Mobile App (`mobile-app/`)**: Flutter/Dart app remains planned.
 
 ## Environment & Security Rules
 - Never commit `.env` files, API keys, database passwords, tokens, or PII. Only update `.env.example` with safe placeholders.

@@ -1,9 +1,9 @@
 # Current Status and AI Handoff
-**As of:** 2026-12-10 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
+**As of:** 2026-12-12 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
 
 ## Member website foundation
-- Phase 12 member website is set up under `member-website/` with Next.js 16, React 19, TypeScript, Tailwind v4, shadcn `base-nova` Base UI, white/orange theme, responsive homepage, About/How It Works/Membership content, legal centre and five policy drafts, and sign-in/registration/verification/recovery UI. Development port is 3005 because 3004 was occupied during preview.
-- Auth forms remain UI-only and clearly marked as a preview. Typecheck, scoped lint, and Webpack production build pass. Registry access prevented `npm ci`; an ignored local junction to the compatible admin package tree is being used for local checks/preview. The dev server prints ready on port 3005, but shell HTTP requests timed out; an existing port 3004 process was left untouched. See the Phase 12 checkpoint for exact evidence and next actions.
+- Phase 12 member website is set up under `member-website/` with Next.js 16, React 19, TypeScript, Tailwind v4, shadcn `base-nova` Base UI, white/orange theme, responsive home/about/how-it-works/membership content, legal centre and five policy drafts, and sign-in/registration/verification/recovery UI. The home page includes an announcement strip, animated community ticker, local community photo, values, getting-started path, membership overview, and FAQs with reduced-motion-aware motion and hover interactions. Development port is 3005 because 3004 was occupied during preview.
+- Auth forms remain UI-only and clearly marked as a preview. For the home-page update, `member-website` typecheck, scoped lint, and Webpack production build pass. Registry access previously prevented `npm ci`; an ignored local junction to the compatible admin package tree is being used for local checks/preview. The dev server prints ready on port 3005, but shell HTTP requests timed out; an existing dev process on port 3004 was left untouched. See the Phase 12 checkpoint for exact evidence and next actions.
 
 ## Completed
 - Phase 00 repository/logo audit and initial planning baseline.
@@ -48,7 +48,7 @@
 - Flutter SDK health is unknown; Flutter app is planned for Phase 11.
 
 ## Exact next task
-Restore MongoDB connectivity and verify `/api/v1/health`. Review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Finalize billing policy before any checkout/subscription writes or manual grants; do not block API work on Resend.
+Complete a responsive browser review of the member website, then connect its auth screens to the backend using the documented browser cookie/CSRF flow before adding protected member routes. Restore MongoDB connectivity and verify `/api/v1/health`; review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Finalize billing policy before any checkout/subscription writes or manual grants; do not block API work on Resend.
 
 ## Handoff
 Read `AGENTS.md`, this file, `ROADMAP.md`, `RISKS_AND_DECISIONS.md`, `architecture/ADR-001-BACKEND-STACK.md`, and the relevant checkpoint. Preserve MongoDB/Mongoose and Flutter/Dart as active decisions, and preserve the `admin-panel/` shadcn `base-nova` preset (`bJMTbSeu`). Update status, checkpoint, and changelog each session.

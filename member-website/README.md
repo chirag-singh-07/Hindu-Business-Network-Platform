@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-The development server uses port `3005`. The UI includes the home, about, how-it-works, membership, legal-centre and policy pages, plus sign-in, registration, email verification, and password recovery screens. Auth pages are a visual preview and do not submit to the backend yet. UI tokens live in `app/globals.css`, and shadcn components live in `components/ui/`.
+The development server uses port `3005`. The UI includes the home, about, how-it-works, membership, legal-centre and policy pages, plus sign-in, registration, email verification, and password recovery screens. The home page introduces the member experience with an announcement strip, orange community ticker, local community photo, values, getting-started steps, membership, and FAQs. CSS motion respects reduced-motion preferences. Auth pages are a visual preview and do not submit to the backend yet. UI tokens and motion styles live in `app/globals.css`, and shadcn components live in `components/ui/`.
 
 The package manifest and lockfile contain the Next.js, React, Tailwind, Base UI and shadcn dependencies. Run `npm ci` for a clean install. In the current checkout, `node_modules` is linked to the existing, version-matched `admin-panel/node_modules` because npm registry access stalled; that local junction is ignored by Git and is not part of the installation instructions.
 
