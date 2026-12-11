@@ -8,6 +8,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Confirm initial app foundation requirements and dependencies from `plans/website/WEBSITE_PRD.md` and the adopted Next.js web stack.
 - [x] Establish a separate `member-website/` Next.js App Router app, shadcn/ui `base-nova` Base UI components, and white/orange semantic theme tokens.
 - [x] Add responsive home/about/how-it-works/membership pages, sign-in/registration/email-verification/password-recovery UI, and the legal centre plus five policy draft pages.
+- [x] Extend the home page with an announcement strip, orange community ticker, locally generated community image, values, a getting-started path, membership overview and FAQs; add responsive motion and hover feedback with reduced-motion support.
 - [ ] Connect auth screens to the member backend API and verify browser cookie/CSRF/session behavior.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
 - [ ] Update affected product/technical documentation and API/schema contracts.
@@ -27,8 +28,9 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
+- 2026-12-12 responsive refinement: adjusted mobile header, hero sizing/actions, and member-space card spacing. `npx tsc --noEmit --incremental false` and `npm run lint` passed from the attached task worktree; `npm run build` passed from a temporary writable source copy using the installed compatible dependency tree. The built page was visually inspected at desktop size. Exact phone/tablet viewport testing could not be captured because the available in-app browser did not expose a working viewport override; complete that check when responsive emulation is available.
 - Initial shadcn CLI initialization and `npm ci` stalled because npm registry access did not return. The member app currently uses an ignored local junction to the admin app's installed package tree for checks and local preview; the committed package manifest/lockfile remain independently installable once registry access is available. Port 3004 was already occupied during local preview, so member website scripts now use port 3005.
-- Typecheck, scoped lint, and Webpack production build pass. The dev server prints ready at `http://localhost:3005`; HTTP requests from this shell timed out, so route runtime/browser visual review remains outstanding. An existing dev process on port 3004 was left untouched.
+- For the 2026-12-12 home page update, `npm run typecheck`, `npm run lint`, and `npm run build` pass. The local browser showed the updated sections and image at `http://localhost:3005`; refreshing after the final tablet navigation breakpoint adjustment timed out, so the responsive visual review remains incomplete. The shell HTTP request to port 3005 also timed out. An existing dev process on port 3004 was left untouched.
 - No API/authenticated member flows are implemented in this UI slice.
 
 ## Next phase dependency

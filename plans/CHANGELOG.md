@@ -10,6 +10,15 @@
 - Added focused service tests for inactive-owner hiding and member peer-view projection, and documented the privacy rule in the Phase 03 feature/checkpoint docs.
 - Backend typecheck, lint, production build, and Jest pass (2 suites, 7 tests). MongoDB runtime connectivity remains unverified.
 
+## 2026-12-12 — Member homepage responsive refinement
+- Improved narrow-screen spacing and wrapping in the homepage header, hero, call-to-action buttons, and member-space preview card while retaining the white/orange theme and existing page sections.
+- Verified `npx tsc --noEmit --incremental false`, `npm run lint`, and `npm run build`; the build used a temporary writable source copy with the compatible installed dependency tree. The built page rendered at desktop size. Exact phone/tablet viewport testing remains pending because the in-app browser could not apply a viewport override.
+
+## 2026-12-12 — Member website home page experience
+- Expanded the member home page with an announcement strip, orange community ticker, local editorial photo, community values, a three-step getting-started path, membership overview, and an FAQ section while keeping the white/orange HBN visual theme.
+- Added responsive content layouts, CSS entrance/float motion, card and icon hover feedback, and reduced-motion handling without introducing new dependencies or presenting planned services as live.
+- Updated the Phase 12 handoff and website README. Member website typecheck, scoped lint, and Webpack production build pass.
+
 ## 2026-12-10 — Phase 04 initial social feed backend
 - Added text post creation/edit/soft-delete, public/member feed reads, comments, and member likes with unique reaction ownership and cursor pagination.
 - Added separate posts/comments/reactions collections, visibility/role guards, bounded DTO validation, and explicit response projections.
