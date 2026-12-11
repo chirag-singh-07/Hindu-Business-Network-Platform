@@ -56,10 +56,10 @@ export default function HomePage() {
         <Link href="/about" className="font-semibold underline decoration-primary-foreground/50 underline-offset-4 transition-colors hover:decoration-primary-foreground">Discover our purpose</Link>
       </div>
       <header className="border-b bg-card/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <Link href="/" aria-label="Hindu Business Network home" className="group flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-8">
+          <Link href="/" aria-label="Hindu Business Network home" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Image src="/hbn-logo.jpg" alt="HBN" width={44} height={44} className="size-11 rounded-full object-cover transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105" priority />
-            <span className="text-sm font-semibold tracking-tight sm:text-base">Hindu Business Network</span>
+            <span className="min-w-0 text-balance text-sm leading-tight font-semibold tracking-tight sm:text-base">Hindu Business Network</span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-7 text-sm text-muted-foreground lg:flex">
             <Link href="#spaces" className="transition-colors hover:text-primary">Explore</Link>
@@ -67,7 +67,7 @@ export default function HomePage() {
             <Link href="/about" className="transition-colors hover:text-primary">About HBN</Link>
             <Link href="/membership" className="transition-colors hover:text-primary">Membership</Link>
           </nav>
-          <details className="group relative lg:hidden">
+          <details className="group relative shrink-0 lg:hidden">
             <summary className="cursor-pointer list-none rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted">Menu</summary>
             <nav aria-label="Mobile navigation" className="absolute right-0 top-full z-10 mt-2 grid min-w-48 gap-1 rounded-xl border bg-popover p-2 text-sm shadow-lg">
               <Link href="#spaces" className="rounded-lg px-3 py-2 hover:bg-muted">Explore</Link>
@@ -80,7 +80,7 @@ export default function HomePage() {
               <Link href="/register" className="rounded-lg px-3 py-2 font-medium text-primary hover:bg-accent">Become a member</Link>
             </nav>
           </details>
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden shrink-0 items-center gap-2 sm:flex">
             <Button variant="ghost" render={<Link href="/login" />}>Log in</Button>
             <Button render={<Link href="/register" />}>Become a member<ArrowRight data-icon="inline-end" /></Button>
           </div>
@@ -90,32 +90,32 @@ export default function HomePage() {
       <section className="relative isolate border-b bg-card">
         <div aria-hidden="true" className="pointer-events-none absolute -right-44 -top-52 -z-10 size-[40rem] rounded-full border border-primary/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 -z-10 size-[30rem] rounded-full border border-primary/10" />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:gap-14 sm:px-8 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-32">
           <div className="animate-enter max-w-2xl">
             <Badge variant="secondary" className="mb-6 gap-2 rounded-full px-3 py-1"><Sparkles className="size-3.5" /> A community built on connection</Badge>
-            <h1 className="text-balance text-4xl leading-[1.08] font-semibold tracking-tight sm:text-6xl">Good business starts with <span className="text-primary">good people.</span></h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">Meet business owners, share what you are building, and grow through a network grounded in trust and community.</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Button size="lg" render={<Link href="/register" />}>Join the network<ArrowRight data-icon="inline-end" /></Button>
-              <Button size="lg" variant="outline" render={<Link href="#spaces" />}>Explore the community<Compass data-icon="inline-end" /></Button>
+            <h1 className="text-balance text-[2.15rem] leading-[1.08] font-semibold tracking-tight min-[380px]:text-4xl sm:text-6xl">Good business starts with <span className="text-primary">good people.</span></h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:mt-6 sm:text-lg sm:leading-8">Meet business owners, share what you are building, and grow through a network grounded in trust and community.</p>
+            <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-9">
+              <Button size="lg" className="w-full min-[420px]:w-auto" render={<Link href="/register" />}>Join the network<ArrowRight data-icon="inline-end" /></Button>
+              <Button size="lg" variant="outline" className="w-full min-[420px]:w-auto" render={<Link href="#spaces" />}>Explore the community<Compass data-icon="inline-end" /></Button>
             </div>
-            <div className="mt-10 flex items-center gap-3 text-sm text-muted-foreground">
+            <div className="mt-8 flex min-w-0 items-center gap-3 text-sm text-muted-foreground sm:mt-10">
               <div className="flex -space-x-2"><Avatar className="size-9 border-2 border-card"><AvatarFallback className="bg-accent text-accent-foreground">A</AvatarFallback></Avatar><Avatar className="size-9 border-2 border-card"><AvatarFallback className="bg-secondary text-secondary-foreground">R</AvatarFallback></Avatar><Avatar className="size-9 border-2 border-card"><AvatarFallback className="bg-muted">M</AvatarFallback></Avatar></div>
-              <span>A place to connect, contribute, and grow together</span>
+              <span className="min-w-0 text-pretty leading-5">A place to connect, contribute, and grow together</span>
             </div>
           </div>
 
           <div className="animate-enter animation-delay-150 relative mx-auto w-full max-w-xl">
             <div aria-hidden="true" className="float-soft absolute -right-4 -top-8 size-24 rounded-full bg-accent/70 blur-2xl sm:-right-8 sm:size-32" />
-            <Card className="relative rounded-3xl border-border/70 shadow-2xl shadow-primary/10 transition-transform duration-500 hover:-translate-y-1">
-              <CardHeader className="pb-4">
+            <Card className="relative min-w-0 rounded-3xl border-border/70 shadow-2xl shadow-primary/10 transition-transform duration-500 hover:-translate-y-1">
+              <CardHeader className="p-5 pb-4 sm:p-6 sm:pb-4">
                 <div className="flex items-center justify-between gap-3"><Badge variant="outline" className="rounded-full">Your member space</Badge><span className="flex size-10 items-center justify-center rounded-full bg-accent text-primary"><Handshake /></span></div>
-                <CardTitle className="pt-3 text-2xl">A network that moves with you</CardTitle>
+                <CardTitle className="pt-3 text-xl min-[380px]:text-2xl">A network that moves with you</CardTitle>
                 <CardDescription>Thoughtful ways to take part in the community.</CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                <div className="group flex items-center gap-4 rounded-xl bg-muted/70 p-4 transition-colors hover:bg-accent/60"><span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm"><Search /></span><div><p className="font-medium">Find your people</p><p className="text-sm text-muted-foreground">Discover members by business and location.</p></div><ArrowUpRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></div>
-                <div className="group flex items-center gap-4 rounded-xl bg-muted/70 p-4 transition-colors hover:bg-accent/60"><span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm"><MessageCircle /></span><div><p className="font-medium">Share what you are building</p><p className="text-sm text-muted-foreground">Ideas, updates, and useful conversations.</p></div><ArrowUpRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></div>
+              <CardContent className="flex min-w-0 flex-col gap-3 px-5 pb-5 sm:px-6 sm:pb-6">
+                <div className="group flex min-w-0 items-center gap-3 rounded-xl bg-muted/70 p-3 transition-colors hover:bg-accent/60 sm:gap-4 sm:p-4"><span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm"><Search /></span><div className="min-w-0"><p className="font-medium">Find your people</p><p className="text-sm text-muted-foreground">Discover members by business and location.</p></div><ArrowUpRight className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></div>
+                <div className="group flex min-w-0 items-center gap-3 rounded-xl bg-muted/70 p-3 transition-colors hover:bg-accent/60 sm:gap-4 sm:p-4"><span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm"><MessageCircle /></span><div className="min-w-0"><p className="font-medium">Share what you are building</p><p className="text-sm text-muted-foreground">Ideas, updates, and useful conversations.</p></div><ArrowUpRight className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></div>
                 <Separator />
                 <div className="flex items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">Made for shared progress</span><span className="font-medium text-primary">Together, we grow <ArrowRight className="ml-1 inline size-4" /></span></div>
               </CardContent>
