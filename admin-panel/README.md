@@ -17,10 +17,11 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
+- The signed-in overview includes responsive workspace navigation, the authenticated staff identity, session refresh and account-security controls, plus explicitly unavailable metric/activity states until the admin APIs exist. Members, verification, content review, businesses, and activity log are navigation previews with no operational data or write actions connected.
 - `/login` — Staff email/password sign-in.
 - `/forgot-password` — Request a 6-digit password reset code.
 - `/reset-password` — Enter reset code (`InputOTP`) and new password.
 - `/change-password` — Authenticated password rotation (`POST /api/v1/auth/password/change`).
 - `/verify` — Legacy route redirecting cleanly to `/` or `/login`.
 
-Admin CRUD, detailed permissions, audit, moderation, and operational dashboard modules will be added in later slices. See `../plans/admin/ADMIN_PANEL_PRD.md` and `../plans/checkpoints/PHASE_10_ADMIN_DASHBOARD.md`.
+Admin CRUD, detailed permissions, audit, moderation, and live operational data will be added in later slices. See `../plans/admin/ADMIN_PANEL_PRD.md` and `../plans/checkpoints/PHASE_10_ADMIN_DASHBOARD.md`.
