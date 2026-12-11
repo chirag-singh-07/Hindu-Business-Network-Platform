@@ -6,6 +6,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type { Model } from 'mongoose';
+import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import type {
   CreateBusinessProfileDto,
   UpdateBusinessProfileDto,
@@ -87,6 +88,8 @@ export class MembersService {
     private readonly memberProfiles: Model<MemberProfile>,
     @InjectModel(BusinessProfile.name)
     private readonly businessProfiles: Model<BusinessProfile>,
+    @InjectModel(User.name)
+    private readonly users: Model<User>,
   ) {}
 
   async getOwnMemberProfile(userId: string): Promise<MemberProfileSelf | null> {
@@ -132,10 +135,20 @@ export class MembersService {
   }
 
   async getMemberProfile(userId: string): Promise<MemberProfileView> {
-    const profile = await this.memberProfiles.findOne({
-      userId: this.toObjectId(userId),
-    });
-    if (!profile || profile.visibility === MemberProfileVisibility.Private) {
+    const ownerId = this.toObjectId(userId);
+    const [owner, profile] = await Promise.all([
+      this.users.exists({
+        _id: ownerId,
+        role: UserRole.Member,
+        status: UserStatus.Active,
+      }),
+      this.memberProfiles.findOne({ userId: ownerId }),
+    ]);
+    if (
+      !owner ||
+      !profile ||
+      profile.visibility === MemberProfileVisibility.Private
+    ) {
       throw new NotFoundException('Member profile not found');
     }
 
@@ -208,13 +221,19 @@ export class MembersService {
 
   async getBusinessProfile(userId: string): Promise<BusinessProfileView> {
     const ownerId = this.toObjectId(userId);
-    const [memberProfile, businessProfile] = await Promise.all([
+    const [owner, memberProfile, businessProfile] = await Promise.all([
+      this.users.exists({
+        _id: ownerId,
+        role: UserRole.Member,
+        status: UserStatus.Active,
+      }),
       this.memberProfiles.findOne({ userId: ownerId }),
       this.businessProfiles
         .findOne({ userId: ownerId })
         .select('+contactEmail +contactPhone'),
     ]);
     if (
+      !owner ||
       !memberProfile ||
       memberProfile.visibility === MemberProfileVisibility.Private ||
       !businessProfile ||

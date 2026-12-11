@@ -23,6 +23,7 @@ Implemented routes (base `/api/v1`, all require `Authorization: Bearer <accessTo
 - `business_profiles` stores the business name/type, industry/category, description, website, a bounded products/services list, coarse location, contact details, GSTIN, visibility, and verification status.
 - Business contact email, phone, and GSTIN are excluded by default from Mongoose queries. Contact details are returned to other active members only when the owner sets contact visibility to `members`; GSTIN is owner-only. Account email and credentials are never part of profile responses.
 - Profile and business visibility can be `members` or `private`; private profiles are returned as not found to other members. Profile verification status is server-managed and cannot be submitted or changed through member DTOs.
+- Peer profile reads additionally require the owner account to still exist with the `member` role and `active` status. Suspended, pending-verification, deleted, or role-changed owners receive the same not-found response as private or missing profiles.
 - Unique `userId` indexes enforce one member profile and one business profile per account. Services validate IDs and return explicit response objects; no raw user or Mongoose document is exposed.
 
 ## Deferred

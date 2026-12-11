@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Phase 03 profile owner eligibility
+- Restricted peer member and business profile reads to accounts that still exist as active members; inactive or role-changed account profiles now resolve as not found.
+- Added focused service tests for inactive-owner hiding and member peer-view projection, and documented the privacy rule in the Phase 03 feature/checkpoint docs.
+- Backend typecheck, lint, production build, and Jest pass (2 suites, 7 tests). MongoDB runtime connectivity remains unverified.
+
 ## 2026-12-10 — Phase 04 initial social feed backend
 - Added text post creation/edit/soft-delete, public/member feed reads, comments, and member likes with unique reaction ownership and cursor pagination.
 - Added separate posts/comments/reactions collections, visibility/role guards, bounded DTO validation, and explicit response projections.

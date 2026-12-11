@@ -1,5 +1,5 @@
 # Current Status and AI Handoff
-**As of:** 2026-12-10 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
+**As of:** 2026-12-12 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
 
 ## Member website foundation
 - Phase 12 member website is set up under `member-website/` with Next.js 16, React 19, TypeScript, Tailwind v4, shadcn `base-nova` Base UI, white/orange theme, responsive homepage, About/How It Works/Membership content, legal centre and five policy drafts, and sign-in/registration/verification/recovery UI. Development port is 3005 because 3004 was occupied during preview.
@@ -12,6 +12,7 @@
 - Backend NestJS/MongoDB scaffold (`backend/`): configuration validation (`emptyToUndefined` preprocessing for optional/defaulted env vars), development loopback-DNS SRV fallback (`src/config/dns-fallback.ts`), security defaults, Mongoose connection, and MongoDB readiness route (`GET /api/v1/health`).
 - Implemented Phase 02 member email/password authentication: registration, verification and recovery codes, scrypt password hashing, signed HS256 access tokens, rotating refresh sessions, browser cookie/CSRF transport, and API contracts.
 - Implemented the initial Phase 03 backend profile slice: authenticated member/business self-profile create/read/update APIs, visibility-filtered peer profile reads, Mongoose schemas, validated DTOs, and API/database/feature documentation. Backend `npm run typecheck`, `npm run lint`, and `npm run build` pass. Resend delivery is not required for this profile slice.
+- Hardened Phase 03 peer profile reads so only existing active member accounts can be seen, and added focused service tests for inactive-owner hiding and profile projections. Backend typecheck, lint, build, and Jest pass (2 suites, 7 tests); see `plans/checkpoints/PHASE_03_MEMBER_PROFILES.md`.
 - Implemented the initial Phase 04 text-feed backend slice: public/member feeds, text post CRUD, comments, likes, cursor pagination, member-role authorization, soft deletion, and explicit post/comment/reaction schemas. Backend typecheck, lint, and build pass; media, moderation/reporting, and clients remain deferred.
 - Fixed member module dependency wiring: `MembersModule` imports `IdentityModule` to resolve `AuthGuard`'s `AuthService` dependency. Added a Windows-safe TypeScript dev watcher for `start:dev`/`start:debug`, avoiding Nest CLI's fatal `taskkill` when the prior app PID has already exited; a source rebuild kept the watcher alive. Fixed explicit Date metadata for social post/comment soft-delete fields that otherwise crashed Nest startup. Backend production build passes. A read-only MongoDB ping returned `ECONNREFUSED`, so HTTP readiness remains dependent on database access.
 - Started Phase 05 with a member-only connection lifecycle API: request, incoming/outgoing request lists, accept, reject, withdraw, accepted-connection list, and remove. Connections use a unique canonical member pair, token-derived authorization, active target member/profile visibility checks, bounded cursor pagination, and response DTOs without contact/profile fields. Backend typecheck, lint, and build pass. Directory/search, recommendations, blocking/reporting, history retention, notifications, and clients remain deferred; tests and live database behavior are unverified.
@@ -48,7 +49,7 @@
 - Flutter SDK health is unknown; Flutter app is planned for Phase 11.
 
 ## Exact next task
-Restore MongoDB connectivity and verify `/api/v1/health`. Review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Finalize billing policy before any checkout/subscription writes or manual grants; do not block API work on Resend.
+Restore MongoDB connectivity and verify `/api/v1/health`. Review Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Finalize billing policy before any checkout/subscription writes or manual grants; do not block API work on Resend.
 
 ## Handoff
 Read `AGENTS.md`, this file, `ROADMAP.md`, `RISKS_AND_DECISIONS.md`, `architecture/ADR-001-BACKEND-STACK.md`, and the relevant checkpoint. Preserve MongoDB/Mongoose and Flutter/Dart as active decisions, and preserve the `admin-panel/` shadcn `base-nova` preset (`bJMTbSeu`). Update status, checkpoint, and changelog each session.

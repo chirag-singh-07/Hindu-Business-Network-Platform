@@ -13,7 +13,9 @@ Deliver the approved scope for MEMBER PROFILES. See ../ROADMAP.md, product and d
 - [x] Backend `npm run lint` passes.
 - [x] Backend `npm run build` passes.
 - [x] Import `IdentityModule` into `MembersModule` so the shared `AuthGuard` can resolve `AuthService` during Nest startup.
-- [ ] Review profile privacy/authorization edge cases and add/execute tests when requested.
+- [x] Require peer profile owners to remain active member accounts; inactive, missing, or role-changed accounts are hidden with not-found responses.
+- [x] Add focused service tests for inactive-owner hiding and peer response projection.
+- [x] Run Phase 03 focused service tests, backend typecheck, lint, and production build.
 - [ ] Decide and implement profile media uploads and business verification submission/review workflow.
 
 ## Files/modules
@@ -23,14 +25,14 @@ Deliver the approved scope for MEMBER PROFILES. See ../ROADMAP.md, product and d
 Added `member_profiles` (one per authenticated user; unique immutable owner ID) and `business_profiles` (one per owner; unique immutable owner ID). Both use timestamps. Existing users need not be backfilled; member profiles are created on demand. Business profile creation requires a member profile. No migration or live database writes were performed. Routes: `GET/POST/PATCH /members/me/profile`, `GET /members/:userId/profile`, `GET/POST/PATCH /members/me/business-profile`, `GET /members/:userId/business-profile` under `/api/v1`. DTOs prevent owner ID and verification status from being client-controlled.
 
 ## Verification and completion criteria
-- [ ] Unit/integration/authorization checks for changed behavior (not run; user did not request test execution).
+- [x] Unit/integration/authorization checks for changed behavior (focused service tests pass; see results below).
 - [ ] Client accessibility/responsive/device checks where applicable.
 - [ ] Security, failure and abuse cases reviewed.
 - [ ] Build/release evidence and known issues recorded.
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Backend typecheck, lint, and production build pass after importing `IdentityModule`. Dev watch compilation reports zero errors. A read-only MongoDB ping returned `ECONNREFUSED`, and the API did not reach the local health route; full Nest startup/DI resolution remains unverified until the database is reachable. Email sending is not part of this slice; Resend credentials remain deferred. Uploads, document verification, staff review UI, and member web/mobile clients are not implemented. No live profile writes were performed. No tests were run because test execution was not requested.
+Verification for the active-owner authorization change: `npm run typecheck`, `npm run lint`, and `npm run build` pass; `npm test -- --runInBand` passes (2 suites, 7 tests). A read-only MongoDB ping returned `ECONNREFUSED`, and the API did not reach the local health route; full Nest startup/DI resolution remains unverified until the database is reachable. Email sending is not part of this slice; Resend credentials remain deferred. Uploads, document verification, staff review UI, and member web/mobile clients are not implemented. No live profile writes were performed.
 
 ## Next phase dependency
-Next: review API authorization/privacy behavior and decide profile media upload/storage and business verification policy before implementation. Then plan member website integration. This phase remains incomplete until the remaining scope and applicable verification gates are evidenced.
+Next: decide profile media upload/storage and business verification policy before implementation. Then plan member website integration. This phase remains incomplete until the remaining scope and applicable verification gates are evidenced.
