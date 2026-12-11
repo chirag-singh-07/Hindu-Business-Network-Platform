@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Phase 04 social feed hardening
+- Tightened cursor parsing to accept only canonical Base64URL payloads with exact ISO timestamps and 24-character ObjectIds, returning `400` for malformed cursors before MongoDB queries.
+- Added tests for cursor failures, descending keyset boundaries, owner-scoped post edits/deletes, and public post visibility. Documented cursor behavior in the social feed contract.
+- Backend typecheck, lint, production build, and Jest pass (3 suites, 17 tests). MongoDB runtime connectivity remains unverified; media and moderation policies remain open.
+
 ## 2026-12-12 — Phase 03 profile owner eligibility
 - Restricted peer member and business profile reads to accounts that still exist as active members; inactive or role-changed account profiles now resolve as not found.
 - Added focused service tests for inactive-owner hiding and member peer-view projection, and documented the privacy rule in the Phase 03 feature/checkpoint docs.

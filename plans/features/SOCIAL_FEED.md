@@ -19,7 +19,7 @@ This slice implements text posts, public/member feeds, comments, and one like pe
 | PATCH/DELETE | `/posts/comments/:commentId` | Owner | Edit or soft-delete an owned comment. |
 | POST/DELETE | `/posts/:postId/reaction` | Member | Idempotently like or unlike a visible post. |
 
-Paginated responses have `{ items, nextCursor }`. Cursors sort by `(createdAt DESC, _id DESC)` and are opaque to clients. Pages are bounded to 1–50 items. API responses are explicit projections and never include user email, credentials, raw Mongo documents, or arbitrary client-supplied ownership fields.
+Paginated responses have `{ items, nextCursor }`. Cursors sort by `(createdAt DESC, _id DESC)` and are opaque to clients. The server accepts only canonical Base64URL cursors containing an exact ISO-8601 timestamp and a 24-character ObjectId; malformed, non-canonical, or normalized date values return `400 Invalid pagination cursor`. Pages are bounded to 1–50 items. API responses are explicit projections and never include user email, credentials, raw Mongo documents, or arbitrary client-supplied ownership fields.
 
 ## Data and access rules
 

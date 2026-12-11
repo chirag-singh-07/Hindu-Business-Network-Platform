@@ -292,16 +292,22 @@ export class SocialService {
   private parseCursor(cursor?: string): ParsedCursor | null {
     if (!cursor) return null;
     try {
-      const [dateString, id, extra] = Buffer.from(cursor, 'base64url')
-        .toString('utf8')
-        .split('|');
+      if (!/^[A-Za-z0-9_-]+$/.test(cursor)) {
+        throw new Error('Invalid base64url cursor');
+      }
+      const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
+      if (Buffer.from(decoded, 'utf8').toString('base64url') !== cursor) {
+        throw new Error('Non-canonical cursor');
+      }
+      const [dateString, id, extra] = decoded.split('|');
       if (!dateString || !id || extra !== undefined) {
         throw new Error('Invalid cursor');
       }
       const createdAt = new Date(dateString);
       if (
         !Number.isFinite(createdAt.getTime()) ||
-        !Types.ObjectId.isValid(id)
+        createdAt.toISOString() !== dateString ||
+        !/^[0-9a-fA-F]{24}$/.test(id)
       ) {
         throw new Error('Invalid cursor');
       }
