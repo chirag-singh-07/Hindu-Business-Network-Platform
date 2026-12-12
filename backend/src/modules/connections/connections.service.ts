@@ -213,6 +213,7 @@ export class ConnectionsService {
     const connection = await this.connections.findOneAndUpdate(
       {
         _id: this.toObjectId(connectionId),
+        $or: [{ memberAId: member }, { memberBId: member }],
         requestedById: member,
         status: ConnectionStatus.Pending,
       },
@@ -294,14 +295,20 @@ export class ConnectionsService {
     if (!value) return null;
     try {
       if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new Error("Invalid cursor");
-      const [dateValue, idValue, extra] = Buffer.from(value, "base64url")
-        .toString("utf8")
-        .split("|");
+      const decoded = Buffer.from(value, "base64url").toString("utf8");
+      if (Buffer.from(decoded, "utf8").toString("base64url") !== value) {
+        throw new Error("Non-canonical cursor");
+      }
+      const [dateValue, idValue, extra] = decoded.split("|");
       if (!dateValue || !idValue || extra !== undefined) {
         throw new Error("Invalid cursor");
       }
       const date = new Date(dateValue);
-      if (Number.isNaN(date.getTime()) || !Types.ObjectId.isValid(idValue)) {
+      if (
+        Number.isNaN(date.getTime()) ||
+        date.toISOString() !== dateValue ||
+        !/^[0-9a-fA-F]{24}$/.test(idValue)
+      ) {
         throw new Error("Invalid cursor");
       }
       return { date, id: new Types.ObjectId(idValue) };

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — Phase 05 connection lifecycle hardening
+- Tightened connection list cursor validation to require canonical Base64URL, exact ISO timestamps, and 24-character ObjectIds; malformed cursor values fail before database access.
+- Bound request withdrawal to a connection where the actor is both the requester and a member of that canonical pair.
+- Added tests for cursor failures, incoming-only acceptance, requester/participant withdrawal, active target eligibility, and cursor query boundaries.
+- Backend typecheck, lint, production build, and Jest pass (4 suites, 27 tests). MongoDB runtime connectivity and directory/history policy remain unresolved.
+
 ## 2026-12-12 — AI coder main-branch delivery workflow
 - Updated the canonical AI instructions and Claude, Gemini, Copilot, Cursor, and Windsurf entry points to require direct work on `main`, commits to `main`, and pushes to `origin/main` after checks and handoff updates.
 - Removed the routine task-branch and draft-PR workflow. Force-pushes and bypassing branch protection remain prohibited; blocked pushes must be reported.
