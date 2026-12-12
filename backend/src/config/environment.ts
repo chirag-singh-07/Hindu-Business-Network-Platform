@@ -3,6 +3,17 @@ import { z } from 'zod';
 const emptyToUndefined = (value: unknown): unknown =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
 
+const emailFromSchema = z.string().trim().refine(
+  (value) => {
+    const displayNameSender = /^(?:"[^"\r\n]+"|[^"<>\r\n]+)\s+<([^<>\s]+)>$/.exec(
+      value,
+    );
+    const address = displayNameSender?.[1] ?? value;
+    return z.email().safeParse(address).success;
+  },
+  { message: 'Invalid email address or sender format' },
+);
+
 const environmentSchema = z.object({
   NODE_ENV: z.preprocess(
     emptyToUndefined,
@@ -46,7 +57,7 @@ const environmentSchema = z.object({
     z.coerce.number().int().min(1).max(10).default(5),
   ),
   RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-  EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().email().optional()),
+  EMAIL_FROM: z.preprocess(emptyToUndefined, emailFromSchema.optional()),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;

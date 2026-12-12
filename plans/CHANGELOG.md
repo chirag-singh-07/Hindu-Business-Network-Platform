@@ -1,4 +1,9 @@
 # Changelog
+
+## 2026-12-12 — Accept display-name Resend sender configuration
+- Fixed startup validation so `EMAIL_FROM` accepts both a plain email and a display-name sender such as `Hindu Business Network <noreply@example.com>`, while rejecting malformed addresses and header line breaks.
+- Added focused environment validation tests and documented the accepted `.env` format. Backend typecheck, lint, build, and Jest pass (6 suites, 35 tests).
+
 ## 2026-12-12 — Verify Resend and initialize development superadmin
 - Confirmed the configured Resend API key with a read-only domains request (HTTP 200); the configured sender domain reports `verified`. No email was sent, so delivery remains unverified.
 - Confirmed MongoDB connectivity to the development `test` database. It contained no admin accounts, so the authorized bootstrap created one active `super_admin` using a generated one-time password. The password is not stored in project files.

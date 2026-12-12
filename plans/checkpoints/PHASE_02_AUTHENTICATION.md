@@ -11,19 +11,20 @@ Deliver the approved scope for AUTHENTICATION. See ../ROADMAP.md, product and do
 - [x] Document token and email delivery decisions in `../backend/AUTHENTICATION.md`.
 - [x] Update backend setup instructions.
 - [x] Verify MongoDB Atlas connectivity and `super_admin` query/bootstrap via `dns-fallback.ts` and `npm run admin:list`.
-- [ ] Verify running API readiness via `GET /api/v1/health`.
+- [x] Verify running API readiness via `GET /api/v1/health` (HTTP 200 on 2026-12-12 after the sender-format validation fix).
 - [x] Configure `RESEND_API_KEY` and `EMAIL_FROM` in local environment; read-only Resend check accepts the key.
-- [ ] Verify the sender domain and test live OTP delivery.
+- [x] Verify the configured Resend sender domain with a read-only API request.
+- [ ] Test live OTP delivery.
 - [ ] Review cookie behavior with the actual production web origin/domain.
 
 ## Files/modules
-`backend/src/modules/identity/`, `backend/src/app.module.ts`, `backend/src/main.ts`, `backend/src/config/environment.ts`, `backend/src/config/dns-fallback.ts`, `.env.example`, `backend/README.md`, `test/modules/identity/auth.service.spec.ts`, `test/modules/identity/email-delivery.service.spec.ts`, `plans/backend/AUTHENTICATION.md`, status, changelog and this checkpoint.
+`backend/src/modules/identity/`, `backend/src/app.module.ts`, `backend/src/main.ts`, `backend/src/config/environment.ts`, `backend/src/config/dns-fallback.ts`, `.env.example`, `backend/README.md`, `test/config/environment.spec.ts`, `test/modules/identity/auth.service.spec.ts`, `test/modules/identity/email-delivery.service.spec.ts`, `plans/backend/AUTHENTICATION.md`, status, changelog and this checkpoint.
 
 ## Data and API changes
 Adds `users` and `auth_sessions` Mongoose collections and the auth routes documented in `../architecture/API_DOCUMENTATION.md`. `UserSchema` uses a non-unique `{ role: 1 }` index to allow multiple `super_admin` accounts. Session retention/cleanup and production index rollout still need an operational decision.
 
 ## Verification and completion criteria
-- [x] Auth and email-template unit checks cover password hashing, token signing, refresh-token storage, member/staff role boundaries, admin sign-in, and branded messages; full backend Jest suite passes (5 suites, 32 tests).
+- [x] Auth, environment, and email-template unit checks cover password hashing, token signing, refresh-token storage, member/staff role boundaries, admin sign-in, sender address validation, and branded messages; full backend Jest suite passes (6 suites, 35 tests).
 - [x] Backend `typecheck`, `lint`, and `build` pass.
 - [ ] MongoDB integration and route-level authorization checks.
 - [ ] Client accessibility/responsive/device checks where applicable.
@@ -31,8 +32,10 @@ Adds `users` and `auth_sessions` Mongoose collections and the auth routes docume
 - [ ] Build/release evidence and known issues recorded.
 - [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
+2026-12-12: fixed Nest startup validation for `EMAIL_FROM="Hindu Business Network <noreply@domain>"`; the display-name form and bare email form are accepted, malformed addresses and header newlines are rejected. Backend typecheck, lint, build, and Jest pass (6 suites, 35 tests).
+
 ## Known issues
-Resend credentials are present and accepted. A read-only API check on 2026-12-12 returned HTTP 200 and confirmed the configured sender domain is `verified`; no email was sent, so delivery remains unverified. Browser cookie behavior under live HTTP requests and full MongoDB-backed route integration remain to be exercised.
+Resend credentials are present and accepted. A read-only API check on 2026-12-12 returned HTTP 200 and confirmed the configured sender domain is `verified`; no email was sent, so delivery remains unverified. `EMAIL_FROM` now accepts either a bare email or a display-name sender. Browser cookie behavior under live HTTP requests and full MongoDB-backed route integration remain to be exercised.
 
 2026-12-12: demo member seeded successfully in the configured Atlas `test` database. API login returned a member account, but a follow-up `/auth/me` check returned `Session is unavailable`; direct Atlas diagnostics then hit intermittent DNS `ECONNREFUSED`. Retest session verification when Atlas DNS/network is available.
 2026-12-12: MongoDB connectivity recovered for the updated development connection to database `test`. Read-only counts found no staff accounts; the owner-authorized bootstrap created one active `super_admin` with a generated one-time password. The credential is intentionally omitted from tracked files. Resend sender-domain verification passed, but no delivery test was sent.
