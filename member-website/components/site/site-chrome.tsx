@@ -7,10 +7,18 @@ import { SiteHeader } from "@/components/site/site-header"
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const isMemberWorkspace = pathname === "/member" || pathname.startsWith("/member/")
+  const isAuthPage = [
+    "/login",
+    "/register",
+    "/verify-email",
+    "/forgot-password",
+    "/reset-password",
+  ].includes(pathname)
+  const showPublicChrome = !isMemberWorkspace && !isAuthPage
 
   return <>
-    {!isMemberWorkspace && <SiteHeader />}
+    {showPublicChrome && <SiteHeader />}
     {children}
-    {!isMemberWorkspace && <SiteFooter />}
+    {showPublicChrome && <SiteFooter />}
   </>
 }

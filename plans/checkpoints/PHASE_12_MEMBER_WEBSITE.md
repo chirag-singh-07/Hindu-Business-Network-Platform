@@ -21,6 +21,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Restrict the three-column layout to `/member`; use two columns for profile, followers, and create-post routes.
 - [x] Apply consistent HBN visual styling and responsive member navigation across all workspace pages while preserving the feed-only three-column layout.
 - [x] Increase member-site button touch targets and apply consistent hover/pressed motion with reduced-motion support.
+- [x] Hide the public navbar and footer on login, registration, verification, and password-recovery routes.
 - [x] Add `/member/connections` with accepted/incoming/outgoing API lists, privacy-filtered profile names, and existing lifecycle actions.
 - [x] Add `/member/explore`, `/member/notifications`, and `/member/messages` entry pages with explicit states until those backend features exist.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
@@ -62,6 +63,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - Verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass from `member-website/`; Next prerendered 25 routes, including the four new member routes. `next-env.d.ts` was restored after the build-generated path change. No tests were added or run.
 - 2026-12-12 UI refinement: updated shared workspace shell/navigation and consistent page, card, form, connection, and unavailable-state styling across all member routes. Typecheck, lint, and production build pass; Next prerendered all 25 routes. No tests or live API sessions were run.
 - 2026-12-12: increased button touch target heights and added subtle hover, pressed, and icon feedback across shared components and member action controls; reduced-motion users do not receive transform animation.
+- 2026-12-12: hid the shared marketing header/footer on `/login`, `/register`, `/verify-email`, `/forgot-password`, and `/reset-password`; focused auth page branding remains within the auth layout.
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.
