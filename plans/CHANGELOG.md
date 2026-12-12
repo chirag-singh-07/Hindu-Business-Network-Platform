@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Simplify member workspace chrome
+- Hid the shared marketing navbar and footer on `/member` and all nested member workspace routes while preserving them across home, content, auth, and legal routes.
+- Updated member website documentation and handoff notes.
+
 ## 2026-12-12 — Member social workspace UI
 - Added responsive member feed, profile, and followers pages under `/member`, with shared HBN navigation, post/profile preview states, mobile workspace navigation, and branded white/orange layouts.
 - Added a text composer and local image preview (5 MB limit); drafts remain in page state and are explicitly not published or persisted. Follower counts/lists are not fabricated because the backend has no follower model, while connection records do not expose profile details.

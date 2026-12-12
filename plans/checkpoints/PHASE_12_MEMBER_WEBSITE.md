@@ -9,9 +9,10 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Establish a separate `member-website/` Next.js App Router app, shadcn/ui `base-nova` Base UI components, and white/orange semantic theme tokens.
 - [x] Add responsive home/about/how-it-works/membership pages, sign-in/registration/email-verification/password-recovery UI, and the legal centre plus five policy draft pages.
 - [x] Extend the home page with an announcement strip, orange community ticker, locally generated community image, values, a getting-started path, membership overview and FAQs; add responsive motion and hover feedback with reduced-motion support.
-- [x] Add shared responsive header and multi-column footer to every route; expand Explore/How it works anchors and About/Membership content using the home-page white/orange style and community image.
+- [x] Add shared responsive header and multi-column footer to public, auth, and legal routes; expand Explore/How it works anchors and About/Membership content using the home-page white/orange style and community image.
 - [x] Connect sign-in, registration, verification, and recovery forms to the member backend auth endpoints.
 - [x] Add responsive member feed, profile, and followers screens with a page-local post/image preview composer and explicit data-availability states.
+- [x] Hide public marketing navigation/footer on member workspace routes while retaining shared chrome on public, auth, and legal routes.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
 - [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
@@ -41,6 +42,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - 2026-12-12: all public/content/auth routes now share the HBN site header and improved footer. Explore and How it works sections were expanded; About, How it works, and Membership editorial pages use the home-page orange/cream styling and community photo. Signup, verify, forgot-password, and reset-password forms now call their API routes. Email delivery itself is not yet verified because Resend did not report the configured sender domain as verified.
 - 2026-12-12: added the responsive member workspace at `/member`, `/member/profile`, and `/member/followers`, plus shared-header entry points. The composer creates page-local text/image previews only; follower relationships are not implemented, and profile saving/member feed persistence await secure browser session integration. Image storage/moderation remain policy-gated.
 - Workspace verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass from `member-website/`; Next prerendered `/member`, `/member/profile`, and `/member/followers`. No tests were added or run. Browser device review remains pending.
+- Chrome verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 static pages generated, including the member workspace routes. The header/footer are excluded based on the `/member` pathname.
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.
