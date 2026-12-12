@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Expand member feed experience
+- Redesigned the member feed opening with a photo-led welcome hero, first-step cards for profile and posting, a clearer text/image draft composer, feed empty state, and community-guidelines panel.
+- Kept content honest about preview-only publishing and unavailable member/network data; no fabricated activity, member counts, or backend behavior added.
+
 ## 2026-12-12 — Simplify member workspace chrome
 - Hid the shared marketing navbar and footer on `/member` and all nested member workspace routes while preserving them across home, content, auth, and legal routes.
 - Updated member website documentation and handoff notes.
