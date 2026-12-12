@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Member social workspace UI
+- Added responsive member feed, profile, and followers pages under `/member`, with shared HBN navigation, post/profile preview states, mobile workspace navigation, and branded white/orange layouts.
+- Added a text composer and local image preview (5 MB limit); drafts remain in page state and are explicitly not published or persisted. Follower counts/lists are not fabricated because the backend has no follower model, while connection records do not expose profile details.
+- Updated Phase 12/04 handoffs and member website README. Protected feed/profile persistence, member browser session integration, and media uploads remain pending.
+
 ## 2026-12-12 — Member website pages and branded email flows
 - Added one shared responsive navigation and redesigned multi-column footer across homepage, content, legal, and auth routes. Expanded Explore and How it works sections and redesigned About, How it works, and Membership content in the homepage palette with community photography and motion.
 - Connected signup, email verification, password recovery, and reset forms to backend auth endpoints. Added branded, inline-styled HBN email templates with plain-text fallbacks for verification, password reset, and admin codes.

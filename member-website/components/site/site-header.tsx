@@ -9,6 +9,7 @@ const navLinks = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/about", label: "About HBN" },
   { href: "/membership", label: "Membership" },
+  { href: "/member", label: "Member space" },
 ]
 
 export function SiteHeader() {
@@ -37,6 +38,7 @@ export function SiteHeader() {
           </nav>
         </details>
         <div className="hidden shrink-0 items-center gap-2 sm:flex">
+          <Button variant="ghost" render={<Link href="/member" />} nativeButton={false}>Member space</Button>
           <Button variant="ghost" render={<Link href="/login" />} nativeButton={false}>Log in</Button>
           <Button render={<Link href="/register" />} nativeButton={false}>Join HBN<ArrowRight data-icon="inline-end" /></Button>
         </div>

@@ -16,9 +16,10 @@ Deliver the approved scope for SOCIAL NETWORKING. See ../ROADMAP.md, product and
 - [x] Add service tests for owner-scoped edits/deletes and public post visibility.
 - [ ] Define media storage/scanning/deletion and reporting/moderation policies.
 - [ ] Implement clients, media, moderation, notifications, and load-specific feed aggregation.
+- [x] Add a member-site feed UI preview with text and local image composition; posting is not wired to the backend.
 
 ## Files/modules
-`backend/src/modules/social/` (controller, service, member guard, DTOs, schemas); `backend/src/app.module.ts`; backend and root READMEs; `plans/features/SOCIAL_FEED.md`; `plans/architecture/ADR-002-SOCIAL-FEED-DATA.md`; API/database docs; status, roadmap, changelog, AGENTS, and this checkpoint.
+`backend/src/modules/social/` (controller, service, member guard, DTOs, schemas); `backend/src/app.module.ts`; `member-website/components/member/member-workspace.tsx` and `/member` routes; backend and root READMEs; `plans/features/SOCIAL_FEED.md`; `plans/architecture/ADR-002-SOCIAL-FEED-DATA.md`; API/database docs; status, roadmap, changelog, AGENTS, and this checkpoint.
 
 ## Data and API changes
 Added `posts`, `comments`, and `post_reactions` schemas with timestamps, explicit collections and feed/comment cursor indexes. Reactions have a unique `(postId,userId)` index. No existing user/profile backfill or migration is needed; author IDs refer to existing user ObjectIds. Added anonymous public reads, authenticated member feeds and interactions under `/api/v1/posts`; exact routes and access rules are in `plans/features/SOCIAL_FEED.md`. No live database writes were performed.
@@ -33,7 +34,7 @@ Added `posts`, `comments`, and `post_reactions` schemas with timestamps, explici
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Phase 03's previously recorded MongoDB ping failed with `ECONNREFUSED`; end-to-end runtime readiness and persistence remain unverified. The Windows dev watcher was exercised through a source rebuild and remained alive without the Nest CLI `taskkill` crash. Text-only scope; media, reports/moderation, notifications, and client integration remain deferred pending storage and operational policies. Feed responses omit display names and contact data; clients can resolve member profiles using existing visibility-filtered endpoints. No live writes were performed.
+Phase 03's previously recorded MongoDB ping failed with `ECONNREFUSED`; end-to-end runtime readiness and persistence remain unverified. The Windows dev watcher was exercised through a source rebuild and remained alive without the Nest CLI `taskkill` crash. The member website currently provides a UI preview only: it does not fetch the feed or publish posts. Media, reports/moderation, notifications, and production client integration remain deferred pending storage and operational policies. Feed responses omit display names and contact data; clients can resolve member profiles using existing visibility-filtered endpoints. No live writes were performed.
 
 ## Next phase dependency
 Next: decide the media and reporting/moderation policies. Keep Phase 03 profile privacy and MongoDB readiness gates visible; Phase 04 does not close them. This phase remains incomplete until media/moderation and client requirements are completed or explicitly descoped.
