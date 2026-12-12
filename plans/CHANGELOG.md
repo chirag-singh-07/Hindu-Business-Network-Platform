@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — AI coder main-branch delivery workflow
+- Updated the canonical AI instructions and Claude, Gemini, Copilot, Cursor, and Windsurf entry points to require direct work on `main`, commits to `main`, and pushes to `origin/main` after checks and handoff updates.
+- Removed the routine task-branch and draft-PR workflow. Force-pushes and bypassing branch protection remain prohibited; blocked pushes must be reported.
+
 ## 2026-12-12 — Phase 04 social feed hardening
 - Tightened cursor parsing to accept only canonical Base64URL payloads with exact ISO timestamps and 24-character ObjectIds, returning `400` for malformed cursors before MongoDB queries.
 - Added tests for cursor failures, descending keyset boundaries, owner-scoped post edits/deletes, and public post visibility. Documented cursor behavior in the social feed contract.

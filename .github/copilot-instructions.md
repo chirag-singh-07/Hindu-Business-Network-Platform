@@ -1,3 +1,3 @@
 # GitHub Copilot Instructions
 
-Follow the repository-wide instructions in [`../AGENTS.md`](../AGENTS.md) for all changes. In particular, update project status, changelog, the active checkpoint, and affected documentation; run relevant checks; never commit secrets; and deliver changes on a `codex/<task>` branch with a draft pull request. Do not push directly to `main` or merge unless the owner explicitly asks.
+Follow the repository-wide instructions in [`../AGENTS.md`](../AGENTS.md) for all changes. In particular, work directly on `main`, update project status, changelog, the active checkpoint, and affected documentation; run relevant checks; inspect for secrets; commit completed changes to `main`; and push to `origin/main`. Do not create routine task branches or pull requests. Never force-push or bypass branch protection.

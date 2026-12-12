@@ -35,10 +35,10 @@ These instructions apply to every AI coding assistant working in this repository
 2. Review the final diff for correctness, scope, generated files, credentials, `.env` files, and personal or production data. Never commit secrets or local environment files.
 3. Run the relevant typecheck, lint, build, and requested tests. Do not claim checks passed unless they were run successfully; record skipped checks and the reason.
 4. Update `plans/CURRENT_STATUS.md`, `plans/CHANGELOG.md`, the active `plans/checkpoints/` file, and affected API/schema/README documentation. Keep these files accurate so the next AI coder can continue without asking for project status.
-5. Commit the completed changes and push them to GitHub on a task branch named `codex/<short-task-name>`. Do not push directly to `main` or force-push. If an existing task branch/PR is active, continue it instead of creating duplicates.
-6. Open or update a **draft pull request** against the project default branch and report its link, commit, checks, and any remaining work. Do not merge the PR unless the user explicitly asks.
+5. Work directly on the `main` branch. Before editing, confirm `git branch --show-current` returns `main`; do not create or switch to task branches. If another checkout has unrelated uncommitted changes, use a separate worktree that is also checked out on `main`. Preserve unrelated user changes.
+6. Commit completed changes on `main` and push them directly to `origin/main` after checks. Never force-push. Do not create a pull request for routine changes.
 
-If credentials, network access, branch protection, or repository permissions prevent a push or PR, finish all local work, explain the exact blocker, and leave a clean handoff. Respect a user instruction to keep changes local, use another branch, or omit a PR. Do not ask for the routine push/PR permission again; the repository owner has authorized this workflow.
+If credentials, network access, branch protection, or repository permissions prevent a push to `main`, finish all local work, explain the exact blocker, and leave a clean handoff. Never bypass branch protection or force-push. Respect a user instruction to keep changes local or defer a push. Do not ask for routine push permission again; the repository owner has authorized this workflow.
 
 ## Repository Instruction Files
 - `AGENTS.md` is the canonical source for project-wide AI-coder rules.

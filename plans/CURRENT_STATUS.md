@@ -1,6 +1,9 @@
 # Current Status and AI Handoff
 **As of:** 2026-12-12 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
 
+## AI coder delivery workflow
+- All AI coders must work directly on `main`, commit there after updating handoff docs and running relevant checks, then push to `origin/main`. Do not create routine task branches or PRs; never force-push or bypass branch protection. See `AGENTS.md` for the canonical rule.
+
 ## Member website foundation
 - Responsive follow-up: tightened the mobile header, hero typography and actions, and member-space card at narrow widths; phone actions stack below 420px and card rows preserve readable text widths. Typecheck, lint, and production build pass; exact phone/tablet viewport checks remain pending because the in-app browser could not apply a viewport override.
 - Phase 12 member website is set up under `member-website/` with Next.js 16, React 19, TypeScript, Tailwind v4, shadcn `base-nova` Base UI, white/orange theme, responsive home/about/how-it-works/membership content, legal centre and five policy drafts, and sign-in/registration/verification/recovery UI. The home page includes an announcement strip, animated community ticker, local community photo, values, getting-started path, membership overview, and FAQs with reduced-motion-aware motion and hover interactions. Development port is 3005 because 3004 was occupied during preview.
