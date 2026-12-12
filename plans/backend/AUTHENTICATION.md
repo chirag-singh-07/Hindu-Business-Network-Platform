@@ -12,7 +12,7 @@ Passwords use Node's scrypt KDF with a random salt. Access tokens are signed HS2
 
 Native clients receive access and refresh tokens in JSON and must keep them in OS secure storage. Send `X-Client-Type: browser` from the member website: the API keeps the refresh token in an HttpOnly, SameSite=Lax cookie and returns a readable CSRF cookie plus `X-CSRF-Token` response header. Browser refresh and logout must send that value in the `X-CSRF-Token` request header and include credentials. Access tokens remain short-lived bearer tokens. Production must use HTTPS; cross-site hosting may require an explicit cookie-domain/SameSite decision.
 
-Email codes use the Resend REST API. Configure `RESEND_API_KEY` and a verified `EMAIL_FROM` value in the ignored `backend/.env`; without both, email-dependent operations return service unavailable and do not reveal a code. The cloud MongoDB URI was supplied in the local environment, but a successful ping has not yet been established.
+Email codes use the Resend REST API. Configure `RESEND_API_KEY` and a verified `EMAIL_FROM` value in the ignored `backend/.env`; without both, email-dependent operations return service unavailable and do not reveal a code. Verification, password reset, and admin-code messages provide responsive inline-styled HTML in HBN orange, cream, and white with a matching plain-text fallback. The code, expiry, and security guidance are present in both formats. The key is configured locally and Resend accepts it, but the configured sender domain did not match a verified domain in the read-only domain check; no email was sent during this change.
 
 ## Admin authentication slice
 

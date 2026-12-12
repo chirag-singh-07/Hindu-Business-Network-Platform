@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Member website pages and branded email flows
+- Added one shared responsive navigation and redesigned multi-column footer across homepage, content, legal, and auth routes. Expanded Explore and How it works sections and redesigned About, How it works, and Membership content in the homepage palette with community photography and motion.
+- Connected signup, email verification, password recovery, and reset forms to backend auth endpoints. Added branded, inline-styled HBN email templates with plain-text fallbacks for verification, password reset, and admin codes.
+- Read-only Resend API check returned HTTP 200; configured sender did not match a verified domain, so no email was sent. Backend typecheck/lint/build and Jest (5 suites, 32 tests) and member website typecheck/lint/build pass.
+
 ## 2026-12-12 — Member demo authentication
 - Connected member website sign-in to `POST /api/v1/auth/login` using browser credentials/cookie transport and added the local member-site CORS origin.
 - Restricted member login to member-role accounts and added a guarded, create-only development demo member seed command using the existing scrypt format. Created the requested active demo account in Atlas `test`; credentials were not added to tracked files.

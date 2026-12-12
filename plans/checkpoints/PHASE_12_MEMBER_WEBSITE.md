@@ -9,14 +9,16 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Establish a separate `member-website/` Next.js App Router app, shadcn/ui `base-nova` Base UI components, and white/orange semantic theme tokens.
 - [x] Add responsive home/about/how-it-works/membership pages, sign-in/registration/email-verification/password-recovery UI, and the legal centre plus five policy draft pages.
 - [x] Extend the home page with an announcement strip, orange community ticker, locally generated community image, values, a getting-started path, membership overview and FAQs; add responsive motion and hover feedback with reduced-motion support.
-- [x] Connect the sign-in screen to the member backend API with browser credentials; registration, verification, and recovery remain previews pending email delivery.
+- [x] Add shared responsive header and multi-column footer to every route; expand Explore/How it works anchors and About/Membership content using the home-page white/orange style and community image.
+- [x] Connect sign-in, registration, verification, and recovery forms to the member backend auth endpoints.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
+- [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
 - [ ] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
 - `member-website/`: app routes, Tailwind v4/shadcn config, reusable auth/legal components, page content, UI components, theme tokens, logo, and README.
-- Sign-in posts to `POST /api/v1/auth/login` with `X-Client-Type: browser` and credentials included. Other auth forms remain preview-only. No member profile, private route, or business workflow is implemented.
+- Sign-in posts to `POST /api/v1/auth/login` with `X-Client-Type: browser` and credentials included. Signup, email verification/resend, password recovery, and reset call their corresponding backend routes. No member profile, private route, or business workflow is implemented.
 
 ## Data and API changes
 Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
@@ -34,6 +36,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - Initial shadcn CLI initialization and `npm ci` stalled because npm registry access did not return. The member app currently uses an ignored local junction to the admin app's installed package tree for checks and local preview; the committed package manifest/lockfile remain independently installable once registry access is available. Port 3004 was already occupied during local preview, so member website scripts now use port 3005.
 - For the 2026-12-12 home page update, `npm run typecheck`, `npm run lint`, and `npm run build` pass. The local browser showed the updated sections and image at `http://localhost:3005`; refreshing after the final tablet navigation breakpoint adjustment timed out, so the responsive visual review remains incomplete. The shell HTTP request to port 3005 also timed out. An existing dev process on port 3004 was left untouched.
 - 2026-12-12: member sign-in now calls the backend and shows the returned member identity; member website origin `http://localhost:3005` is included in backend CORS defaults. A development-only seed command created the requested active demo member in the configured Atlas `test` database; it refuses production/unknown DBs, requires explicit one-time flags for remote seeding, and leaves an existing account untouched. Account creation succeeded, but follow-up MongoDB/API session verification was blocked/intermittent (`querySrv ECONNREFUSED`); one `/auth/me` probe returned `Session is unavailable`, so full browser session continuity needs retesting when Atlas is reachable.
+- 2026-12-12: all public/content/auth routes now share the HBN site header and improved footer. Explore and How it works sections were expanded; About, How it works, and Membership editorial pages use the home-page orange/cream styling and community photo. Signup, verify, forgot-password, and reset-password forms now call their API routes. Email delivery itself is not yet verified because Resend did not report the configured sender domain as verified.
 
 ## Next phase dependency
-Next: complete scoped lint/build and responsive visual review; then connect sign-in/registration/recovery UI to the backend auth API and verify secure browser session transport before adding protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.
+Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.

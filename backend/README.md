@@ -23,7 +23,7 @@ Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/ap
 - `POST /api/v1/connections/requests`, `GET /api/v1/connections/requests`, `GET /api/v1/connections`, and member-scoped accept/reject/withdraw/remove operations.
 - `GET /api/v1/membership/plans`, `GET /api/v1/membership/me` (read-only plan/effective-entitlement slice)
 
-Resend delivery requires `RESEND_API_KEY` and `EMAIL_FROM`. Add these to `.env` after verifying the sender domain. Generate a unique `AUTH_ACCESS_TOKEN_SECRET` of at least 32 characters for each environment. Browser clients send `X-Client-Type: browser`, include credentials, and echo `X-CSRF-Token` for refresh/logout. Mobile clients use the token pair in JSON and store it in OS secure storage. See [authentication design](../plans/backend/AUTHENTICATION.md).
+Resend delivery requires `RESEND_API_KEY` and a verified `EMAIL_FROM` sender domain. Code messages provide responsive inline-styled HBN-branded HTML and a plain-text fallback. Generate a unique `AUTH_ACCESS_TOKEN_SECRET` of at least 32 characters for each environment. Browser clients send `X-Client-Type: browser`, include credentials, and echo `X-CSRF-Token` for refresh/logout. Mobile clients use the token pair in JSON and store it in OS secure storage. See [authentication design](../plans/backend/AUTHENTICATION.md).
 
 ## Structure
 - `src/config`: validated runtime configuration.

@@ -4,7 +4,6 @@ import { ArrowRight, FileText } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { SiteFooter } from "@/components/site/legal-document"
 
 export const metadata: Metadata = { title: "Legal Centre | HBN", description: "Pre-launch legal and policy drafts for Hindu Business Network.", robots: { index: false, follow: true } }
 
@@ -21,5 +20,5 @@ export default function LegalCentrePage() {
     <Alert className="my-9 border-primary/25 bg-accent/40"><FileText /><AlertTitle>These documents are not final terms</AlertTitle><AlertDescription>HBN has not opened member registration, payments, or advertising. The operating entity, legal and privacy contacts, service providers, and operational policies still need confirmation. These pages must be completed and reviewed before use as member agreements.</AlertDescription></Alert>
     <section aria-label="Policy documents" className="grid gap-4 sm:grid-cols-2">{documents.map(([href, title, description], index) => <Link href={href} key={href}><Card className="h-full rounded-2xl transition-shadow hover:shadow-md"><CardContent className="flex h-full flex-col p-6"><span className="mb-6 flex size-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-primary">0{index + 1}</span><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{description}</p><span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary">Read draft<ArrowRight /></span></CardContent></Card></Link>)}</section>
     <section className="mt-12 rounded-2xl border bg-card p-6 sm:p-8"><h2 className="text-xl font-semibold">Before member onboarding or paid features</h2><p className="mt-3 max-w-3xl leading-7 text-muted-foreground">HBN must confirm its operating entity and contacts, assess applicable requirements with qualified counsel, document actual providers and data flows, operationalize privacy and moderation requests, and settle membership and advertising terms before those services launch.</p><p className="mt-4 text-sm leading-6 text-muted-foreground">These drafts are not legal advice and their inclusion does not establish compliance. See the project’s legal readiness checklist for the open launch items and official starting references.</p></section>
-    </main><SiteFooter /></>
+    </main></>
 }

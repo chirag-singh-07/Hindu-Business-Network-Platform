@@ -22,7 +22,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { SiteFooter } from "@/components/site/legal-document"
 
 const spaces = [
   { icon: UsersRound, title: "Member directory", description: "Find people and businesses across the network.", label: "Explore members" },
@@ -51,42 +50,6 @@ const questions = [
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-hidden">
-      <div className="bg-primary px-4 py-2 text-center text-xs font-medium text-primary-foreground sm:text-sm">
-        <span>Building a stronger business community, together.</span>{" "}
-        <Link href="/about" className="font-semibold underline decoration-primary-foreground/50 underline-offset-4 transition-colors hover:decoration-primary-foreground">Discover our purpose</Link>
-      </div>
-      <header className="border-b bg-card/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-8">
-          <Link href="/" aria-label="Hindu Business Network home" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <Image src="/hbn-logo.jpg" alt="HBN" width={44} height={44} className="size-11 rounded-full object-cover transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105" priority />
-            <span className="min-w-0 text-balance text-sm leading-tight font-semibold tracking-tight sm:text-base">Hindu Business Network</span>
-          </Link>
-          <nav aria-label="Main navigation" className="hidden items-center gap-7 text-sm text-muted-foreground lg:flex">
-            <Link href="#spaces" className="transition-colors hover:text-primary">Explore</Link>
-            <Link href="#how-it-works" className="transition-colors hover:text-primary">How it works</Link>
-            <Link href="/about" className="transition-colors hover:text-primary">About HBN</Link>
-            <Link href="/membership" className="transition-colors hover:text-primary">Membership</Link>
-          </nav>
-          <details className="group relative shrink-0 lg:hidden">
-            <summary className="cursor-pointer list-none rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted">Menu</summary>
-            <nav aria-label="Mobile navigation" className="absolute right-0 top-full z-10 mt-2 grid min-w-48 gap-1 rounded-xl border bg-popover p-2 text-sm shadow-lg">
-              <Link href="#spaces" className="rounded-lg px-3 py-2 hover:bg-muted">Explore</Link>
-              <Link href="#how-it-works" className="rounded-lg px-3 py-2 hover:bg-muted">How it works</Link>
-              <Link href="/about" className="rounded-lg px-3 py-2 hover:bg-muted">About HBN</Link>
-              <Link href="/membership" className="rounded-lg px-3 py-2 hover:bg-muted">Membership</Link>
-              <Link href="/legal" className="rounded-lg px-3 py-2 hover:bg-muted">Legal centre</Link>
-              <Separator className="my-1" />
-              <Link href="/login" className="rounded-lg px-3 py-2 hover:bg-muted">Log in</Link>
-              <Link href="/register" className="rounded-lg px-3 py-2 font-medium text-primary hover:bg-accent">Become a member</Link>
-            </nav>
-          </details>
-          <div className="hidden shrink-0 items-center gap-2 sm:flex">
-            <Button variant="ghost" render={<Link href="/login" />}>Log in</Button>
-            <Button render={<Link href="/register" />}>Become a member<ArrowRight data-icon="inline-end" /></Button>
-          </div>
-        </div>
-      </header>
-
       <section className="relative isolate border-b bg-card">
         <div aria-hidden="true" className="pointer-events-none absolute -right-44 -top-52 -z-10 size-[40rem] rounded-full border border-primary/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 -z-10 size-[30rem] rounded-full border border-primary/10" />
@@ -96,8 +59,8 @@ export default function HomePage() {
             <h1 className="text-balance text-[2.15rem] leading-[1.08] font-semibold tracking-tight min-[380px]:text-4xl sm:text-6xl">Good business starts with <span className="text-primary">good people.</span></h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:mt-6 sm:text-lg sm:leading-8">Meet business owners, share what you are building, and grow through a network grounded in trust and community.</p>
             <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-9">
-              <Button size="lg" className="w-full min-[420px]:w-auto" render={<Link href="/register" />}>Join the network<ArrowRight data-icon="inline-end" /></Button>
-              <Button size="lg" variant="outline" className="w-full min-[420px]:w-auto" render={<Link href="#spaces" />}>Explore the community<Compass data-icon="inline-end" /></Button>
+              <Button size="lg" className="w-full min-[420px]:w-auto" render={<Link href="/register" />} nativeButton={false}>Join the network<ArrowRight data-icon="inline-end" /></Button>
+              <Button size="lg" variant="outline" className="w-full min-[420px]:w-auto" render={<Link href="#spaces" />} nativeButton={false}>Explore the community<Compass data-icon="inline-end" /></Button>
             </div>
             <div className="mt-8 flex min-w-0 items-center gap-3 text-sm text-muted-foreground sm:mt-10">
               <div className="flex -space-x-2"><Avatar className="size-9 border-2 border-card"><AvatarFallback className="bg-accent text-accent-foreground">A</AvatarFallback></Avatar><Avatar className="size-9 border-2 border-card"><AvatarFallback className="bg-secondary text-secondary-foreground">R</AvatarFallback></Avatar><Avatar className="size-9 border-2 border-card"><AvatarFallback className="bg-muted">M</AvatarFallback></Avatar></div>
@@ -140,19 +103,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="spaces" className="scroll-mt-8 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+      <section id="spaces" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
         <div className="reveal-up mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div><Badge variant="secondary" className="mb-4 rounded-full">The member experience</Badge><h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Your next opportunity can start here.</h2></div>
           <p className="max-w-md text-muted-foreground">A welcoming space to meet, learn from, and support people building businesses in the community.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          {spaces.map(({ icon: Icon, title, description, label }, index) => <Card key={title} className={`hover-lift reveal-up rounded-2xl border-border/70 transition-shadow hover:shadow-lg hover:shadow-primary/5 animation-delay-${(index + 1) * 100}`}><CardHeader><span className="icon-nudge mb-2 flex size-11 items-center justify-center rounded-xl bg-accent text-primary"><Icon /></span><CardTitle>{title}</CardTitle><CardDescription className="leading-6">{description}</CardDescription></CardHeader><CardContent><Button variant="link" className="h-auto p-0" render={<Link href="/register" />}>{label}<ArrowRight data-icon="inline-end" /></Button></CardContent></Card>)}
+          {spaces.map(({ icon: Icon, title, description, label }, index) => <Card key={title} className={`hover-lift reveal-up rounded-2xl border-border/70 transition-shadow hover:shadow-lg hover:shadow-primary/5 animation-delay-${(index + 1) * 100}`}><CardHeader><span className="icon-nudge mb-2 flex size-11 items-center justify-center rounded-xl bg-accent text-primary"><Icon /></span><CardTitle>{title}</CardTitle><CardDescription className="leading-6">{description}</CardDescription></CardHeader><CardContent><Button variant="link" className="h-auto p-0" render={<Link href="/register" />} nativeButton={false}>{label}<ArrowRight data-icon="inline-end" /></Button></CardContent></Card>)}
+        </div>
+        <div className="reveal-up mt-8 grid gap-5 overflow-hidden rounded-3xl border bg-card p-5 shadow-sm sm:p-7 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <div><Badge variant="outline" className="mb-3 rounded-full">A network with room to grow</Badge><h3 className="text-2xl font-semibold tracking-tight">Start with what matters to you.</h3><p className="mt-3 leading-7 text-muted-foreground">Some members may be looking for a trusted introduction. Others want to share what they have learned or make their business easier to discover.</p></div>
+          <div className="grid gap-3 sm:grid-cols-3">{[{title:"Meet",detail:"Find people whose work and experience interest you."},{title:"Share",detail:"Offer a useful idea, lesson, or perspective."},{title:"Support",detail:"Help good work reach the right people."}].map((item,index)=><div key={item.title} className={`rounded-2xl bg-muted/70 p-4 animation-delay-${(index+1)*100}`}><span className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">0{index+1}</span><h4 className="mt-3 font-semibold">{item.title}</h4><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.detail}</p></div>)}</div>
         </div>
       </section>
 
       <section className="border-y bg-card">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-          <div className="reveal-up"><Badge variant="secondary" className="mb-4 rounded-full">More than a directory</Badge><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A community grows when everyone brings something.</h2><p className="mt-5 leading-7 text-muted-foreground">HBN is being shaped around the simple idea that business can thrive when people share knowledge, open doors, and show up for one another.</p><Button variant="outline" className="mt-7" render={<Link href="/about" />}>Our purpose<ArrowRight data-icon="inline-end" /></Button></div>
+          <div className="reveal-up"><Badge variant="secondary" className="mb-4 rounded-full">More than a directory</Badge><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A community grows when everyone brings something.</h2><p className="mt-5 leading-7 text-muted-foreground">HBN is being shaped around the simple idea that business can thrive when people share knowledge, open doors, and show up for one another.</p><Button variant="outline" className="mt-7" render={<Link href="/about" />} nativeButton={false}>Our purpose<ArrowRight data-icon="inline-end" /></Button></div>
           <div className="grid gap-3 sm:grid-cols-3">
             {values.map(({ icon: Icon, title, description }, index) => <Card key={title} className={`hover-lift reveal-up rounded-2xl bg-background animation-delay-${(index + 1) * 100}`}><CardHeader><span className="mb-2 flex size-11 items-center justify-center rounded-xl bg-accent text-primary"><Icon /></span><CardTitle className="text-base">{title}</CardTitle><CardDescription className="leading-6">{description}</CardDescription></CardHeader></Card>)}
           </div>
@@ -168,31 +135,32 @@ export default function HomePage() {
         <div className="reveal-up lg:pl-6"><Badge variant="secondary" className="mb-4 rounded-full">People make the network</Badge><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Bring your point of view. Leave room for someone else’s.</h2><p className="mt-5 leading-7 text-muted-foreground">The most useful communities make space for different experiences. HBN is being designed to help members find common ground, exchange ideas, and create opportunities together.</p><div className="mt-7 flex items-center gap-3 text-sm text-muted-foreground"><span className="flex size-9 items-center justify-center rounded-full bg-accent text-primary"><HeartHandshake className="size-4" /></span><span>Respectful conversation. Shared momentum.</span></div></div>
       </section>
 
-      <section id="how-it-works" className="scroll-mt-8 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+      <section id="how-it-works" className="scroll-mt-24 mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
         <div className="reveal-up mx-auto mb-12 max-w-2xl text-center"><Badge variant="secondary" className="mb-4 rounded-full">A simple way to begin</Badge><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Make your place in the network.</h2><p className="mt-4 leading-7 text-muted-foreground">Start with an introduction. The rest grows from the conversations and connections you choose to make.</p></div>
         <div className="relative grid gap-5 md:grid-cols-3">
           <div aria-hidden="true" className="absolute left-[17%] right-[17%] top-7 hidden border-t border-dashed border-primary/30 md:block" />
           {steps.map(({ number, title, description }, index) => <div key={number} className={`reveal-up relative rounded-2xl bg-card p-6 ring-1 ring-border/70 transition-transform duration-300 hover:-translate-y-1 animation-delay-${(index + 1) * 100}`}><div className="mb-6 flex items-center justify-between"><span className="relative z-10 flex size-14 items-center justify-center rounded-2xl border-4 border-background bg-accent font-semibold text-primary">{number}</span><span className="text-xs font-medium tracking-[0.18em] text-muted-foreground">STEP {number}</span></div><h3 className="text-lg font-semibold">{title}</h3><p className="mt-3 leading-6 text-muted-foreground">{description}</p></div>)}
         </div>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[{title:"Introduce yourself",detail:"Tell people what you do and what you care about."},{title:"Find your circle",detail:"Discover members whose experience fits your interests."},{title:"Join the exchange",detail:"Ask a question or share something useful."},{title:"Keep building",detail:"Let trust and familiarity grow over time."}].map((item,index)=><div key={item.title} className={`reveal-up rounded-2xl border bg-card p-5 transition-colors hover:border-primary/30 hover:bg-accent/30 animation-delay-${(index+1)*100}`}><p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Part {index+1}</p><h3 className="mt-3 font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.detail}</p></div>)}</div>
       </section>
 
       <section className="border-y bg-secondary/60">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-[1fr_auto] md:items-center">
           <div className="reveal-up max-w-3xl"><div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-card text-primary shadow-sm"><BookOpen /></div><h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Useful connections begin with a good conversation.</h2><p className="mt-4 leading-7 text-muted-foreground">Share a lesson, ask a thoughtful question, or introduce someone to a helpful contact. Small acts of support can strengthen the whole network.</p></div>
-          <Button size="lg" variant="outline" className="w-fit" render={<Link href="/how-it-works" />}>See how it works<ArrowRight data-icon="inline-end" /></Button>
+          <Button size="lg" variant="outline" className="w-fit" render={<Link href="/how-it-works" />} nativeButton={false}>See how it works<ArrowRight data-icon="inline-end" /></Button>
         </div>
       </section>
 
       <section className="bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-7 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[1fr_auto] md:items-center">
           <div className="reveal-up max-w-3xl"><Badge className="mb-4 rounded-full border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground">Built around belonging</Badge><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Business is stronger when progress is shared.</h2><p className="mt-4 max-w-2xl leading-7 text-primary-foreground/80">Bring your experience, curiosity, and ambition. There is room to build something meaningful together.</p></div>
-          <Button size="lg" variant="secondary" className="w-fit transition-transform hover:-translate-y-0.5" render={<Link href="/register" />}>Take your first step<ArrowRight data-icon="inline-end" /></Button>
+          <Button size="lg" variant="secondary" className="w-fit transition-transform hover:-translate-y-0.5" render={<Link href="/register" />} nativeButton={false}>Take your first step<ArrowRight data-icon="inline-end" /></Button>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
         <div className="reveal-up grid gap-8 rounded-3xl border bg-card p-7 shadow-sm sm:p-10 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:p-14">
-          <div><Badge variant="outline" className="mb-4 rounded-full">Membership</Badge><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Find the right way to take part.</h2><p className="mt-4 max-w-xl leading-7 text-muted-foreground">Explore the membership approach and see how HBN is planning to support an active, connected business community.</p><Button className="mt-7" render={<Link href="/membership" />}>Explore membership<ArrowRight data-icon="inline-end" /></Button></div>
+          <div><Badge variant="outline" className="mb-4 rounded-full">Membership</Badge><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Find the right way to take part.</h2><p className="mt-4 max-w-xl leading-7 text-muted-foreground">Explore the membership approach and see how HBN is planning to support an active, connected business community.</p><Button className="mt-7" render={<Link href="/membership" />} nativeButton={false}>Explore membership<ArrowRight data-icon="inline-end" /></Button></div>
           <div className="grid gap-3 sm:grid-cols-2">
             {["Build a profile for your work", "Discover businesses and people", "Learn through shared experience", "Contribute to the community"].map((item) => <div key={item} className="flex items-start gap-3 rounded-xl bg-muted/70 p-4 text-sm leading-6"><span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-primary"><Check className="size-3" /></span><span>{item}</span></div>)}
           </div>
@@ -212,10 +180,9 @@ export default function HomePage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-accent via-background to-secondary" />
         <div className="mx-auto flex max-w-7xl flex-col gap-7 px-5 py-16 sm:px-8 sm:py-20 md:flex-row md:items-center md:justify-between">
           <div className="reveal-up max-w-2xl"><p className="font-medium text-primary">A stronger network, together</p><h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Bring your experience. Find new ways to grow.</h2><p className="mt-4 leading-7 text-muted-foreground">Take the first step toward a more connected business community.</p></div>
-          <Button size="lg" className="w-fit transition-transform hover:-translate-y-0.5" render={<Link href="/register" />}>Get started<ArrowRight data-icon="inline-end" /></Button>
+          <Button size="lg" className="w-fit transition-transform hover:-translate-y-0.5" render={<Link href="/register" />} nativeButton={false}>Get started<ArrowRight data-icon="inline-end" /></Button>
         </div>
       </section>
-      <SiteFooter />
     </main>
   )
 }

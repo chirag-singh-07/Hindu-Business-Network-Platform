@@ -11,7 +11,7 @@ export function AuthFrame({ children, mode }: { children: ReactNode; mode: "logi
   }
 
   return (
-    <main className="grid min-h-screen bg-background lg:grid-cols-[0.9fr_1.1fr]">
+    <main className="grid min-h-[calc(100svh-11rem)] bg-background lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="relative hidden overflow-hidden bg-primary px-10 py-10 text-primary-foreground lg:flex lg:flex-col lg:justify-between xl:px-16">
         <div className="absolute -right-40 top-20 size-[34rem] rounded-full border border-primary-foreground/10" />
         <div className="absolute -right-20 top-40 size-[24rem] rounded-full border border-primary-foreground/10" />

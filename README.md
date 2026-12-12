@@ -2,7 +2,7 @@
 
 A trusted digital business network for Hindu business owners, entrepreneurs, professionals, traders, manufacturers, service providers, and organizations. The platform is planned for web and mobile, with shared accounts, profiles, connections, membership, messaging, reputation, and advertising.
 
-> **Project status:** The NestJS/MongoDB backend foundation, member email/password authentication, initial member/business profile API, text-post feed/comment/like API, admin sign-in foundation, and public Next.js landing page are implemented. Media and moderation workflows, remaining member features, admin management/dashboard tools, member website, and Flutter app remain planned. See [Current Status](plans/CURRENT_STATUS.md) before using or extending the project.
+> **Project status:** The NestJS/MongoDB backend foundation, member email/password authentication, initial member/business profile API, text-post feed/comment/like API, admin sign-in foundation, public Next.js landing page, and responsive member website foundation are implemented. Member website account flows call the backend; full member areas and Flutter app remain planned. See [Current Status](plans/CURRENT_STATUS.md) before using or extending the project.
 
 ## Product surfaces
 

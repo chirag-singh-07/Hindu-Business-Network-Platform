@@ -12,17 +12,18 @@ Deliver the approved scope for AUTHENTICATION. See ../ROADMAP.md, product and do
 - [x] Update backend setup instructions.
 - [x] Verify MongoDB Atlas connectivity and `super_admin` query/bootstrap via `dns-fallback.ts` and `npm run admin:list`.
 - [ ] Verify running API readiness via `GET /api/v1/health`.
-- [ ] Configure and verify `RESEND_API_KEY` and `EMAIL_FROM` in local environment for live OTP delivery.
+- [x] Configure `RESEND_API_KEY` and `EMAIL_FROM` in local environment; read-only Resend check accepts the key.
+- [ ] Verify the sender domain and test live OTP delivery.
 - [ ] Review cookie behavior with the actual production web origin/domain.
 
 ## Files/modules
-`backend/src/modules/identity/`, `backend/src/app.module.ts`, `backend/src/main.ts`, `backend/src/config/environment.ts`, `backend/src/config/dns-fallback.ts`, `.env.example`, `backend/README.md`, `test/modules/identity/auth.service.spec.ts`, `plans/backend/AUTHENTICATION.md`, status, changelog and this checkpoint.
+`backend/src/modules/identity/`, `backend/src/app.module.ts`, `backend/src/main.ts`, `backend/src/config/environment.ts`, `backend/src/config/dns-fallback.ts`, `.env.example`, `backend/README.md`, `test/modules/identity/auth.service.spec.ts`, `test/modules/identity/email-delivery.service.spec.ts`, `plans/backend/AUTHENTICATION.md`, status, changelog and this checkpoint.
 
 ## Data and API changes
 Adds `users` and `auth_sessions` Mongoose collections and the auth routes documented in `../architecture/API_DOCUMENTATION.md`. `UserSchema` uses a non-unique `{ role: 1 }` index to allow multiple `super_admin` accounts. Session retention/cleanup and production index rollout still need an operational decision.
 
 ## Verification and completion criteria
-- [x] Auth unit checks for password hashing, token signing, refresh-token storage, member/staff role boundaries, and admin sign-in; full backend Jest suite passes (4 suites, 28 tests).
+- [x] Auth and email-template unit checks cover password hashing, token signing, refresh-token storage, member/staff role boundaries, admin sign-in, and branded messages; full backend Jest suite passes (5 suites, 32 tests).
 - [x] Backend `typecheck`, `lint`, and `build` pass.
 - [ ] MongoDB integration and route-level authorization checks.
 - [ ] Client accessibility/responsive/device checks where applicable.
@@ -31,9 +32,9 @@ Adds `users` and `auth_sessions` Mongoose collections and the auth routes docume
 - [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Resend credentials (`RESEND_API_KEY`) and sender (`EMAIL_FROM`) are not configured in the local environment, so live email verification and password reset emails cannot be sent yet. Browser cookie behavior under live HTTP requests and full MongoDB-backed route integration remain to be exercised.
+Resend credentials are present and accepted, but the configured sender did not match a verified domain in a read-only Resend check. No email was sent; verify the sender before live email-flow checks. Browser cookie behavior under live HTTP requests and full MongoDB-backed route integration remain to be exercised.
 
 2026-12-12: demo member seeded successfully in the configured Atlas `test` database. API login returned a member account, but a follow-up `/auth/me` check returned `Session is unavailable`; direct Atlas diagnostics then hit intermittent DNS `ECONNREFUSED`. Retest session verification when Atlas DNS/network is available.
 
 ## Next phase dependency
-Next: configure Resend delivery, verify `GET /api/v1/health` and live auth routes against Atlas, then begin Phase 03 member profiles. This checkpoint remains incomplete until applicable criteria are evidenced.
+Next: verify the Resend sender and send controlled test codes, restore MongoDB Atlas connectivity for session/auth route checks, then continue Phase 03 member profiles. This checkpoint remains incomplete until applicable criteria are evidenced.
