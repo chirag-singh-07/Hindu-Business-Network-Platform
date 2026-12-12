@@ -10,7 +10,7 @@
 07 Real-time chat and notifications.
 08 Reviews, points, rankings, reputation and badges.
 09 Advertisement creation, payment, approval and delivery.
-10 Admin dashboard and platform management — authentication and responsive multi-page UI foundation implemented and refined; authorized operational APIs, permissions, audit, and management modules remain planned.
+10 Admin dashboard and platform management — authentication foundation in progress; management modules remain planned.
 11 Flutter/Dart mobile app integration.
 12 Member website integration — responsive home experience, legal/auth UI preview, and theme foundation in progress; backend auth integration and browser review remain.
 13 Public landing website and SEO.

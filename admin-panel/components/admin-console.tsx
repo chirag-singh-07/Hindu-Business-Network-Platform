@@ -1,33 +1,42 @@
 "use client"
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { useState } from "react"
-import { cn } from "@/lib/utils"
+import Link from "next/link"
 import {
   ActivityIcon,
-  BadgeCheckIcon,
+  ArrowDownRightIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
   BriefcaseBusinessIcon,
+  CheckCircle2Icon,
   ChevronDownIcon,
+  CommandIcon,
   FileClockIcon,
+  FingerprintIcon,
   FlagIcon,
   LayoutDashboardIcon,
   LockKeyholeIcon,
   LogOutIcon,
-  MegaphoneIcon,
   MenuIcon,
-  Settings2Icon,
+  SearchIcon,
   ShieldCheckIcon,
   UsersRoundIcon,
   XIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
-import { AdminPageContent } from "@/components/admin-page-content"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
+import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,70 +46,53 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Separator } from "@/components/ui/separator"
 
-const groups = [
+const sections = [
+  { label: "Overview", icon: LayoutDashboardIcon, group: "Workspace" },
+  { label: "Members", icon: UsersRoundIcon, group: "Workspace" },
+  { label: "Verification", icon: FingerprintIcon, group: "Workspace" },
+  { label: "Content review", icon: FlagIcon, group: "Workspace" },
+  { label: "Businesses", icon: BriefcaseBusinessIcon, group: "Workspace" },
+  { label: "Activity log", icon: FileClockIcon, group: "System" },
+]
+
+const metrics = [
   {
-    label: "Workspace",
-    items: [{ label: "Overview", href: "/", icon: LayoutDashboardIcon }],
+    label: "Total members",
+    icon: UsersRoundIcon,
+    note: "Member analytics not connected",
   },
   {
-    label: "Community",
-    items: [
-      { label: "Members", href: "/members", icon: UsersRoundIcon },
-      { label: "Businesses", href: "/businesses", icon: BriefcaseBusinessIcon },
-    ],
+    label: "Pending verification",
+    icon: FingerprintIcon,
+    note: "Review queue not connected",
   },
   {
-    label: "Trust & safety",
-    items: [
-      { label: "Verification", href: "/verification", icon: BadgeCheckIcon },
-      { label: "Content reports", href: "/reports", icon: FlagIcon },
-    ],
+    label: "Open reports",
+    icon: FlagIcon,
+    note: "Moderation queue not connected",
   },
   {
-    label: "Platform",
-    items: [
-      { label: "Membership", href: "/membership", icon: ShieldCheckIcon },
-      { label: "Reputation & badges", href: "/reputation", icon: ActivityIcon },
-      { label: "Advertising", href: "/advertising", icon: MegaphoneIcon },
-    ],
-  },
-  {
-    label: "Administration",
-    items: [
-      { label: "Admin team", href: "/admins", icon: UsersRoundIcon },
-      { label: "Activity log", href: "/activity", icon: FileClockIcon },
-      {
-        label: "Privacy requests",
-        href: "/privacy-requests",
-        icon: LockKeyholeIcon,
-      },
-      { label: "Notifications", href: "/notifications", icon: ActivityIcon },
-      { label: "Settings", href: "/settings", icon: Settings2Icon },
-    ],
+    label: "Active businesses",
+    icon: BriefcaseBusinessIcon,
+    note: "Directory analytics not connected",
   },
 ]
 
-const pageNames: Record<string, string> = Object.fromEntries(
-  groups.flatMap((group) => group.items.map((item) => [item.href, item.label]))
-)
-
 export function AdminConsole() {
   const { admin, busy, refreshSession, signOut } = useAdminAuth()
-  const pathname = usePathname()
+  const [section, setSection] = useState("Overview")
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   if (!admin) return null
 
-  const name =
-    pageNames[pathname] ??
-    (pathname.startsWith("/members/")
-      ? "Member record"
-      : pathname.startsWith("/businesses/")
-        ? "Business record"
-        : "Workspace")
   const initials = admin.email.slice(0, 2).toUpperCase()
+  const formattedRole = admin.role.replaceAll("_", " ")
+
+  function selectSection(label: string) {
+    setSection(label)
+    setMobileNavOpen(false)
+  }
 
   return (
     <div className="min-h-svh bg-muted/40 text-foreground lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
@@ -109,28 +101,22 @@ export function AdminConsole() {
       >
         {mobileNavOpen ? (
           <button
+            className="absolute inset-0 bg-black/40 lg:hidden"
             aria-label="Close navigation"
-            className="absolute inset-0 bg-foreground/40 lg:hidden"
             onClick={() => setMobileNavOpen(false)}
           />
         ) : null}
         <div className="relative flex h-full w-[min(292px,84vw)] flex-col bg-sidebar px-4 lg:w-full">
-          <div className="flex h-[76px] items-center gap-2 px-2">
-            <Link
-              href="/"
-              onClick={() => setMobileNavOpen(false)}
-              className="flex min-w-0 flex-1 items-center gap-3"
-            >
-              <BrandMark size="sm" priority />
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold tracking-tight">
-                  Hindu Business Network
-                </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Operations console
-                </span>
-              </span>
-            </Link>
+          <div className="flex h-[76px] items-center gap-3 px-2">
+            <BrandMark size="sm" priority />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-tight">
+                Hindu Business Network
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Operations console
+              </p>
+            </div>
             <Button
               variant="ghost"
               size="icon"
@@ -142,62 +128,81 @@ export function AdminConsole() {
             </Button>
           </div>
 
-          <div className="mx-2 mb-5 rounded-lg border bg-background px-3 py-2.5 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2 font-medium text-foreground">
-              <span className="size-2 rounded-full bg-primary" />
-              Admin session active
-            </div>
-            <p className="mt-1.5 leading-relaxed">
-              Signed in as {admin.role.replaceAll("_", " ")}.
-            </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="mt-1 h-7 px-0 text-xs"
-              onClick={() => void refreshSession()}
-              disabled={busy}
+          <div className="px-2 pt-4 pb-5">
+            <div
+              aria-label="Workspace search unavailable"
+              className="flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs text-muted-foreground/70"
             >
-              Check session
-            </Button>
+              <SearchIcon className="size-3.5" />
+              <span className="flex-1">Search workspace</span>
+              <span className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
+                Soon
+              </span>
+            </div>
           </div>
 
           <nav
-            aria-label="Admin workspace"
-            className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-2 pb-4"
+            aria-label="Admin navigation"
+            className="flex-1 space-y-6 overflow-y-auto px-2"
           >
-            {groups.map((group) => (
-              <div key={group.label}>
+            {["Workspace", "System"].map((group) => (
+              <div key={group}>
                 <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
-                  {group.label}
+                  {group}
                 </p>
-                <div className="flex flex-col gap-1">
-                  {group.items.map(({ label, href, icon: Icon }) => {
-                    const active =
-                      pathname === href ||
-                      (href !== "/" && pathname.startsWith(`${href}/`))
-                    return (
-                      <Link
-                        key={href}
-                        href={href}
-                        aria-current={active ? "page" : undefined}
-                        onClick={() => setMobileNavOpen(false)}
+                <div className="space-y-1">
+                  {sections
+                    .filter((item) => item.group === group)
+                    .map(({ label, icon: Icon }) => (
+                      <button
+                        key={label}
+                        aria-current={section === label ? "page" : undefined}
+                        onClick={() => selectSection(label)}
                         className={cn(
-                          "flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                          active
+                          "flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors",
+                          section === label
                             ? "bg-primary/10 font-medium text-primary"
                             : "text-muted-foreground hover:bg-muted hover:text-foreground"
                         )}
                       >
                         <Icon className="size-4" strokeWidth={1.8} />
                         {label}
-                      </Link>
-                    )
-                  })}
+                        {label === "Verification" ||
+                        label === "Content review" ? (
+                          <span
+                            className="ml-auto size-1.5 rounded-full bg-brand-saffron"
+                            aria-label="Not connected"
+                          />
+                        ) : null}
+                      </button>
+                    ))}
                 </div>
               </div>
             ))}
           </nav>
 
+          <div className="m-2 mb-3 rounded-xl border border-border bg-background p-3.5">
+            <div className="flex items-center gap-2 text-xs font-medium">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-600" />
+              </span>
+              Admin access active
+            </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+              Your staff identity is verified for this session.
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-2 h-7 px-0 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground"
+              onClick={() => void refreshSession()}
+              disabled={busy}
+            >
+              <ShieldCheckIcon data-icon="inline-start" /> Check session{" "}
+              <ArrowRightIcon data-icon="inline-end" />
+            </Button>
+          </div>
           <div className="border-t border-sidebar-border px-1 py-3">
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -216,7 +221,7 @@ export function AdminConsole() {
                     {admin.email}
                   </span>
                   <span className="mt-0.5 block text-[10px] text-muted-foreground capitalize">
-                    {admin.role.replaceAll("_", " ")}
+                    {formattedRole}
                   </span>
                 </span>
                 <ChevronDownIcon className="size-3.5 text-muted-foreground" />
@@ -224,10 +229,6 @@ export function AdminConsole() {
               <DropdownMenuContent align="end" side="top" className="w-60">
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>{admin.email}</DropdownMenuLabel>
-                  <DropdownMenuItem render={<Link href="/settings" />}>
-                    <Settings2Icon />
-                    Account settings
-                  </DropdownMenuItem>
                   <DropdownMenuItem render={<Link href="/change-password" />}>
                     <LockKeyholeIcon />
                     Change password
@@ -249,55 +250,281 @@ export function AdminConsole() {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex min-h-[60px] items-center justify-between gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-7 lg:px-10">
+        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-7 lg:px-10">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Button
               variant="ghost"
               size="icon"
-              className="-ml-2 size-10 shrink-0 lg:hidden"
+              className="-ml-2 lg:hidden"
               aria-label="Open navigation"
               onClick={() => setMobileNavOpen(true)}
             >
               <MenuIcon />
             </Button>
-            <span className="hidden shrink-0 sm:inline">HBN Admin</span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              /
-            </span>
-            <span className="max-w-[34vw] truncate font-medium text-foreground sm:max-w-none">
-              {name}
-            </span>
+            <span className="hidden sm:inline">Workspace</span>
+            <span className="hidden sm:inline">/</span>
+            <span className="font-medium text-foreground">{section}</span>
           </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1.5">
             <Badge
               variant="outline"
-              className="hidden gap-1.5 font-normal capitalize sm:inline-flex"
+              className="mr-1 hidden gap-1.5 font-normal capitalize sm:inline-flex"
             >
-              <ShieldCheckIcon />
-              {admin.role.replaceAll("_", " ")}
+              <ShieldCheckIcon className="size-3.5" />
+              {formattedRole}
             </Badge>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-10"
-              aria-label="Refresh admin session"
-              onClick={() => void refreshSession()}
-              disabled={busy}
-            >
-              <ActivityIcon />
-            </Button>
             <ModeToggle />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] px-3 pt-5 pb-8 sm:px-7 sm:pt-9 sm:pb-12 lg:px-10">
-          <AdminPageContent pathname={pathname} admin={admin} />
-          <Separator className="mt-9" />
-          <footer className="flex flex-col items-start gap-1.5 py-4 text-[10px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <span>Hindu Business Network · Admin workspace</span>
-            <span>Preview interface · no operational records connected</span>
-          </footer>
+
+        <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
+          {section === "Overview" ? (
+            <>
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Admin workspace
+                  </p>
+                  <h1 className="mt-1.5 text-[26px] font-semibold tracking-[-0.04em] sm:text-[32px]">
+                    Welcome back<span className="text-primary">.</span>
+                  </h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Here’s the current state of your operations workspace.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  className="gap-2"
+                  onClick={() => void refreshSession()}
+                  disabled={busy}
+                >
+                  <ActivityIcon />
+                  {busy ? "Checking…" : "Check session"}
+                </Button>
+              </div>
+
+              <Card className="mb-6 border-primary/20 bg-gradient-to-r from-primary/[0.07] via-card to-card shadow-none">
+                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <div className="flex gap-3.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <LockKeyholeIcon className="size-5" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-sm font-semibold">
+                          Your workspace is ready
+                        </h2>
+                        <Badge
+                          variant="secondary"
+                          className="gap-1 font-normal"
+                        >
+                          <CheckCircle2Icon />
+                          Secure session
+                        </Badge>
+                      </div>
+                      <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+                        Admin sign-in and session protection are active.
+                        Operational queues and reporting will appear here when
+                        their services are connected.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    render={<Link href="/change-password" />}
+                    nativeButton={false}
+                  >
+                    Review account security
+                    <ArrowUpRightIcon data-icon="inline-end" />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <section
+                aria-label="Platform metrics"
+                className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+              >
+                {metrics.map(({ label, icon: Icon, note }) => (
+                  <Card
+                    key={label}
+                    className="shadow-none transition-colors hover:border-primary/25"
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {label}
+                        </p>
+                        <Icon
+                          className="size-4 text-muted-foreground/70"
+                          strokeWidth={1.8}
+                        />
+                      </div>
+                      <p
+                        className="mt-3 text-[27px] font-semibold tracking-tight text-muted-foreground/60"
+                        aria-label="Data unavailable"
+                      >
+                        —
+                      </p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {note}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </section>
+
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(290px,0.85fr)]">
+                <Card className="shadow-none">
+                  <CardHeader className="flex-row items-start justify-between space-y-0 border-b pb-4">
+                    <div>
+                      <CardTitle className="text-sm">
+                        Workspace activity
+                      </CardTitle>
+                      <CardDescription className="mt-1 text-xs">
+                        A record of recent operational changes.
+                      </CardDescription>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="-mr-2 h-7 text-xs text-muted-foreground"
+                      onClick={() => selectSection("Activity log")}
+                    >
+                      View activity
+                      <ArrowRightIcon data-icon="inline-end" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="flex min-h-52 flex-col items-center justify-center px-6 py-10 text-center">
+                    <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <FileClockIcon className="size-[18px]" />
+                    </div>
+                    <p className="text-xs font-medium">
+                      Activity records will show here
+                    </p>
+                    <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-muted-foreground">
+                      The audit log isn’t connected yet. Once enabled, recent
+                      staff actions will be listed here.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-4"
+                      onClick={() => selectSection("Activity log")}
+                    >
+                      Open activity log
+                      <ArrowRightIcon data-icon="inline-end" />
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-none">
+                  <CardHeader className="border-b pb-4">
+                    <CardTitle className="text-sm">Operations</CardTitle>
+                    <CardDescription className="text-xs">
+                      Tools for the HBN admin team.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="divide-y p-0">
+                    {[
+                      {
+                        name: "Member management",
+                        description: "Accounts and access",
+                        icon: UsersRoundIcon,
+                        target: "Members",
+                      },
+                      {
+                        name: "Business verification",
+                        description: "Review submitted details",
+                        icon: FingerprintIcon,
+                        target: "Verification",
+                      },
+                      {
+                        name: "Content reports",
+                        description: "Community safety queue",
+                        icon: FlagIcon,
+                        target: "Content review",
+                      },
+                    ].map(({ name, description, icon: Icon, target }) => (
+                      <button
+                        key={target}
+                        onClick={() => selectSection(target)}
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium">
+                            {name}
+                          </span>
+                          <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                            {description}
+                          </span>
+                        </span>
+                        <ArrowUpRightIcon className="size-3.5 text-muted-foreground" />
+                      </button>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+              <div className="mt-6 flex items-center justify-between border-t pt-4 text-[10px] text-muted-foreground">
+                <span>Hindu Business Network · Admin</span>
+                <span className="flex items-center gap-1.5">
+                  <CommandIcon className="size-3" />
+                  Protected workspace
+                </span>
+              </div>
+            </>
+          ) : (
+            <SectionPlaceholder
+              section={section}
+              onBack={() => selectSection("Overview")}
+            />
+          )}
         </main>
       </div>
+    </div>
+  )
+}
+
+function SectionPlaceholder({
+  section,
+  onBack,
+}: {
+  section: string
+  onBack: () => void
+}) {
+  const entry = sections.find((item) => item.label === section) ?? sections[0]
+  const Icon = entry.icon
+  return (
+    <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center text-center">
+      <div className="mb-5 flex size-14 items-center justify-center rounded-2xl border bg-card text-primary shadow-sm">
+        <Icon className="size-6" strokeWidth={1.6} />
+      </div>
+      <Badge variant="outline" className="mb-3 gap-1.5 font-normal">
+        <ArrowDownRightIcon className="size-3.5" />
+        Module planned
+      </Badge>
+      <h1 className="text-2xl font-semibold tracking-tight">{section}</h1>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        This workspace is being prepared. Its admin controls will be connected
+        after the related platform services and staff permissions are in place.
+      </p>
+      <div className="mt-6 rounded-xl border bg-card px-4 py-3 text-left">
+        <p className="text-xs font-medium">What’s available today</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          Admin sign-in, account recovery and session security are active. This
+          module currently has no connected operational data.
+        </p>
+      </div>
+      <Button variant="outline" className="mt-5" onClick={onBack}>
+        Back to overview
+      </Button>
+      <p className="mt-8 text-[10px] text-muted-foreground">
+        Hindu Business Network · Admin
+      </p>
     </div>
   )
 }

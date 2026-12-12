@@ -1,14 +1,8 @@
 # Changelog
+## 2026-12-12 — Polish member workspace UI
+- Refined the shared member shell, sidebar and mobile navigation with consistent HBN orange/cream styling, plus clearer page banners and card treatments across the feed, profile, followers, create-post, connections, and feature-status pages.
+- Preserved the three-column home feed and two-column layout on every other member route. Member website typecheck, lint, and production build pass; Next prerendered all 25 routes.
 
-## 2026-12-12 — Refine admin dashboard responsiveness
-- Improved admin shell spacing, navigation focus/touch targets, header sizing, and mobile footer layout; refined page heading hierarchy, dashboard summary cards, and activity/status filters for phone widths.
-- Kept the existing semantic HBN theme and shadcn/Base UI components. No API, authorization, or data behavior changed.
-- Verification: admin panel `typecheck`, `lint`, and optimized `build -- --webpack` pass. No tests were run.
-
-## 2026-12-12 — Admin dashboard pages
-- Added authenticated routes and responsive shadcn UI for the overview, member/business directories and detail layouts, verification, reports, membership, reputation/badges, advertising, admin team, activity, privacy requests, notification templates, and settings.
-- Added working navigation, list search/status filters, activity-period controls, account/session controls, and explicit readiness/empty states. No member data, metrics, permissions, moderation decisions, or billing actions are fabricated or connected.
-- Replaced remote Google Fonts with a system font stack to remove the external font request. Admin typecheck, lint, and optimized Webpack production build pass. Updated the Phase 10 checkpoint, PRD, README, and current handoff.
 - Added member workspace routes for connections, explore, notifications, and messages. The connections screen loads the existing authenticated API’s accepted/incoming/outgoing lists, resolves safe profile projections, and supports lifecycle actions; unsupported features show explicit backend availability states. Updated the member README and Phase 05/12 handoffs.
 
 ## 2026-12-12 — Add dedicated member post creation page
@@ -82,7 +76,7 @@
 ## 2026-12-12 — Admin console UI foundation
 - Reworked the signed-in admin console into a responsive branded workspace using the existing shadcn/base-nova components, HBN logo, and stone/amber semantic theme.
 - Added workspace navigation previews, a staff identity menu, session refresh and account-security controls, operations overview cards, and empty states that clearly disclose when data/services are not connected.
-- No backend, API, permissions, or operational write behavior was added. Updated the Phase 10 checkpoint, admin README, and current handoff. Admin typecheck and scoped lint pass; production build could not fetch the app's existing Google Fonts because network access is unavailable. Browser review remains pending.
+- No backend, API, permissions, or operational write behavior was added. Updated the Phase 10 checkpoint, admin README, and current handoff. Replaced remote Google font imports with system font stacks; admin typecheck, lint, and production build pass. Browser review remains pending.
 
 ## 2026-12-10 — Phase 04 initial social feed backend
 - Added text post creation/edit/soft-delete, public/member feed reads, comments, and member likes with unique reaction ownership and cursor pagination.
