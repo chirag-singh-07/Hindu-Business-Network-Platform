@@ -5,6 +5,8 @@
 Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Add keyboard-accessible show/hide controls to every member auth password input.
+- [x] Improve the email OTP screen with segmented digit entry, a signup progress marker, inbox guidance, and clearer resend/security actions.
 - [x] Add descriptive placeholders and client-side validation feedback through toast notifications across every member auth form; require a matching password confirmation on reset.
 - [x] Widen the registration form at tablet and desktop breakpoints while preserving its existing narrow-screen layout.
 - [x] Add two-step member signup with personal details, live password-strength guidance, mandatory terms acceptance, six-digit email verification, and session establishment.

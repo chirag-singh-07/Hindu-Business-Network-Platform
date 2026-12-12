@@ -3,14 +3,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, ArrowRight, Check, KeyRound, MailCheck, UserRoundPlus } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, KeyRound, MailCheck, ShieldCheck, UserRoundPlus } from "lucide-react"
+import { OTPInput, REGEXP_ONLY_DIGITS } from "input-otp"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/components/ui/toast-provider"
-import { AuthField } from "@/components/auth/auth-field"
+import { AuthField, AuthPasswordField, PasswordInput } from "@/components/auth/auth-field"
 import { AuthFooterLink, AuthHeading } from "@/components/auth/auth-frame"
 import { setMemberAccessToken } from "@/lib/member-session"
 
@@ -121,7 +122,7 @@ export function LoginForm() {
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6">
       <form className="flex flex-col gap-5" onSubmit={handleLogin} onInvalidCapture={onInvalidCapture}>
         <AuthField id="email" label="Email address" type="email" placeholder="name@business.com" autoComplete="email" maxLength={254} />
-        <Field><div className="flex items-center justify-between"><FieldLabel htmlFor="password">Password</FieldLabel><Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">Forgot password?</Link></div><Input id="password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128} required /></Field>
+        <Field><div className="flex items-center justify-between"><FieldLabel htmlFor="password">Password</FieldLabel><Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">Forgot password?</Link></div><PasswordInput id="password" name="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128} required /></Field>
         <Button type="submit" className="w-full" size="lg" disabled={busy}>{busy ? "Signing in…" : "Sign in"}<ArrowRight data-icon="inline-end" /></Button>
       </form>
     </CardContent><CardFooter className="justify-center border-t bg-muted/40 py-4 text-sm text-muted-foreground">Protected member access</CardFooter></Card>
@@ -195,7 +196,7 @@ export function RegisterForm() {
         <Button type="submit" className="w-full" size="lg">Continue<ArrowRight data-icon="inline-end" /></Button>
       </form> : <form key="signup-password" className="flex flex-col gap-5" onSubmit={createAccount} onInvalidCapture={onInvalidCapture}>
         <p className="text-sm text-muted-foreground">Creating an account for <span className="font-semibold text-foreground">{details.email}</span></p>
-        <Field><FieldLabel htmlFor="password">Create a password</FieldLabel><Input id="password" name="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 12 characters" autoComplete="new-password" minLength={12} maxLength={128} required /></Field>
+        <Field><FieldLabel htmlFor="password">Create a password</FieldLabel><PasswordInput id="password" name="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 12 characters" autoComplete="new-password" minLength={12} maxLength={128} required /></Field>
         <div aria-live="polite" className="rounded-xl border bg-muted/30 p-4"><div className="mb-3 flex gap-1.5" aria-label={`Password strength ${strength} of ${requirements.length}`}>
           {requirements.map((item) => <span key={item.label} className={`h-1.5 flex-1 rounded-full ${item.valid ? "bg-primary" : "bg-muted"}`} />)}
         </div><p className="mb-2 text-sm font-semibold">Password strength: {strength <= 2 ? "Needs work" : strength <= 4 ? "Good" : "Strong"}</p>
@@ -214,6 +215,7 @@ export function VerifyEmailForm() {
   const router = useRouter()
   const { toast } = useToast()
   const [email, setEmail] = useState("")
+  const [verificationCode, setVerificationCode] = useState("")
   const [busy, setBusy] = useState(false)
   const onInvalidCapture = useInvalidInputToast()
   useEffect(() => {
@@ -222,9 +224,8 @@ export function VerifyEmailForm() {
   }, [])
   async function verify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true)
-    const code = String(new FormData(event.currentTarget).get("code") ?? "")
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/verify-email`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", "X-Client-Type": "browser" }, body: JSON.stringify({ email, code }) })
+      const response = await fetch(`${API_BASE_URL}/auth/verify-email`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", "X-Client-Type": "browser" }, body: JSON.stringify({ email, code: verificationCode }) })
       const result = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(result.message ?? "The code could not be verified.")
       if (typeof result.accessToken === "string") setMemberAccessToken(result.accessToken, result.expiresIn)
@@ -242,13 +243,16 @@ export function VerifyEmailForm() {
     } catch (cause) { toast({ title: "Could not resend code", description: cause instanceof Error ? cause.message : "Try again shortly.", variant: "error" }) }
   }
   return <>
-    <AuthHeading eyebrow="EMAIL VERIFICATION" title="Check your inbox" description="Enter the six-digit code sent to your email address to verify your account." />
-    <EmailNotice />
+    <AuthHeading eyebrow="EMAIL VERIFICATION · STEP 3 OF 3" title="Check your inbox" description="One quick step to secure your HBN member account." />
+    <div className="mb-6 flex items-start gap-3 rounded-2xl border border-primary/15 bg-accent/60 p-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><MailCheck className="size-5" /></span><div><p className="text-sm font-semibold">Your code is on its way</p><p className="mt-1 text-sm leading-5 text-muted-foreground">Enter the six-digit code sent to your email. If it is not in your inbox, check your spam folder.</p></div></div>
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={verify} onInvalidCapture={onInvalidCapture}>
       <Field><FieldLabel htmlFor="email">Email address</FieldLabel><Input id="email" name="email" type="email" placeholder="name@business.com" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></Field>
-      <AuthField id="code" label="Six-digit verification code" placeholder="000000" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" description="Codes expire. You can request a new one below." />
-      <Button type="submit" size="lg" className="w-full" disabled={busy || !email}>{busy ? "Verifying…" : "Verify email"}<ArrowRight data-icon="inline-end" /></Button>
-      <Button type="button" size="lg" variant="outline" className="w-full" onClick={resend} disabled={!email}>Resend code</Button>
+      <Field><FieldLabel htmlFor="verification-code">Six-digit code</FieldLabel>
+        <OTPInput id="verification-code" name="code" value={verificationCode} onChange={setVerificationCode} maxLength={6} minLength={6} pattern={REGEXP_ONLY_DIGITS} inputMode="numeric" autoComplete="one-time-code" aria-label="Six-digit email verification code" required containerClassName="relative flex w-full justify-center gap-2 sm:gap-3" render={({ slots }) => <div className="flex w-full justify-center gap-2 sm:gap-3">{slots.map((slot, index) => <span key={index} className={`grid size-11 place-items-center rounded-xl border bg-background text-xl font-semibold text-foreground shadow-xs transition-colors sm:size-12 ${slot.isActive ? "border-primary ring-2 ring-primary/20" : slot.char ? "border-primary/40" : "border-border"}`}>{slot.char || <span className="text-muted-foreground/40">{index + 1}</span>}</span>)}</div>} />
+        <p className="text-xs text-muted-foreground">Use the newest code we sent. Codes contain digits only.</p>
+      </Field>
+      <Button type="submit" size="lg" className="w-full" disabled={busy || !email}>{busy ? "Verifying…" : "Verify and continue"}<ArrowRight data-icon="inline-end" /></Button>
+      <div className="flex flex-col items-center gap-3 border-t pt-4 text-center"><p className="text-sm text-muted-foreground">Didn’t receive the code?</p><Button type="button" size="default" variant="outline" className="min-h-10" onClick={resend} disabled={!email}>Resend code</Button><p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="size-3.5 text-primary" />Your code is private and expires for your security.</p></div>
     </form></CardContent></Card>
     <AuthFooterLink href="/register" label="Back to registration">Need to use another email?</AuthFooterLink>
     <p className="mt-3 text-center text-xs text-muted-foreground">Need another code? <Link href="/register" className="font-medium text-primary hover:underline">Return to registration</Link></p>
@@ -284,8 +288,8 @@ export function ResetPasswordForm() {
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={action.submit} onInvalidCapture={action.onInvalidCapture}>
       <AuthField id="email" label="Email address" type="email" placeholder="name@business.com" autoComplete="email" maxLength={254} />
       <AuthField id="code" label="Six-digit reset code" placeholder="000000" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" />
-      <AuthField id="newPassword" label="New password" type="password" placeholder="Enter a new password" autoComplete="new-password" minLength={12} maxLength={128} description="Use 12 to 128 characters." />
-      <AuthField id="confirmNewPassword" label="Confirm new password" type="password" placeholder="Enter the same password again" autoComplete="new-password" minLength={12} maxLength={128} />
+      <AuthPasswordField id="newPassword" label="New password" placeholder="Enter a new password" autoComplete="new-password" minLength={12} maxLength={128} description="Use 12 to 128 characters." />
+      <AuthPasswordField id="confirmNewPassword" label="Confirm new password" placeholder="Enter the same password again" autoComplete="new-password" minLength={12} maxLength={128} />
       <Button type="submit" size="lg" className="w-full" disabled={action.busy}>{action.busy ? "Updating password…" : "Update password"}<KeyRound data-icon="inline-end" /></Button>
     </form></CardContent></Card>
     <AuthFooterLink href="/forgot-password" label="Request another code">Code expired?</AuthFooterLink>
