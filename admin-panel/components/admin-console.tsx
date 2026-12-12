@@ -109,7 +109,7 @@ export function AdminConsole() {
         {mobileNavOpen ? (
           <button
             aria-label="Close navigation"
-            className="absolute inset-0 bg-black/40 lg:hidden"
+            className="absolute inset-0 bg-foreground/40 lg:hidden"
             onClick={() => setMobileNavOpen(false)}
           />
         ) : null}
@@ -143,7 +143,7 @@ export function AdminConsole() {
 
           <div className="mx-2 mb-5 rounded-lg border bg-background px-3 py-2.5 text-xs text-muted-foreground">
             <div className="flex items-center gap-2 font-medium text-foreground">
-              <span className="size-2 rounded-full bg-emerald-600" />
+              <span className="size-2 rounded-full bg-primary" />
               Admin session active
             </div>
             <p className="mt-1.5 leading-relaxed">
