@@ -17,11 +17,13 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
-- The signed-in overview includes responsive workspace navigation, the authenticated staff identity, session refresh and account-security controls, plus explicitly unavailable metric/activity states until the admin APIs exist. Members, verification, content review, businesses, and activity log are navigation previews with no operational data or write actions connected.
+- Signed-in pages: `/members` and `/members/:id` (member directory/detail), `/businesses` and `/businesses/:id` (business directory/detail), `/verification`, `/reports`, `/membership`, `/reputation`, `/advertising`, `/admins`, `/activity`, `/privacy-requests`, `/notifications`, and `/settings`.
+- The dashboard and each module use the existing HBN logo and shadcn `base-nova` components, with responsive navigation, session controls, search/status filters, activity-period selection, and module-specific readiness information.
+- Admin-scoped directory, moderation, verification, billing, audit, privacy, and team APIs are not implemented. Pages show clear unavailable states and do not fabricate member records, metrics, reports, or staff accounts. Search/filter and period controls work as UI controls, but have no records to filter until an authorized API is connected.
 - `/login` — Staff email/password sign-in.
 - `/forgot-password` — Request a 6-digit password reset code.
 - `/reset-password` — Enter reset code (`InputOTP`) and new password.
 - `/change-password` — Authenticated password rotation (`POST /api/v1/auth/password/change`).
 - `/verify` — Legacy route redirecting cleanly to `/` or `/login`.
 
-Admin CRUD, detailed permissions, audit, moderation, and live operational data will be added in later slices. See `../plans/admin/ADMIN_PANEL_PRD.md` and `../plans/checkpoints/PHASE_10_ADMIN_DASHBOARD.md`.
+These pages provide an authenticated UI foundation only; they do not grant access or apply platform changes. Admin CRUD, detailed permissions, audit, moderation, and live operational data will be added in later slices. See `../plans/admin/ADMIN_PANEL_PRD.md` and `../plans/checkpoints/PHASE_10_ADMIN_DASHBOARD.md`.

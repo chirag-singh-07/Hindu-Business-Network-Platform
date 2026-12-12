@@ -1,5 +1,5 @@
 # Current Status and AI Handoff
-**As of:** 2026-12-12 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
+**As of:** 2026-12-12 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth plus dashboard UI foundation implemented.
 
 ## AI coder delivery workflow
 - All AI coders must work directly on `main`, commit there after updating handoff docs and running relevant checks, then push to `origin/main`. Do not create routine task branches or PRs; never force-push or bypass branch protection. See `AGENTS.md` for the canonical rule.
@@ -20,7 +20,7 @@
 - The shared header/footer now wrap every route, and About, How it works, Membership, Explore, and the footer have expanded, responsive content in the existing white/orange style. Auth forms connect to member endpoints; actual email delivery remains pending verified sender configuration. The member website typecheck, lint, and production build pass. Registry access previously prevented `npm ci`; an ignored local junction to the compatible admin package tree is being used for local checks/preview. See the Phase 12 checkpoint for exact evidence and next actions.
 
 ## Completed
-- Expanded the Phase 10 signed-in admin console with responsive shadcn/base-nova navigation and overview, authenticated staff/session controls, account-security shortcut, and non-misleading placeholders for operations without connected admin APIs. Members, verification, content review, businesses, and activity are navigation previews only; metric and audit data are not fabricated. No API or backend changes were made. Admin panel typecheck and scoped lint pass; production build is blocked because the environment cannot fetch the existing Google Fonts from `fonts.googleapis.com`.
+- Expanded the authenticated admin panel into responsive Overview, Members/member-detail, Businesses/business-detail, Verification, Content reports, Membership, Reputation & badges, Advertising, Admin team, Activity log, Privacy requests, Notifications, and Settings routes using the existing shadcn `base-nova` components and HBN theme. Search/status and activity-period controls are interactive; no real records, administrative decisions, or write endpoints are fabricated. Admin auth/session and password-change remain the only connected operations. Typecheck, lint, and `next build --webpack` pass; default Turbopack build remains unverified with this worktree's external shared `node_modules` junction.
 - Phase 00 repository/logo audit and initial planning baseline.
 - Root `README.md`, `AGENTS.md`, and `CLAUDE.md` for consistent multi-agent handoff across coding assistants.
 - Public Next.js landing website (`website/`) with HBN branding, responsive sections, GSAP scroll reveals, reduced-motion handling, legal draft pages, Purpose/How it Works/What’s Planned/Membership pages, metadata, and security headers.
@@ -57,7 +57,7 @@
 - Backend (`backend/`): `package.json`, `.env.example`, `README.md`, `scripts/bootstrap-super-admin.ts`, `src/main.ts`, `src/config/environment.ts`, `src/config/dns-fallback.ts`, `src/modules/identity/` (`auth.controller.ts`, `auth.service.ts`, `dto/auth.dto.ts`, `identity.module.ts`, `schemas/user.schema.ts`), `test/modules/identity/auth.service.spec.ts`.
 - Phase 05 (`backend/src/modules/connections/`, `plans/features/CONNECTIONS.md`, `plans/architecture/ADR-003-CONNECTIONS-LIFECYCLE.md`).
 - Phase 06 (`backend/src/modules/membership/`, `plans/features/MEMBERSHIP.md`, `plans/architecture/ADR-004-MEMBERSHIP-ENTITLEMENTS.md`).
-- Admin Panel (`admin-panel/`): `README.md`, `public/hbn-logo.jpg`, `lib/admin-auth.ts`, `app/` (`layout.tsx`, `page.tsx`, `login/page.tsx`, `verify/page.tsx`, `forgot-password/page.tsx`, `reset-password/page.tsx`, `change-password/page.tsx`), `components/` (`admin-auth-provider.tsx`, `admin-console.tsx`, `brand-mark.tsx`, `mode-toggle.tsx`, `theme-provider.tsx`, `auth/*`, `ui/*`).
+- Admin Panel (`admin-panel/`): `README.md`, `public/hbn-logo.jpg`, `lib/admin-auth.ts`, `app/` (`/`, catch-all signed-in routes, and auth routes), `components/` (`admin-auth-provider.tsx`, `admin-console.tsx`, `admin-page-content.tsx`, `admin-page-route.tsx`, `brand-mark.tsx`, `mode-toggle.tsx`, `theme-provider.tsx`, `auth/*`, `ui/toggle-group.tsx`, `ui/*`).
 
 ## Known issues
 - Resend API key is configured and accepted, but the configured sender did not match a verified domain during the read-only check; no message was sent. Verify the sender domain before live email-flow checks.
@@ -66,7 +66,7 @@
 - Flutter SDK health is unknown; Flutter app is planned for Phase 11.
 
 ## Exact next task
-Complete responsive browser review of the shared member-site pages and admin panel; verify member email flows after the Resend sender is verified. Restore MongoDB connectivity and verify `/api/v1/health`; review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Define admin permissions/audit requirements and finalize billing policy before any checkout/subscription writes or manual grants.
+Implement the admin permissions/audit foundation and approved admin-scoped data APIs before enabling operational pages. Complete a responsive browser review of the admin/member surfaces; verify member email flows after the Resend sender is verified. Restore MongoDB connectivity and verify `/api/v1/health`; review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Finalize billing policy before any checkout/subscription writes or manual grants.
 
 ## Handoff
 Read `AGENTS.md`, this file, `ROADMAP.md`, `RISKS_AND_DECISIONS.md`, `architecture/ADR-001-BACKEND-STACK.md`, and the relevant checkpoint. Preserve MongoDB/Mongoose and Flutter/Dart as active decisions, and preserve the `admin-panel/` shadcn `base-nova` preset (`bJMTbSeu`). Update status, checkpoint, and changelog each session.

@@ -1,4 +1,9 @@
 # Changelog
+
+## 2026-12-12 — Admin dashboard pages
+- Added authenticated routes and responsive shadcn UI for the overview, member/business directories and detail layouts, verification, reports, membership, reputation/badges, advertising, admin team, activity, privacy requests, notification templates, and settings.
+- Added working navigation, list search/status filters, activity-period controls, account/session controls, and explicit readiness/empty states. No member data, metrics, permissions, moderation decisions, or billing actions are fabricated or connected.
+- Replaced remote Google Fonts with a system font stack to remove the external font request. Admin typecheck, lint, and optimized Webpack production build pass. Updated the Phase 10 checkpoint, PRD, README, and current handoff.
 - Added member workspace routes for connections, explore, notifications, and messages. The connections screen loads the existing authenticated API’s accepted/incoming/outgoing lists, resolves safe profile projections, and supports lifecycle actions; unsupported features show explicit backend availability states. Updated the member README and Phase 05/12 handoffs.
 
 ## 2026-12-12 — Add dedicated member post creation page
