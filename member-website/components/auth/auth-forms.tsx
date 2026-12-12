@@ -9,7 +9,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { useToast } from "@/components/ui/toast-provider"
 import { AuthField, AuthPasswordField, PasswordInput } from "@/components/auth/auth-field"
 import { AuthFooterLink, AuthHeading } from "@/components/auth/auth-frame"
@@ -246,7 +245,7 @@ export function VerifyEmailForm() {
     <AuthHeading eyebrow="EMAIL VERIFICATION · STEP 3 OF 3" title="Check your inbox" description="One quick step to secure your HBN member account." />
     <div className="mb-6 flex items-start gap-3 rounded-2xl border border-primary/15 bg-accent/60 p-4"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><MailCheck className="size-5" /></span><div><p className="text-sm font-semibold">Your code is on its way</p><p className="mt-1 text-sm leading-5 text-muted-foreground">Enter the six-digit code sent to your email. If it is not in your inbox, check your spam folder.</p></div></div>
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={verify} onInvalidCapture={onInvalidCapture}>
-      <Field><FieldLabel htmlFor="email">Email address</FieldLabel><Input id="email" name="email" type="email" placeholder="name@business.com" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></Field>
+      <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-primary/15 bg-primary/[0.03] px-4 py-3"><div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><MailCheck className="size-4" /></span><div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Code sent to</p><p className="mt-0.5 break-all text-sm font-semibold text-foreground">{email || "Complete registration to choose an email"}</p></div></div><Link href="/register" className="shrink-0 rounded-lg px-2 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10">Change</Link></div>
       <Field><FieldLabel htmlFor="verification-code">Six-digit code</FieldLabel>
         <OTPInput id="verification-code" name="code" value={verificationCode} onChange={setVerificationCode} maxLength={6} minLength={6} pattern={REGEXP_ONLY_DIGITS} inputMode="numeric" autoComplete="one-time-code" aria-label="Six-digit email verification code" required containerClassName="relative flex w-full justify-center gap-2 sm:gap-3" render={({ slots }) => <div className="flex w-full justify-center gap-2 sm:gap-3">{slots.map((slot, index) => <span key={index} className={`grid size-11 place-items-center rounded-xl border bg-background text-xl font-semibold text-foreground shadow-xs transition-colors sm:size-12 ${slot.isActive ? "border-primary ring-2 ring-primary/20" : slot.char ? "border-primary/40" : "border-border"}`}>{slot.char || <span className="text-muted-foreground/40">{index + 1}</span>}</span>)}</div>} />
         <p className="text-xs text-muted-foreground">Use the newest code we sent. Codes contain digits only.</p>
@@ -254,8 +253,7 @@ export function VerifyEmailForm() {
       <Button type="submit" size="lg" className="w-full" disabled={busy || !email}>{busy ? "Verifying…" : "Verify and continue"}<ArrowRight data-icon="inline-end" /></Button>
       <div className="flex flex-col items-center gap-3 border-t pt-4 text-center"><p className="text-sm text-muted-foreground">Didn’t receive the code?</p><Button type="button" size="default" variant="outline" className="min-h-10" onClick={resend} disabled={!email}>Resend code</Button><p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="size-3.5 text-primary" />Your code is private and expires for your security.</p></div>
     </form></CardContent></Card>
-    <AuthFooterLink href="/register" label="Back to registration">Need to use another email?</AuthFooterLink>
-    <p className="mt-3 text-center text-xs text-muted-foreground">Need another code? <Link href="/register" className="font-medium text-primary hover:underline">Return to registration</Link></p>
+    <p className="mt-5 text-center text-sm text-muted-foreground">Wrong email address? <Link href="/register" className="font-semibold text-primary hover:underline">Back to registration</Link></p>
   </>
 }
 

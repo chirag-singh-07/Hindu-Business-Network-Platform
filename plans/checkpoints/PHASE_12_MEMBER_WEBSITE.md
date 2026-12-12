@@ -5,6 +5,7 @@
 Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Show the signup email as read-only on the OTP page, keep a clear change-email path, and remove duplicate footer links.
 - [x] Add keyboard-accessible show/hide controls to every member auth password input.
 - [x] Improve the email OTP screen with segmented digit entry, a signup progress marker, inbox guidance, and clearer resend/security actions.
 - [x] Add descriptive placeholders and client-side validation feedback through toast notifications across every member auth form; require a matching password confirmation on reset.
