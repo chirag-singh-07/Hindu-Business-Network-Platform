@@ -5,6 +5,7 @@
 Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Add descriptive placeholders and client-side validation feedback through toast notifications across every member auth form; require a matching password confirmation on reset.
 - [x] Widen the registration form at tablet and desktop breakpoints while preserving its existing narrow-screen layout.
 - [x] Add two-step member signup with personal details, live password-strength guidance, mandatory terms acceptance, six-digit email verification, and session establishment.
 - [x] Add authenticated business-profile onboarding with a required business logo; completed members are sent to the home feed.
@@ -42,6 +43,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 Registration calls `POST /api/v1/auth/register` with member details, password and terms acceptance; email verification issues a browser session. Business onboarding sends `multipart/form-data` to `POST /api/v1/members/me/business-profile`; the API creates the member profile from verified signup details and stores its logo privately.
 
 ## Verification and completion criteria
+- [x] Member website `npm run typecheck`, `npm run lint`, and `npm run build` pass after auth-form validation updates (26 routes prerendered).
 - [x] Member website `npm run typecheck`, `npm run lint`, and `npm run build` pass after registration-width adjustment.
 - [ ] Unit/integration/authorization checks for changed behavior.
 - [ ] Client accessibility/responsive/device checks where applicable.

@@ -20,18 +20,40 @@ function EmailNotice() {
   return <Alert className="mb-6 border-primary/20 bg-accent/60"><MailCheck /><AlertTitle>Secure email verification</AlertTitle><AlertDescription>HBN sends one-time codes to confirm your email or protect account recovery. Check your inbox after continuing.</AlertDescription></Alert>
 }
 
-function useAuthAction(path: string, fallback: string) {
+function useInvalidInputToast() {
   const { toast } = useToast()
+  return (event: FormEvent<HTMLFormElement>) => {
+    const field = event.target as HTMLInputElement
+    if (!field.validationMessage) return
+    const label = field.labels?.[0]?.textContent?.trim() ?? "this field"
+    toast({ title: `Check ${label}`, description: field.validationMessage, variant: "error" })
+  }
+}
+
+function useAuthAction(
+  path: string,
+  fallback: string,
+  validate?: (values: Record<string, string>) => string | null,
+  omitFields: string[] = [],
+) {
+  const { toast } = useToast()
+  const onInvalidCapture = useInvalidInputToast()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const [error, setError] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setBusy(true)
     setMessage("")
     setError(false)
     const values = Object.fromEntries(Array.from(new FormData(event.currentTarget).entries(), ([key, value]) => [key, String(value)]))
+    const validationMessage = validate?.(values)
+    if (validationMessage) {
+      toast({ title: "Check your details", description: validationMessage, variant: "error" })
+      return
+    }
+    for (const field of omitFields) delete values[field]
+    setBusy(true)
     try {
       const response = await fetch(`${API_BASE_URL}${path}`, {
         method: "POST",
@@ -50,7 +72,7 @@ function useAuthAction(path: string, fallback: string) {
       setBusy(false)
     }
   }
-  return { busy, message, error, submit }
+  return { busy, message, error, submit, onInvalidCapture }
 }
 
 function ActionFeedback({ message, error, nextHref, nextLabel }: { message: string; error: boolean; nextHref?: string; nextLabel?: string }) {
@@ -60,6 +82,7 @@ function ActionFeedback({ message, error, nextHref, nextLabel }: { message: stri
 
 export function LoginForm() {
   const { toast } = useToast()
+  const onInvalidCapture = useInvalidInputToast()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const [error, setError] = useState(false)
@@ -96,9 +119,9 @@ export function LoginForm() {
     <Alert className="mb-6 border-primary/20 bg-accent/60"><MailCheck /><AlertTitle>Member authentication</AlertTitle><AlertDescription>Sign-in connects to HBN member authentication. Your refresh session is stored in a secure, HttpOnly browser cookie.</AlertDescription></Alert>
     <ActionFeedback message={message} error={error} />
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6">
-      <form className="flex flex-col gap-5" onSubmit={handleLogin}>
-        <AuthField id="email" label="Email address" type="email" placeholder="you@yourbusiness.com" autoComplete="email" />
-        <Field><div className="flex items-center justify-between"><FieldLabel htmlFor="password">Password</FieldLabel><Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">Forgot password?</Link></div><Input id="password" name="password" type="password" autoComplete="current-password" required /></Field>
+      <form className="flex flex-col gap-5" onSubmit={handleLogin} onInvalidCapture={onInvalidCapture}>
+        <AuthField id="email" label="Email address" type="email" placeholder="name@business.com" autoComplete="email" maxLength={254} />
+        <Field><div className="flex items-center justify-between"><FieldLabel htmlFor="password">Password</FieldLabel><Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">Forgot password?</Link></div><Input id="password" name="password" type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128} required /></Field>
         <Button type="submit" className="w-full" size="lg" disabled={busy}>{busy ? "Signing in…" : "Sign in"}<ArrowRight data-icon="inline-end" /></Button>
       </form>
     </CardContent><CardFooter className="justify-center border-t bg-muted/40 py-4 text-sm text-muted-foreground">Protected member access</CardFooter></Card>
@@ -113,6 +136,7 @@ export function RegisterForm() {
   const [details, setDetails] = useState<Record<string, string>>({})
   const [password, setPassword] = useState("")
   const [busy, setBusy] = useState(false)
+  const onInvalidCapture = useInvalidInputToast()
   const requirements = useMemo(() => [
     { label: "At least 12 characters", valid: password.length >= 12 },
     { label: "A lowercase letter", valid: /[a-z]/.test(password) },
@@ -161,24 +185,24 @@ export function RegisterForm() {
     <AuthHeading eyebrow={`JOIN THE NETWORK · STEP ${step} OF 2`} title={step === 1 ? "Your personal details" : "Secure your account"} description={step === 1 ? "Tell us how to reach you and where you’re based." : "Choose a strong password and accept the member terms."} />
     <EmailNotice />
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6">
-      {step === 1 ? <form key="signup-details" className="flex flex-col gap-5" onSubmit={continueToPassword}>
-        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="firstName" label="First name" autoComplete="given-name" maxLength={60} defaultValue={details.firstName} /><AuthField id="lastName" label="Last name" autoComplete="family-name" maxLength={60} defaultValue={details.lastName} /></div>
-        <AuthField id="email" label="Email address" type="email" placeholder="you@yourbusiness.com" autoComplete="email" maxLength={254} defaultValue={details.email} />
-        <AuthField id="phone" label="Phone number" type="tel" placeholder="+919876543210" autoComplete="tel" pattern="^\+?[1-9][0-9]{7,14}$" defaultValue={details.phone} />
-        <AuthField id="addressLine1" label="Address" autoComplete="street-address" maxLength={160} defaultValue={details.addressLine1} />
-        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="city" label="City / location" autoComplete="address-level2" maxLength={80} defaultValue={details.city} /><AuthField id="state" label="State / region" autoComplete="address-level1" maxLength={80} defaultValue={details.state} /></div>
-        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="countryCode" label="Country code (ISO-2)" placeholder="IN" maxLength={2} pattern="[A-Za-z]{2}" defaultValue={details.countryCode} /><AuthField id="postalCode" label="Postal code" autoComplete="postal-code" maxLength={20} defaultValue={details.postalCode} /></div>
+      {step === 1 ? <form key="signup-details" className="flex flex-col gap-5" onSubmit={continueToPassword} onInvalidCapture={onInvalidCapture}>
+        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="firstName" label="First name" placeholder="e.g. Chirag" autoComplete="given-name" maxLength={60} defaultValue={details.firstName} /><AuthField id="lastName" label="Last name" placeholder="e.g. Singh" autoComplete="family-name" maxLength={60} defaultValue={details.lastName} /></div>
+        <AuthField id="email" label="Email address" type="email" placeholder="name@business.com" autoComplete="email" maxLength={254} defaultValue={details.email} />
+        <AuthField id="phone" label="Phone number" type="tel" placeholder="+919876543210" autoComplete="tel" pattern="^\+?[1-9][0-9]{7,14}$" description="Use international format with country code, e.g. +919876543210." defaultValue={details.phone} />
+        <AuthField id="addressLine1" label="Address" placeholder="Street address and building" autoComplete="street-address" maxLength={160} defaultValue={details.addressLine1} />
+        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="city" label="City / location" placeholder="e.g. Mumbai" autoComplete="address-level2" maxLength={80} defaultValue={details.city} /><AuthField id="state" label="State / region" placeholder="e.g. Maharashtra" autoComplete="address-level1" maxLength={80} defaultValue={details.state} /></div>
+        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="countryCode" label="Country code (ISO-2)" placeholder="IN" maxLength={2} pattern="[A-Za-z]{2}" defaultValue={details.countryCode} /><AuthField id="postalCode" label="Postal code" placeholder="e.g. 400001" autoComplete="postal-code" maxLength={20} defaultValue={details.postalCode} /></div>
         <Button type="submit" className="w-full" size="lg">Continue<ArrowRight data-icon="inline-end" /></Button>
-      </form> : <form key="signup-password" className="flex flex-col gap-5" onSubmit={createAccount}>
+      </form> : <form key="signup-password" className="flex flex-col gap-5" onSubmit={createAccount} onInvalidCapture={onInvalidCapture}>
         <p className="text-sm text-muted-foreground">Creating an account for <span className="font-semibold text-foreground">{details.email}</span></p>
-        <Field><FieldLabel htmlFor="password">Create a password</FieldLabel><Input id="password" name="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 12 characters" autoComplete="new-password" maxLength={128} required /></Field>
+        <Field><FieldLabel htmlFor="password">Create a password</FieldLabel><Input id="password" name="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 12 characters" autoComplete="new-password" minLength={12} maxLength={128} required /></Field>
         <div aria-live="polite" className="rounded-xl border bg-muted/30 p-4"><div className="mb-3 flex gap-1.5" aria-label={`Password strength ${strength} of ${requirements.length}`}>
           {requirements.map((item) => <span key={item.label} className={`h-1.5 flex-1 rounded-full ${item.valid ? "bg-primary" : "bg-muted"}`} />)}
         </div><p className="mb-2 text-sm font-semibold">Password strength: {strength <= 2 ? "Needs work" : strength <= 4 ? "Good" : "Strong"}</p>
           <ul className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">{requirements.map((item) => <li key={item.label} className={item.valid ? "text-primary" : ""}>{item.valid ? "✓" : "○"} {item.label}</li>)}</ul>
         </div>
         <label className="flex items-start gap-3 text-sm leading-6 text-muted-foreground"><input type="checkbox" name="termsAccepted" required className="mt-1 size-4 accent-primary" /><span>I agree to the <Link className="font-medium text-primary hover:underline" href="/terms-of-service">Terms of Use</Link> and <Link className="font-medium text-primary hover:underline" href="/privacy-policy">Privacy Notice</Link>. These are pre-launch drafts.</span></label>
-        <div className="grid gap-3 sm:grid-cols-2"><Button type="button" variant="outline" size="lg" onClick={() => setStep(1)}><ArrowLeft data-icon="inline-start" />Back</Button><Button type="submit" size="lg" disabled={busy || strength < requirements.length}>{busy ? "Sending code…" : "Create account"}<UserRoundPlus data-icon="inline-end" /></Button></div>
+        <div className="grid gap-3 sm:grid-cols-2"><Button type="button" variant="outline" size="lg" onClick={() => setStep(1)}><ArrowLeft data-icon="inline-start" />Back</Button><Button type="submit" size="lg" disabled={busy}>{busy ? "Sending code…" : "Create account"}<UserRoundPlus data-icon="inline-end" /></Button></div>
       </form>}
     </CardContent></Card>
     <AuthFooterLink href="/login" label="Sign in">Already have an account?</AuthFooterLink>
@@ -191,6 +215,7 @@ export function VerifyEmailForm() {
   const { toast } = useToast()
   const [email, setEmail] = useState("")
   const [busy, setBusy] = useState(false)
+  const onInvalidCapture = useInvalidInputToast()
   useEffect(() => {
     const pendingEmail = window.sessionStorage.getItem("hbn.pending-verification-email") ?? ""
     if (pendingEmail) requestAnimationFrame(() => setEmail(pendingEmail))
@@ -219,8 +244,8 @@ export function VerifyEmailForm() {
   return <>
     <AuthHeading eyebrow="EMAIL VERIFICATION" title="Check your inbox" description="Enter the six-digit code sent to your email address to verify your account." />
     <EmailNotice />
-    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={verify}>
-      <Field><FieldLabel htmlFor="email">Email address</FieldLabel><Input id="email" name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></Field>
+    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={verify} onInvalidCapture={onInvalidCapture}>
+      <Field><FieldLabel htmlFor="email">Email address</FieldLabel><Input id="email" name="email" type="email" placeholder="name@business.com" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></Field>
       <AuthField id="code" label="Six-digit verification code" placeholder="000000" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" description="Codes expire. You can request a new one below." />
       <Button type="submit" size="lg" className="w-full" disabled={busy || !email}>{busy ? "Verifying…" : "Verify email"}<ArrowRight data-icon="inline-end" /></Button>
       <Button type="button" size="lg" variant="outline" className="w-full" onClick={resend} disabled={!email}>Resend code</Button>
@@ -236,8 +261,8 @@ export function ForgotPasswordForm() {
     <AuthHeading eyebrow="ACCOUNT RECOVERY" title="Reset your password" description="Enter the email address for your HBN account. If it exists, we’ll send a reset code." />
     <EmailNotice />
     <ActionFeedback message={action.message} error={action.error} nextHref="/reset-password" nextLabel="Continue with your reset code" />
-    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={action.submit}>
-      <AuthField id="email" label="Email address" type="email" placeholder="you@yourbusiness.com" autoComplete="email" />
+    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={action.submit} onInvalidCapture={action.onInvalidCapture}>
+      <AuthField id="email" label="Email address" type="email" placeholder="name@business.com" autoComplete="email" maxLength={254} />
       <Button type="submit" size="lg" className="w-full" disabled={action.busy}>{action.busy ? "Sending code…" : "Send reset code"}<ArrowRight data-icon="inline-end" /></Button>
     </form></CardContent></Card>
     <AuthFooterLink href="/reset-password" label="I have a reset code">Already received a code?</AuthFooterLink>
@@ -246,15 +271,21 @@ export function ForgotPasswordForm() {
 }
 
 export function ResetPasswordForm() {
-  const action = useAuthAction("/auth/password/reset", "Your password was updated. You can now sign in.")
+  const action = useAuthAction(
+    "/auth/password/reset",
+    "Your password was updated. You can now sign in.",
+    (values) => values.newPassword === values.confirmNewPassword ? null : "The new password and confirmation do not match.",
+    ["confirmNewPassword"],
+  )
   return <>
     <AuthHeading eyebrow="ACCOUNT RECOVERY" title="Choose a new password" description="Use the reset code sent to your email and choose a new, secure password." />
     <EmailNotice />
     <ActionFeedback message={action.message} error={action.error} nextHref="/login" nextLabel="Return to sign in" />
-    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={action.submit}>
-      <AuthField id="email" label="Email address" type="email" placeholder="you@yourbusiness.com" autoComplete="email" />
-      <AuthField id="code" label="Six-digit reset code" placeholder="000000" autoComplete="one-time-code" maxLength={6} />
-      <AuthField id="newPassword" label="New password" type="password" placeholder="At least 12 characters" autoComplete="new-password" maxLength={128} description="Choose 12 to 128 characters." />
+    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={action.submit} onInvalidCapture={action.onInvalidCapture}>
+      <AuthField id="email" label="Email address" type="email" placeholder="name@business.com" autoComplete="email" maxLength={254} />
+      <AuthField id="code" label="Six-digit reset code" placeholder="000000" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" />
+      <AuthField id="newPassword" label="New password" type="password" placeholder="Enter a new password" autoComplete="new-password" minLength={12} maxLength={128} description="Use 12 to 128 characters." />
+      <AuthField id="confirmNewPassword" label="Confirm new password" type="password" placeholder="Enter the same password again" autoComplete="new-password" minLength={12} maxLength={128} />
       <Button type="submit" size="lg" className="w-full" disabled={action.busy}>{action.busy ? "Updating password…" : "Update password"}<KeyRound data-icon="inline-end" /></Button>
     </form></CardContent></Card>
     <AuthFooterLink href="/forgot-password" label="Request another code">Code expired?</AuthFooterLink>
