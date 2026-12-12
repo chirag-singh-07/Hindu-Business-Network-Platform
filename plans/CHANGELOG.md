@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Build the admin Members workspace
+- Replaced the generic Members placeholder with a responsive directory page containing summary cards, a semantic table shell, search/export affordances, and an explicit empty state.
+- Kept member records, search, and exports unavailable until an approved admin-scoped directory API and projection exist; the UI does not call member-only routes or invent records.
+- Verification: admin-panel `typecheck`, `lint`, and optimized `build -- --webpack` pass. No tests were run.
+
 ## 2026-12-12 — Accept display-name Resend sender configuration
 - Fixed startup validation so `EMAIL_FROM` accepts both a plain email and a display-name sender such as `Hindu Business Network <noreply@example.com>`, while rejecting malformed addresses and header line breaks.
 - Added focused environment validation tests and documented the accepted `.env` format. Backend typecheck, lint, build, and Jest pass (6 suites, 35 tests).

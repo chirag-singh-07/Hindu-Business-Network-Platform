@@ -24,6 +24,7 @@ import {
   XIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
+import { MembersPage } from "@/components/admin/members-page"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
 import { cn } from "@/lib/utils"
@@ -278,7 +279,9 @@ export function AdminConsole() {
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
-          {section === "Overview" ? (
+          {section === "Members" ? (
+            <MembersPage />
+          ) : section === "Overview" ? (
             <>
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>

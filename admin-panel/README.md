@@ -18,6 +18,7 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
 - The signed-in overview includes responsive workspace navigation, the authenticated staff identity, session refresh and account-security controls, plus explicitly unavailable metric/activity states until the admin APIs exist. Members, verification, content review, businesses, and activity log are navigation previews with no operational data or write actions connected.
+- The Members view is a responsive directory UI preview with summary cards and a semantic table shell. Search/export remain disabled until an admin-scoped directory API and approved projection are available; it does not use member-only profile routes or show sample member records.
 - `/login` — Staff email/password sign-in.
 - `/forgot-password` — Request a 6-digit password reset code.
 - `/reset-password` — Enter reset code (`InputOTP`) and new password.

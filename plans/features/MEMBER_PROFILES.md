@@ -28,4 +28,4 @@ Implemented routes (base `/api/v1`, all require `Authorization: Bearer <accessTo
 
 ## Deferred
 
-Media uploads/avatar storage, business-document verification and reviewer workflow, profile search/directory, connections-aware contact sharing, and admin edits are not part of this slice. Storage, verification evidence, eligibility, and reviewer policies need decisions before those features.
+Media uploads/avatar storage, business-document verification and reviewer workflow, profile search/directory, connections-aware contact sharing, and admin edits are not part of this slice. The admin panel has a Members directory UI preview only; it does not call member-scoped routes. A separate staff-authorized API, response projection, and access policy are required before admin directory data or edits are added. Storage, verification evidence, eligibility, and reviewer policies need decisions before those features.
