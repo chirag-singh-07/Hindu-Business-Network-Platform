@@ -23,6 +23,11 @@
 - Added responsive content layouts, CSS entrance/float motion, card and icon hover feedback, and reduced-motion handling without introducing new dependencies or presenting planned services as live.
 - Updated the Phase 12 handoff and website README. Member website typecheck, scoped lint, and Webpack production build pass.
 
+## 2026-12-12 — Admin console UI foundation
+- Reworked the signed-in admin console into a responsive branded workspace using the existing shadcn/base-nova components, HBN logo, and stone/amber semantic theme.
+- Added workspace navigation previews, a staff identity menu, session refresh and account-security controls, operations overview cards, and empty states that clearly disclose when data/services are not connected.
+- No backend, API, permissions, or operational write behavior was added. Updated the Phase 10 checkpoint, admin README, and current handoff. Admin typecheck and scoped lint pass; production build could not fetch the app's existing Google Fonts because network access is unavailable. Browser review remains pending.
+
 ## 2026-12-10 — Phase 04 initial social feed backend
 - Added text post creation/edit/soft-delete, public/member feed reads, comments, and member likes with unique reaction ownership and cursor pagination.
 - Added separate posts/comments/reactions collections, visibility/role guards, bounded DTO validation, and explicit response projections.

@@ -10,6 +10,7 @@
 - Auth forms remain UI-only and clearly marked as a preview. For the home-page update, `member-website` typecheck, scoped lint, and Webpack production build pass. Registry access previously prevented `npm ci`; an ignored local junction to the compatible admin package tree is being used for local checks/preview. The dev server prints ready on port 3005, but shell HTTP requests timed out; an existing dev process on port 3004 was left untouched. See the Phase 12 checkpoint for exact evidence and next actions.
 
 ## Completed
+- Expanded the Phase 10 signed-in admin console with responsive shadcn/base-nova navigation and overview, authenticated staff/session controls, account-security shortcut, and non-misleading placeholders for operations without connected admin APIs. Members, verification, content review, businesses, and activity are navigation previews only; metric and audit data are not fabricated. No API or backend changes were made. Admin panel typecheck and scoped lint pass; production build is blocked because the environment cannot fetch the existing Google Fonts from `fonts.googleapis.com`.
 - Phase 00 repository/logo audit and initial planning baseline.
 - Root `README.md`, `AGENTS.md`, and `CLAUDE.md` for consistent multi-agent handoff across coding assistants.
 - Public Next.js landing website (`website/`) with HBN branding, responsive sections, GSAP scroll reveals, reduced-motion handling, legal draft pages, Purpose/How it Works/What’s Planned/Membership pages, metadata, and security headers.
@@ -54,7 +55,7 @@
 - Flutter SDK health is unknown; Flutter app is planned for Phase 11.
 
 ## Exact next task
-Complete exact phone/tablet viewport review of the member homepage, then connect its auth screens to the backend using the documented browser cookie/CSRF flow before adding protected member routes. Restore MongoDB connectivity and verify `/api/v1/health`; review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Finalize billing policy before any checkout/subscription writes or manual grants; do not block API work on Resend.
+Complete responsive browser review of the admin panel and member homepage; connect their auth screens and dashboards to authorized backend APIs. Restore MongoDB connectivity and verify `/api/v1/health`; review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Define admin permissions/audit requirements and finalize billing policy before any checkout/subscription writes or manual grants. Do not block API work on Resend.
 
 ## Handoff
 Read `AGENTS.md`, this file, `ROADMAP.md`, `RISKS_AND_DECISIONS.md`, `architecture/ADR-001-BACKEND-STACK.md`, and the relevant checkpoint. Preserve MongoDB/Mongoose and Flutter/Dart as active decisions, and preserve the `admin-panel/` shadcn `base-nova` preset (`bJMTbSeu`). Update status, checkpoint, and changelog each session.
