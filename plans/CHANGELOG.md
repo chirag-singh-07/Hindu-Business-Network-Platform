@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-12 — Keep member side panels stationary
+- Constrained the member workspace to the viewport and made the center content column the only vertically scrollable area; left navigation and right profile/discovery panels remain stationary.
+
 ## 2026-12-12 — Instagram-inspired member feed
 - Reworked `/member` into a responsive three-column social layout in HBN’s white/orange theme, with branded left navigation, focused center feed, conversation starter bubbles, composer, sample post, and right profile/suggestions rail.
 - Clearly labeled sample content and unavailable member suggestions; no fake member accounts, activity, or counts were added.

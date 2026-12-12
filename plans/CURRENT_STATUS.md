@@ -5,6 +5,8 @@
 - All AI coders must work directly on `main`, commit there after updating handoff docs and running relevant checks, then push to `origin/main`. Do not create routine task branches or PRs; never force-push or bypass branch protection. See `AGENTS.md` for the canonical rule.
 
 ## Member website foundation
+- Member workspace scrolling is confined to its center column; side panels remain stationary within the viewport.
+- The isolated-scroll update passes member website typecheck, lint, and production build; all 20 routes prerendered, including `/member`, `/member/profile`, and `/member/followers`.
 - Redesigned `/member` as a responsive three-column social feed inspired by the provided reference: HBN left navigation, center conversation/feed column, and right profile/suggestions panel in the white/orange theme. Example content is labeled as sample; live posts, member discovery, and interactions remain unconnected.
 - Expanded `/member` with a community welcome hero, practical onboarding cards, clearer post composer/feed sections, and a guidelines callout. The page remains a UI preview; it does not fabricate activity or live network data.
 - The shared marketing navbar/footer are hidden on `/member` and nested workspace routes; public, auth, and legal pages retain the shared chrome.

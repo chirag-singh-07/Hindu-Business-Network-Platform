@@ -15,6 +15,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Hide public marketing navigation/footer on member workspace routes while retaining shared chrome on public, auth, and legal routes.
 - [x] Expand the member feed preview with responsive welcome, onboarding, composer, community feed, and guidelines sections.
 - [x] Redesign `/member` as an Instagram-inspired three-column layout with branded navigation, a focused feed, and profile/suggestions rail; label example content and unavailable discovery states.
+- [x] Constrain member workspace scrolling to the center content column and keep side navigation/panels stationary.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
 - [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
@@ -47,6 +48,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - Chrome verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 static pages generated, including the member workspace routes. The header/footer are excluded based on the `/member` pathname.
 - Feed expansion verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass after adding the welcome, onboarding, composer/feed, and guidelines sections. No tests were added or run; data and post actions remain preview-only.
 - Social-layout verification: member website typecheck, lint, and production build pass after the three-column redesign. Example content is visibly labeled; actual feed/network data remain unavailable.
+- Isolated-scroll verification: member website `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 routes prerendered. The workspace viewport is locked and the center column owns vertical scrolling.
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.

@@ -126,5 +126,19 @@ function Followers() {
 export function MemberWorkspace({ view }: { view: View }) {
   const [posts, setPosts] = useState<PreviewPost[]>([])
   function addPost(text: string, image?: string) { setPosts((current) => [{ id: Date.now(), text, image, time: "Just now" }, ...current]) }
-  return <main className="min-h-[70vh] bg-muted/25 pb-16"><div className="mx-auto max-w-[1440px] px-4 pt-7 sm:px-6 sm:pt-10 lg:px-8"><div className="mb-6 flex items-center justify-between rounded-2xl border border-primary/10 bg-gradient-to-r from-orange-50 via-white to-amber-50 px-4 py-4 sm:px-6"><div><p className="text-xs font-semibold tracking-[0.17em] text-primary uppercase">HBN · Member space</p><p className="mt-1 text-sm text-muted-foreground">Connect with purpose. Grow together.</p></div><span className="hidden items-center gap-2 rounded-full border border-primary/10 bg-white/80 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:inline-flex"><Sparkles className="size-3.5 text-primary" /> Community, built on trust</span></div><div className="grid items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,640px)_280px] xl:justify-center"><Sidebar active={view} /><section className="min-w-0">{view === "feed" ? <Feed posts={posts} onCreate={addPost} /> : view === "profile" ? <Profile /> : <Followers />}</section><RightRail /></div></div></main>
+  return <main className="h-dvh overflow-hidden bg-muted/25">
+    <div className="mx-auto flex h-full max-w-[1560px] flex-col px-4 sm:px-6 lg:px-8">
+      <div className="my-4 flex shrink-0 items-center justify-between rounded-2xl border border-primary/10 bg-gradient-to-r from-orange-50 via-white to-amber-50 px-4 py-3 sm:px-6">
+        <div><p className="text-xs font-semibold tracking-[0.17em] text-primary uppercase">HBN · Member space</p><p className="mt-1 text-sm text-muted-foreground">Connect with purpose. Grow together.</p></div>
+        <span className="hidden items-center gap-2 rounded-full border border-primary/10 bg-white/80 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:inline-flex"><Sparkles className="size-3.5 text-primary" /> Community, built on trust</span>
+      </div>
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,640px)_280px] xl:justify-center">
+        <Sidebar active={view} />
+        <section className="h-full min-h-0 min-w-0 overflow-y-auto overscroll-y-contain pb-8 pr-1 [scrollbar-color:var(--primary)_var(--muted)] [scrollbar-width:thin]">
+          {view === "feed" ? <Feed posts={posts} onCreate={addPost} /> : view === "profile" ? <Profile /> : <Followers />}
+        </section>
+        <RightRail />
+      </div>
+    </div>
+  </main>
 }
