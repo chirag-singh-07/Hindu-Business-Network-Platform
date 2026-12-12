@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/spinner"
 
 export function SessionLoadingCard() {
   return (
-    <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
+    <Card className="border-border/70 shadow-xl shadow-foreground/5 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
       <CardHeader className="gap-2">
         <div className="flex items-center gap-2.5">
           <Spinner />

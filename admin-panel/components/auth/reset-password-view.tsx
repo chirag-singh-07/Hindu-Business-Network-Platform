@@ -80,7 +80,7 @@ export function ResetPasswordView() {
   }
 
   return (
-    <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
+    <Card className="border-border/70 shadow-xl shadow-foreground/5 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
       <CardHeader className="gap-2">
         <div>
           <Button
@@ -93,17 +93,17 @@ export function ResetPasswordView() {
             Back to code request
           </Button>
         </div>
-        <CardTitle className="text-2xl font-semibold tracking-tight">
-          Choose a new password
+        <CardTitle className="text-[1.7rem] leading-tight font-semibold tracking-[-0.04em] sm:text-3xl">
+          Set a new password.
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="leading-relaxed">
           Enter your email, the six-digit reset code, and a strong new password.
         </CardDescription>
       </CardHeader>
 
       <Separator />
 
-      <CardContent className="flex flex-col gap-5">
+      <CardContent className="flex flex-col gap-5 sm:gap-6">
         {flashNotice ? (
           <Alert>
             <MailCheckIcon />
@@ -154,15 +154,33 @@ export function ResetPasswordView() {
                   onChange={(value) => setCode(value.replace(/\D/g, ""))}
                 >
                   <InputOTPGroup>
-                    <InputOTPSlot index={0} className="size-11 text-base" />
-                    <InputOTPSlot index={1} className="size-11 text-base" />
-                    <InputOTPSlot index={2} className="size-11 text-base" />
+                    <InputOTPSlot
+                      index={0}
+                      className="size-9 text-sm sm:size-11 sm:text-base"
+                    />
+                    <InputOTPSlot
+                      index={1}
+                      className="size-9 text-sm sm:size-11 sm:text-base"
+                    />
+                    <InputOTPSlot
+                      index={2}
+                      className="size-9 text-sm sm:size-11 sm:text-base"
+                    />
                   </InputOTPGroup>
                   <InputOTPSeparator />
                   <InputOTPGroup>
-                    <InputOTPSlot index={3} className="size-11 text-base" />
-                    <InputOTPSlot index={4} className="size-11 text-base" />
-                    <InputOTPSlot index={5} className="size-11 text-base" />
+                    <InputOTPSlot
+                      index={3}
+                      className="size-9 text-sm sm:size-11 sm:text-base"
+                    />
+                    <InputOTPSlot
+                      index={4}
+                      className="size-9 text-sm sm:size-11 sm:text-base"
+                    />
+                    <InputOTPSlot
+                      index={5}
+                      className="size-9 text-sm sm:size-11 sm:text-base"
+                    />
                   </InputOTPGroup>
                 </InputOTP>
               </div>
@@ -253,7 +271,7 @@ export function ResetPasswordView() {
           <Button
             type="submit"
             size="lg"
-            className="h-11 w-full"
+            className="h-12 w-full"
             disabled={
               busy ||
               !email.trim() ||

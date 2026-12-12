@@ -5,6 +5,7 @@ The admin authentication and console shell uses the shared NestJS backend API. I
 ## UI & Theme System
 - Built with Next.js 16 App Router, Tailwind CSS v4, and **shadcn/ui** (`base-nova` style, `@base-ui/react`, `stone` + `amber` theme preset `bJMTbSeu`, `lucide-react` icons).
 - Uses the circular HBN emblem at `public/hbn-logo.jpg` via `BrandMark` and supports Light, Dark, and System themes via `ThemeProvider` and `ModeToggle`.
+- The sign-in and password recovery/change screens share a responsive branded auth shell and keep the existing server-side authentication and session protections.
 
 ## Run locally
 

@@ -50,7 +50,7 @@ export function ForgotPasswordView() {
   }
 
   return (
-    <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
+    <Card className="border-border/70 shadow-xl shadow-foreground/5 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
       <CardHeader className="gap-2">
         <div>
           <Button
@@ -63,17 +63,17 @@ export function ForgotPasswordView() {
             Back to sign in
           </Button>
         </div>
-        <CardTitle className="text-2xl font-semibold tracking-tight">
-          Reset your password
+        <CardTitle className="text-[1.7rem] leading-tight font-semibold tracking-[-0.04em] sm:text-3xl">
+          Recover your account.
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="leading-relaxed">
           We&apos;ll send a six-digit password reset code to your admin email.
         </CardDescription>
       </CardHeader>
 
       <Separator />
 
-      <CardContent className="flex flex-col gap-5">
+      <CardContent className="flex flex-col gap-5 sm:gap-6">
         {error ? (
           <Alert variant="destructive">
             <AlertCircleIcon />
@@ -101,7 +101,7 @@ export function ForgotPasswordView() {
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="admin@hindubusinessnetwork.org"
+                  placeholder="name@company.com"
                   className="h-full"
                 />
               </InputGroup>
@@ -111,7 +111,7 @@ export function ForgotPasswordView() {
           <Button
             type="submit"
             size="lg"
-            className="h-11 w-full"
+            className="h-12 w-full"
             disabled={busy || !email.trim()}
           >
             {busy ? (
