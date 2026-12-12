@@ -1,7 +1,7 @@
 # API Documentation — Initial Contract
 Base `/api/v1`; JSON, OpenAPI, stable error code/message/request ID, cursor pagination. Request/response DTOs are separate from Mongoose documents. Never return raw Mongo documents or allow client-supplied query operators.
 
-Implemented auth routes: `POST /auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/password/change`; `GET /auth/me`. Password-change and `/auth/me` require an access bearer token. Browser refresh/logout use HttpOnly refresh and CSRF cookies when `X-Client-Type: browser` is sent. Mobile clients receive token pairs in JSON. See `../backend/AUTHENTICATION.md` for details.
+Implemented auth routes: `POST /auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/password/change`; `GET /auth/me`. Member `/auth/login` accepts active member accounts only; staff use `/auth/admin/login`. Password-change and `/auth/me` require an access bearer token. Browser refresh/logout use HttpOnly refresh and CSRF cookies when `X-Client-Type: browser` is sent. Mobile clients receive token pairs in JSON. See `../backend/AUTHENTICATION.md` for details.
 
 Admin auth routes: `POST /auth/admin/login` checks active `admin`/`super_admin` credentials and creates a browser session directly; `GET /auth/admin/csrf` refreshes the CSRF token; `GET /auth/admin/me` requires a valid admin or super-admin access token (`AuthGuard` + `AdminRoleGuard`). Admin authentication endpoints require `X-Client-Type: browser` and use the HttpOnly refresh cookie and CSRF validation on refresh/logout.
 

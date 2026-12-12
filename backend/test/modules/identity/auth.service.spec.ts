@@ -129,6 +129,33 @@ describe('AuthService', () => {
     expect(emailDelivery.sendCode).not.toHaveBeenCalled();
   });
 
+  it('does not allow staff accounts through member sign-in', async () => {
+    const internals = service as unknown as {
+      hashPassword(password: string): Promise<string>;
+    };
+    const passwordHash = await internals.hashPassword(
+      'correct horse battery staple',
+    );
+    users.findOne.mockReturnValue({
+      select: jest.fn().mockResolvedValue({
+        _id: '507f1f77bcf86cd799439011',
+        id: '507f1f77bcf86cd799439011',
+        email: 'admin@example.com',
+        passwordHash,
+        role: UserRole.Admin,
+        status: UserStatus.Active,
+      }),
+    });
+
+    await expect(
+      service.login({
+        email: 'admin@example.com',
+        password: 'correct horse battery staple',
+      }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(sessions.create).not.toHaveBeenCalled();
+  });
+
   it('creates an active session directly for an active admin sign-in without OTP', async () => {
     const internals = service as unknown as {
       hashPassword(password: string): Promise<string>;

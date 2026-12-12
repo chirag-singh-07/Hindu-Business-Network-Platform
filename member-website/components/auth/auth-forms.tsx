@@ -1,3 +1,6 @@
+"use client"
+
+import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { ArrowRight, Check, KeyRound, MailCheck, UserRoundPlus } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -8,19 +11,50 @@ import { Input } from "@/components/ui/input"
 import { AuthField } from "@/components/auth/auth-field"
 import { AuthFooterLink, AuthHeading } from "@/components/auth/auth-frame"
 
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api/v1").replace(/\/$/, "")
+
 function PreviewNotice() {
-  return <Alert className="mb-6 border-primary/20 bg-accent/60"><MailCheck /><AlertTitle>Member sign-in preview</AlertTitle><AlertDescription>The pages are ready to connect to HBN member authentication. Account actions are not connected in this UI preview yet.</AlertDescription></Alert>
+  return <Alert className="mb-6 border-primary/20 bg-accent/60"><MailCheck /><AlertTitle>Account action preview</AlertTitle><AlertDescription>This account action is a UI preview and is not connected yet. Member sign-in is available through HBN authentication.</AlertDescription></Alert>
 }
 
 export function LoginForm() {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState("")
+  const [error, setError] = useState(false)
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true)
+    setMessage("")
+    setError(false)
+    const form = new FormData(event.currentTarget)
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-Client-Type": "browser" },
+        body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message ?? "Unable to sign in. Check your credentials and try again.")
+      setMessage(`Signed in as ${result.user.email} (${result.user.role}). A secure refresh cookie was set for this browser.`)
+    } catch (cause) {
+      setError(true)
+      setMessage(cause instanceof Error ? cause.message : "Could not reach the HBN API. Check that the backend is running.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return <>
     <AuthHeading eyebrow="MEMBER SIGN IN" title="Welcome back" description="Sign in with the email and password linked to your HBN member account." />
-    <PreviewNotice />
+    <Alert className="mb-6 border-primary/20 bg-accent/60"><MailCheck /><AlertTitle>Member authentication</AlertTitle><AlertDescription>Sign-in connects to the HBN backend. Registration and account recovery are still previews while email delivery is being configured.</AlertDescription></Alert>
+    {message ? <Alert variant={error ? "destructive" : "default"} className="mb-5"><AlertTitle>{error ? "Sign-in failed" : "Signed in"}</AlertTitle><AlertDescription>{message}</AlertDescription></Alert> : null}
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6">
-      <form className="flex flex-col gap-5">
+      <form className="flex flex-col gap-5" onSubmit={handleLogin}>
         <AuthField id="email" label="Email address" type="email" placeholder="you@yourbusiness.com" autoComplete="email" />
         <Field><div className="flex items-center justify-between"><FieldLabel htmlFor="password">Password</FieldLabel><Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">Forgot password?</Link></div><Input id="password" name="password" type="password" autoComplete="current-password" required /></Field>
-        <Button type="button" className="w-full" size="lg">Sign in<ArrowRight data-icon="inline-end" /></Button>
+        <Button type="submit" className="w-full" size="lg" disabled={busy}>{busy ? "Signing in…" : "Sign in"}<ArrowRight data-icon="inline-end" /></Button>
       </form>
     </CardContent><CardFooter className="justify-center border-t bg-muted/40 py-4 text-sm text-muted-foreground">Protected member access</CardFooter></Card>
     <AuthFooterLink href="/register" label="Create an account">New to the network?</AuthFooterLink>

@@ -182,7 +182,8 @@ export class AuthService {
       .select('+passwordHash');
     if (
       !user ||
-      !(await this.verifyPassword(input.password, user.passwordHash))
+      !(await this.verifyPassword(input.password, user.passwordHash)) ||
+      user.role !== UserRole.Member
     ) {
       throw new UnauthorizedException('Invalid email or password');
     }

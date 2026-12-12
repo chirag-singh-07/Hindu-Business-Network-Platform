@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Member demo authentication
+- Connected member website sign-in to `POST /api/v1/auth/login` using browser credentials/cookie transport and added the local member-site CORS origin.
+- Restricted member login to member-role accounts and added a guarded, create-only development demo member seed command using the existing scrypt format. Created the requested active demo account in Atlas `test`; credentials were not added to tracked files.
+- Backend typecheck/lint/build and auth unit tests pass (28 tests); member website typecheck/lint/build pass. Cloud session verification remains incomplete due intermittent Atlas DNS errors; one `/auth/me` probe returned `Session is unavailable`.
+
 ## 2026-12-12 — Phase 05 connection lifecycle hardening
 - Tightened connection list cursor validation to require canonical Base64URL, exact ISO timestamps, and 24-character ObjectIds; malformed cursor values fail before database access.
 - Bound request withdrawal to a connection where the actor is both the requester and a member of that canonical pair.

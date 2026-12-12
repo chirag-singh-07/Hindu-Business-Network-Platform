@@ -5,7 +5,7 @@
 Member authentication is implemented in `backend/src/modules/identity/` as a NestJS module. It currently supports:
 
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, and `POST /api/v1/auth/verify-email/resend` for member-only signup with six-digit email codes.
-- `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, and `GET /api/v1/auth/me` for sessions.
+- `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, and `GET /api/v1/auth/me` for sessions. Member login accepts active member accounts only; staff use the separate `/api/v1/auth/admin/login` endpoint.
 - `POST /api/v1/auth/password/forgot`, `/password/reset`, and authenticated `/password/change`.
 
 Passwords use Node's scrypt KDF with a random salt. Access tokens are signed HS256 JWTs with a configurable short lifetime. Refresh credentials are opaque, high-entropy tokens; only their SHA-256 hashes are stored. Rotation revokes the previous session, and reuse of a revoked refresh token revokes the user's remaining sessions. OTP hashes are keyed with the server signing secret, expire after the configured interval, and allow at most five verification attempts per code. Signup never grants a staff role.
