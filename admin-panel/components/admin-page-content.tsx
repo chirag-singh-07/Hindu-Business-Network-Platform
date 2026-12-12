@@ -243,15 +243,31 @@ export function AdminPageContent({
               />
             </InputGroup>
             <ToggleGroup
+              className="w-full sm:w-auto"
               aria-label="Filter records by status"
               value={[recordFilter]}
               onValueChange={(values) =>
                 values[0] && setRecordFilter(values[0])
               }
             >
-              <ToggleGroupItem value="all">All</ToggleGroupItem>
-              <ToggleGroupItem value="active">Active</ToggleGroupItem>
-              <ToggleGroupItem value="pending">Pending</ToggleGroupItem>
+              <ToggleGroupItem
+                className="min-w-0 flex-1 sm:flex-none"
+                value="all"
+              >
+                All
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                className="min-w-0 flex-1 sm:flex-none"
+                value="active"
+              >
+                Active
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                className="min-w-0 flex-1 sm:flex-none"
+                value="pending"
+              >
+                Pending
+              </ToggleGroupItem>
             </ToggleGroup>
           </div>
           <div className="rounded-xl border bg-muted/20">
@@ -299,18 +315,20 @@ function PageHeading({
   icon: PreviewPage["icon"]
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-xs font-medium text-muted-foreground">{eyebrow}</p>
-        <h1 className="mt-1.5 text-[27px] font-semibold tracking-[-0.04em] sm:text-[32px]">
+        <p className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+          {eyebrow}
+        </p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-[-0.045em] sm:mt-1.5 sm:text-4xl">
           {title}
           <span className="text-primary">.</span>
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           {description}
         </p>
       </div>
-      <div className="hidden size-11 items-center justify-center rounded-xl border bg-card text-primary sm:flex">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border bg-primary/5 text-primary sm:size-12">
         <Icon className="size-5" strokeWidth={1.8} />
       </div>
     </div>
@@ -367,39 +385,43 @@ function OverviewPage({
   ]
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium text-muted-foreground">
             HBN operations
           </p>
-          <h1 className="mt-1.5 text-[27px] font-semibold tracking-[-0.04em] sm:text-[32px]">
+          <h1 className="mt-1.5 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
             Overview<span className="text-primary">.</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Your administrative workspace at a glance.
           </p>
         </div>
-        <Badge variant="outline" className="gap-1.5 font-normal">
+        <Badge variant="outline" className="w-fit gap-1.5 font-normal">
           <ActivityIcon />
           Authentication active
         </Badge>
       </div>
       <PreviewNotice />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         {items.map(({ label, note, icon: Icon, href }) => (
           <Link key={href} href={href} className="group">
-            <Card className="h-full shadow-none transition-colors group-hover:border-primary/40">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-muted-foreground">
+            <Card className="h-full shadow-none transition-[border-color,transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-sm">
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex min-h-10 items-start justify-between gap-1">
+                  <span className="text-[11px] leading-snug font-medium text-muted-foreground sm:text-xs">
                     {label}
                   </span>
-                  <Icon className="size-4 text-muted-foreground" />
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
+                    <Icon className="size-4" />
+                  </span>
                 </div>
-                <p className="mt-4 text-2xl font-semibold tracking-tight text-muted-foreground/60">
+                <p className="mt-2 text-2xl font-semibold tracking-tight text-muted-foreground/60 sm:mt-3">
                   —
                 </p>
-                <p className="mt-1 text-[10px] text-muted-foreground">{note}</p>
+                <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
+                  {note}
+                </p>
               </CardContent>
             </Card>
           </Link>
@@ -407,7 +429,7 @@ function OverviewPage({
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]">
         <Card className="shadow-none">
-          <CardHeader className="flex-row items-start justify-between gap-3 border-b pb-4">
+          <CardHeader className="flex-col items-stretch gap-3 border-b pb-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <CardTitle className="text-sm">Platform activity</CardTitle>
               <CardDescription className="mt-1 text-xs">
@@ -415,13 +437,29 @@ function OverviewPage({
               </CardDescription>
             </div>
             <ToggleGroup
+              className="w-full sm:w-auto"
               aria-label="Activity period"
               value={[period]}
               onValueChange={(values) => values[0] && onPeriodChange(values[0])}
             >
-              <ToggleGroupItem value="7d">7 days</ToggleGroupItem>
-              <ToggleGroupItem value="30d">30 days</ToggleGroupItem>
-              <ToggleGroupItem value="90d">90 days</ToggleGroupItem>
+              <ToggleGroupItem
+                className="min-w-0 flex-1 sm:flex-none"
+                value="7d"
+              >
+                7 days
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                className="min-w-0 flex-1 sm:flex-none"
+                value="30d"
+              >
+                30 days
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                className="min-w-0 flex-1 sm:flex-none"
+                value="90d"
+              >
+                90 days
+              </ToggleGroupItem>
             </ToggleGroup>
           </CardHeader>
           <CardContent className="flex min-h-60 flex-col items-center justify-center px-5 py-9 text-center">

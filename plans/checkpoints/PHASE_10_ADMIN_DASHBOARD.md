@@ -8,6 +8,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] Implement browser-only staff login (`POST /api/v1/auth/admin/login`), admin-role guard, CSRF issuance, browser session refresh/logout, and `GET /api/v1/auth/admin/me` (email MFA OTP removed per owner request).
 - [x] Build the modular shadcn/ui (`base-nova`, `stone`/`amber` theme) admin sign-in, password recovery/reset/change, session restoration, and console shell in `admin-panel/` with updated HBN logo (`public/hbn-logo.jpg`).
 - [x] Expand the signed-in console into a responsive admin overview with staff/session controls, workspace navigation previews, and clear unavailable states for metrics, activity, and modules without APIs.
+- [x] Refine phone and small-screen layouts across the shared shell and admin pages: touch-sized navigation controls, compact two-column summary cards, full-width filters, and stacked footer; preserve theme and keyboard focus visibility.
 - [x] Add authenticated routes for member/business directory and detail layouts, verification, content reports, membership, reputation/badges, advertising, admin team, activity, privacy requests, notification templates, and settings. Navigation and UI filters work; unsupported data/actions stay explicitly unavailable.
 - [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
 - [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password requirement.
@@ -28,6 +29,7 @@ Admin Panel: `app/` (`layout.tsx`, `page.tsx`, `[...segments]/page.tsx`, auth ro
 - [x] Backend `typecheck`, `lint`, `build`, Jest unit checks (4/4), and `npm run admin:list` pass.
 - [x] Admin Panel `typecheck` (`tsc --noEmit`) and `lint` (`eslint`) pass.
 - [x] Full admin workspace update `typecheck`, `lint`, and optimized `next build --webpack` pass. Replaced Google Fonts with a local system font stack. The default Turbopack build in this worktree cannot resolve the temporary `node_modules` junction outside its filesystem root; a clean dependency install within the checkout is required to verify that invocation.
+- [x] Re-run Admin Panel `typecheck`, `lint`, and optimized `next build --webpack` after the responsive polish in this session.
 - [ ] End-to-end browser verification of live sign-in, session refresh, password change, and sign-out with running backend.
 - [ ] Role/RBAC matrix, audit trails, and admin CRUD modules.
 - [ ] Implement/approve the scoped data APIs and policies needed for operational member, business, verification, moderation, billing, admin-team, audit, and privacy-request pages.

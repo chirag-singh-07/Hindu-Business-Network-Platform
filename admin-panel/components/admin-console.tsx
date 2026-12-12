@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
+import { cn } from "@/lib/utils"
 import {
   ActivityIcon,
   BadgeCheckIcon,
@@ -162,7 +163,7 @@ export function AdminConsole() {
 
           <nav
             aria-label="Admin workspace"
-            className="flex-1 space-y-5 overflow-y-auto px-2 pb-4"
+            className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-2 pb-4"
           >
             {groups.map((group) => (
               <div key={group.label}>
@@ -180,7 +181,12 @@ export function AdminConsole() {
                         href={href}
                         aria-current={active ? "page" : undefined}
                         onClick={() => setMobileNavOpen(false)}
-                        className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors ${active ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                        className={cn(
+                          "flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                          active
+                            ? "bg-primary/10 font-medium text-primary"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
                       >
                         <Icon className="size-4" strokeWidth={1.8} />
                         {label}
@@ -243,22 +249,26 @@ export function AdminConsole() {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-7 lg:px-10">
+        <header className="sticky top-0 z-20 flex min-h-[60px] items-center justify-between gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-7 lg:px-10">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Button
               variant="ghost"
               size="icon"
-              className="-ml-2 lg:hidden"
+              className="-ml-2 size-10 shrink-0 lg:hidden"
               aria-label="Open navigation"
               onClick={() => setMobileNavOpen(true)}
             >
               <MenuIcon />
             </Button>
-            <span className="hidden sm:inline">HBN Admin</span>
-            <span className="hidden sm:inline">/</span>
-            <span className="font-medium text-foreground">{name}</span>
+            <span className="hidden shrink-0 sm:inline">HBN Admin</span>
+            <span aria-hidden="true" className="hidden sm:inline">
+              /
+            </span>
+            <span className="max-w-[34vw] truncate font-medium text-foreground sm:max-w-none">
+              {name}
+            </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Badge
               variant="outline"
               className="hidden gap-1.5 font-normal capitalize sm:inline-flex"
@@ -269,6 +279,7 @@ export function AdminConsole() {
             <Button
               variant="ghost"
               size="icon"
+              className="size-10"
               aria-label="Refresh admin session"
               onClick={() => void refreshSession()}
               disabled={busy}
@@ -278,10 +289,10 @@ export function AdminConsole() {
             <ModeToggle />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
+        <main className="mx-auto w-full max-w-[1440px] px-3 pt-5 pb-8 sm:px-7 sm:pt-9 sm:pb-12 lg:px-10">
           <AdminPageContent pathname={pathname} admin={admin} />
           <Separator className="mt-9" />
-          <footer className="flex items-center justify-between gap-4 py-4 text-[10px] text-muted-foreground">
+          <footer className="flex flex-col items-start gap-1.5 py-4 text-[10px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <span>Hindu Business Network · Admin workspace</span>
             <span>Preview interface · no operational records connected</span>
           </footer>

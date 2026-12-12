@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Refine admin dashboard responsiveness
+- Improved admin shell spacing, navigation focus/touch targets, header sizing, and mobile footer layout; refined page heading hierarchy, dashboard summary cards, and activity/status filters for phone widths.
+- Kept the existing semantic HBN theme and shadcn/Base UI components. No API, authorization, or data behavior changed.
+- Verification: admin panel `typecheck`, `lint`, and optimized `build -- --webpack` pass. No tests were run.
+
 ## 2026-12-12 — Admin dashboard pages
 - Added authenticated routes and responsive shadcn UI for the overview, member/business directories and detail layouts, verification, reports, membership, reputation/badges, advertising, admin team, activity, privacy requests, notification templates, and settings.
 - Added working navigation, list search/status filters, activity-period controls, account/session controls, and explicit readiness/empty states. No member data, metrics, permissions, moderation decisions, or billing actions are fabricated or connected.

@@ -18,7 +18,7 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
 - Signed-in pages: `/members` and `/members/:id` (member directory/detail), `/businesses` and `/businesses/:id` (business directory/detail), `/verification`, `/reports`, `/membership`, `/reputation`, `/advertising`, `/admins`, `/activity`, `/privacy-requests`, `/notifications`, and `/settings`.
-- The dashboard and each module use the existing HBN logo and shadcn `base-nova` components, with responsive navigation, session controls, search/status filters, activity-period selection, and module-specific readiness information.
+- The dashboard and each module use the existing HBN logo and shadcn `base-nova` components, with phone-friendly navigation and filters, accessible focus states, session controls, activity-period selection, and module-specific readiness information. Summary cards reflow for narrow screens and footer/header content adapts to small viewports.
 - Admin-scoped directory, moderation, verification, billing, audit, privacy, and team APIs are not implemented. Pages show clear unavailable states and do not fabricate member records, metrics, reports, or staff accounts. Search/filter and period controls work as UI controls, but have no records to filter until an authorized API is connected.
 - `/login` — Staff email/password sign-in.
 - `/forgot-password` — Request a 6-digit password reset code.
