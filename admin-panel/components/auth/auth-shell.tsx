@@ -20,10 +20,10 @@ import { Separator } from "@/components/ui/separator"
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-svh bg-background text-foreground lg:grid lg:grid-cols-[minmax(20rem,0.88fr)_1.12fr]">
-      <aside className="relative hidden min-h-svh overflow-hidden border-r border-sidebar-border bg-sidebar px-10 py-9 text-sidebar-foreground lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12">
-        <div className="pointer-events-none absolute -top-32 -right-36 size-[30rem] rounded-full border border-border/60" />
-        <div className="pointer-events-none absolute -top-12 -right-16 size-[21rem] rounded-full border border-border/60" />
-        <div className="pointer-events-none absolute -bottom-48 -left-40 size-[32rem] rounded-full bg-primary/10 blur-3xl" />
+      <aside className="relative hidden min-h-svh overflow-hidden border-r border-primary-foreground/15 bg-primary px-10 py-9 text-primary-foreground lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12">
+        <div className="pointer-events-none absolute -top-32 -right-36 size-[30rem] rounded-full border border-primary-foreground/15" />
+        <div className="pointer-events-none absolute -top-12 -right-16 size-[21rem] rounded-full border border-primary-foreground/15" />
+        <div className="pointer-events-none absolute -bottom-48 -left-40 size-[32rem] rounded-full bg-primary-foreground/10 blur-3xl" />
 
         <div className="relative flex items-center gap-3.5">
           <BrandMark size="md" priority />
@@ -31,7 +31,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             <p className="text-sm font-semibold tracking-wide">
               Hindu Business Network
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-0.5 text-xs text-primary-foreground/75">
               Platform administration
             </p>
           </div>
@@ -47,14 +47,14 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             Good work starts with a trusted network.
           </h1>
 
-          <p className="max-w-md text-sm leading-7 text-muted-foreground">
+          <p className="max-w-md text-sm leading-7 text-primary-foreground/80">
             A considered space for the people who support Hindu businesses and
             the community around them.
           </p>
 
           <Card
             size="sm"
-            className="max-w-md border-sidebar-border/80 bg-background/70 shadow-none backdrop-blur-sm"
+            className="max-w-md border-border/80 bg-background/90 shadow-none backdrop-blur-sm"
           >
             <CardHeader className="gap-3">
               <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -75,7 +75,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           </Card>
         </div>
 
-        <div className="relative flex items-center justify-between text-xs text-muted-foreground">
+        <div className="relative flex items-center justify-between text-xs text-primary-foreground/75">
           <span>HBN · Admin access</span>
           <span>Private staff workspace</span>
         </div>

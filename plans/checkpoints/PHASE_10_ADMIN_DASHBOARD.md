@@ -8,6 +8,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] Implement browser-only staff login (`POST /api/v1/auth/admin/login`), admin-role guard, CSRF issuance, browser session refresh/logout, and `GET /api/v1/auth/admin/me` (email MFA OTP removed per owner request).
 - [x] Build the modular shadcn/ui (`base-nova`, `stone`/`amber` theme) admin sign-in, password recovery/reset/change, session restoration, and console shell in `admin-panel/` with updated HBN logo (`public/hbn-logo.jpg`).
 - [x] Polish the admin authentication shell and all auth cards for consistent HBN branding and responsive behavior without changing auth flow or security policy.
+- [x] Apply the semantic HBN primary background to the left auth information panel with matching foreground and surface contrast tokens.
 - [x] Expand the signed-in console into a responsive admin overview with staff/session controls, workspace navigation previews, and clear unavailable states for metrics, activity, and modules without APIs.
 - [x] Replace the generic Members placeholder with a responsive shadcn directory workspace, summary/readiness cards, disabled search/export controls, and a clear no-data state. Do not connect member-scoped APIs or fabricate account records.
 - [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
@@ -32,6 +33,7 @@ Admin Panel: `app/` (`layout.tsx`, `page.tsx`, `login/page.tsx`, `verify/page.ts
 - [x] Admin overview update typecheck, ESLint, and production build pass. The root layout uses a system font stack so production builds do not depend on Google Fonts network access.
 - [x] Run Admin Panel typecheck, lint, and optimized `next build --webpack` after adding the Members workspace.
 - [x] Run Admin Panel typecheck, lint, and optimized `next build --webpack` after the auth UI polish.
+- [x] Run Admin Panel typecheck, lint, and optimized `next build --webpack` after applying the auth panel primary color.
 - [ ] End-to-end browser verification of live sign-in, session refresh, password change, and sign-out with running backend.
 - [ ] Role/RBAC matrix, audit trails, and admin CRUD modules.
 - [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.

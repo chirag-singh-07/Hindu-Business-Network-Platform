@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — Apply the primary theme to the admin auth panel
+- Changed the left, informational side of the admin auth shell to the HBN primary color and tuned foreground, decorative rings, and supporting card surfaces for contrast.
+- Kept the form surface, auth endpoints, and session behavior unchanged.
+- Verification: admin-panel `typecheck`, `lint`, and optimized `build -- --webpack` pass. No tests were run.
+
 ## 2026-12-12 — Polish admin authentication UI
 - Refined the shared auth shell and sign-in, forgot/reset-password, change-password, and session-loading cards with clearer HBN brand hierarchy and more consistent mobile sizing.
 - Reduced duplicate mobile branding, removed automatic email-field focus, and sized the six-digit reset control for narrow phones. Auth endpoints, validation rules, session transport, and behavior are unchanged.
