@@ -3,17 +3,22 @@
 import Link from "next/link"
 import Image from "next/image"
 import { useState } from "react"
-import { ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Camera, Check, Compass, Heart, Lightbulb, MessageCircle, Plus, ShieldCheck, Sparkles, Users } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Camera, Check, Compass, Heart, Lightbulb, MessageCircle, Plus, ShieldCheck, Sparkles, Users, Bell, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { CreatePostForm } from "@/components/member/create-post-form"
+import { ConnectionsPage, MemberInfoPage } from "@/components/member/member-sections"
 
-type View = "feed" | "profile" | "followers" | "create-post"
+type View = "feed" | "profile" | "followers" | "create-post" | "connections" | "explore" | "notifications" | "messages"
 
 const navItems = [
   { href: "/member", label: "Home feed", icon: Compass, key: "feed" as View },
   { href: "/member/profile", label: "My profile", icon: Users, key: "profile" as View },
   { href: "/member/followers", label: "Followers", icon: Heart, key: "followers" as View },
+  { href: "/member/connections", label: "Connections", icon: Users, key: "connections" as View },
+  { href: "/member/explore", label: "Explore", icon: Search, key: "explore" as View },
+  { href: "/member/notifications", label: "Notifications", icon: Bell, key: "notifications" as View },
+  { href: "/member/messages", label: "Messages", icon: MessageCircle, key: "messages" as View },
 ]
 
 function InitialAvatar({ name = "Your profile", size = "md" }: { name?: string; size?: "sm" | "md" | "lg" }) {
@@ -33,7 +38,7 @@ function Sidebar({ active }: { active: View }) {
       <Link href="/member" className="flex items-center gap-3 px-3 py-2" aria-label="Hindu Business Network member home"><Image src="/hbn-logo.jpg" alt="" width={42} height={42} className="size-10 rounded-full object-cover ring-2 ring-primary/10" /><span><span className="block text-sm font-bold tracking-tight">HBN</span><span className="block text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">Member space</span></span></Link>
       <MemberNav active={active} />
       <Link href="/member/create-post" aria-current={active === "create-post" ? "page" : undefined} className={`flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 ${active === "create-post" ? "bg-primary/90 text-primary-foreground" : "bg-primary text-primary-foreground shadow-primary/20 hover:bg-primary/90"}`}><Plus className="size-4" /> Create a post</Link>
-      <div className="space-y-1 border-t border-border/70 pt-4"><p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">Discover HBN</p><Link href="/#spaces" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><Compass className="size-[18px]" /> Explore the network</Link><Link href="/membership" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><BriefcaseBusiness className="size-[18px]" /> Membership</Link></div>
+      <div className="space-y-1 border-t border-border/70 pt-4"><p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">Discover HBN</p><Link href="/member/explore" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><Compass className="size-[18px]" /> Explore the network</Link><Link href="/membership" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><BriefcaseBusiness className="size-[18px]" /> Membership</Link></div>
       <div className="rounded-2xl border border-primary/10 bg-gradient-to-br from-orange-50 to-white p-4"><div className="flex size-9 items-center justify-center rounded-xl bg-white text-primary shadow-sm"><ShieldCheck className="size-4" /></div><p className="mt-3 text-sm font-semibold">A network built on trust</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Share generously. Respect each member’s privacy.</p><Link href="/community-guidelines" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">Community guidelines <ArrowRight className="size-3.5" /></Link></div>
     </div>
   </aside>
@@ -79,7 +84,7 @@ function Followers() {
     <div className="mb-5"><p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">Your network</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Followers</h1><p className="mt-1 text-sm text-muted-foreground">See the people following your updates.</p></div>
     <div className="mb-4 flex gap-2 overflow-x-auto lg:hidden"><MemberNav active="followers" /></div>
     <Card className="border-border/70 shadow-sm"><CardContent className="flex flex-col items-center px-6 py-14 text-center"><span className="grid size-16 place-items-center rounded-2xl bg-accent text-primary"><Heart className="size-7" /></span><h2 className="mt-5 text-lg font-semibold">Follower lists aren’t available yet</h2><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">The current member API supports connection requests, but it does not have follower relationships or follower lists. We’ll show real people here when that feature is implemented.</p><div className="mt-5 flex flex-wrap justify-center gap-3"><Link href="/member/profile" className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium transition hover:bg-muted"><Users className="size-4" /> View your profile</Link><Link href="/member" className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"><Compass className="size-4" /> Open community feed</Link></div></CardContent></Card>
-    <div className="mt-5 rounded-xl border border-dashed border-border p-4 text-sm leading-6 text-muted-foreground">Connection lists are also not shown here because the API returns account IDs without the privacy-filtered profile details needed for a safe member list.</div>
+    <Link href="/member/connections" className="mt-5 flex items-center justify-between rounded-xl border border-primary/15 bg-accent/30 p-4 text-sm transition hover:bg-accent/50"><span><span className="block font-semibold text-foreground">Looking for your HBN connections?</span><span className="mt-1 block text-xs text-muted-foreground">Manage requests and accepted connections.</span></span><ArrowRight className="size-4 text-primary" /></Link>
   </>
 }
 
@@ -93,7 +98,7 @@ export function MemberWorkspace({ view }: { view: View }) {
       <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] ${view === "feed" ? "xl:grid-cols-[220px_minmax(0,640px)_280px]" : ""} xl:justify-center`}>
         <Sidebar active={view} />
         <section className="member-scroll h-full min-h-0 min-w-0 overflow-y-auto overscroll-y-contain pb-8">
-          {view === "feed" ? <Feed /> : view === "profile" ? <Profile /> : view === "followers" ? <Followers /> : <CreatePostForm />}
+          {view === "feed" ? <Feed /> : view === "profile" ? <Profile /> : view === "followers" ? <Followers /> : view === "create-post" ? <CreatePostForm /> : view === "connections" ? <ConnectionsPage /> : <MemberInfoPage page={view} />}
         </section>
         {view === "feed" && <RightRail />}
       </div>

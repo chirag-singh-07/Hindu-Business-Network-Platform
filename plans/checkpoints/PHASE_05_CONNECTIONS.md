@@ -5,6 +5,8 @@
 Deliver the approved scope for CONNECTIONS. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Add member website lists for accepted, incoming, and outgoing connections using the authenticated API and privacy-filtered profile projections.
+- [x] Add client actions for accepting/rejecting incoming requests, withdrawing outgoing requests, and removing accepted connections.
 - [x] Confirm an initial connection request lifecycle from the product requirements and API contract; directory policy remains open.
 - [x] Record canonical-pair, state transition, authorization, response-projection, and history decisions in ADR-003.
 - [x] Implement initial backend request, accept, reject, withdraw, list, and remove operations.
@@ -30,7 +32,7 @@ Added `connections` with canonical `memberAId`/`memberBId`, `requestedById`, cur
 - [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Phase 03 profile privacy/authorization and Phase 04 feed reviews remain incomplete. Directory search/recommendations, mutual connections, block/report, connection-aware contact sharing, notifications, clients, and immutable relationship history are deferred. MongoDB runtime readiness is not established; no live writes were performed. Phase 05 hardening verification: backend typecheck, lint, production build, and Jest pass (4 suites, 27 tests).
+Phase 03 profile privacy/authorization and Phase 04 feed reviews remain incomplete. Directory search/recommendations, mutual connections, block/report, connection-aware contact sharing, notifications, and immutable relationship history are deferred. MongoDB runtime readiness is not established; no live writes were performed. Phase 05 hardening verification: backend typecheck, lint, production build, and Jest pass (4 suites, 27 tests). The initial member client uses only existing routes; live browser/API verification remains pending.
 
 ## Next phase dependency
 Next: review Phase 03/04 privacy and authorization gates, then define directory discoverability/search filters and relationship-history retention before expanding Phase 05. This phase remains incomplete until directory requirements, applicable security verification, and client integration are evidenced or explicitly descoped.

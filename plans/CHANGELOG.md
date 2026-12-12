@@ -1,4 +1,5 @@
 # Changelog
+- Added member workspace routes for connections, explore, notifications, and messages. The connections screen loads the existing authenticated API’s accepted/incoming/outgoing lists, resolves safe profile projections, and supports lifecycle actions; unsupported features show explicit backend availability states. Updated the member README and Phase 05/12 handoffs.
 
 ## 2026-12-12 — Add dedicated member post creation page
 - Changed the left-rail action to “Create a post” and added `/member/create-post` with post text, public/member visibility, image preview, character count, publishing feedback, and community guidance.

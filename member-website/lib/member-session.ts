@@ -37,22 +37,30 @@ async function getMemberAccessToken() {
   return refreshMemberAccessToken()
 }
 
-export async function createMemberTextPost(content: string, visibility: "public" | "members") {
-  const publish = async (token: string) => fetch(`${API_BASE_URL}/posts`, {
-    method: "POST",
+export async function memberApiFetch(path: string, init: RequestInit = {}) {
+  const request = (token: string) => fetch(`${API_BASE_URL}${path}`, {
+    ...init,
     credentials: "include",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ content, visibility }),
+    headers: { ...Object.fromEntries(new Headers(init.headers).entries()), Authorization: `Bearer ${token}` },
   })
 
   let token = await getMemberAccessToken()
-  let response = await publish(token)
+  let response = await request(token)
   if (response.status === 401) {
     accessToken = null
     accessTokenExpiresAt = 0
     token = await refreshMemberAccessToken()
-    response = await publish(token)
+    response = await request(token)
   }
+  return response
+}
+
+export async function createMemberTextPost(content: string, visibility: "public" | "members") {
+  const response = await memberApiFetch("/posts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content, visibility }),
+  })
   const result = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(result.message ?? "Your post could not be published. Please try again.")
   return result

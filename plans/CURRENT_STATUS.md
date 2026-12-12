@@ -5,6 +5,8 @@
 - All AI coders must work directly on `main`, commit there after updating handoff docs and running relevant checks, then push to `origin/main`. Do not create routine task branches or PRs; never force-push or bypass branch protection. See `AGENTS.md` for the canonical rule.
 
 ## Member website foundation
+- 2026-12-12: expanded the member workspace navigation and added `/member/connections`, `/member/explore`, `/member/notifications`, and `/member/messages`. Connections use the existing authenticated relationship and privacy-filtered profile APIs, including request accept/reject/withdraw and connection removal. Explore, notifications, and messages are unavailable states because their backend features are not implemented. These routes retain the two-column layout; the three-column arrangement remains limited to `/member`.
+- Verification for these additions: member website `npm run typecheck`, `npm run lint`, and `npm run build` pass; Next prerendered all 25 routes. No tests or live authenticated API/database operations were run.
 - `/member` alone uses the three-column feed. Profile, followers, and `/member/create-post` use two columns (navigation plus content). The dedicated post page publishes text through `POST /api/v1/posts`, supports public/member visibility, and offers image preview only pending approved storage.
 - Member workspace columns scroll independently with scrollbars hidden; member session access tokens stay in memory and refresh uses the HttpOnly session cookie with CSRF validation.
 - Member website typecheck, lint, and production build pass after the create-post page; 21 routes prerendered, including `/member/create-post`.
