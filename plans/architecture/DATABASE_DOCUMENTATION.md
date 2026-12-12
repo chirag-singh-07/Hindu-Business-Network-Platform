@@ -5,6 +5,7 @@ MongoDB is the system of record. Use Mongoose schemas with explicit collection n
 ## Collections
 - `users`: normalized email/phone, credentials/provider refs, status and timestamps; unique sparse indexes for optional normalized identities.
 - `auth_sessions`: user ID, hashed refresh token, device metadata and expiry/revocation; TTL index only where retention policy permits.
+- `admin_audit_logs`: staff actor ID, target ID, action and timestamp for high-impact administrative operations; the initial member-deletion event contains no member email or other personal data.
 - `roles` / `user_roles`: server-managed staff permission assignments.
 - `member_profiles` (Phase 03): unique user ID, owner-only full name, phone, street address and postal code, display name, headline, bio, coarse city/state/country location, profile visibility, location visibility, and timestamps. Sensitive personal fields are excluded by default and never enter peer projections.
 - `business_profiles` (Phase 03): unique owner ID, name/type, category/industry, description, website, bounded products/services, coarse location, owner-only street address/postal code/contact/GSTIN fields, server-generated logo filename, staff-controlled verification status, and timestamps. Logo bytes are stored privately in ignored `backend/uploads/business-logos/`, not in MongoDB or public static storage; other media/documents remain deferred.

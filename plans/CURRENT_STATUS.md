@@ -1,5 +1,5 @@
 # Current Status and AI Handoff
-**As of:** 2026-12-13 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 02 auth and Phase 10 admin-auth foundation implemented.
+**As of:** 2026-12-13 | **Phase:** Phase 03 member/business profiles and Phase 04/05/06 backend slices in progress; Phase 10 admin auth, overview, member directory, and deletion slice implemented.
 
 ## AI coder delivery workflow
 - All AI coders must work directly on `main`, commit there after updating handoff docs and running relevant checks, then push to `origin/main`. Do not create routine task branches or PRs; never force-push or bypass branch protection. See `AGENTS.md` for the canonical rule.
@@ -21,6 +21,7 @@
 - The shared header/footer now wrap every route, and About, How it works, Membership, Explore, and the footer have expanded, responsive content in the existing white/orange style. Auth forms connect to member endpoints; actual email delivery remains pending verified sender configuration. The member website typecheck, lint, and production build pass. Registry access previously prevented `npm ci`; an ignored local junction to the compatible admin package tree is being used for local checks/preview. See the Phase 12 checkpoint for exact evidence and next actions.
 
 ## Completed
+- Added staff-protected admin overview and paginated member directory APIs; the dashboard now plots live registrations and status distribution. Member list uses masked email and a minimal projection. Super-admin deletion revokes sessions, redacts account and authored content data, removes related profile/network records, cancels active subscription snapshots, and writes a PII-free audit log entry transactionally. The UI includes responsive navigation and live search/filter/pagination plus loading/error/empty states. Backend and panel typecheck, lint and production builds pass. No tests or live DB/browser operations were run; deletion requires replica-set MongoDB.
 - Applied the HBN semantic primary color to the non-form panel of the admin authentication shell and adjusted its text, ring, and card contrast tokens for light and dark themes. Admin auth behavior is unchanged; verification is recorded in the Phase 10 checkpoint.
 - Refreshed the admin authentication experience across sign-in, password recovery/reset, password change, and session loading. Updated hierarchy, HBN branding, responsive shell spacing, and reset-code input sizing without changing auth/API behavior. Verification results are recorded in Phase 10.
 - Added a dedicated responsive Members workspace view to the authenticated admin console with directory summary cards, a shadcn-style table shell, and disabled search/export controls while the admin directory API is unavailable. It does not call member-scoped profile endpoints or show sample/PII records. Admin typecheck, lint, and optimized Webpack build results are recorded in Phase 10.

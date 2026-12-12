@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 — Connect the admin dashboard and member management
+- Added staff-only overview and member directory endpoints with aggregate member/business counts, UTC signup series, masked-email directory projection, status/search filters, and bounded cursor pagination.
+- Added super-admin-only transactional member deletion: clear account/authentication PII, revoke sessions, remove profiles/network relationships/reactions, redact authored content, cancel active subscription snapshots, and record a PII-free audit event.
+- Connected the responsive dashboard to live counts and a registration graph/status diagram; added period selection, top quick navigation, and loading/error/empty states. Replaced the member preview with real search, filters, pagination, and role-aware deletion UI.
+- Updated Phase 10, API, database, admin PRD and panel docs. Backend and panel typecheck, lint and production builds pass. No tests or live database operations were run.
+
 ## 2026-12-13 — Apply the primary theme to the admin auth panel
 - Changed the left, informational side of the admin auth shell to the HBN primary color and tuned foreground, decorative rings, and supporting card surfaces for contrast.
 - Kept the form surface, auth endpoints, and session behavior unchanged.

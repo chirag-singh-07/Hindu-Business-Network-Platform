@@ -1,0 +1,78 @@
+import {
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
+import { AdminRoleGuard } from '../identity/admin-role.guard';
+import { AuthGuard } from '../identity/auth.guard';
+import type { UserRole } from '../identity/schemas/user.schema';
+// Nest reads the DTO classes from emitted parameter metadata for validation.
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import { AdminMemberListQueryDto, AdminOverviewQueryDto } from './dto/admin.dto';
+import { AdminService } from './admin.service';
+import { SuperAdminGuard } from './super-admin.guard';
+
+type AdminRequest = Request & {
+  user: { id: string; role: UserRole };
+};
+
+@ApiTags('admin')
+@ApiBearerAuth()
+@Controller('admin')
+@UseGuards(AuthGuard, AdminRoleGuard)
+export class AdminController {
+  constructor(@Inject(AdminService) private readonly admin: AdminService) {}
+
+  @Get('overview')
+  @ApiOperation({ summary: 'Read aggregate platform overview metrics' })
+  getOverview(
+    @Query() query: AdminOverviewQueryDto,
+    @Req() request: AdminRequest,
+  ) {
+    this.assertBrowser(request);
+    return this.admin.getOverview(query.days);
+  }
+
+  @Get('members')
+  @ApiOperation({ summary: 'List members using a privacy-limited projection' })
+  listMembers(
+    @Query() query: AdminMemberListQueryDto,
+    @Req() request: AdminRequest,
+  ) {
+    this.assertBrowser(request);
+    return this.admin.listMembers(query);
+  }
+
+  @Delete('members/:memberId')
+  @UseGuards(SuperAdminGuard)
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({
+    summary:
+      'Delete a member account, redact personal data, revoke sessions, and audit the action',
+  })
+  deleteMember(
+    @Param('memberId') memberId: string,
+    @Req() request: AdminRequest,
+  ) {
+    this.assertBrowser(request);
+    return this.admin.deleteMember(memberId, request.user.id);
+  }
+
+  private assertBrowser(request: Request): void {
+    if (request.headers['x-client-type'] !== 'browser') {
+      throw new ForbiddenException('Browser client required');
+    }
+  }
+}

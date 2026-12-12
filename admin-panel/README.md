@@ -19,12 +19,13 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
-- The signed-in overview includes responsive workspace navigation, the authenticated staff identity, session refresh and account-security controls, plus explicitly unavailable metric/activity states until the admin APIs exist. Members, verification, content review, businesses, and activity log are navigation previews with no operational data or write actions connected.
-- The Members view is a responsive directory UI preview with summary cards and a semantic table shell. Search/export remain disabled until an admin-scoped directory API and approved projection are available; it does not use member-only profile routes or show sample member records.
+- The signed-in overview includes responsive quick navigation, session/account-security controls, live member and business summary cards, a selectable 7/30/90-day signup chart, and a member status diagram. Chart values are loaded from the staff-protected admin API and provide loading/error/empty states.
+- The Members view uses the staff-only directory endpoint with bounded search, status filters and cursor pagination. It shows only display name, masked email, account status, join date and business-profile presence. Only super admins see the delete action; the backend revokes sessions and anonymizes/removes related data in a replica-set transaction with a privacy-safe audit entry.
+- Verification, content review, businesses management, and activity log navigation entries are still previews; only the business aggregate is currently shown on the dashboard.
 - `/login` — Staff email/password sign-in.
 - `/forgot-password` — Request a 6-digit password reset code.
 - `/reset-password` — Enter reset code (`InputOTP`) and new password.
 - `/change-password` — Authenticated password rotation (`POST /api/v1/auth/password/change`).
 - `/verify` — Legacy route redirecting cleanly to `/` or `/login`.
 
-Admin CRUD, detailed permissions, audit, moderation, and live operational data will be added in later slices. See `../plans/admin/ADMIN_PANEL_PRD.md` and `../plans/checkpoints/PHASE_10_ADMIN_DASHBOARD.md`.
+Fine-grained staff permissions, audit-log reading, moderation, and verification workflows remain future work. See `../plans/admin/ADMIN_PANEL_PRD.md` and `../plans/checkpoints/PHASE_10_ADMIN_DASHBOARD.md`.

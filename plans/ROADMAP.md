@@ -10,7 +10,7 @@
 07 Real-time chat and notifications.
 08 Reviews, points, rankings, reputation and badges.
 09 Advertisement creation, payment, approval and delivery.
-10 Admin dashboard and platform management — authentication and initial Members UI preview implemented; staff-authorized member directory data, permissions, audit, and management APIs remain planned.
+10 Admin dashboard and platform management — staff-authenticated overview metrics/charts and privacy-limited member directory API/UI implemented; super-admin account deletion/anonymization and audit event implemented. Audit viewer, route-level authorization coverage, verification/moderation, and remaining management modules are next.
 11 Flutter/Dart mobile app integration.
 12 Member website integration — responsive home experience, legal/auth UI preview, and theme foundation in progress; backend auth integration and browser review remain.
 13 Public landing website and SEO.

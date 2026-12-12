@@ -22,6 +22,35 @@ export type AuthResponse = {
   user?: AdminUser
 }
 
+export type AdminOverview = {
+  generatedAt: string
+  memberStats: {
+    total: number
+    active: number
+    pendingVerification: number
+    suspended: number
+  }
+  businessStats: { total: number; verified: number }
+  memberRegistrations: Array<{ date: string; count: number }>
+}
+
+export type AdminMember = {
+  id: string
+  displayName: string
+  maskedEmail: string
+  status: "active" | "pending_verification" | "suspended"
+  joinedAt: string
+  hasBusinessProfile: boolean
+}
+
+export type AdminMemberPage = {
+  items: AdminMember[]
+  total: number
+  limit: number
+  hasMore: boolean
+  nextCursor: string | null
+}
+
 export async function getApiMessage(response: Response): Promise<string> {
   const body = (await response.json().catch(() => ({}))) as {
     message?: string | string[]
@@ -77,6 +106,69 @@ export async function fetchAdminProfile(
     throw new Error(await getApiMessage(response))
   }
   return (await response.json()) as AdminUser
+}
+
+export async function fetchAdminOverview(
+  accessToken: string,
+  days = 30,
+  signal?: AbortSignal
+): Promise<AdminOverview> {
+  const response = await fetch(`${API_BASE}/admin/overview?days=${days}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "X-Client-Type": "browser",
+    },
+    credentials: "include",
+    signal,
+  })
+  if (!response.ok) throw new Error(await getApiMessage(response))
+  return (await response.json()) as AdminOverview
+}
+
+export async function fetchAdminMembers(
+  accessToken: string,
+  options: {
+    search?: string
+    status?: string
+    cursor?: string
+    limit?: number
+  },
+  signal?: AbortSignal
+): Promise<AdminMemberPage> {
+  const params = new URLSearchParams()
+  if (options.search) params.set("search", options.search)
+  if (options.status) params.set("status", options.status)
+  if (options.cursor) params.set("cursor", options.cursor)
+  if (options.limit) params.set("limit", String(options.limit))
+  const response = await fetch(`${API_BASE}/admin/members?${params}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "X-Client-Type": "browser",
+    },
+    credentials: "include",
+    signal,
+  })
+  if (!response.ok) throw new Error(await getApiMessage(response))
+  return (await response.json()) as AdminMemberPage
+}
+
+export async function deleteAdminMember(
+  accessToken: string,
+  memberId: string
+): Promise<{ id: string; deletedAt: string }> {
+  const response = await fetch(
+    `${API_BASE}/admin/members/${encodeURIComponent(memberId)}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "X-Client-Type": "browser",
+      },
+      credentials: "include",
+    }
+  )
+  if (!response.ok) throw new Error(await getApiMessage(response))
+  return (await response.json()) as { id: string; deletedAt: string }
 }
 
 export async function refreshBrowserSession(
