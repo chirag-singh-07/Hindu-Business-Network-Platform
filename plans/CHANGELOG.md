@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-12 — Verify Resend and initialize development superadmin
+- Confirmed the configured Resend API key with a read-only domains request (HTTP 200); the configured sender domain reports `verified`. No email was sent, so delivery remains unverified.
+- Confirmed MongoDB connectivity to the development `test` database. It contained no admin accounts, so the authorized bootstrap created one active `super_admin` using a generated one-time password. The password is not stored in project files.
+
 ## 2026-12-12 — Polish member workspace UI
 - Refined the shared member shell, sidebar and mobile navigation with consistent HBN orange/cream styling, plus clearer page banners and card treatments across the feed, profile, followers, create-post, connections, and feature-status pages.
 - Preserved the three-column home feed and two-column layout on every other member route. Member website typecheck, lint, and production build pass; Next prerendered all 25 routes.

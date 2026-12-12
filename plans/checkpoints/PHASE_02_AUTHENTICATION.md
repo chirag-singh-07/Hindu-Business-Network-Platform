@@ -32,9 +32,10 @@ Adds `users` and `auth_sessions` Mongoose collections and the auth routes docume
 - [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Resend credentials are present and accepted, but the configured sender did not match a verified domain in a read-only Resend check. No email was sent; verify the sender before live email-flow checks. Browser cookie behavior under live HTTP requests and full MongoDB-backed route integration remain to be exercised.
+Resend credentials are present and accepted. A read-only API check on 2026-12-12 returned HTTP 200 and confirmed the configured sender domain is `verified`; no email was sent, so delivery remains unverified. Browser cookie behavior under live HTTP requests and full MongoDB-backed route integration remain to be exercised.
 
 2026-12-12: demo member seeded successfully in the configured Atlas `test` database. API login returned a member account, but a follow-up `/auth/me` check returned `Session is unavailable`; direct Atlas diagnostics then hit intermittent DNS `ECONNREFUSED`. Retest session verification when Atlas DNS/network is available.
+2026-12-12: MongoDB connectivity recovered for the updated development connection to database `test`. Read-only counts found no staff accounts; the owner-authorized bootstrap created one active `super_admin` with a generated one-time password. The credential is intentionally omitted from tracked files. Resend sender-domain verification passed, but no delivery test was sent.
 
 ## Next phase dependency
-Next: verify the Resend sender and send controlled test codes, restore MongoDB Atlas connectivity for session/auth route checks, then continue Phase 03 member profiles. This checkpoint remains incomplete until applicable criteria are evidenced.
+Next: send controlled test codes, verify MongoDB-backed `/api/v1/health` and session continuity, then continue Phase 03 member profiles. This checkpoint remains incomplete until applicable criteria are evidenced.

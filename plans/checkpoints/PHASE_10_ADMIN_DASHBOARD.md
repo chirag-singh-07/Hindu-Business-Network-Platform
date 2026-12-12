@@ -11,6 +11,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
 - [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password requirement.
 - [x] Provision initial super admin (`admin@gmail.com`) against MongoDB Atlas.
+- [x] On 2026-12-12, verify the updated development MongoDB `test` database had no staff account and bootstrap one active superadmin using a generated one-time password; credential is not recorded in repository files.
 - [ ] Add route-level authorization/integration checks and visually inspect full browser flows against running backend + Resend.
 - [ ] Implement admin permissions, audit log, moderation, verification, and operational modules.
 - [ ] Connect admin APIs and replace preview/empty states with authorized, server-backed operational data.
@@ -32,7 +33,7 @@ Admin Panel: `app/` (`layout.tsx`, `page.tsx`, `login/page.tsx`, `verify/page.ts
 - [x] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-Resend credentials are blank in local `backend/.env` (required for `/forgot-password` and `/reset-password` email codes). Live Chrome DevTools browser inspection could not run in this environment because remote debugging was inactive. Staff management, role CRUD, and audit views remain unimplemented.
+The configured Resend key and sender domain passed a read-only API check on 2026-12-12, but no email delivery was tested. Live Chrome DevTools browser inspection could not run in this environment because remote debugging was inactive. Staff management, role CRUD, and audit views remain unimplemented.
 
 ## Next phase dependency
 Next: run live browser verification of `admin-panel` against `backend`, provision additional client/developer `super_admin` accounts via `npm run admin:bootstrap` as needed, then build admin permissions, audit logging, and operational modules after Phase 03+ domain models arrive.
