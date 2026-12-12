@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Add dedicated member post creation page
+- Changed the left-rail action to “Create a post” and added `/member/create-post` with post text, public/member visibility, image preview, character count, publishing feedback, and community guidance.
+- Text posts publish through the member-authenticated `POST /api/v1/posts` endpoint. Access tokens stay in memory and can refresh through the existing HttpOnly refresh cookie plus CSRF cookie. Image posts remain preview-only until approved storage is available.
+- Kept the three-column shell on the home feed only. Profile, followers, and create-post pages now use the side navigation plus main content column.
+
 ## 2026-12-12 — Independent member panel scrolling
 - Made the left navigation, center feed, and right profile/discovery panel independently scrollable and hid their scrollbars while preserving touch, wheel, and trackpad scrolling.
 - Removed the visible post composer shown in the reference screenshot; replaced its navigation actions with working profile and HBN information links.

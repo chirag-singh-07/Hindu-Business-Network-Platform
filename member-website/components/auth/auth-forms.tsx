@@ -10,6 +10,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { AuthField } from "@/components/auth/auth-field"
 import { AuthFooterLink, AuthHeading } from "@/components/auth/auth-frame"
+import { setMemberAccessToken } from "@/lib/member-session"
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api/v1").replace(/\/$/, "")
 
@@ -72,6 +73,7 @@ export function LoginForm() {
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.message ?? "Unable to sign in. Check your credentials and try again.")
+      if (typeof result.accessToken === "string") setMemberAccessToken(result.accessToken, result.expiresIn)
       setMessage(`Signed in as ${result.user.email} (${result.user.role}). A secure refresh cookie was set for this browser.`)
     } catch (cause) {
       setError(true)

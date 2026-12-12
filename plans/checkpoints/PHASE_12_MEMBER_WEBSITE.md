@@ -17,6 +17,8 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Redesign `/member` as an Instagram-inspired three-column layout with branded navigation, a focused feed, and profile/suggestions rail; label example content and unavailable discovery states.
 - [x] Give member navigation, center feed, and right profile/discovery panels independent scrolling; hide scrollbar visuals.
 - [x] Remove the visible post composer at the owner’s request while retaining the labeled feed example.
+- [x] Add a dedicated `/member/create-post` screen linked from the left rail; publish text posts through the authenticated API and keep image selection preview-only.
+- [x] Restrict the three-column layout to `/member`; use two columns for profile, followers, and create-post routes.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
 - [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
@@ -25,7 +27,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 ## Files/modules
 - `member-website/`: app routes, Tailwind v4/shadcn config, reusable auth/legal/member workspace components, page content, UI components, theme tokens, logo, and README.
 - Sign-in posts to `POST /api/v1/auth/login` with `X-Client-Type: browser` and credentials included. Signup, email verification/resend, password recovery, and reset call their corresponding backend routes. `/member`, `/member/profile`, and `/member/followers` are responsive UI previews; profile edits and posts are not persisted, and protected member API session integration is pending.
-- The visible post composer is currently removed; the sample feed post is illustrative only and no post is published. Followers show an unavailable state because no follower relationship API exists. Connection IDs are not presented as people because the current connection response has no privacy-filtered profile details.
+- The home-feed sample is illustrative only. The dedicated create-post form publishes text to the existing member API; image posts remain preview-only because storage/moderation policy is pending. Followers show an unavailable state because no follower relationship API exists. Connection IDs are not presented as people because the current connection response has no privacy-filtered profile details.
 
 ## Data and API changes
 Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
@@ -51,6 +53,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - Social-layout verification: member website typecheck, lint, and production build pass after the three-column redesign. Example content is visibly labeled; actual feed/network data remain unavailable.
 - Independent-scroll verification: member website `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 routes prerendered. Left, center, and right panels use separate hidden-scrollbar scroll containers.
 - Composer removal verification: typecheck, lint, and build pass after removing the visible composer and hiding scrollbar visuals on the independently scrollable member columns.
+- Post page verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass. Next prerendered all 21 routes, including `/member/create-post`. Text-post API calls use the in-memory access token and cookie/CSRF refresh flow; no live database write or image upload was tested.
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.

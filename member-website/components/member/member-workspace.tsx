@@ -3,11 +3,12 @@
 import Link from "next/link"
 import Image from "next/image"
 import { useState } from "react"
-import { ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Camera, Check, Compass, Heart, Lightbulb, MessageCircle, ShieldCheck, Sparkles, Users } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Camera, Check, Compass, Heart, Lightbulb, MessageCircle, Plus, ShieldCheck, Sparkles, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { CreatePostForm } from "@/components/member/create-post-form"
 
-type View = "feed" | "profile" | "followers"
+type View = "feed" | "profile" | "followers" | "create-post"
 
 const navItems = [
   { href: "/member", label: "Home feed", icon: Compass, key: "feed" as View },
@@ -31,7 +32,7 @@ function Sidebar({ active }: { active: View }) {
     <div className="space-y-6 pb-5">
       <Link href="/member" className="flex items-center gap-3 px-3 py-2" aria-label="Hindu Business Network member home"><Image src="/hbn-logo.jpg" alt="" width={42} height={42} className="size-10 rounded-full object-cover ring-2 ring-primary/10" /><span><span className="block text-sm font-bold tracking-tight">HBN</span><span className="block text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">Member space</span></span></Link>
       <MemberNav active={active} />
-      <Link href="/member/profile" className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 transition hover:-translate-y-0.5 hover:bg-primary/90"><Users className="size-4" /> Update your profile</Link>
+      <Link href="/member/create-post" aria-current={active === "create-post" ? "page" : undefined} className={`flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 ${active === "create-post" ? "bg-primary/90 text-primary-foreground" : "bg-primary text-primary-foreground shadow-primary/20 hover:bg-primary/90"}`}><Plus className="size-4" /> Create a post</Link>
       <div className="space-y-1 border-t border-border/70 pt-4"><p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">Discover HBN</p><Link href="/#spaces" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><Compass className="size-[18px]" /> Explore the network</Link><Link href="/membership" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><BriefcaseBusiness className="size-[18px]" /> Membership</Link></div>
       <div className="rounded-2xl border border-primary/10 bg-gradient-to-br from-orange-50 to-white p-4"><div className="flex size-9 items-center justify-center rounded-xl bg-white text-primary shadow-sm"><ShieldCheck className="size-4" /></div><p className="mt-3 text-sm font-semibold">A network built on trust</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Share generously. Respect each member’s privacy.</p><Link href="/community-guidelines" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">Community guidelines <ArrowRight className="size-3.5" /></Link></div>
     </div>
@@ -89,12 +90,12 @@ export function MemberWorkspace({ view }: { view: View }) {
         <div><p className="text-xs font-semibold tracking-[0.17em] text-primary uppercase">HBN · Member space</p><p className="mt-1 text-sm text-muted-foreground">Connect with purpose. Grow together.</p></div>
         <span className="hidden items-center gap-2 rounded-full border border-primary/10 bg-white/80 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:inline-flex"><Sparkles className="size-3.5 text-primary" /> Community, built on trust</span>
       </div>
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,640px)_280px] xl:justify-center">
+      <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] ${view === "feed" ? "xl:grid-cols-[220px_minmax(0,640px)_280px]" : ""} xl:justify-center`}>
         <Sidebar active={view} />
         <section className="member-scroll h-full min-h-0 min-w-0 overflow-y-auto overscroll-y-contain pb-8">
-          {view === "feed" ? <Feed /> : view === "profile" ? <Profile /> : <Followers />}
+          {view === "feed" ? <Feed /> : view === "profile" ? <Profile /> : view === "followers" ? <Followers /> : <CreatePostForm />}
         </section>
-        <RightRail />
+        {view === "feed" && <RightRail />}
       </div>
     </div>
   </main>
