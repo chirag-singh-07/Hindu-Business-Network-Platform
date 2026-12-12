@@ -20,6 +20,8 @@ Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/ap
 - Member-only `/api/v1/posts/feed`, post CRUD, comments, and like/unlike routes (see the Phase 04 API contract).
 - `GET/POST/PATCH /api/v1/members/me/profile`, `GET /api/v1/members/:userId/profile`
 - `GET/POST/PATCH /api/v1/members/me/business-profile`, `GET /api/v1/members/:userId/business-profile`
+
+Member signup collects personal details in two steps, requires acceptance of the current terms, and verifies a six-digit email code. Browser verification creates the HttpOnly refresh session and access-token session. Members then submit a business profile with a required PNG/JPEG/WebP logo (max 5 MiB) as multipart form data. Logos are saved under the ignored `uploads/business-logos/` directory with generated filenames and are not publicly served.
 - `POST /api/v1/connections/requests`, `GET /api/v1/connections/requests`, `GET /api/v1/connections`, and member-scoped accept/reject/withdraw/remove operations.
 - `GET /api/v1/membership/plans`, `GET /api/v1/membership/me` (read-only plan/effective-entitlement slice)
 

@@ -98,8 +98,15 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiBody({ type: VerifyEmailDto })
   @ApiOperation({ summary: 'Verify a member account email address' })
-  verifyEmail(@Body() body: VerifyEmailDto) {
-    return this.auth.verifyEmail(body);
+  async verifyEmail(
+    @Body() body: VerifyEmailDto,
+    @Req() request: AuthRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.auth.verifyEmail(body);
+    if (!this.isBrowser(request)) return result;
+    this.setBrowserSession(response, result.refreshToken);
+    return { accessToken: result.accessToken, tokenType: result.tokenType, expiresIn: result.expiresIn, user: result.user };
   }
 
   @Post('verify-email/resend')

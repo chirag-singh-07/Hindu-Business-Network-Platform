@@ -22,6 +22,15 @@ export class MemberProfile {
   @Prop({ required: true, trim: true, maxlength: 100, select: false })
   fullName!: string;
 
+  @Prop({ trim: true, maxlength: 16, select: false, default: '' })
+  phone!: string;
+
+  @Prop({ trim: true, maxlength: 160, select: false, default: '' })
+  addressLine1!: string;
+
+  @Prop({ trim: true, maxlength: 20, select: false, default: '' })
+  postalCode!: string;
+
   @Prop({ required: true, trim: true, maxlength: 60 })
   displayName!: string;
 

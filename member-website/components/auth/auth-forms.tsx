@@ -1,13 +1,15 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ArrowRight, Check, KeyRound, MailCheck, UserRoundPlus } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ArrowLeft, ArrowRight, Check, KeyRound, MailCheck, UserRoundPlus } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useToast } from "@/components/ui/toast-provider"
 import { AuthField } from "@/components/auth/auth-field"
 import { AuthFooterLink, AuthHeading } from "@/components/auth/auth-frame"
 import { setMemberAccessToken } from "@/lib/member-session"
@@ -19,6 +21,7 @@ function EmailNotice() {
 }
 
 function useAuthAction(path: string, fallback: string) {
+  const { toast } = useToast()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const [error, setError] = useState(false)
@@ -38,9 +41,11 @@ function useAuthAction(path: string, fallback: string) {
       const result = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(result.message ?? fallback)
       setMessage(result.message ?? fallback)
+      toast({ title: "Request received", description: result.message ?? fallback, variant: "success" })
     } catch (cause) {
       setError(true)
       setMessage(cause instanceof Error && cause.message ? cause.message : "Could not reach the HBN API. Check that the backend is running.")
+      toast({ title: "Could not complete that", description: cause instanceof Error ? cause.message : "Check that the backend is running.", variant: "error" })
     } finally {
       setBusy(false)
     }
@@ -54,6 +59,7 @@ function ActionFeedback({ message, error, nextHref, nextLabel }: { message: stri
 }
 
 export function LoginForm() {
+  const { toast } = useToast()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
   const [error, setError] = useState(false)
@@ -75,9 +81,11 @@ export function LoginForm() {
       if (!response.ok) throw new Error(result.message ?? "Unable to sign in. Check your credentials and try again.")
       if (typeof result.accessToken === "string") setMemberAccessToken(result.accessToken, result.expiresIn)
       setMessage(`Signed in as ${result.user.email} (${result.user.role}). A secure refresh cookie was set for this browser.`)
+      toast({ title: "Welcome back", description: "You are signed in to your HBN member account.", variant: "success" })
     } catch (cause) {
       setError(true)
       setMessage(cause instanceof Error ? cause.message : "Could not reach the HBN API. Check that the backend is running.")
+      toast({ title: "Sign-in failed", description: cause instanceof Error ? cause.message : "Check that the backend is running.", variant: "error" })
     } finally {
       setBusy(false)
     }
@@ -99,18 +107,79 @@ export function LoginForm() {
 }
 
 export function RegisterForm() {
-  const action = useAuthAction("/auth/register", "If this address can be registered, a verification code will be sent.")
+  const router = useRouter()
+  const { toast } = useToast()
+  const [step, setStep] = useState(1)
+  const [details, setDetails] = useState<Record<string, string>>({})
+  const [password, setPassword] = useState("")
+  const [busy, setBusy] = useState(false)
+  const requirements = useMemo(() => [
+    { label: "At least 12 characters", valid: password.length >= 12 },
+    { label: "A lowercase letter", valid: /[a-z]/.test(password) },
+    { label: "An uppercase letter", valid: /[A-Z]/.test(password) },
+    { label: "A number", valid: /\d/.test(password) },
+    { label: "A symbol", valid: /[^A-Za-z0-9]/.test(password) },
+  ], [password])
+  const strength = requirements.filter((item) => item.valid).length
+
+  function continueToPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const values = Object.fromEntries(Array.from(new FormData(event.currentTarget).entries(), ([key, value]) => [key, String(value)]))
+    setDetails(values)
+    setStep(2)
+  }
+
+  async function createAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    if (strength < requirements.length) {
+      toast({ title: "Strengthen your password", description: "Meet each password requirement before continuing.", variant: "error" })
+      return
+    }
+    if (data.get("termsAccepted") !== "on") {
+      toast({ title: "Terms acceptance required", description: "Agree to the Terms of Use and Privacy Notice to create your account.", variant: "error" })
+      return
+    }
+    setBusy(true)
+    const email = details.email ?? ""
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...details, password, termsAccepted: true }),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.message ?? "Your account could not be created.")
+      window.sessionStorage.setItem("hbn.pending-verification-email", email)
+      toast({ title: "Verification code sent", description: "Check your email for the six-digit code.", variant: "success" })
+      router.push("/verify-email")
+    } catch (cause) {
+      toast({ title: "Registration failed", description: cause instanceof Error ? cause.message : "Check that the backend is running.", variant: "error" })
+    } finally { setBusy(false) }
+  }
+
   return <>
-    <AuthHeading eyebrow="JOIN THE NETWORK" title="Create your account" description="Start with your email and a strong password. You’ll verify your email before continuing." />
+    <AuthHeading eyebrow={`JOIN THE NETWORK · STEP ${step} OF 2`} title={step === 1 ? "Your personal details" : "Secure your account"} description={step === 1 ? "Tell us how to reach you and where you’re based." : "Choose a strong password and accept the member terms."} />
     <EmailNotice />
-    <ActionFeedback message={action.message} error={action.error} nextHref="/verify-email" nextLabel="Continue to email verification" />
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6">
-      <form className="flex flex-col gap-5" onSubmit={action.submit}>
-        <AuthField id="email" label="Business email" type="email" placeholder="you@yourbusiness.com" autoComplete="email" maxLength={254} />
-        <AuthField id="password" label="Create a password" type="password" placeholder="At least 12 characters" autoComplete="new-password" maxLength={128} description="Use 12 to 128 characters. Choose a password you do not use elsewhere." />
-        <p className="text-sm leading-6 text-muted-foreground">By continuing, you confirm that you have read our <Link className="font-medium text-primary hover:underline" href="/terms-of-service">Terms of Use</Link> and <Link className="font-medium text-primary hover:underline" href="/privacy-policy">Privacy Notice</Link>. These are pre-launch drafts.</p>
-        <Button type="submit" className="w-full" size="lg" disabled={action.busy}>{action.busy ? "Sending verification…" : "Create account"}<UserRoundPlus data-icon="inline-end" /></Button>
-      </form>
+      {step === 1 ? <form key="signup-details" className="flex flex-col gap-5" onSubmit={continueToPassword}>
+        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="firstName" label="First name" autoComplete="given-name" maxLength={60} defaultValue={details.firstName} /><AuthField id="lastName" label="Last name" autoComplete="family-name" maxLength={60} defaultValue={details.lastName} /></div>
+        <AuthField id="email" label="Email address" type="email" placeholder="you@yourbusiness.com" autoComplete="email" maxLength={254} defaultValue={details.email} />
+        <AuthField id="phone" label="Phone number" type="tel" placeholder="+919876543210" autoComplete="tel" pattern="^\+?[1-9][0-9]{7,14}$" defaultValue={details.phone} />
+        <AuthField id="addressLine1" label="Address" autoComplete="street-address" maxLength={160} defaultValue={details.addressLine1} />
+        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="city" label="City / location" autoComplete="address-level2" maxLength={80} defaultValue={details.city} /><AuthField id="state" label="State / region" autoComplete="address-level1" maxLength={80} defaultValue={details.state} /></div>
+        <div className="grid gap-5 sm:grid-cols-2"><AuthField id="countryCode" label="Country code (ISO-2)" placeholder="IN" maxLength={2} pattern="[A-Za-z]{2}" defaultValue={details.countryCode} /><AuthField id="postalCode" label="Postal code" autoComplete="postal-code" maxLength={20} defaultValue={details.postalCode} /></div>
+        <Button type="submit" className="w-full" size="lg">Continue<ArrowRight data-icon="inline-end" /></Button>
+      </form> : <form key="signup-password" className="flex flex-col gap-5" onSubmit={createAccount}>
+        <p className="text-sm text-muted-foreground">Creating an account for <span className="font-semibold text-foreground">{details.email}</span></p>
+        <Field><FieldLabel htmlFor="password">Create a password</FieldLabel><Input id="password" name="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 12 characters" autoComplete="new-password" maxLength={128} required /></Field>
+        <div aria-live="polite" className="rounded-xl border bg-muted/30 p-4"><div className="mb-3 flex gap-1.5" aria-label={`Password strength ${strength} of ${requirements.length}`}>
+          {requirements.map((item) => <span key={item.label} className={`h-1.5 flex-1 rounded-full ${item.valid ? "bg-primary" : "bg-muted"}`} />)}
+        </div><p className="mb-2 text-sm font-semibold">Password strength: {strength <= 2 ? "Needs work" : strength <= 4 ? "Good" : "Strong"}</p>
+          <ul className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">{requirements.map((item) => <li key={item.label} className={item.valid ? "text-primary" : ""}>{item.valid ? "✓" : "○"} {item.label}</li>)}</ul>
+        </div>
+        <label className="flex items-start gap-3 text-sm leading-6 text-muted-foreground"><input type="checkbox" name="termsAccepted" required className="mt-1 size-4 accent-primary" /><span>I agree to the <Link className="font-medium text-primary hover:underline" href="/terms-of-service">Terms of Use</Link> and <Link className="font-medium text-primary hover:underline" href="/privacy-policy">Privacy Notice</Link>. These are pre-launch drafts.</span></label>
+        <div className="grid gap-3 sm:grid-cols-2"><Button type="button" variant="outline" size="lg" onClick={() => setStep(1)}><ArrowLeft data-icon="inline-start" />Back</Button><Button type="submit" size="lg" disabled={busy || strength < requirements.length}>{busy ? "Sending code…" : "Create account"}<UserRoundPlus data-icon="inline-end" /></Button></div>
+      </form>}
     </CardContent></Card>
     <AuthFooterLink href="/login" label="Sign in">Already have an account?</AuthFooterLink>
     <div className="mt-7 flex items-center justify-center gap-2 text-xs text-muted-foreground"><Check />Email verification helps protect your account.</div>
@@ -118,15 +187,43 @@ export function RegisterForm() {
 }
 
 export function VerifyEmailForm() {
-  const action = useAuthAction("/auth/verify-email", "Email verified. You can now sign in.")
+  const router = useRouter()
+  const { toast } = useToast()
+  const [email, setEmail] = useState("")
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const pendingEmail = window.sessionStorage.getItem("hbn.pending-verification-email") ?? ""
+    if (pendingEmail) requestAnimationFrame(() => setEmail(pendingEmail))
+  }, [])
+  async function verify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true)
+    const code = String(new FormData(event.currentTarget).get("code") ?? "")
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/verify-email`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", "X-Client-Type": "browser" }, body: JSON.stringify({ email, code }) })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.message ?? "The code could not be verified.")
+      if (typeof result.accessToken === "string") setMemberAccessToken(result.accessToken, result.expiresIn)
+      window.sessionStorage.removeItem("hbn.pending-verification-email")
+      toast({ title: "Email verified", description: "Now add your business profile to finish joining HBN.", variant: "success" })
+      router.push("/member/business-setup")
+    } catch (cause) { toast({ title: "Verification failed", description: cause instanceof Error ? cause.message : "Check the code and try again.", variant: "error" }) }
+    finally { setBusy(false) }
+  }
+  async function resend() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/verify-email/resend`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) })
+      const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.message ?? "Could not resend your code.")
+      toast({ title: "Code requested", description: result.message, variant: "success" })
+    } catch (cause) { toast({ title: "Could not resend code", description: cause instanceof Error ? cause.message : "Try again shortly.", variant: "error" }) }
+  }
   return <>
     <AuthHeading eyebrow="EMAIL VERIFICATION" title="Check your inbox" description="Enter the six-digit code sent to your email address to verify your account." />
     <EmailNotice />
-    <ActionFeedback message={action.message} error={action.error} nextHref="/login" nextLabel="Sign in to HBN" />
-    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={action.submit}>
-      <AuthField id="email" label="Email address" type="email" placeholder="you@yourbusiness.com" autoComplete="email" />
-      <AuthField id="code" label="Six-digit verification code" placeholder="000000" autoComplete="one-time-code" maxLength={6} description="Codes expire. If yours does, submit the registration form again to request another." />
-      <Button type="submit" size="lg" className="w-full" disabled={action.busy}>{action.busy ? "Verifying…" : "Verify email"}<ArrowRight data-icon="inline-end" /></Button>
+    <Card className="border-border/80 shadow-sm"><CardContent className="pt-6"><form className="flex flex-col gap-5" onSubmit={verify}>
+      <Field><FieldLabel htmlFor="email">Email address</FieldLabel><Input id="email" name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></Field>
+      <AuthField id="code" label="Six-digit verification code" placeholder="000000" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" description="Codes expire. You can request a new one below." />
+      <Button type="submit" size="lg" className="w-full" disabled={busy || !email}>{busy ? "Verifying…" : "Verify email"}<ArrowRight data-icon="inline-end" /></Button>
+      <Button type="button" size="lg" variant="outline" className="w-full" onClick={resend} disabled={!email}>Resend code</Button>
     </form></CardContent></Card>
     <AuthFooterLink href="/register" label="Back to registration">Need to use another email?</AuthFooterLink>
     <p className="mt-3 text-center text-xs text-muted-foreground">Need another code? <Link href="/register" className="font-medium text-primary hover:underline">Return to registration</Link></p>

@@ -15,7 +15,7 @@ function getCsrfCookie() {
 
 async function refreshMemberAccessToken() {
   const csrfToken = getCsrfCookie()
-  if (!csrfToken) throw new Error("Please sign in to your HBN member account before publishing a post.")
+  if (!csrfToken) throw new Error("Please verify your HBN member session before continuing.")
 
   const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
     method: "POST",
@@ -26,7 +26,7 @@ async function refreshMemberAccessToken() {
   if (!response.ok || typeof result.accessToken !== "string") {
     accessToken = null
     accessTokenExpiresAt = 0
-    throw new Error(response.status === 401 ? "Your member session has expired. Sign in again to publish." : result.message ?? "Could not refresh your member session.")
+    throw new Error(response.status === 401 ? "Your member session has expired. Sign in again to continue." : result.message ?? "Could not refresh your member session.")
   }
   setMemberAccessToken(result.accessToken, result.expiresIn)
   return result.accessToken as string

@@ -5,6 +5,9 @@
 Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Add two-step member signup with personal details, live password-strength guidance, mandatory terms acceptance, six-digit email verification, and session establishment.
+- [x] Add authenticated business-profile onboarding with a required business logo; completed members are sent to the home feed.
+- [x] Add a shared member-site toast provider for auth and onboarding feedback.
 - [x] Confirm initial app foundation requirements and dependencies from `plans/website/WEBSITE_PRD.md` and the adopted Next.js web stack.
 - [x] Establish a separate `member-website/` Next.js App Router app, shadcn/ui `base-nova` Base UI components, and white/orange semantic theme tokens.
 - [x] Add responsive home/about/how-it-works/membership pages, sign-in/registration/email-verification/password-recovery UI, and the legal centre plus five policy draft pages.
@@ -35,7 +38,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - The home-feed sample is illustrative only. The dedicated create-post form publishes text to the existing member API; image posts remain preview-only because storage/moderation policy is pending. Followers show an unavailable state because no follower relationship API exists.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+Registration calls `POST /api/v1/auth/register` with member details, password and terms acceptance; email verification issues a browser session. Business onboarding sends `multipart/form-data` to `POST /api/v1/members/me/business-profile`; the API creates the member profile from verified signup details and stores its logo privately.
 
 ## Verification and completion criteria
 - [ ] Unit/integration/authorization checks for changed behavior.
@@ -45,6 +48,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
+- 2026-12-13 onboarding verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass; 26 routes prerendered including `/member/business-setup`. No live API session, mail delivery or upload was exercised.
 - Repository workflow note (2026-12-12): all AI coding assistants now work directly on `main`, commit completed changes there, and push to `origin/main` after checks and handoff updates. See `AGENTS.md` and the assistant-specific instruction pointers; never force-push or bypass branch protection.
 - 2026-12-12 responsive refinement: adjusted mobile header, hero sizing/actions, and member-space card spacing. `npx tsc --noEmit --incremental false` and `npm run lint` passed from the attached task worktree; `npm run build` passed from a temporary writable source copy using the installed compatible dependency tree. The built page was visually inspected at desktop size. Exact phone/tablet viewport testing could not be captured because the available in-app browser did not expose a working viewport override; complete that check when responsive emulation is available.
 - Initial shadcn CLI initialization and `npm ci` stalled because npm registry access did not return. The member app currently uses an ignored local junction to the admin app's installed package tree for checks and local preview; the committed package manifest/lockfile remain independently installable once registry access is available. Port 3004 was already occupied during local preview, so member website scripts now use port 3005.

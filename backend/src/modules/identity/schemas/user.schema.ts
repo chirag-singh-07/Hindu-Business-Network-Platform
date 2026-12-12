@@ -20,6 +20,36 @@ export class User {
   @Prop({ required: true, trim: true, lowercase: true, unique: true })
   email!: string;
 
+  @Prop({ trim: true, maxlength: 60, select: false })
+  firstName?: string;
+
+  @Prop({ trim: true, maxlength: 60, select: false })
+  lastName?: string;
+
+  @Prop({ trim: true, maxlength: 16, select: false })
+  phone?: string;
+
+  @Prop({ trim: true, maxlength: 160, select: false })
+  addressLine1?: string;
+
+  @Prop({ trim: true, maxlength: 20, select: false })
+  postalCode?: string;
+
+  @Prop({ trim: true, maxlength: 80, select: false })
+  city?: string;
+
+  @Prop({ trim: true, maxlength: 80, select: false })
+  state?: string;
+
+  @Prop({ trim: true, uppercase: true, maxlength: 2, select: false })
+  countryCode?: string;
+
+  @Prop({ select: false })
+  termsAcceptedAt?: Date;
+
+  @Prop({ select: false })
+  termsVersion?: string;
+
   @Prop({ required: true, select: false })
   passwordHash!: string;
 

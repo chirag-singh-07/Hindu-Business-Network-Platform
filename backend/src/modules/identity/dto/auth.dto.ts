@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
+  IsBoolean,
+  Equals,
   IsOptional,
   IsString,
   Length,
@@ -10,10 +12,53 @@ import {
 } from 'class-validator';
 
 export class RegisterDto {
+  @ApiProperty({ maxLength: 60 })
+  @IsString()
+  @Length(1, 60)
+  firstName!: string;
+
+  @ApiProperty({ maxLength: 60 })
+  @IsString()
+  @Length(1, 60)
+  lastName!: string;
+
   @ApiProperty({ example: 'member@example.com' })
   @IsEmail()
   @MaxLength(254)
   email!: string;
+
+  @ApiProperty({ example: '+919876543210' })
+  @Matches(/^\+?[1-9]\d{7,14}$/)
+  phone!: string;
+
+  @ApiProperty({ maxLength: 160 })
+  @IsString()
+  @Length(1, 160)
+  addressLine1!: string;
+
+  @ApiProperty({ maxLength: 80 })
+  @IsString()
+  @Length(1, 80)
+  city!: string;
+
+  @ApiProperty({ maxLength: 80 })
+  @IsString()
+  @Length(1, 80)
+  state!: string;
+
+  @ApiProperty({ example: 'IN' })
+  @Matches(/^[A-Za-z]{2}$/)
+  countryCode!: string;
+
+  @ApiProperty({ maxLength: 20 })
+  @IsString()
+  @Length(1, 20)
+  postalCode!: string;
+
+  @ApiProperty({ description: 'Must be true; records acceptance of current terms.' })
+  @IsBoolean()
+  @Equals(true)
+  termsAccepted!: boolean;
 
   @ApiProperty({ minLength: 12, maxLength: 128, format: 'password' })
   @IsString()

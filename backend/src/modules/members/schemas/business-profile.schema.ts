@@ -12,6 +12,8 @@ export enum BusinessType {
   PrivateLimited = 'private_limited',
   PublicLimited = 'public_limited',
   Other = 'other',
+  ProductBased = 'product_based',
+  ServiceBased = 'service_based',
 }
 
 export enum BusinessVerificationStatus {
@@ -63,6 +65,15 @@ export class BusinessProfile {
 
   @Prop({ trim: true, maxlength: 80, default: '' })
   city!: string;
+
+  @Prop({ trim: true, maxlength: 160, select: false, default: '' })
+  addressLine1!: string;
+
+  @Prop({ trim: true, maxlength: 20, select: false, default: '' })
+  postalCode!: string;
+
+  @Prop({ trim: true, match: /^[a-f0-9-]{36}\.(png|jpg|webp)$/i, default: '' })
+  logoFileName!: string;
 
   @Prop({ trim: true, maxlength: 80, default: '' })
   state!: string;

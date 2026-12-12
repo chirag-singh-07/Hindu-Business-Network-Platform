@@ -9,6 +9,9 @@ Deliver the approved scope for AUTHENTICATION. See ../ROADMAP.md, product and do
 - [x] Implement identity schemas, password hashing, email OTP, sessions, API routes and transport rules.
 - [x] Restrict member sign-in to member-role accounts; keep staff sign-in on the separate admin endpoint. Add a guarded development-only demo member seed command that never overwrites an existing account.
 - [x] Document token and email delivery decisions in `../backend/AUTHENTICATION.md`.
+- [x] Extend registration with verified member details and server-recorded terms acceptance.
+- [x] Create a browser session when the six-digit email code is verified, continuing signup into business onboarding.
+- [x] Reverify backend typecheck, lint and production build after the registration/session changes (2026-12-13); no live email or database operations were run.
 - [x] Update backend setup instructions.
 - [x] Verify MongoDB Atlas connectivity and `super_admin` query/bootstrap via `dns-fallback.ts` and `npm run admin:list`.
 - [x] Verify running API readiness via `GET /api/v1/health` (HTTP 200 on 2026-12-12 after the sender-format validation fix).

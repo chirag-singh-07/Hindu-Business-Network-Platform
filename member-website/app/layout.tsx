@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { SiteChrome } from "@/components/site/site-chrome"
+import { ToastProvider } from "@/components/ui/toast-provider"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="antialiased scroll-smooth">
-      <body><SiteChrome>{children}</SiteChrome></body>
+      <body><ToastProvider><SiteChrome>{children}</SiteChrome></ToastProvider></body>
     </html>
   )
 }

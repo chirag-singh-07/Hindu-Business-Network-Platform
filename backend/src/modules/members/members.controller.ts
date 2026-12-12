@@ -7,9 +7,12 @@ import {
   Patch,
   Post,
   Req,
+  UploadedFile,
+  UseInterceptors,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { AuthGuard } from '../identity/auth.guard';
 import { MembersRoleGuard } from './members-role.guard';
@@ -24,6 +27,7 @@ import {
 } from './dto/member-profile.dto';
 
 type AuthenticatedRequest = Request & { user: { id: string } };
+type MemoryUpload = { buffer: Buffer; mimetype: string; size: number };
 
 @ApiTags('members')
 @ApiBearerAuth()
@@ -80,15 +84,38 @@ export class MembersController {
   }
 
   @Post('me/business-profile')
-  @ApiBody({ type: CreateBusinessProfileDto })
+  @UseInterceptors(FileInterceptor('logo', { limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 20 } }))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    type: CreateBusinessProfileDto,
+    schema: {
+      type: 'object',
+      required: ['businessName', 'businessType', 'industry', 'addressLine1', 'postalCode', 'contactEmail', 'contactPhone', 'logo'],
+      properties: {
+        businessName: { type: 'string', maxLength: 160 },
+        businessType: { type: 'string', enum: ['product_based', 'service_based'] },
+        industry: { type: 'string', maxLength: 80 },
+        description: { type: 'string', maxLength: 1500 },
+        addressLine1: { type: 'string', maxLength: 160 },
+        city: { type: 'string', maxLength: 80 },
+        state: { type: 'string', maxLength: 80 },
+        countryCode: { type: 'string', minLength: 2, maxLength: 2 },
+        postalCode: { type: 'string', maxLength: 20 },
+        contactEmail: { type: 'string', format: 'email' },
+        contactPhone: { type: 'string', example: '+919876543210' },
+        logo: { type: 'string', format: 'binary' },
+      },
+    },
+  })
   @ApiOperation({
     summary: 'Create a business profile for the signed-in member',
   })
   createBusinessProfile(
     @Req() request: AuthenticatedRequest,
     @Body() body: CreateBusinessProfileDto,
+    @UploadedFile() logo: MemoryUpload,
   ) {
-    return this.members.createBusinessProfile(request.user.id, body);
+    return this.members.createBusinessProfile(request.user.id, body, logo);
   }
 
   @Patch('me/business-profile')

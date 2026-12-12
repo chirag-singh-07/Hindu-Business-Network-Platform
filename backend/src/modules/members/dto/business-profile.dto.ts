@@ -78,16 +78,24 @@ export class CreateBusinessProfileDto {
   @Matches(/^$|^[A-Za-z]{2}$/)
   countryCode?: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ maxLength: 160 })
+  @IsString()
+  @Length(1, 160)
+  addressLine1!: string;
+
+  @ApiProperty({ maxLength: 20 })
+  @IsString()
+  @Length(1, 20)
+  postalCode!: string;
+
+  @ApiProperty()
   @IsEmail()
   @MaxLength(254)
-  contactEmail?: string;
+  contactEmail!: string;
 
-  @ApiPropertyOptional({ example: '+919876543210' })
-  @IsOptional()
+  @ApiProperty({ example: '+919876543210' })
   @Matches(/^\+?[1-9]\d{7,14}$/)
-  contactPhone?: string;
+  contactPhone!: string;
 
   @ApiPropertyOptional({
     maxLength: 15,

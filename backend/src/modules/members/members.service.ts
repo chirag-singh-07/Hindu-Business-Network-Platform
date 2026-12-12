@@ -6,6 +6,10 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type { Model } from 'mongoose';
+import { randomUUID } from 'node:crypto';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { BadRequestException } from '@nestjs/common';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import type {
   CreateBusinessProfileDto,
@@ -30,6 +34,9 @@ type MemberProfileSelf = {
   city: string;
   state: string;
   countryCode: string;
+  phone: string;
+  addressLine1: string;
+  postalCode: string;
   visibility: MemberProfileVisibility;
   locationVisibility: string;
   createdAt: Date;
@@ -59,6 +66,9 @@ type BusinessProfileSelf = {
   visibility: string;
   contactVisibility: string;
   verificationStatus: string;
+  addressLine1: string;
+  postalCode: string;
+  logoFileName: string;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -95,7 +105,7 @@ export class MembersService {
   async getOwnMemberProfile(userId: string): Promise<MemberProfileSelf | null> {
     const profile = await this.memberProfiles
       .findOne({ userId: this.toObjectId(userId) })
-      .select('+fullName');
+      .select('+fullName +phone +addressLine1 +postalCode');
     return profile ? this.toMemberProfileSelf(profile) : null;
   }
 
@@ -129,7 +139,7 @@ export class MembersService {
         { $set: update },
         { new: true, runValidators: true },
       )
-      .select('+fullName');
+      .select('+fullName +phone +addressLine1 +postalCode');
     if (!profile) throw new NotFoundException('Create a member profile first');
     return this.toMemberProfileSelf(profile);
   }
@@ -173,29 +183,60 @@ export class MembersService {
   ): Promise<BusinessProfileSelf | null> {
     const profile = await this.businessProfiles
       .findOne({ userId: this.toObjectId(userId) })
-      .select('+contactEmail +contactPhone +gstin');
+      .select('+contactEmail +contactPhone +gstin +addressLine1 +postalCode');
     return profile ? this.toBusinessProfileSelf(profile) : null;
   }
 
   async createBusinessProfile(
     userId: string,
     input: CreateBusinessProfileDto,
+    file: { buffer: Buffer; mimetype: string },
   ): Promise<BusinessProfileSelf> {
     const ownerId = this.toObjectId(userId);
-    const memberProfile = await this.memberProfiles.exists({ userId: ownerId });
-    if (!memberProfile) {
-      throw new ConflictException(
-        'Create a member profile before adding a business profile',
-      );
-    }
+    if (!file?.buffer?.length) throw new BadRequestException('A business logo is required');
+    if (file.buffer.length > 5 * 1024 * 1024) throw new BadRequestException('Logo must be 5 MB or smaller');
+    const detected = this.detectImage(file.buffer);
+    if (!detected || detected.mime !== file.mimetype) throw new BadRequestException('Upload a valid PNG, JPEG, or WebP image');
 
+    let memberProfile = await this.memberProfiles.findOne({ userId: ownerId }).select('+fullName +phone +addressLine1 +postalCode');
+    if (!memberProfile) {
+      const signup = await this.users.findOne({ _id: ownerId, role: UserRole.Member, status: UserStatus.Active })
+        .select('+firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode');
+      if (!signup?.firstName || !signup.lastName) throw new ConflictException('Member details are unavailable; contact support');
+      try {
+        memberProfile = await this.memberProfiles.create({
+          userId: ownerId,
+          fullName: `${signup.firstName} ${signup.lastName}`,
+          displayName: `${signup.firstName} ${signup.lastName}`,
+          phone: signup.phone,
+          addressLine1: signup.addressLine1,
+          postalCode: signup.postalCode,
+          city: signup.city,
+          state: signup.state,
+          countryCode: signup.countryCode,
+        });
+      } catch (error) {
+        if (!this.isDuplicateKey(error)) throw error;
+        memberProfile = await this.memberProfiles.findOne({ userId: ownerId }).select('+fullName +phone +addressLine1 +postalCode');
+      }
+    }
+    if (!memberProfile) throw new ConflictException('Create a member profile before adding a business profile');
+
+    const logoFileName = `${randomUUID()}.${detected.extension}`;
+    const logoDirectory = join(process.cwd(), 'uploads', 'business-logos');
+    await mkdir(logoDirectory, { recursive: true });
+    const logoPath = join(logoDirectory, logoFileName);
+    await writeFile(logoPath, file.buffer, { flag: 'wx', mode: 0o600 });
     try {
       const profile = await this.businessProfiles.create({
         ...input,
         userId: ownerId,
+        logoFileName,
       });
+      await this.users.updateOne({ _id: ownerId }, { $unset: { firstName: '', lastName: '', phone: '', addressLine1: '', postalCode: '', city: '', state: '', countryCode: '' } }).catch(() => undefined);
       return this.toBusinessProfileSelf(profile);
     } catch (error) {
+      await unlink(logoPath).catch(() => undefined);
       if (this.isDuplicateKey(error)) {
         throw new ConflictException('A business profile already exists');
       }
@@ -277,6 +318,9 @@ export class MembersService {
       city: profile.city,
       state: profile.state,
       countryCode: profile.countryCode,
+      phone: profile.phone,
+      addressLine1: profile.addressLine1,
+      postalCode: profile.postalCode,
       visibility: profile.visibility,
       locationVisibility: profile.locationVisibility,
       createdAt: profile.createdAt,
@@ -297,12 +341,15 @@ export class MembersService {
       city: profile.city,
       state: profile.state,
       countryCode: profile.countryCode,
+      addressLine1: profile.addressLine1,
+      postalCode: profile.postalCode,
       contactEmail: profile.contactEmail,
       contactPhone: profile.contactPhone,
       gstin: profile.gstin,
       visibility: profile.visibility,
       contactVisibility: profile.contactVisibility,
       verificationStatus: profile.verificationStatus,
+      logoFileName: profile.logoFileName,
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
     };
@@ -312,6 +359,13 @@ export class MembersService {
     if (!Types.ObjectId.isValid(value))
       throw new NotFoundException('Member not found');
     return new Types.ObjectId(value);
+  }
+
+  private detectImage(buffer: Buffer): { mime: string; extension: string } | null {
+    if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return { mime: 'image/png', extension: 'png' };
+    if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return { mime: 'image/jpeg', extension: 'jpg' };
+    if (buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') return { mime: 'image/webp', extension: 'webp' };
+    return null;
   }
 
   private isDuplicateKey(error: unknown): boolean {

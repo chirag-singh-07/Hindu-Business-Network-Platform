@@ -1,7 +1,7 @@
 import { Field, FieldDescription, FieldLabel, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
-export function AuthField({ id, label, type = "text", placeholder, description, autoComplete, maxLength }: {
+export function AuthField({ id, label, type = "text", placeholder, description, autoComplete, maxLength, defaultValue, pattern }: {
   id: string
   label: string
   type?: string
@@ -9,12 +9,14 @@ export function AuthField({ id, label, type = "text", placeholder, description, 
   description?: string
   autoComplete?: string
   maxLength?: number
+  defaultValue?: string
+  pattern?: string
 }) {
   return (
     <FieldGroup>
       <Field>
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        <Input id={id} name={id} type={type} placeholder={placeholder} autoComplete={autoComplete} maxLength={maxLength} required />
+        <Input id={id} name={id} type={type} placeholder={placeholder} autoComplete={autoComplete} maxLength={maxLength} defaultValue={defaultValue} pattern={pattern} required />
         {description ? <FieldDescription>{description}</FieldDescription> : null}
       </Field>
     </FieldGroup>

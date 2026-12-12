@@ -73,7 +73,7 @@ export class AuthService {
     const email = this.normalizeEmail(input.email);
     let user = await this.users
       .findOne({ email })
-      .select('+emailVerificationCodeHash +emailVerificationExpiresAt');
+      .select('+emailVerificationCodeHash +emailVerificationExpiresAt +passwordHash +firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode +termsAcceptedAt +termsVersion');
     if (user && user.status !== UserStatus.PendingVerification) {
       return {
         message:
@@ -89,6 +89,16 @@ export class AuthService {
         user = await this.users.create({
           email,
           passwordHash,
+          firstName: input.firstName.trim(),
+          lastName: input.lastName.trim(),
+          phone: input.phone,
+          addressLine1: input.addressLine1.trim(),
+          postalCode: input.postalCode.trim(),
+          city: input.city.trim(),
+          state: input.state.trim(),
+          countryCode: input.countryCode.toUpperCase(),
+          termsAcceptedAt: new Date(),
+          termsVersion: '2026-12-12',
           role: UserRole.Member,
           status: UserStatus.PendingVerification,
           emailVerificationCodeHash: this.hashCode(code),
@@ -105,6 +115,17 @@ export class AuthService {
         throw error;
       }
     } else {
+      user.passwordHash = await this.hashPassword(input.password);
+      user.firstName = input.firstName.trim();
+      user.lastName = input.lastName.trim();
+      user.phone = input.phone;
+      user.addressLine1 = input.addressLine1.trim();
+      user.postalCode = input.postalCode.trim();
+      user.city = input.city.trim();
+      user.state = input.state.trim();
+      user.countryCode = input.countryCode.toUpperCase();
+      user.termsAcceptedAt = new Date();
+      user.termsVersion = '2026-12-12';
       user.emailVerificationCodeHash = this.hashCode(code);
       user.emailVerificationExpiresAt = expiresAt;
       user.emailVerificationAttempts = 0;
@@ -118,7 +139,7 @@ export class AuthService {
     };
   }
 
-  async verifyEmail(input: VerifyEmailDto): Promise<{ message: string }> {
+  async verifyEmail(input: VerifyEmailDto): Promise<TokenPair & { user: { id: string; email: string; role: UserRole } }> {
     const user = await this.users
       .findOne({
         email: this.normalizeEmail(input.email),
@@ -149,7 +170,8 @@ export class AuthService {
     user.emailVerificationExpiresAt = undefined;
     user.emailVerificationAttempts = 0;
     await user.save();
-    return { message: 'Email verified. You can now sign in.' };
+    const pair = await this.createSession(user);
+    return { ...pair, user: { id: user.id, email: user.email, role: user.role } };
   }
 
   async resendVerification(emailInput: string): Promise<{ message: string }> {
