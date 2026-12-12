@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Instagram-inspired member feed
+- Reworked `/member` into a responsive three-column social layout in HBN’s white/orange theme, with branded left navigation, focused center feed, conversation starter bubbles, composer, sample post, and right profile/suggestions rail.
+- Clearly labeled sample content and unavailable member suggestions; no fake member accounts, activity, or counts were added.
+
 ## 2026-12-12 — Expand member feed experience
 - Redesigned the member feed opening with a photo-led welcome hero, first-step cards for profile and posting, a clearer text/image draft composer, feed empty state, and community-guidelines panel.
 - Kept content honest about preview-only publishing and unavailable member/network data; no fabricated activity, member counts, or backend behavior added.

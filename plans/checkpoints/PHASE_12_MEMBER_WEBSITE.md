@@ -14,6 +14,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Add responsive member feed, profile, and followers screens with a page-local post/image preview composer and explicit data-availability states.
 - [x] Hide public marketing navigation/footer on member workspace routes while retaining shared chrome on public, auth, and legal routes.
 - [x] Expand the member feed preview with responsive welcome, onboarding, composer, community feed, and guidelines sections.
+- [x] Redesign `/member` as an Instagram-inspired three-column layout with branded navigation, a focused feed, and profile/suggestions rail; label example content and unavailable discovery states.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
 - [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
@@ -45,6 +46,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - Workspace verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass from `member-website/`; Next prerendered `/member`, `/member/profile`, and `/member/followers`. No tests were added or run. Browser device review remains pending.
 - Chrome verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 static pages generated, including the member workspace routes. The header/footer are excluded based on the `/member` pathname.
 - Feed expansion verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass after adding the welcome, onboarding, composer/feed, and guidelines sections. No tests were added or run; data and post actions remain preview-only.
+- Social-layout verification: member website typecheck, lint, and production build pass after the three-column redesign. Example content is visibly labeled; actual feed/network data remain unavailable.
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.
