@@ -11,11 +11,12 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Extend the home page with an announcement strip, orange community ticker, locally generated community image, values, a getting-started path, membership overview and FAQs; add responsive motion and hover feedback with reduced-motion support.
 - [x] Add shared responsive header and multi-column footer to public, auth, and legal routes; expand Explore/How it works anchors and About/Membership content using the home-page white/orange style and community image.
 - [x] Connect sign-in, registration, verification, and recovery forms to the member backend auth endpoints.
-- [x] Add responsive member feed, profile, and followers screens with a page-local post/image preview composer and explicit data-availability states.
+- [x] Add responsive member feed, profile, and followers screens with explicit data-availability states.
 - [x] Hide public marketing navigation/footer on member workspace routes while retaining shared chrome on public, auth, and legal routes.
 - [x] Expand the member feed preview with responsive welcome, onboarding, composer, community feed, and guidelines sections.
 - [x] Redesign `/member` as an Instagram-inspired three-column layout with branded navigation, a focused feed, and profile/suggestions rail; label example content and unavailable discovery states.
-- [x] Constrain member workspace scrolling to the center content column and keep side navigation/panels stationary.
+- [x] Give member navigation, center feed, and right profile/discovery panels independent scrolling; hide scrollbar visuals.
+- [x] Remove the visible post composer at the owner’s request while retaining the labeled feed example.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
 - [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
@@ -24,7 +25,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 ## Files/modules
 - `member-website/`: app routes, Tailwind v4/shadcn config, reusable auth/legal/member workspace components, page content, UI components, theme tokens, logo, and README.
 - Sign-in posts to `POST /api/v1/auth/login` with `X-Client-Type: browser` and credentials included. Signup, email verification/resend, password recovery, and reset call their corresponding backend routes. `/member`, `/member/profile`, and `/member/followers` are responsive UI previews; profile edits and posts are not persisted, and protected member API session integration is pending.
-- The feed composer accepts text and an optional local image preview (under 5 MB); it does not upload or publish. Followers show an unavailable state because no follower relationship API exists. Connection IDs are not presented as people because the current connection response has no privacy-filtered profile details.
+- The visible post composer is currently removed; the sample feed post is illustrative only and no post is published. Followers show an unavailable state because no follower relationship API exists. Connection IDs are not presented as people because the current connection response has no privacy-filtered profile details.
 
 ## Data and API changes
 Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
@@ -48,7 +49,8 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - Chrome verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 static pages generated, including the member workspace routes. The header/footer are excluded based on the `/member` pathname.
 - Feed expansion verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass after adding the welcome, onboarding, composer/feed, and guidelines sections. No tests were added or run; data and post actions remain preview-only.
 - Social-layout verification: member website typecheck, lint, and production build pass after the three-column redesign. Example content is visibly labeled; actual feed/network data remain unavailable.
-- Isolated-scroll verification: member website `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 routes prerendered. The workspace viewport is locked and the center column owns vertical scrolling.
+- Independent-scroll verification: member website `npm run typecheck`, `npm run lint`, and `npm run build` pass; all 20 routes prerendered. Left, center, and right panels use separate hidden-scrollbar scroll containers.
+- Composer removal verification: typecheck, lint, and build pass after removing the visible composer and hiding scrollbar visuals on the independently scrollable member columns.
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.

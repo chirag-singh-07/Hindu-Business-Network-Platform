@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Independent member panel scrolling
+- Made the left navigation, center feed, and right profile/discovery panel independently scrollable and hid their scrollbars while preserving touch, wheel, and trackpad scrolling.
+- Removed the visible post composer shown in the reference screenshot; replaced its navigation actions with working profile and HBN information links.
+
 ## 2026-12-12 — Keep member side panels stationary
 - Constrained the member workspace to the viewport and made the center content column the only vertically scrollable area; left navigation and right profile/discovery panels remain stationary.
 
