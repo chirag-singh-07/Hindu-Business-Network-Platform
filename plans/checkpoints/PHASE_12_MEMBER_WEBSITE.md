@@ -19,6 +19,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Remove the visible post composer at the owner’s request while retaining the labeled feed example.
 - [x] Add a dedicated `/member/create-post` screen linked from the left rail; publish text posts through the authenticated API and keep image selection preview-only.
 - [x] Restrict the three-column layout to `/member`; use two columns for profile, followers, and create-post routes.
+- [x] Apply consistent HBN visual styling and responsive member navigation across all workspace pages while preserving the feed-only three-column layout.
 - [x] Add `/member/connections` with accepted/incoming/outgoing API lists, privacy-filtered profile names, and existing lifecycle actions.
 - [x] Add `/member/explore`, `/member/notifications`, and `/member/messages` entry pages with explicit states until those backend features exist.
 - [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
@@ -58,6 +59,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - Post page verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass. Next prerendered all 21 routes, including `/member/create-post`. Text-post API calls use the in-memory access token and cookie/CSRF refresh flow; no live database write or image upload was tested.
 - 2026-12-12: added connections, explore, notifications, and messages pages and navigation. Connection actions follow the existing API contracts; discovery, notifications, and messaging remain unavailable states. No live API session or database actions were exercised.
 - Verification: `npm run typecheck`, `npm run lint`, and `npm run build` pass from `member-website/`; Next prerendered 25 routes, including the four new member routes. `next-env.d.ts` was restored after the build-generated path change. No tests were added or run.
+- 2026-12-12 UI refinement: updated shared workspace shell/navigation and consistent page, card, form, connection, and unavailable-state styling across all member routes. Typecheck, lint, and production build pass; Next prerendered all 25 routes. No tests or live API sessions were run.
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.

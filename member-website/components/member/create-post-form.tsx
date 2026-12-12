@@ -70,18 +70,18 @@ export function CreatePostForm() {
   }
 
   return <div className="mx-auto w-full max-w-3xl pb-10">
-    <Link href="/member" className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-primary"><ArrowLeft className="size-4" /> Back to community feed</Link>
-    <div className="mb-6"><p className="text-[11px] font-semibold tracking-[0.16em] text-primary uppercase">Share with HBN</p><h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Create a post</h1><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Share an idea, a business milestone, or a question with the community.</p></div>
+    <Link href="/member" className="mb-5 inline-flex items-center gap-2 rounded-full border border-border/70 bg-white/80 px-3.5 py-2 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/20 hover:text-primary"><ArrowLeft className="size-4" /> Back to community feed</Link>
+    <div className="relative mb-6 overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-orange-50/80 to-amber-100/70 p-5 shadow-sm sm:p-7"><div className="pointer-events-none absolute -right-8 -top-12 size-40 rounded-full bg-white/80 blur-2xl" /><div className="relative"><span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/75 px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-primary uppercase"><Send className="size-3.5" /> Share with HBN</span><h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Create a post</h1><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Share an idea, a business milestone, or a question with the community.</p></div></div>
 
     {error && <Alert variant="destructive" className="mb-5"><Info /><AlertTitle>We couldn’t publish this post</AlertTitle><AlertDescription>{error}<span className="mt-2 block"><Link href="/login" className="font-semibold underline underline-offset-4">Sign in to your member account</Link></span></AlertDescription></Alert>}
     {success && <Alert className="mb-5 border-primary/20 bg-accent/50"><Check /><AlertTitle>{previewCreated ? "Image preview created" : "Post published"}</AlertTitle><AlertDescription>{success}{!previewCreated && <span className="mt-2 block"><Link href="/member" className="font-semibold text-primary underline underline-offset-4">Return to the community feed</Link></span>}</AlertDescription></Alert>}
 
-    <Card className="border-border/70 shadow-sm"><CardContent className="p-5 sm:p-7">
+    <Card className="overflow-hidden rounded-3xl border-border/70 bg-white/90 shadow-sm"><div className="h-1 bg-gradient-to-r from-orange-300 via-amber-200 to-orange-100" /><CardContent className="p-5 sm:p-7">
       <form onSubmit={submit}>
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="post-content">What would you like to share?</FieldLabel>
-            <textarea id="post-content" value={content} onChange={(event) => { setContent(event.target.value); setSuccess(""); setPreviewCreated(false) }} maxLength={3000} rows={7} required placeholder="Write an update, share a lesson, or ask the community a question…" className="w-full resize-y rounded-xl border border-input bg-background p-4 text-sm leading-7 outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-3 focus:ring-ring/20" />
+            <textarea id="post-content" value={content} onChange={(event) => { setContent(event.target.value); setSuccess(""); setPreviewCreated(false) }} maxLength={3000} rows={7} required placeholder="Write an update, share a lesson, or ask the community a question…" className="w-full resize-y rounded-2xl border border-input bg-muted/20 p-4 text-sm leading-7 outline-none transition placeholder:text-muted-foreground focus:border-primary/40 focus:bg-background focus:ring-3 focus:ring-ring/20" />
             <FieldDescription className="text-right">{content.length} / 3,000</FieldDescription>
           </Field>
 
