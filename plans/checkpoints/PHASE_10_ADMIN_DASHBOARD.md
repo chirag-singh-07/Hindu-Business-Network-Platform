@@ -12,6 +12,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] Replace the Members placeholder with a responsive directory, status totals, loading/error/empty states, search, filtering, and pagination; keep account mutation controls disabled until audit and permission policies exist.
 - [x] Refresh an expired admin access token through the browser session endpoint and retry the directory read once; do not loop on unauthorized responses.
 - [x] Restore admin state after reload from the HttpOnly refresh cookie, and deduplicate startup refresh across React Strict Mode effect replays.
+- [x] Keep signed-in admin state on directory refresh failure, show a recovery message, and prevent delayed startup restore from overwriting newer auth actions.
 - [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
 - [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password requirement.
 - [x] Provision initial super admin (`admin@gmail.com`) against MongoDB Atlas.

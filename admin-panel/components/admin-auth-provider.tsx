@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react"
 import {
@@ -74,6 +75,7 @@ function restoreBrowserAdminSession(): Promise<RestoredAdminSession> {
 }
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
+  const sessionGeneration = useRef(0)
   const [admin, setAdmin] = useState<AdminUser | null>(null)
   const [accessToken, setAccessToken] = useState("")
   const [checkingSession, setCheckingSession] = useState(true)
@@ -93,6 +95,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true
+    const generationAtStart = sessionGeneration.current
 
     const timeoutId = window.setTimeout(() => {
       if (active) setCheckingSession(false)
@@ -100,7 +103,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
     void restoreBrowserAdminSession()
       .then(({ accessToken: restoredAccessToken, user }) => {
-        if (!active) return
+        if (!active || generationAtStart !== sessionGeneration.current) return
         setAccessToken(restoredAccessToken)
         setAdmin(user)
       })
@@ -120,6 +123,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string): Promise<AdminUser> => {
+      sessionGeneration.current += 1
       setBusy(true)
       try {
         const response = await fetch(`${API_BASE}/auth/admin/login`, {
@@ -193,6 +197,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   const changePassword = useCallback(
     async (currentPassword: string, newPassword: string): Promise<string> => {
+      sessionGeneration.current += 1
       setBusy(true)
       try {
         let token = accessToken
@@ -225,15 +230,13 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   )
 
   const refreshAccessToken = useCallback(async (): Promise<string | null> => {
+    sessionGeneration.current += 1
     try {
       const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
       const session = await refreshBrowserSession(csrf)
       await establishSession(session.accessToken)
       return session.accessToken
     } catch {
-      setStoredCsrfToken("")
-      setAccessToken("")
-      setAdmin(null)
       return null
     }
   }, [establishSession])
@@ -248,6 +251,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshAccessToken])
 
   const signOut = useCallback(async () => {
+    sessionGeneration.current += 1
     setBusy(true)
     try {
       const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
