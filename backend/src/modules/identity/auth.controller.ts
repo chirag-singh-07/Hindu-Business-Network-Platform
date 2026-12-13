@@ -34,6 +34,12 @@ type AuthRequest = Request & {
   headers: Request['headers'] & { 'x-csrf-token'?: string };
 };
 
+const browserCookies = {
+  admin: { refresh: 'hbn_refresh', csrf: 'hbn_csrf' },
+  member: { refresh: 'hbn_member_refresh', csrf: 'hbn_member_csrf' },
+} as const;
+type BrowserScope = keyof typeof browserCookies;
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -51,7 +57,7 @@ export class AuthController {
   ) {
     this.requireBrowser(request);
     const result = await this.auth.adminLogin(body);
-    this.setBrowserSession(response, result.refreshToken);
+    this.setBrowserSession(response, result.refreshToken, 'admin');
     return {
       accessToken: result.accessToken,
       tokenType: result.tokenType,
@@ -70,7 +76,7 @@ export class AuthController {
   ) {
     this.requireBrowser(request);
     const csrfToken = randomBytes(32).toString('base64url');
-    this.setCsrfCookie(response, csrfToken);
+    this.setCsrfCookie(response, csrfToken, 'admin');
     return { csrfToken };
   }
 
@@ -79,6 +85,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Return the signed-in admin account' })
   adminMe(@Req() request: AuthenticatedRequest) {
+    this.requireBrowser(request);
     return this.auth.getCurrentUser(request.user.id);
   }
 
@@ -105,7 +112,7 @@ export class AuthController {
   ) {
     const result = await this.auth.verifyEmail(body);
     if (!this.isBrowser(request)) return result;
-    this.setBrowserSession(response, result.refreshToken);
+    this.setBrowserSession(response, result.refreshToken, 'member');
     return { accessToken: result.accessToken, tokenType: result.tokenType, expiresIn: result.expiresIn, user: result.user };
   }
 
@@ -130,7 +137,7 @@ export class AuthController {
   ) {
     const result = await this.auth.login(body);
     if (!this.isBrowser(request)) return result;
-    this.setBrowserSession(response, result.refreshToken);
+    this.setBrowserSession(response, result.refreshToken, 'member');
     const safeResult = {
       accessToken: result.accessToken,
       tokenType: result.tokenType,
@@ -150,15 +157,12 @@ export class AuthController {
     @Req() request: AuthRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const browser = this.isBrowser(request);
-    if (browser) this.assertCsrf(request);
-    const refreshToken = browser
-      ? this.readCookie(request, 'hbn_refresh')
-      : body?.refreshToken;
-    if (!refreshToken) return this.auth.refresh('');
-    const result = await this.auth.refresh(refreshToken);
-    if (!browser) return result;
-    this.setBrowserSession(response, result.refreshToken);
+    if (!this.isBrowser(request)) return this.auth.refresh(body?.refreshToken ?? '');
+    const scope = this.browserScope(request);
+    this.assertCsrf(request, scope);
+    const refreshToken = this.readCookie(request, browserCookies[scope].refresh);
+    const result = await this.auth.refresh(refreshToken ?? '', scope);
+    this.setBrowserSession(response, result.refreshToken, scope);
     const safeResult = {
       accessToken: result.accessToken,
       tokenType: result.tokenType,
@@ -176,12 +180,11 @@ export class AuthController {
     @Req() request: AuthRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const browser = this.isBrowser(request);
-    if (browser) this.assertCsrf(request);
-    const refreshToken = browser
-      ? this.readCookie(request, 'hbn_refresh')
-      : body?.refreshToken;
-    if (browser) this.clearBrowserSession(response);
+    if (!this.isBrowser(request)) return this.auth.logout(body?.refreshToken);
+    const scope = this.browserScope(request);
+    this.assertCsrf(request, scope);
+    const refreshToken = this.readCookie(request, browserCookies[scope].refresh);
+    this.clearBrowserSession(response, scope);
     return this.auth.logout(refreshToken);
   }
 
@@ -230,38 +233,43 @@ export class AuthController {
     return request.headers['x-client-type'] === 'browser';
   }
 
-  private setBrowserSession(response: Response, refreshToken: string): void {
+  private browserScope(request: Request): BrowserScope {
+    return request.headers['x-session-scope'] === 'member' ? 'member' : 'admin';
+  }
+
+  private setBrowserSession(response: Response, refreshToken: string, scope: BrowserScope): void {
     const csrfToken = randomBytes(32).toString('base64url');
     const maxAge = this.auth.refreshCookieMaxAgeSeconds();
     const secure = this.auth.isProduction() ? '; Secure' : '';
     response.append(
       'Set-Cookie',
-      `hbn_refresh=${encodeURIComponent(refreshToken)}; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`,
+      `${browserCookies[scope].refresh}=${encodeURIComponent(refreshToken)}; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`,
     );
-    this.setCsrfCookie(response, csrfToken, maxAge, secure);
+    this.setCsrfCookie(response, csrfToken, scope, maxAge, secure);
   }
 
-  private clearBrowserSession(response: Response): void {
+  private clearBrowserSession(response: Response, scope: BrowserScope): void {
     const secure = this.auth.isProduction() ? '; Secure' : '';
     response.append(
       'Set-Cookie',
-      `hbn_refresh=; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+      `${browserCookies[scope].refresh}=; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
     );
     response.append(
       'Set-Cookie',
-      `hbn_csrf=; Path=/; SameSite=Lax; Max-Age=0${secure}`,
+      `${browserCookies[scope].csrf}=; Path=/; SameSite=Lax; Max-Age=0${secure}`,
     );
   }
 
   private setCsrfCookie(
     response: Response,
     csrfToken: string,
+    scope: BrowserScope,
     maxAge = this.auth.refreshCookieMaxAgeSeconds(),
     secure = this.auth.isProduction() ? '; Secure' : '',
   ): void {
     response.append(
       'Set-Cookie',
-      `hbn_csrf=${csrfToken}; Path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`,
+      `${browserCookies[scope].csrf}=${csrfToken}; Path=/; SameSite=Lax; Max-Age=${maxAge}${secure}`,
     );
     response.setHeader('X-CSRF-Token', csrfToken);
   }
@@ -274,8 +282,8 @@ export class AuthController {
     }
   }
 
-  private assertCsrf(request: AuthRequest): void {
-    const cookie = this.readCookie(request, 'hbn_csrf');
+  private assertCsrf(request: AuthRequest, scope: BrowserScope): void {
+    const cookie = this.readCookie(request, browserCookies[scope].csrf);
     const header = request.headers['x-csrf-token'];
     if (!cookie || !header)
       throw new ForbiddenException('CSRF validation failed');

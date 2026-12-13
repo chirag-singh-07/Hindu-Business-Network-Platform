@@ -247,7 +247,10 @@ export class AuthService {
     };
   }
 
-  async refresh(refreshToken: string): Promise<TokenPair> {
+  async refresh(
+    refreshToken: string,
+    scope?: 'admin' | 'member',
+  ): Promise<TokenPair> {
     const separator = refreshToken.indexOf('.');
     if (separator < 1) throw new UnauthorizedException('Invalid refresh token');
     const sessionId = refreshToken.slice(0, separator);
@@ -274,6 +277,13 @@ export class AuthService {
     const user = await this.users.findById(session.userId);
     if (!user || user.status !== UserStatus.Active) {
       await this.revokeSession(session.id);
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    if (
+      (scope === 'admin' && !this.isStaffRole(user.role)) ||
+      (scope === 'member' && user.role !== UserRole.Member)
+    ) {
       throw new UnauthorizedException('Invalid refresh token');
     }
 

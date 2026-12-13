@@ -1,6 +1,8 @@
 # API Documentation — Initial Contract
 Base `/api/v1`; JSON, OpenAPI, stable error code/message/request ID, cursor pagination. Request/response DTOs are separate from Mongoose documents. Never return raw Mongo documents or allow client-supplied query operators.
 
+Browser `POST /auth/refresh` and `POST /auth/logout` require credentials, `X-Client-Type: browser`, and `X-CSRF-Token`. Members also send `X-Session-Scope: member` to select `hbn_member_refresh` and `hbn_member_csrf`. The admin panel uses the default `hbn_refresh` and `hbn_csrf` pair.
+
 Implemented auth routes: `POST /auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/password/change`; `GET /auth/me`. Registration requires name, email, phone, street address, city/state/country/postal code, a 12–128 character password, and `termsAccepted: true`. Verification creates a session; browser clients receive the refresh credential in the HttpOnly cookie and an access token in JSON. Member `/auth/login` accepts active member accounts only; staff use `/auth/admin/login`. See `../backend/AUTHENTICATION.md` for details.
 
 Admin auth routes: `POST /auth/admin/login` checks active `admin`/`super_admin` credentials and creates a browser session directly; `GET /auth/admin/csrf` refreshes the CSRF token; `GET /auth/admin/me` requires a valid admin or super-admin access token (`AuthGuard` + `AdminRoleGuard`). Admin authentication endpoints require `X-Client-Type: browser` and use the HttpOnly refresh cookie and CSRF validation on refresh/logout.

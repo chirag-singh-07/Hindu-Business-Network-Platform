@@ -12,6 +12,8 @@ Health/readiness route: `GET /api/v1/health` (pings MongoDB). Swagger docs: `/ap
 
 ## Authentication routes
 
+For browser refresh and logout, include credentials, `X-Client-Type: browser` and the matching `X-CSRF-Token`. Member clients must also send `X-Session-Scope: member` to select the separate member cookies. Admin clients retain their existing cookie names.
+
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, `POST /api/v1/auth/verify-email/resend`
 - `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`
 - `POST /api/v1/auth/password/forgot`, `POST /api/v1/auth/password/reset`, `POST /api/v1/auth/password/change`

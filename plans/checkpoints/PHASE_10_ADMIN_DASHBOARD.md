@@ -5,6 +5,7 @@
 Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Fix the session owner lookup after login and refresh. Keep admin cookies independent of member sign-in on the same host.
 - [x] Implement browser-only staff login (`POST /api/v1/auth/admin/login`), admin-role guard, CSRF issuance, browser session refresh/logout, and `GET /api/v1/auth/admin/me` (email MFA OTP removed per owner request).
 - [x] Build the modular shadcn/ui (`base-nova`, `stone`/`amber` theme) admin sign-in, password recovery/reset/change, session restoration, and console shell in `admin-panel/` with updated HBN logo (`public/hbn-logo.jpg`).
 - [x] Expand the signed-in console into a responsive admin overview with staff/session controls, workspace navigation previews, and clear unavailable states for metrics, activity, and modules without APIs.
@@ -34,6 +35,7 @@ Admin Panel: `components/admin-members-page.tsx` connected from `components/admi
 - `GET /api/v1/admin/members?page=&limit=&status=&q=` requires `X-Client-Type: browser`, `AuthGuard`, and `AdminRoleGuard`; it returns paginated member records with masked email and status totals. The response excludes contact addresses/phones, credentials, sessions, GSTIN and private business contacts.
 
 ## Verification and completion criteria
+- [x] Exercise the compiled Nest authentication routes and Members guard with a shared cookie jar and synthetic records. Two refreshes succeeded, prior access tokens failed and admin logout preserved the member session. Live database and browser checks remain open.
 - [x] Backend `typecheck`, `lint`, `build`, Jest unit checks (4/4), and `npm run admin:list` pass.
 - [x] Admin Panel `typecheck` (`tsc --noEmit`) and `lint` (`eslint`) pass.
 - [x] Backend typecheck, lint, and build plus Admin Panel typecheck, lint, and build pass after adding the member directory.

@@ -1,11 +1,16 @@
 # Current Status and AI Handoff
+## Backend session lookup and browser separation (2026-12-13)
+- Backend and member site typecheck, lint and production builds passed. Compiled Nest HTTP checks with synthetic users, in-memory collections and a stub directory passed login, two admin refreshes, guarded profile and directory requests, stale token rejection, role and CSRF checks, and independent logout. Live browser and Atlas verification remains open.
+- Confirmed that the previous Nest schema treated the session owner as Mixed. The database stored an ObjectId but access-token checks queried with a string. The updated schema casts both session references to ObjectId, including owner filters from bearer claims.
+- Staff keep the existing browser cookies. The member website uses separate cookies and sends `X-Session-Scope: member` on refresh. Deploy the API and member website together. Members using the old shared cookies need to sign in again.
+
 ## Admin session restoration on page reload (2026-12-13)
 - Admin authentication remains in the shared React context with access tokens in memory and refresh credentials in the HttpOnly cookie. Startup now restores through the cookie-backed, CSRF-protected refresh flow.
 - A single shared refresh operation deduplicates startup restore, protected-page retries, password-change session restoration, and sign-out waits; the Web Locks API also serializes refresh-cookie rotation across browser tabs. A stale CSRF value is re-synced once before retrying.
 - A failed automatic member-list refresh keeps the panel state long enough to show recovery options. Manual session check now re-syncs stale CSRF values once and, when the refresh cookie is invalid, clears stale in-memory auth and returns to sign-in with an explanation. Admin panel checks pass; live browser/API behavior remains unverified.
 
 ## Admin member directory token recovery (2026-12-13)
-- The Members page now handles a `401 Invalid access token` by rotating the existing browser session through the CSRF-protected refresh endpoint, then retrying the directory request once with the new access token. If the refresh session is invalid, it clears the stale local session and returns to sign-in.
+- The Members page handles a `401 Invalid access token` by rotating the browser session through the CSRF-protected refresh endpoint and retrying once. If recovery fails it shows a retry message. A failed manual session check returns to sign-in.
 - Admin auth exposes this refresh path to protected data screens while keeping refresh credentials in HttpOnly cookies and access tokens in memory. Admin panel typecheck, lint, and production build pass; a live browser/API session was not exercised.
 
 ## Admin member directory update (2026-12-13)

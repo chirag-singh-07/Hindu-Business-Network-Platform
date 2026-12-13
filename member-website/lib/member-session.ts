@@ -9,7 +9,8 @@ export function setMemberAccessToken(token: string, expiresInSeconds = 900) {
 }
 
 function getCsrfCookie() {
-  const value = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("hbn_csrf="))?.slice("hbn_csrf=".length)
+  const prefix = "hbn_member_csrf="
+  const value = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix))?.slice(prefix.length)
   return value ? decodeURIComponent(value) : null
 }
 
@@ -20,7 +21,7 @@ async function refreshMemberAccessToken() {
   const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
     method: "POST",
     credentials: "include",
-    headers: { "X-Client-Type": "browser", "X-CSRF-Token": csrfToken },
+    headers: { "X-Client-Type": "browser", "X-Session-Scope": "member", "X-CSRF-Token": csrfToken },
   })
   const result = await response.json().catch(() => ({}))
   if (!response.ok || typeof result.accessToken !== "string") {

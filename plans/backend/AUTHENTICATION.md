@@ -18,6 +18,10 @@ Email codes use the Resend REST API. Configure `RESEND_API_KEY` and a verified `
 
 ## Admin authentication slice
 
+Browser refresh and logout use the staff cookie pair by default. Member web requests send `X-Session-Scope: member` with the header value from `hbn_member_csrf` and the HttpOnly `hbn_member_refresh` cookie. Each scope validates its own CSRF pair. The server checks the current account role before rotating a browser session. The scope header only selects cookies and cannot grant a role. Native clients continue to send refresh credentials in the body.
+
+Use `Schema.Types.ObjectId` for session reference decorators and `Types.ObjectId` for document values. The former casts string identifiers from signed access claims when filtering by owner.
+
 The admin panel uses `POST /api/v1/auth/admin/login`, `GET /api/v1/auth/admin/csrf`, `GET /api/v1/auth/admin/me`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, and `/auth/password/*`. Admin login accepts only active `admin`/`super_admin` accounts, verifies the scrypt password hash, and creates a browser session directly (setting the HttpOnly `hbn_refresh` cookie, `hbn_csrf` cookie, and `X-CSRF-Token` response header). The admin route `GET /api/v1/auth/admin/me` combines `AuthGuard` with `AdminRoleGuard`. Refresh and logout require `X-Client-Type: browser` and `X-CSRF-Token`. Super admin accounts are listed via `npm run admin:list` and provisioned via `npm run admin:bootstrap` (supporting multiple `super_admin` accounts; there is no public role promotion endpoint).
 
 Admin provisioning, detailed permission scopes, audit trails, session retention/cleanup, and recovery/incident workflows still require implementation. Email-dependent password reset flows require `RESEND_API_KEY` and `EMAIL_FROM`.

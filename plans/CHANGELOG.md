@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-13 — Fix authentication after admin reload
+- Corrected the Mongoose type for session owner and replacement IDs so access-token checks can find active sessions after login and rotation.
+- Separated member and admin browser cookies and checked the current account role before browser rotation. Member login, verification, refresh and logout now use member cookies.
+
 ## 2026-12-13 — Keep admin session across page reloads
 - Restore the signed-in admin through the persistent HttpOnly refresh cookie after reload; continue keeping access tokens in memory instead of browser storage.
 - Share one startup refresh operation across Strict Mode effect replays to avoid racing refresh-token rotation and invalidating the session. Increased the restore timeout and stopped aborting the in-flight rotation on timeout.

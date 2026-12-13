@@ -1,12 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
-import type { HydratedDocument } from 'mongoose';
+import { Schema as MongooseSchema } from 'mongoose';
+import type { HydratedDocument, Types } from 'mongoose';
 
 export type AuthSessionDocument = HydratedDocument<AuthSession>;
 
 @Schema({ timestamps: true, collection: 'auth_sessions', versionKey: false })
 export class AuthSession {
-  @Prop({ type: Types.ObjectId, required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, required: true, index: true })
   userId!: Types.ObjectId;
 
   @Prop({ required: true, select: false })
@@ -18,7 +18,7 @@ export class AuthSession {
   @Prop({ type: Date, default: null, index: true })
   revokedAt!: Date | null;
 
-  @Prop({ type: Types.ObjectId, default: null })
+  @Prop({ type: MongooseSchema.Types.ObjectId, default: null })
   replacedBySessionId!: Types.ObjectId | null;
 }
 

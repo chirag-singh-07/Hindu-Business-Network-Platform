@@ -5,6 +5,7 @@
 Deliver the approved scope for AUTHENTICATION. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Declare session references as Mongoose ObjectId schema paths and isolate member refresh and CSRF cookies from staff cookies. Require a matching account role on browser refresh.
 - [x] Confirm scope: member email/password authentication; staff administration remains Phase 10.
 - [x] Implement identity schemas, password hashing, email OTP, sessions, API routes and transport rules.
 - [x] Restrict member sign-in to member-role accounts; keep staff sign-in on the separate admin endpoint. Add a guarded development-only demo member seed command that never overwrites an existing account.

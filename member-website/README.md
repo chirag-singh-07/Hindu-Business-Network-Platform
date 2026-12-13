@@ -4,6 +4,8 @@ The member-facing web app uses Next.js 16 App Router, React 19, TypeScript, Tail
 
 ## Development
 
+Browser sessions use `hbn_member_refresh` and `hbn_member_csrf` independently of the admin panel. Use the matching backend version and sign in again once when upgrading from the shared cookies.
+
 ```powershell
 npm ci
 npm run dev
