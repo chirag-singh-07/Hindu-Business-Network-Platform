@@ -55,23 +55,23 @@ type RestoredAdminSession = {
   user: AdminUser
 }
 
-let sessionRestorePromise: Promise<RestoredAdminSession> | null = null
+let browserSessionPromise: Promise<RestoredAdminSession> | null = null
 
-function restoreBrowserAdminSession(): Promise<RestoredAdminSession> {
-  if (!sessionRestorePromise) {
+function refreshBrowserAdminSession(): Promise<RestoredAdminSession> {
+  if (!browserSessionPromise) {
     const trackedPromise = (async () => {
       const csrfToken = getStoredCsrfToken() || (await fetchAdminCsrf())
       const session = await refreshBrowserSession(csrfToken)
       const user = await fetchAdminProfile(session.accessToken)
       return { accessToken: session.accessToken, user }
     })().finally(() => {
-      if (sessionRestorePromise === trackedPromise) {
-        sessionRestorePromise = null
+      if (browserSessionPromise === trackedPromise) {
+        browserSessionPromise = null
       }
     })
-    sessionRestorePromise = trackedPromise
+    browserSessionPromise = trackedPromise
   }
-  return sessionRestorePromise
+  return browserSessionPromise
 }
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
@@ -83,16 +83,6 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [pendingEmail, setPendingEmail] = useState("")
   const [flashNotice, setFlashNotice] = useState("")
 
-  const establishSession = useCallback(
-    async (token: string, signal?: AbortSignal): Promise<AdminUser> => {
-      const user = await fetchAdminProfile(token, signal)
-      setAccessToken(token)
-      setAdmin(user)
-      return user
-    },
-    []
-  )
-
   useEffect(() => {
     let active = true
     const generationAtStart = sessionGeneration.current
@@ -101,7 +91,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       if (active) setCheckingSession(false)
     }, SESSION_CHECK_TIMEOUT_MS)
 
-    void restoreBrowserAdminSession()
+    void refreshBrowserAdminSession()
       .then(({ accessToken: restoredAccessToken, user }) => {
         if (!active || generationAtStart !== sessionGeneration.current) return
         setAccessToken(restoredAccessToken)
@@ -126,6 +116,8 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       sessionGeneration.current += 1
       setBusy(true)
       try {
+        const pendingSessionRefresh = browserSessionPromise
+        if (pendingSessionRefresh) await pendingSessionRefresh.catch(() => null)
         const response = await fetch(`${API_BASE}/auth/admin/login`, {
           method: "POST",
           headers: CLIENT_HEADERS,
@@ -202,9 +194,10 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
       try {
         let token = accessToken
         if (!token) {
-          const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
-          const refreshed = await refreshBrowserSession(csrf)
+          const refreshed = await refreshBrowserAdminSession()
           token = refreshed.accessToken
+          setAccessToken(refreshed.accessToken)
+          setAdmin(refreshed.user)
         }
         const response = await fetch(`${API_BASE}/auth/password/change`, {
           method: "POST",
@@ -231,15 +224,18 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAccessToken = useCallback(async (): Promise<string | null> => {
     sessionGeneration.current += 1
+    const generation = sessionGeneration.current
     try {
-      const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
-      const session = await refreshBrowserSession(csrf)
-      await establishSession(session.accessToken)
+      const session = await refreshBrowserAdminSession()
+      if (generation === sessionGeneration.current) {
+        setAccessToken(session.accessToken)
+        setAdmin(session.user)
+      }
       return session.accessToken
     } catch {
       return null
     }
-  }, [establishSession])
+  }, [])
 
   const refreshSession = useCallback(async (): Promise<boolean> => {
     setBusy(true)
@@ -254,6 +250,8 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     sessionGeneration.current += 1
     setBusy(true)
     try {
+      const pendingSessionRefresh = browserSessionPromise
+      if (pendingSessionRefresh) await pendingSessionRefresh.catch(() => null)
       const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
       await fetch(`${API_BASE}/auth/logout`, {
         method: "POST",

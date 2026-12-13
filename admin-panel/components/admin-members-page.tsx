@@ -100,7 +100,7 @@ export function AdminMembersPage() {
           if (response.status === 401) {
             const refreshedToken = await refreshAccessToken()
             if (!refreshedToken) {
-              throw new Error("The member request and session refresh were rejected. Your sign-in is still active; use Check session in the sidebar, then try again.")
+              throw new Error("The panel kept your sign-in state, but the request and session refresh were rejected. Use Check session in the sidebar, then try again.")
             }
             if (controller.signal.aborted) return
             response = await fetch(url, requestOptions(refreshedToken))
