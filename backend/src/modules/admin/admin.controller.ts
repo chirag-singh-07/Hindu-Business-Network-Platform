@@ -107,12 +107,17 @@ export class AdminController {
 
   @Get('overview')
   @ApiOperation({ summary: 'Read aggregate platform overview metrics' })
-  getOverview(
+  async getOverview(
     @Query() query: AdminOverviewQueryDto,
     @Req() request: AdminRequest,
   ) {
     this.assertBrowser(request);
-    return this.admin.getOverview(query.days);
+    const now = new Date();
+    const [accounts, community] = await Promise.all([
+      this.admin.getOverview(query.days, now),
+      this.insights.summary(query.days, now),
+    ]);
+    return { ...accounts, ...community };
   }
 
   @Get('members/cursor')

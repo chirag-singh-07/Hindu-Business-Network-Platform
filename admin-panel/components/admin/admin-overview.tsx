@@ -1,15 +1,21 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState, type ReactNode } from "react"
 import {
   ArrowUpRight,
   BriefcaseBusiness,
   UsersRound,
-  UserCheck,
   Fingerprint,
+  KeyRound,
+  MessagesSquare,
+  Newspaper,
+  Star,
+  Megaphone,
+  CalendarDays,
+  ChevronDown,
+  RefreshCw,
+  type LucideIcon,
 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardHeader,
@@ -17,336 +23,572 @@ import {
   CardContent,
   CardDescription,
 } from "@/components/ui/card"
-import { type AdminOverview as Overview } from "@/lib/admin-auth"
-import { Heading, Results, useData, date } from "./data"
-function RegistrationChart({
-  data,
-}: {
-  data: Overview["memberRegistrations"]
-}) {
-  const width = 720
-  const height = 240
-  const padding = { top: 16, right: 18, bottom: 32, left: 34 }
-  const max = 3 * Math.ceil(Math.max(1, ...data.map((item) => item.count)) / 3)
-  const points = data.map((item, index) => {
-    const x =
-      padding.left +
-      (index / Math.max(1, data.length - 1)) *
-        (width - padding.left - padding.right)
-    const y =
-      height -
-      padding.bottom -
-      (item.count / max) * (height - padding.top - padding.bottom)
-    return { x, y, item }
-  })
-  const path = points
-    .map(
-      ({ x, y }, index) =>
-        `${index === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`
-    )
-    .join(" ")
-  const area = `${path} L ${points.at(-1)?.x ?? width - padding.right} ${height - padding.bottom} L ${points[0]?.x ?? padding.left} ${height - padding.bottom} Z`
-  const total = data.reduce((sum, item) => sum + item.count, 0)
-  const tickIndices = [0, Math.floor((data.length - 1) / 2), data.length - 1]
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import type { AdminOverview as Overview } from "@/lib/admin-auth"
+import { date, Results, useData } from "./data"
+import { cn } from "@/lib/utils"
 
+const sum = (values: number[]) => values.reduce((n, v) => n + v, 0)
+const format = (n: number) => n.toLocaleString()
+const rate = (n: number, base: number) =>
+  base
+    ? ((100 * n) / base).toLocaleString(undefined, {
+        maximumFractionDigits: 1,
+      }) + "%"
+    : "—"
+const shortDay = (iso: string) =>
+  new Date(iso + "T00:00:00Z").toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
+
+type Row = [label: string, count: number]
+function Bars({
+  rows,
+  base,
+  stars = false,
+}: {
+  rows: Row[]
+  base: number
+  stars?: boolean
+}) {
   return (
-    <div>
-      <div className="mb-3 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-3xl font-semibold tracking-tight">
-            {total.toLocaleString()}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            new members in this period
-          </p>
-        </div>
-        <Badge variant="outline" className="font-normal">
-          {data.length} days
-        </Badge>
+    <ul className="grid gap-3">
+      {rows.map(([label, n]) => (
+        <li key={label} className="grid gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
+            <span className="flex items-center gap-1 text-muted-foreground">
+              {stars && (
+                <Star
+                  className="size-3.5 fill-primary text-primary"
+                  aria-hidden
+                />
+              )}
+              {label}
+            </span>
+            <span className="font-semibold tabular-nums">{format(n)}</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-muted">
+            <div
+              className={cn(
+                "h-full rounded-full",
+                stars ? "bg-primary" : "bg-chart-2"
+              )}
+              style={{ width: (base ? (100 * n) / base : 0) + "%" }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Trend({
+  values,
+  dates,
+  title,
+  bars = false,
+}: {
+  values: number[]
+  dates: string[]
+  title: string
+  bars?: boolean
+}) {
+  const fill = useId()
+  const peak = Math.max(1, ...values)
+  const [point, setPoint] = useState<number | null>(null)
+  const index = point ?? values.length - 1
+  const step = 100 / values.length
+  const x = (i: number) =>
+    bars ? (i + 0.5) * step : (100 * i) / (values.length - 1)
+  const y = (v: number) => 98 - (94 * v) / peak
+  const line = values
+    .map((v, i) => (i ? "L" : "M") + x(i) + " " + y(v))
+    .join(" ")
+  const empty = !values.some(Boolean)
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground">
+        <span>
+          {shortDay(dates[index])} ·{" "}
+          <strong className="text-foreground tabular-nums">
+            {format(values[index])}
+          </strong>
+        </span>
+        <span>{empty ? "No activity" : "Daily peak " + format(peak)}</span>
       </div>
-      <div className="w-full overflow-hidden">
+      <div className="relative h-28">
         <svg
-          viewBox={`0 0 ${width} ${height}`}
-          role="img"
-          aria-label={`Member registrations over the last ${data.length} days. ${total} registrations.`}
-          className="h-auto w-full overflow-visible"
+          className="size-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
         >
           <defs>
-            <linearGradient id="member-area" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.24" />
+            <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity=".26" />
               <stop
                 offset="100%"
                 stopColor="var(--primary)"
-                stopOpacity="0.01"
+                stopOpacity=".02"
               />
             </linearGradient>
           </defs>
-          {[0, 1, 2, 3].map((step) => {
-            const y =
-              padding.top + (step * (height - padding.top - padding.bottom)) / 3
-            return (
-              <g key={step}>
-                <line
-                  x1={padding.left}
-                  x2={width - padding.right}
-                  y1={y}
-                  y2={y}
-                  stroke="var(--border)"
-                  strokeDasharray="3 5"
-                />
-                <text
-                  x={padding.left - 8}
-                  y={y + 4}
-                  textAnchor="end"
-                  fill="var(--muted-foreground)"
-                  fontSize="14"
-                >
-                  {Math.round(max * (1 - step / 3))}
-                </text>
-              </g>
-            )
-          })}
-          {total > 0 && (
+          {[4, 51, 98].map((n) => (
+            <path
+              key={n}
+              d={"M0 " + n + " H100"}
+              stroke="var(--border)"
+              strokeDasharray="3 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          {bars ? (
+            values.map((v, i) => (
+              <rect
+                key={i}
+                x={i * step + step * 0.12}
+                width={step * 0.76}
+                y={y(v)}
+                height={98 - y(v)}
+                fill="var(--chart-2)"
+                opacity={index === i ? 1 : 0.65}
+              />
+            ))
+          ) : (
             <>
-              <path d={area} fill="url(#member-area)" />
+              <path d={line + " L100 98 H0 Z"} fill={"url(#" + fill + ")"} />
               <path
-                d={path}
+                d={line}
                 fill="none"
                 stroke="var(--primary)"
-                strokeWidth="3"
-                strokeLinecap="round"
+                strokeWidth="2.5"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
-              {points.map(({ x, y, item }, index) =>
-                data.length <= 30 ||
-                index % Math.ceil(data.length / 14) === 0 ||
-                index === data.length - 1 ? (
-                  <circle
-                    key={item.date}
-                    cx={x}
-                    cy={y}
-                    r="3.5"
-                    fill="var(--primary)"
-                    stroke="var(--card)"
-                    strokeWidth="2"
-                  >
-                    <title>
-                      {item.date}: {item.count} registrations
-                    </title>
-                  </circle>
-                ) : null
-              )}
             </>
           )}
-          {tickIndices.map((index) => {
-            const point = points[index]
-            if (!point) return null
-            return (
-              <text
-                key={point.item.date}
-                x={point.x}
-                y={height - 7}
-                textAnchor={
-                  index === 0
-                    ? "start"
-                    : index === data.length - 1
-                      ? "end"
-                      : "middle"
-                }
-                fill="var(--muted-foreground)"
-                fontSize="14"
-              >
-                {new Date(`${point.item.date}T12:00:00Z`).toLocaleDateString(
-                  undefined,
-                  { month: "short", day: "numeric", timeZone: "UTC" }
-                )}
-              </text>
-            )
-          })}
         </svg>
-        {total === 0 ? (
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            No registrations during this period.
-          </p>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-function StatusBreakdown({ data }: { data: Overview["memberStats"] }) {
-  const entries = [
-    { label: "Active", value: data.active, swatch: "bg-primary" },
-    {
-      label: "Pending verification",
-      value: data.pendingVerification,
-      swatch: "bg-chart-2",
-    },
-    { label: "Suspended", value: data.suspended, swatch: "bg-destructive" },
-  ]
-  const denominator = Math.max(1, data.total)
-  let offset = 0
-  const gradient = entries
-    .map((entry) => {
-      const start = offset
-      offset += (entry.value / denominator) * 100
-      return `${entry.swatch === "bg-primary" ? "var(--primary)" : entry.swatch === "bg-chart-2" ? "var(--chart-2)" : "var(--destructive)"} ${start}% ${offset}%`
-    })
-    .join(", ")
-
-  return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-      <div
-        className="relative grid size-36 shrink-0 place-items-center rounded-full"
-        style={{
-          background: !data.total
-            ? "var(--muted)"
-            : `conic-gradient(${gradient})`,
-        }}
-        role="img"
-        aria-label={`${data.active} active, ${data.pendingVerification} pending verification, ${data.suspended} suspended members`}
-      >
-        <div className="grid size-24 place-content-center rounded-full bg-card text-center">
-          <span className="text-2xl font-semibold">
-            {data.total.toLocaleString()}
-          </span>
-          <span className="text-[10px] text-muted-foreground">members</span>
+        <div
+          className="pointer-events-none absolute inset-y-0 w-px bg-foreground/20"
+          style={{ left: x(index) + "%" }}
+        >
+          <span
+            className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground ring-2 ring-card"
+            style={{ top: y(values[index]) + "%" }}
+          />
         </div>
+        <input
+          aria-label={title + " by day"}
+          aria-valuetext={dates[index] + ", " + values[index]}
+          type="range"
+          min={0}
+          max={values.length - 1}
+          value={index}
+          onChange={(e) => setPoint(Number(e.target.value))}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse") {
+              const r = e.currentTarget.getBoundingClientRect()
+              setPoint(
+                Math.min(
+                  values.length - 1,
+                  Math.max(
+                    0,
+                    Math.round(
+                      ((e.clientX - r.left) / r.width) * (values.length - 1)
+                    )
+                  )
+                )
+              )
+            }
+          }}
+          className="peer absolute inset-0 m-0 size-full cursor-crosshair opacity-0"
+        />
+        <div className="pointer-events-none absolute inset-0 rounded-md peer-focus-visible:ring-2 peer-focus-visible:ring-ring" />
       </div>
-      <ul className="grid w-full gap-4">
-        {entries.map(({ label, value, swatch }) => (
-          <li key={label} className="flex items-center gap-2.5">
-            <span className={`size-2.5 rounded-full ${swatch}`} />
-            <span className="flex-1 text-xs text-muted-foreground">
-              {label}
-            </span>
-            <span className="text-sm font-semibold tabular-nums">
-              {value.toLocaleString()}
-            </span>
-          </li>
+      <div className="flex justify-between text-xs text-muted-foreground">
+        {[0, Math.floor(dates.length / 2), dates.length - 1].map((i) => (
+          <span key={i}>{shortDay(dates[i])}</span>
         ))}
-      </ul>
+      </div>
     </div>
   )
 }
 
-export function AdminOverview() {
-  const [period, setPeriod] = useState<7 | 30 | 90>(30)
-  const result = useData<Overview>("overview?days=" + period)
-  const { data } = result
-  const metrics = data
-    ? [
-        {
-          name: "Total members",
-          value: data.memberStats.total,
-          icon: UsersRound,
-          href: "#members",
-          hint:
-            data.memberStats.pendingVerification.toLocaleString() +
-            " awaiting verification",
-        },
-        {
-          name: "Active accounts",
-          value: data.memberStats.active,
-          icon: UserCheck,
-          href: "#members",
-          hint: data.memberStats.suspended.toLocaleString() + " suspended",
-        },
-        {
-          name: "Businesses",
-          value: data.businessStats.total,
-          icon: BriefcaseBusiness,
-          href: "#businesses",
-          hint: data.businessStats.verified.toLocaleString() + " verified",
-        },
-        {
-          name: "Pending checks",
-          value: data.businessStats.pending,
-          icon: Fingerprint,
-          href: "#verification",
-          hint: "Business verification",
-        },
-      ]
-    : []
+function Panel({
+  title,
+  subtitle,
+  href,
+  icon: Icon,
+  children,
+}: {
+  title: string
+  subtitle: string
+  href: string
+  icon: LucideIcon
+  children: ReactNode
+}) {
   return (
-    <div className="grid min-w-0 gap-6">
-      <Heading
-        {...result}
-        title="Network overview"
-        subtitle={
-          data
-            ? "Updated " + date(data.generatedAt)
-            : "Member activity and business profiles"
-        }
-      />
-      <Results {...result}>
-        <div className="grid gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
-          {metrics.map(({ name, value, icon: Icon, href, hint }) => (
-            <a
-              href={href}
-              key={name}
-              className="group rounded-2xl focus-visible:outline-ring"
+    <Card className="min-w-0">
+      <CardHeader>
+        <CardTitle>
+          <a
+            href={href}
+            className="flex items-center gap-2 rounded-lg hover:text-primary focus-visible:outline-ring"
+          >
+            <Icon className="size-5 shrink-0 text-primary" />
+            {title}
+            <ArrowUpRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
+          </a>
+        </CardTitle>
+        <CardDescription>{subtitle}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex min-w-0 flex-1 flex-col justify-between gap-5">
+        {children}
+      </CardContent>
+    </Card>
+  )
+}
+function Numbers({ rows }: { rows: Row[] }) {
+  return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-3">
+      {rows.map(([label, n]) => (
+        <div className="min-w-0" key={label}>
+          <dt className="text-xs text-muted-foreground">{label}</dt>
+          <dd className="text-xl font-semibold tracking-tight wrap-anywhere tabular-nums">
+            {format(n)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function DashboardCharts({ data }: { data: Overview }) {
+  const {
+    memberStats: members,
+    businessStats: business,
+    memberships: plans,
+    memberRegistrations: registrations,
+  } = data
+  const statuses = [
+    { label: "Active", n: members.active, color: "bg-chart-2" },
+    { label: "Pending", n: members.pendingVerification, color: "bg-primary" },
+    { label: "Suspended", n: members.suspended, color: "bg-destructive" },
+  ]
+  const dates = registrations.map((d) => d.date)
+  const posts = data.engagement.daily,
+    messages = data.messaging.daily,
+    drafts = data.adDrafts.daily
+  const sent = sum(messages.map((d) => d.sent)),
+    read = sum(messages.map((d) => d.read)),
+    delivered = sum(messages.map((d) => d.delivered))
+  const scores = [1, 2, 3, 4, 5].map((star) =>
+    sum(data.reviews.daily.map((d) => d.ratings[star - 1]))
+  )
+  const reviews = sum(scores)
+  const average = reviews
+    ? (sum(scores.map((n, i) => n * (i + 1))) / reviews).toFixed(2)
+    : "—"
+  const created = sum(drafts.map((d) => d.created)),
+    edited = sum(drafts.map((d) => d.edited))
+  const totals = [
+    {
+      label: "Members",
+      n: members.total,
+      sub: format(members.active) + " active",
+      href: "#members",
+      icon: UsersRound,
+    },
+    {
+      label: "Businesses",
+      n: business.total,
+      sub: format(business.verified) + " verified",
+      href: "#businesses",
+      icon: BriefcaseBusiness,
+    },
+    {
+      label: "Pending checks",
+      n: business.pending,
+      sub: "Business verification",
+      href: "#verification",
+      icon: Fingerprint,
+    },
+    {
+      label: "Premium",
+      n: plans.premium,
+      sub: members.active
+        ? rate(plans.premium, members.active) + " of active members"
+        : "No active members",
+      href: "#memberships",
+      icon: KeyRound,
+    },
+  ]
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {totals.map(({ label, n, sub, href, icon: Icon }) => (
+          <a
+            key={label}
+            href={href}
+            className="group min-w-0 rounded-xl focus-visible:outline-ring"
+          >
+            <Card className="h-full transition-shadow hover:shadow-md hover:ring-primary/50">
+              <CardContent className="grid gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
+                    <Icon className="size-4" />
+                  </span>
+                  <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
+                </div>
+                <p className="text-sm font-medium">{label}</p>
+                <p className="text-2xl font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-3xl">
+                  {format(n)}
+                </p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
+              </CardContent>
+            </Card>
+          </a>
+        ))}
+      </div>
+      <section
+        className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
+        aria-label="Network activity"
+      >
+        <Panel
+          title="Member registrations"
+          subtitle="New members in this period"
+          icon={UsersRound}
+          href="#members"
+        >
+          <Numbers
+            rows={[["Signups", sum(registrations.map((d) => d.count))]]}
+          />
+          <Trend
+            title="Member registrations"
+            values={registrations.map((d) => d.count)}
+            dates={dates}
+          />
+          <div className="grid gap-2 border-t pt-3">
+            <p className="text-xs font-medium">Account status now</p>
+            <div
+              aria-hidden
+              className="flex h-2 overflow-hidden rounded-full bg-muted"
             >
-              <Card className="h-full transition-shadow hover:shadow-md hover:ring-primary/50">
-                <CardContent className="grid gap-4">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-5" />
-                    </span>
-                    {name}
-                    <ArrowUpRight className="ml-auto size-4 text-muted-foreground group-hover:text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-4xl font-semibold tracking-tight tabular-nums">
-                      {value.toLocaleString()}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </a>
-          ))}
-        </div>
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(360px,1fr)]">
-          <Card>
-            <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b">
-              <div>
-                <CardTitle>Member registrations</CardTitle>
-                <CardDescription>Daily signups in UTC</CardDescription>
-              </div>
+              {statuses.map(({ n, color }) => (
+                <span
+                  key={color}
+                  className={color}
+                  style={{
+                    width:
+                      (members.total ? (100 * n) / members.total : 0) + "%",
+                  }}
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              {statuses.map(({ label, n, color }) => (
+                <span key={label} className="flex items-center gap-1.5">
+                  <span className={cn("size-2 rounded-full", color)} />
+                  {label} {n.toLocaleString()}
+                </span>
+              ))}
+            </div>
+          </div>
+        </Panel>
+        <Panel
+          title="Messaging & read receipts"
+          subtitle="Messages sent in this period"
+          icon={MessagesSquare}
+          href="#messaging"
+        >
+          <Numbers
+            rows={[
+              ["Sent", sent],
+              ["Delivered", delivered],
+              ["Read", read],
+            ]}
+          />
+          <div className="grid gap-3">
+            <p className="text-sm font-medium">
+              {sent ? rate(read, sent) + " read" : "No messages sent"}
+            </p>
+            <Bars
+              rows={[
+                ["Read", read],
+                ["Delivered, unread", delivered - read],
+                ["Awaiting delivery", sent - delivered],
+              ]}
+              base={sent}
+            />
+          </div>
+        </Panel>
+        <Panel
+          title="Posts & engagement"
+          subtitle="Public activity in this period"
+          icon={Newspaper}
+          href="#posts"
+        >
+          <Numbers
+            rows={[
+              ["Posts", sum(posts.map((d) => d.posts))],
+              ["Comments", sum(posts.map((d) => d.comments))],
+              ["Likes", sum(posts.map((d) => d.likes))],
+            ]}
+          />
+          <div className="grid gap-2">
+            <p className="text-xs font-medium">Comments and likes per day</p>
+            <Trend
+              title="Comments and likes"
+              dates={dates}
+              values={posts.map((d) => d.comments + d.likes)}
+              bars
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Also published for members only ·{" "}
+            {format(sum(posts.map((d) => d.membersOnly)))}
+          </p>
+        </Panel>
+        <Panel
+          title="Reviews & ratings"
+          subtitle="Reviews submitted in this period"
+          icon={Star}
+          href="#reviews"
+        >
+          <p className="flex flex-wrap items-baseline gap-2">
+            <span className="text-2xl font-semibold tabular-nums">
+              {average}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              out of 5 · {format(reviews)} reviews
+            </span>
+          </p>
+          <Bars
+            rows={[5, 4, 3, 2, 1].map((n) => [
+              n + (n === 1 ? " star" : " stars"),
+              scores[n - 1],
+            ])}
+            base={reviews}
+            stars
+          />
+        </Panel>
+        <Panel
+          title="Membership entitlements"
+          subtitle="Current plans of active members"
+          icon={KeyRound}
+          href="#memberships"
+        >
+          <div className="grid gap-3">
+            <Numbers
+              rows={[
+                ["Free", Math.max(0, members.active - plans.premium)],
+                ["Premium", plans.premium],
+              ]}
+            />
+            <div
+              aria-hidden
+              className="h-3 overflow-hidden rounded-full bg-muted"
+            >
               <div
-                role="group"
-                aria-label="Registration history"
-                className="flex gap-1 rounded-xl bg-muted p-1"
-              >
-                {([7, 30, 90] as const).map((d) => (
-                  <Button
-                    size="sm"
-                    key={d}
-                    variant={period === d ? "default" : "ghost"}
-                    onClick={() => setPeriod(d)}
-                    aria-pressed={period === d}
-                  >
-                    {d}d
-                  </Button>
-                ))}
-              </div>
-            </CardHeader>
-            <CardContent>
-              {data && <RegistrationChart data={data.memberRegistrations} />}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="border-b">
-              <CardTitle>Account status</CardTitle>
-              <CardDescription>All member accounts</CardDescription>
-            </CardHeader>
-            <CardContent className="grid flex-1 items-center">
-              {data && <StatusBreakdown data={data.memberStats} />}
-            </CardContent>
-          </Card>
+                className="h-full rounded-full bg-primary"
+                style={{
+                  width:
+                    (members.active
+                      ? (100 * plans.premium) / members.active
+                      : 0) + "%",
+                }}
+              />
+            </div>
+          </div>
+          <div className="grid gap-3">
+            <p className="text-xs font-medium">Premium members with access</p>
+            <Bars
+              base={plans.premium}
+              rows={[
+                ["Messaging", plans.chat],
+                ["Advanced filters", plans.filters],
+                ["Premium contacts", plans.contacts],
+              ]}
+            />
+          </div>
+        </Panel>
+        <Panel
+          title="Advertisement drafts"
+          subtitle="Saved drafts by creation date"
+          icon={Megaphone}
+          href="#ad-drafts"
+        >
+          <Numbers
+            rows={[
+              ["Saved now", data.adDrafts.total],
+              ["New in period", created],
+              ["Later edited", edited],
+            ]}
+          />
+          <Trend
+            title="New drafts"
+            dates={dates}
+            values={drafts.map((d) => d.created)}
+            bars
+          />
+        </Panel>
+      </section>
+    </>
+  )
+}
+export function AdminOverview() {
+  const [days, setDays] = useState(30)
+  const result = useData<Overview>("overview?days=" + days)
+  const { data } = result
+  return (
+    <div className="grid min-w-0 grid-cols-1 gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Network overview
+          </h1>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {data
+              ? "Updated " + date(data.generatedAt) + " · Daily activity in UTC"
+              : "Daily activity in UTC"}
+          </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              <CalendarDays data-icon="inline-start" />
+              Last {days} days
+              <ChevronDown data-icon="inline-end" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {[7, 30, 90].map((n) => (
+                <DropdownMenuItem key={n} onClick={() => setDays(n)}>
+                  Last {n} days
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button onClick={result.refresh} disabled={result.loading}>
+            <RefreshCw
+              data-icon="inline-start"
+              className={
+                result.loading ? "animate-spin motion-reduce:animate-none" : ""
+              }
+            />
+            Refresh
+          </Button>
+        </div>
+      </header>
+      <Results {...result}>
+        {data && <DashboardCharts key={days} data={data} />}
       </Results>
     </div>
   )

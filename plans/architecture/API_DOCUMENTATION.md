@@ -2,6 +2,8 @@
 
 ## Admin reporting endpoints
 
+The guarded GET /admin/overview now includes messaging, reviews, adDrafts, engagement and memberships. See [dashboard fields and UTC reporting rules](../../backend/CLIENTS.md#admin-community-and-services).
+
 Staff browser clients can read messaging receipts, review ratings, ad draft activity, engagement on public posts and comments, and individual member entitlements. See the [six route contracts](../../backend/CLIENTS.md#admin-community-and-services) for field projections, date windows and pagination.
 
 ## Client routes added 2026-12-14

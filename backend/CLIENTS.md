@@ -40,6 +40,8 @@ Super admins can read `GET /admin/reports` and the single reported item at `GET 
 
 ### Admin community and services
 
+GET /admin/overview?days=7|30|90 defaults to 30 days. It returns generatedAt, memberStats, businessStats and memberRegistrations plus messaging, reviews and adDrafts using the corresponding report shapes below. All daily series share the UTC date window ending at generatedAt. engagement.daily counts public posts, membersOnly posts, published comments and retained likes by their own creation dates. Comments and likes must belong to a currently public published post, even if the post predates the window. memberships counts active member accounts with an effective premium plan and access to chat, filters and contacts. Each account contributes at most once to each counter. Plan selection uses the latest period end then creation time among active, in-period subscriptions. Account, business and membership counts are current snapshots. No account IDs, message bodies or ad copy are returned.
+
 Both staff roles can use these read-only GET endpoints with a browser bearer session. For messaging, reviews and ad drafts, days accepts 7, 30 (default) or 90 calendar days through today in UTC. The daily array includes zero days, oldest first.
 
 | Path | Scope |

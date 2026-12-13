@@ -121,8 +121,8 @@ export class AdminService {
     };
   }
 
-  async getOverview(days: number) {
-    const start = new Date();
+  async getOverview(days: number, now = new Date()) {
+    const start = new Date(now);
     start.setUTCHours(0, 0, 0, 0);
     start.setUTCDate(start.getUTCDate() - (days - 1));
 
@@ -162,7 +162,7 @@ export class AdminService {
           $match: {
             ...memberBase,
             status: { $ne: UserStatus.Deleted },
-            createdAt: { $gte: start },
+            createdAt: { $gte: start, $lte: now },
           },
         },
         {
@@ -192,7 +192,7 @@ export class AdminService {
     });
 
     return {
-      generatedAt: new Date().toISOString(),
+      generatedAt: now.toISOString(),
       memberStats: {
         total: totalMembers,
         active: activeMembers,

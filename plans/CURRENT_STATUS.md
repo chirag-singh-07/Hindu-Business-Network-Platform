@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Responsive network overview
+
+The overview now adds messaging, public engagement, ratings, premium entitlements and ad draft metrics to the registration, status and business summaries. One browser-only staff request uses a shared 7/30/90-day UTC window. Membership reporting groups eligible subscriptions by normalized owner ID and counts one effective snapshot per active member. See the reporting contract in backend/CLIENTS.md.
+
+Both projects passed typecheck, lint and builds (Next Webpack). All 35 backend unit tests and the isolated integration suite passed, including date ranges, report parity, overlapping subscriptions, staff exclusion and deletion. Browser layout checks with populated and empty synthetic data at 320, 390, 768, 1024 and 1280 CSS pixels found no page or card overflow. Local checks confirmed the new panel bundle on 3003, API health and docs on 3000, and 401 on signed-out staff requests. A signed-in browser session against the configured database and a physical phone were not tested.
+
 ## 2026-12-14 - Community and services pages
 
 Added five responsive admin destinations and six guarded read APIs. Staff can inspect delivery and read totals, browse public posts with likes and expandable comments, track ratings and saved ad draft activity, and look up the current plan and entitlements of a member. Daily reports support 7, 30 and 90 days. No private message text, member-only post text, reviews, unpublished creative or ad destinations are exposed by these reporting pages. Existing audited case review is unchanged. See backend/CLIENTS.md for details.

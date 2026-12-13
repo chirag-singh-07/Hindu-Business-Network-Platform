@@ -383,6 +383,65 @@ async function check() {
       (await staffGet('members/' + a.id + '/entitlements')).entitlements,
       ['chat.send'],
     );
+    const dashboard = await staffGet('overview?days=7');
+    assert.deepEqual(dashboard.messaging, receipt);
+    assert.deepEqual(dashboard.memberships, {
+      premium: 2,
+      chat: 2,
+      filters: 0,
+      contacts: 0,
+    });
+    assert.deepEqual(dashboard.engagement.daily.at(-1), {
+      date: dashboard.generatedAt.slice(0, 10),
+      posts: 1,
+      membersOnly: 1,
+      comments: 1,
+      likes: 1,
+    });
+    assert.equal(dashboard.engagement.daily.length, 7);
+    assert.ok(!JSON.stringify(dashboard).includes('Public fixture'));
+    assert.ok(!JSON.stringify(dashboard).includes(msg.text));
+    const subscriptions = db.model('Subscription');
+    const snapshot = (
+      await subscriptions.findOne({ userId: a.id })
+    ).planSnapshot.toObject();
+    for (const [userId, start, end] of [
+      [c.id, -72, -1],
+      [c.id, 1, 72],
+      [a.id, -1, 2],
+      [admin.id, -1, 2],
+    ]) {
+      await subscriptions.create({
+        userId,
+        status: 'active',
+        currentPeriodStart: new Date(Date.now() + start * 3600000),
+        currentPeriodEnd: new Date(Date.now() + end * 3600000),
+        planSnapshot: {
+          ...snapshot,
+          entitlements: ['contact.view.premium', 'directory.advanced_filters'],
+        },
+      });
+    }
+    assert.deepEqual((await staffGet('overview')).memberships, {
+      premium: 2,
+      chat: 1,
+      filters: 1,
+      contacts: 1,
+    });
+    // The later-ending snapshot wins for both dashboard and member reads.
+    assert.deepEqual(
+      (await staffGet('members/' + a.id + '/entitlements')).entitlements,
+      ['contact.view.premium', 'directory.advanced_filters'],
+    );
+    await call('get', path, a.token, null, 403);
+    // End the temporary overlapping plan before exercising normal chat again.
+    await subscriptions.updateOne(
+      {
+        userId: a.id,
+        'planSnapshot.entitlements': 'directory.advanced_filters',
+      },
+      { $set: { status: 'cancelled' } },
+    );
     const report = (
       await call(
         'post',
@@ -450,6 +509,15 @@ async function check() {
     const ratings = await staffGet('reviews');
     assert.deepEqual(ratings.daily.at(-1).ratings, [0, 0, 0, 1, 0]);
     const advertising = await staffGet('ad-drafts');
+    const refreshed = await staffGet('overview');
+    assert.deepEqual(refreshed.adDrafts, advertising);
+    assert.deepEqual(refreshed.reviews, ratings);
+    assert.equal(refreshed.messaging.daily.at(-1).sent, 0);
+    assert.equal(
+      (await staffGet('overview?days=90')).engagement.daily.length,
+      90,
+    );
+    await staffGet('overview?days=31', 400);
     assert.equal(advertising.total, 1);
     assert.equal(advertising.daily.at(-1).created, 1);
     assert.ok(!JSON.stringify(advertising).includes('example.org'));
@@ -485,6 +553,14 @@ async function check() {
       (await call('get', 'admin/audit', owner.token, null, 200, browser)).body
         .items.length,
       3,
+    );
+    const afterDeletion = await staffGet('overview');
+    assert.equal(afterDeletion.memberships.premium, 1);
+    assert.equal(afterDeletion.adDrafts.total, 0);
+    assert.equal(afterDeletion.engagement.daily.at(-1).likes, 0);
+    assert.equal(afterDeletion.engagement.daily.at(-1).comments, 0);
+    console.log(
+      'Overview windows, public activity, plan snapshots and aggregate privacy passed',
     );
     const {
       EmailDeliveryService,

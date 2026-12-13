@@ -22,7 +22,36 @@ export type AuthResponse = {
   user?: AdminUser
 }
 
+export type AdminReports = {
+  messaging: {
+    daily: { date: string; sent: number; delivered: number; read: number }[]
+  }
+  reviews: { daily: { date: string; ratings: number[] }[] }
+  "ad-drafts": {
+    total: number
+    daily: { date: string; created: number; edited: number }[]
+  }
+}
+
 export type AdminOverview = {
+  messaging: AdminReports["messaging"]
+  reviews: AdminReports["reviews"]
+  adDrafts: AdminReports["ad-drafts"]
+  memberships: {
+    premium: number
+    chat: number
+    filters: number
+    contacts: number
+  }
+  engagement: {
+    daily: {
+      date: string
+      posts: number
+      membersOnly: number
+      comments: number
+      likes: number
+    }[]
+  }
   generatedAt: string
   memberStats: {
     total: number

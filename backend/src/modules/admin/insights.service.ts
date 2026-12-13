@@ -4,7 +4,15 @@ import type { Model } from 'mongoose';
 import type { Message, Review, Draft } from '../community/community.schema';
 import { oid, older, page } from '../community/community.service';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
-import { MembershipService } from '../membership/membership.service';
+import {
+  Subscription,
+  SubscriptionStatus,
+} from '../membership/schemas/subscription.schema';
+import { MembershipTier } from '../membership/schemas/membership-plan.schema';
+import {
+  MembershipService,
+  type PremiumEntitlement,
+} from '../membership/membership.service';
 import {
   Post,
   PostStatus,
@@ -16,8 +24,7 @@ import type { SocialQueryDto } from './dto/admin.dto';
 import type { PageDto } from '../community/community.dto';
 
 const dayMs = 86400000;
-function period(days: number) {
-  const end = new Date();
+function period(days: number, end: Date) {
   const start = new Date(end);
   start.setUTCHours(0, 0, 0, 0);
   start.setUTCDate(start.getUTCDate() - days + 1);
@@ -42,6 +49,8 @@ export class InsightsService {
     @InjectModel('DirectMessage') private readonly messages: Model<Message>,
     @InjectModel('PeerReview') private readonly reviews: Model<Review>,
     @InjectModel('AdDraft') private readonly drafts: Model<Draft>,
+    @InjectModel(Subscription.name)
+    private readonly subscriptions: Model<Subscription>,
     @InjectModel(Post.name) private readonly posts: Model<Post>,
     @InjectModel(PostComment.name)
     private readonly comments: Model<PostComment>,
@@ -50,8 +59,8 @@ export class InsightsService {
     @Inject(MembershipService) private readonly membership: MembershipService,
   ) {}
 
-  async messaging(days: number) {
-    const { dates, createdAt } = period(days);
+  async messaging(days: number, now = new Date()) {
+    const { dates, createdAt } = period(days, now);
     const rows = await this.messages.aggregate<{
       _id: string;
       sent: number;
@@ -83,8 +92,8 @@ export class InsightsService {
     };
   }
 
-  async ratings(days: number) {
-    const { dates, createdAt } = period(days);
+  async ratings(days: number, now = new Date()) {
+    const { dates, createdAt } = period(days, now);
     const rows = await this.reviews.aggregate<{
       _id: { date: string; stars: number };
       count: number;
@@ -103,8 +112,8 @@ export class InsightsService {
     return { daily };
   }
 
-  async advertising(days: number) {
-    const { dates, createdAt } = period(days);
+  async advertising(days: number, now = new Date()) {
+    const { dates, createdAt } = period(days, now);
     const [total, rows] = await Promise.all([
       this.drafts.countDocuments(),
       this.drafts.aggregate<{ _id: string; created: number; edited: number }>([
@@ -127,6 +136,129 @@ export class InsightsService {
     };
   }
 
+  async engagement(days: number, now: Date) {
+    const { dates, createdAt } = period(days, now);
+    // Count interaction dates, including new activity on older public posts.
+    const parent = {
+      $lookup: {
+        from: this.posts.collection.name,
+        localField: 'postId',
+        foreignField: '_id',
+        pipeline: [{ $match: publicPost }, { $project: { _id: 1 } }],
+        as: 'parent',
+      },
+    };
+    const onPublicPost = [
+      parent,
+      { $match: { 'parent.0': { $exists: true } } },
+      { $group: { _id: day, count: { $sum: 1 } } },
+    ];
+    type Daily = { _id: string; count: number };
+    const [posts, comments, likes] = await Promise.all([
+      this.posts.aggregate<Daily & { membersOnly: number }>([
+        { $match: { ...published, createdAt } },
+        {
+          $group: {
+            _id: day,
+            count: countIf({ $eq: ['$visibility', PostVisibility.Public] }),
+            membersOnly: countIf({
+              $eq: ['$visibility', PostVisibility.Members],
+            }),
+          },
+        },
+      ]),
+      this.comments.aggregate<Daily>([
+        { $match: { ...published, createdAt } },
+        ...onPublicPost,
+      ]),
+      this.likes.aggregate<Daily>([{ $match: { createdAt } }, ...onPublicPost]),
+    ]);
+    return {
+      daily: dates.map((date) => {
+        const row = posts.find((r) => r._id === date);
+        return {
+          date,
+          posts: row?.count ?? 0,
+          membersOnly: row?.membersOnly ?? 0,
+          comments: comments.find((r) => r._id === date)?.count ?? 0,
+          likes: likes.find((r) => r._id === date)?.count ?? 0,
+        };
+      }),
+    };
+  }
+  async memberships(now: Date) {
+    // Choose one effective snapshot per user before checking tier, just as /membership/me does.
+    type Totals = {
+      premium: number;
+      chat: number;
+      filters: number;
+      contacts: number;
+    };
+    const entitled = (key: PremiumEntitlement) =>
+      countIf({ $in: [key, { $ifNull: ['$plan.entitlements', []] }] });
+    const [counts] = await this.subscriptions.aggregate<Totals>([
+      {
+        $match: {
+          status: SubscriptionStatus.Active,
+          currentPeriodStart: { $lte: now },
+          currentPeriodEnd: { $gt: now },
+        },
+      },
+      { $sort: { currentPeriodEnd: -1, createdAt: -1 } },
+      // Some subscription owners are stored as strings. Normalize before
+      // grouping so mixed representations cannot count the same member twice.
+      {
+        $group: {
+          _id: {
+            $convert: {
+              input: '$userId',
+              to: 'objectId',
+              onError: null,
+              onNull: null,
+            },
+          },
+          plan: { $first: '$planSnapshot' },
+        },
+      },
+      { $match: { 'plan.tier': MembershipTier.Premium } },
+      {
+        $lookup: {
+          from: this.users.collection.name,
+          localField: '_id',
+          foreignField: '_id',
+          pipeline: [
+            { $match: { role: UserRole.Member, status: UserStatus.Active } },
+            { $project: { _id: 1 } },
+          ],
+          as: 'account',
+        },
+      },
+      { $match: { 'account.0': { $exists: true } } },
+      {
+        $group: {
+          _id: null,
+          premium: { $sum: 1 },
+          chat: entitled('chat.send'),
+          filters: entitled('directory.advanced_filters'),
+          contacts: entitled('contact.view.premium'),
+        },
+      },
+      { $project: { _id: 0 } },
+    ]);
+    return counts ?? { premium: 0, chat: 0, filters: 0, contacts: 0 };
+  }
+
+  async summary(days: number, now: Date) {
+    const [messaging, reviews, adDrafts, engagement, memberships] =
+      await Promise.all([
+        this.messaging(days, now),
+        this.ratings(days, now),
+        this.advertising(days, now),
+        this.engagement(days, now),
+        this.memberships(now),
+      ]);
+    return { messaging, reviews, adDrafts, engagement, memberships };
+  }
   async access(id: string) {
     const member = await this.users
       .findOne({

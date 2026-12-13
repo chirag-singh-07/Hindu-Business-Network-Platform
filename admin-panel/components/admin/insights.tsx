@@ -1,4 +1,5 @@
 "use client"
+import type { AdminReports as Reports } from "@/lib/admin-auth"
 import { useState } from "react"
 import {
   CalendarDays,
@@ -180,16 +181,6 @@ function Breakdown({
   )
 }
 
-type Reports = {
-  messaging: {
-    daily: { date: string; sent: number; delivered: number; read: number }[]
-  }
-  reviews: { daily: { date: string; ratings: number[] }[] }
-  "ad-drafts": {
-    total: number
-    daily: { date: string; created: number; edited: number }[]
-  }
-}
 const config = {
   messaging: [
     "Messaging & read receipts",
