@@ -38,6 +38,19 @@ Only a super admin can call `DELETE /admin/members/:memberId`. It revokes access
 
 Super admins can read `GET /admin/reports` and the single reported item at `GET /admin/reports/:id`. Viewing evidence creates an audit record. Resolve once via `PATCH /admin/reports/:id` with action (dismiss or remove) and reason. `GET /admin/audit` returns actor ID, target ID, action and time. Staff lists for reports and audit use the before cursor convention above.
 
+### Admin community and services
+
+Both staff roles can use these read-only GET endpoints with a browser bearer session. For messaging, reviews and ad drafts, days accepts 7, 30 (default) or 90 calendar days through today in UTC. The daily array includes zero days, oldest first.
+
+| Path | Scope |
+| --- | --- |
+| /admin/messaging | Current sent, delivered and read totals by send date. Reading implies delivery. Removed messages are excluded. No message text or participant IDs. |
+| /admin/reviews | Each day has ratings, an array of five counts in one-to-five-star order, excluding withdrawn and removed reviews. These are network totals across retained reviews, independent of viewer-specific filters. |
+| /admin/ad-drafts | All saved drafts (total), daily creations and how many drafts in each creation cohort were edited later. Excludes deleted drafts. Titles, copy, destinations and owner identities stay private. |
+| /admin/posts | Optional literal content search q up to 100 characters. Returns public published items with comment and like counts, matching total, and a separate network-wide membersOnly count. |
+| /admin/posts/:id/comments | Published comments on a public published post. Both feed endpoints use before and limit (1–50, default 20), with items and nextCursor. Neither returns author or liker IDs. |
+| /admin/members/:id/entitlements | Current membership, subscription state, plan code and version, period end, entitlement keys and accountStatus for a non-deleted member. Uses the member service rules. An inactive account cannot exercise those rights. |
+
 ## Verification
 
 Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` and `npm run test:integration` in backend. The last command builds the API and starts a temporary loopback MongoDB 8 replica set. First use downloads a platform-specific binary. It uses synthetic accounts and an email stub. Do not use this script as a production seed. Client rendering, device storage, real email, external billing, production indexes, performance under load and hosting require separate validation.

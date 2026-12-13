@@ -23,7 +23,11 @@ import {
   AdminMemberListQueryDto,
   AdminOverviewQueryDto,
   BusinessQueryDto,
+  SocialQueryDto,
 } from './dto/admin.dto';
+import { InsightsService } from './insights.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import { PageDto } from '../community/community.dto';
 import { AdminService } from './admin.service';
 import { SuperAdminGuard } from './super-admin.guard';
 
@@ -36,7 +40,60 @@ type AdminRequest = Request & {
 @Controller('admin')
 @UseGuards(AuthGuard, AdminRoleGuard)
 export class AdminController {
-  constructor(@Inject(AdminService) private readonly admin: AdminService) {}
+  constructor(
+    @Inject(AdminService) private readonly admin: AdminService,
+    @Inject(InsightsService) private readonly insights: InsightsService,
+  ) {}
+  @Get('messaging')
+  @ApiOperation({ summary: 'Read delivery and read receipts by UTC send date' })
+  messaging(
+    @Req() request: AdminRequest,
+    @Query() query: AdminOverviewQueryDto,
+  ) {
+    this.assertBrowser(request);
+    return this.insights.messaging(query.days);
+  }
+  @Get('reviews')
+  @ApiOperation({ summary: 'Read daily rating distributions' })
+  ratings(@Req() request: AdminRequest, @Query() query: AdminOverviewQueryDto) {
+    this.assertBrowser(request);
+    return this.insights.ratings(query.days);
+  }
+  @Get('ad-drafts')
+  @ApiOperation({ summary: 'Read ad draft creation and edit counts' })
+  advertising(
+    @Req() request: AdminRequest,
+    @Query() query: AdminOverviewQueryDto,
+  ) {
+    this.assertBrowser(request);
+    return this.insights.advertising(query.days);
+  }
+  @Get('members/:id/entitlements')
+  @ApiOperation({
+    summary: 'Inspect the member subscription and effective entitlements',
+  })
+  access(@Req() request: AdminRequest, @Param('id') id: string) {
+    this.assertBrowser(request);
+    return this.insights.access(id);
+  }
+  @Get('posts')
+  @ApiOperation({
+    summary: 'Search published public posts with comment and like counts',
+  })
+  feed(@Req() request: AdminRequest, @Query() query: SocialQueryDto) {
+    this.assertBrowser(request);
+    return this.insights.feed(query);
+  }
+  @Get('posts/:id/comments')
+  @ApiOperation({ summary: 'Read published replies on a public post' })
+  replies(
+    @Req() request: AdminRequest,
+    @Param('id') id: string,
+    @Query() query: PageDto,
+  ) {
+    this.assertBrowser(request);
+    return this.insights.replies(id, query);
+  }
 
   @Get('businesses')
   @ApiOperation({

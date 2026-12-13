@@ -1,5 +1,7 @@
 "use client"
 
+import { Posts, Memberships } from "./admin/community"
+import { Insights } from "./admin/insights"
 import { Businesses } from "./admin/businesses"
 import { ContentReview, ActivityLog } from "./admin/operations"
 import {
@@ -10,6 +12,11 @@ import {
 import { useState, useSyncExternalStore, useEffect } from "react"
 import Link from "next/link"
 import {
+  MessageSquareText,
+  Star,
+  KeyRound,
+  Megaphone,
+  Newspaper,
   ArrowRightIcon,
   BriefcaseBusinessIcon,
   ChevronDownIcon,
@@ -49,6 +56,11 @@ const sections = [
   { label: "Members", icon: UsersRoundIcon, group: "Workspace" },
   { label: "Businesses", icon: BriefcaseBusinessIcon, group: "Workspace" },
   { label: "Verification", icon: FingerprintIcon, group: "Workspace" },
+  { label: "Messaging", icon: MessageSquareText, group: "Community" },
+  { label: "Posts", icon: Newspaper, group: "Community" },
+  { label: "Reviews", icon: Star, group: "Community" },
+  { label: "Memberships", icon: KeyRound, group: "Services" },
+  { label: "Ad drafts", icon: Megaphone, group: "Services" },
   { label: "Content review", icon: FlagIcon, group: "System" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
 ]
@@ -94,7 +106,7 @@ export function AdminConsole() {
   const formattedRole = admin.role.replaceAll("_", " ")
 
   const available = sections.filter(
-    (item) => item.group === "Workspace" || admin.role === "super_admin"
+    (item) => item.group !== "System" || admin.role === "super_admin"
   )
   const section =
     available.find((item) => href(item.label) === hash)?.label ?? "Overview"
@@ -124,7 +136,7 @@ export function AdminConsole() {
           />
         ) : null}
         <div className="relative flex h-full w-[min(292px,84vw)] flex-col bg-sidebar px-4 lg:w-full">
-          <div className="flex h-[76px] items-center gap-3 px-2">
+          <div className="flex h-16 shrink-0 items-center gap-3 px-2">
             <BrandMark size="sm" priority />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold tracking-tight">
@@ -145,7 +157,7 @@ export function AdminConsole() {
             </Button>
           </div>
 
-          <div className="px-2 pt-4 pb-5">
+          <div className="px-2 pt-1 pb-4">
             <InputGroup className="h-10 bg-background">
               <InputGroupAddon>
                 <SearchIcon />
@@ -162,7 +174,7 @@ export function AdminConsole() {
 
           <nav
             aria-label="Admin navigation"
-            className="flex-1 space-y-6 overflow-y-auto px-2"
+            className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 pb-3"
           >
             {!visible.length && (
               <p className="text-sm text-muted-foreground">
@@ -175,7 +187,7 @@ export function AdminConsole() {
                   <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
                     {group}
                   </p>
-                  <div className="space-y-1">
+                  <div className="grid gap-0.5">
                     {visible
                       .filter((item) => item.group === group)
                       .map(({ label, icon: Icon }) => (
@@ -185,7 +197,7 @@ export function AdminConsole() {
                           aria-current={section === label ? "page" : undefined}
                           onClick={closeNavigation}
                           className={cn(
-                            "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+                            "flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm transition-colors",
                             section === label
                               ? "bg-primary font-medium text-primary-foreground shadow-sm"
                               : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -201,7 +213,7 @@ export function AdminConsole() {
             )}
           </nav>
 
-          <div className="m-2 mb-3 rounded-xl border border-border bg-background p-3.5">
+          <div className="mx-2 my-2 rounded-xl border border-border bg-background p-2.5 [@media(max-height:680px)]:hidden">
             <div className="flex items-center gap-2 text-xs font-medium">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
@@ -209,9 +221,7 @@ export function AdminConsole() {
               </span>
               Admin access active
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-              Your staff identity is verified for this session.
-            </p>
+
             <Button
               variant="ghost"
               size="sm"
@@ -331,6 +341,16 @@ export function AdminConsole() {
               key={section}
               verification={section === "Verification"}
             />
+          ) : section === "Messaging" ? (
+            <Insights key={section} kind="messaging" />
+          ) : section === "Posts" ? (
+            <Posts />
+          ) : section === "Reviews" ? (
+            <Insights key={section} kind="reviews" />
+          ) : section === "Memberships" ? (
+            <Memberships />
+          ) : section === "Ad drafts" ? (
+            <Insights key={section} kind="ad-drafts" />
           ) : section === "Content review" ? (
             <ContentReview />
           ) : section === "Activity log" ? (

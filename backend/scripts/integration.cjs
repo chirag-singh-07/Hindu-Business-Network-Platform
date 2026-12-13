@@ -185,17 +185,15 @@ async function check() {
       )
     ).body;
     assert.equal(overview.memberStats.total, 3);
-    await db
-      .model('BusinessProfile')
-      .create({
-        userId: a.id,
-        businessName: 'Fixture Studio',
-        industry: 'Design',
-        businessType: 'service_based',
-        verificationStatus: 'pending',
-        logoFileName: crypto.randomUUID() + '.png',
-        contactEmail: 'private@example.org',
-      });
+    await db.model('BusinessProfile').create({
+      userId: a.id,
+      businessName: 'Fixture Studio',
+      industry: 'Design',
+      businessType: 'service_based',
+      verificationStatus: 'pending',
+      logoFileName: crypto.randomUUID() + '.png',
+      contactEmail: 'private@example.org',
+    });
     await call('get', 'admin/businesses', a.token, null, 403, browser);
     await call('get', 'admin/businesses', admin.token, null, 403);
     await call(
@@ -272,6 +270,60 @@ async function check() {
       (await call('get', 'membership/me', a.token)).body.tier,
       'free',
     );
+    const staffGet = async (route, status = 200) =>
+      (await call('get', 'admin/' + route, admin.token, null, status, browser))
+        .body;
+    for (const route of [
+      'messaging',
+      'reviews',
+      'ad-drafts',
+      'members/' + a.id + '/entitlements',
+      'posts',
+      'posts/' + post.id + '/comments',
+    ]) {
+      await call('get', 'admin/' + route, a.token, null, 403, browser);
+      await call('get', 'admin/' + route, admin.token, null, 403);
+    }
+    await staffGet('messaging?days=8', 400);
+    await staffGet('members/' + owner.id + '/entitlements', 404);
+    assert.equal(
+      (await staffGet('members/' + a.id + '/entitlements')).tier,
+      'free',
+    );
+    await staffGet('posts/' + post.id + '/comments', 404);
+    const publicPost = (
+      await call(
+        'post',
+        'posts',
+        a.token,
+        { content: 'Public fixture [test]', visibility: 'public' },
+        201,
+      )
+    ).body;
+    await call(
+      'post',
+      'posts/' + publicPost.id + '/comments',
+      b.token,
+      { content: 'Reply' },
+      201,
+    );
+    await call(
+      'post',
+      'posts/' + publicPost.id + '/reaction',
+      b.token,
+      null,
+      201,
+    );
+    const feed = await staffGet('posts?q=%5Btest%5D');
+    assert.equal(feed.total, 1);
+    assert.equal(feed.membersOnly, 1);
+    assert.equal(feed.items[0].comments, 1);
+    assert.equal(feed.items[0].likes, 1);
+    assert.ok(!('authorId' in feed.items[0]));
+    assert.equal(
+      (await staffGet('posts/' + publicPost.id + '/comments')).items[0].content,
+      'Reply',
+    );
     const path = 'conversations/' + b.id + '/messages';
     const msg = { clientId: crypto.randomUUID(), text: 'Sample' };
     await call('post', path, a.token, msg, 404);
@@ -321,6 +373,16 @@ async function check() {
     );
     await call('put', 'messages/' + sent.id + '/read', a.token, null, 404);
     await call('put', 'messages/' + sent.id + '/read', b.token);
+    const receipt = await staffGet('messaging?days=7');
+    assert.equal(receipt.daily.length, 7);
+    assert.equal(receipt.daily.at(-1).sent, 1);
+    assert.equal(receipt.daily.at(-1).delivered, 1);
+    assert.equal(receipt.daily.at(-1).read, 1);
+    assert.ok(!JSON.stringify(receipt).includes(msg.text));
+    assert.deepEqual(
+      (await staffGet('members/' + a.id + '/entitlements')).entitlements,
+      ['chat.send'],
+    );
     const report = (
       await call(
         'post',
@@ -368,6 +430,7 @@ async function check() {
         .items.length,
       0,
     );
+    assert.equal((await staffGet('messaging')).daily.at(-1).sent, 0);
     const review = { rating: 4, text: 'Test' };
     await call('post', 'reviews/' + b.id, a.token, review, 201);
     await call('post', 'reviews/' + b.id, a.token, review, 409);
@@ -384,6 +447,15 @@ async function check() {
         201,
       )
     ).body;
+    const ratings = await staffGet('reviews');
+    assert.deepEqual(ratings.daily.at(-1).ratings, [0, 0, 0, 1, 0]);
+    const advertising = await staffGet('ad-drafts');
+    assert.equal(advertising.total, 1);
+    assert.equal(advertising.daily.at(-1).created, 1);
+    assert.ok(!JSON.stringify(advertising).includes('example.org'));
+    console.log(
+      'Staff receipt, post engagement, review, entitlement and draft projections passed',
+    );
     await call('delete', 'ads/drafts/' + draft.id, b.token, null, 404);
     await call('put', 'blocks/' + a.id, b.token);
     await call('get', 'members/' + a.id + '/profile', b.token, null, 404);

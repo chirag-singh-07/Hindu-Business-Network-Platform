@@ -1,3 +1,4 @@
+import { PageDto } from '../../community/community.dto';
 import { Type } from 'class-transformer';
 import {
   IsIn,
@@ -52,4 +53,8 @@ export class BusinessQueryDto {
   @IsOptional() @Matches(/^[a-f0-9]{24}$/i) before?: string;
   @IsIn(['all', 'not_submitted', 'pending', 'verified', 'rejected'])
   status: 'all' | 'not_submitted' | 'pending' | 'verified' | 'rejected' = 'all';
+}
+
+export class SocialQueryDto extends PageDto {
+  @IsOptional() @IsString() @MaxLength(100) q?: string;
 }

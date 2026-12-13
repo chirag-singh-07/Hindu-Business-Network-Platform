@@ -25,3 +25,7 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 - `/verify` — Legacy route redirecting cleanly to `/` or `/login`.
 
 The Members page includes filtered search, pagination, session recovery and confirmed super-admin deletion. Businesses and Verification share searchable, paginated profiles and status totals. Verification is read-only. Super admins can explicitly open reported content, dismiss a report or remove content with a reason and confirmation, and inspect audit events. Opening evidence creates an audit record. See [client integration](../backend/CLIENTS.md).
+
+## Community and services
+
+Sign in as staff at http://localhost:3003 and use the sidebar or bookmark /#messaging, /#posts, /#reviews, /#memberships or /#ad-drafts. Messaging, Reviews and Ad drafts have 7/30/90-day summaries with selectable daily bars. Posts has text search, comment threads and like counts for public posts. Memberships searches the directory and loads a member's current plan and entitlement keys on selection. All five pages are read-only. Private evidence stays behind audited super-admin report review. Payments, entitlement grants and ad delivery remain outside these pages.

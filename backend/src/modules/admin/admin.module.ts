@@ -1,3 +1,5 @@
+import { MembershipModule } from '../membership/membership.module';
+import { InsightsService } from './insights.service';
 import { models } from '../community/community.schema';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -43,6 +45,7 @@ import { SuperAdminGuard } from './super-admin.guard';
 @Module({
   imports: [
     IdentityModule,
+    MembershipModule,
     MongooseModule.forFeature([
       ...models,
       { name: User.name, schema: UserSchema },
@@ -58,6 +61,6 @@ import { SuperAdminGuard } from './super-admin.guard';
     ]),
   ],
   controllers: [AdminController],
-  providers: [AdminService, SuperAdminGuard],
+  providers: [InsightsService, AdminService, SuperAdminGuard],
 })
 export class AdminModule {}

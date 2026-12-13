@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## Admin reporting endpoints
+
+Staff browser clients can read messaging receipts, review ratings, ad draft activity, engagement on public posts and comments, and individual member entitlements. See the [six route contracts](../../backend/CLIENTS.md#admin-community-and-services) for field projections, date windows and pagination.
+
 ## Client routes added 2026-12-14
 See [request fields, permissions, paging and socket protocol](../../backend/CLIENTS.md). Member routes include /directory, /blocks, /conversations, /messages, /notifications, /reviews, /reports and /ads/drafts. The staff API adds /admin/overview, /admin/members/cursor, DELETE /admin/members/:memberId, /admin/reports and /admin/audit. The numbered directory retains its existing GET contract. Only super admins may delete accounts or access reports and audit.
 Base `/api/v1`; JSON, OpenAPI, stable error code/message/request ID, cursor pagination. Request/response DTOs are separate from Mongoose documents. Never return raw Mongo documents or allow client-supplied query operators.

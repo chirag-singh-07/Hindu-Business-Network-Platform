@@ -10,7 +10,7 @@
 07 Direct messaging, notification summaries and WebSocket hints available. Push and presence pending.
 08 Peer reviews and rating aggregates available. Ranking and badge rules pending.
 09 Owner ad drafts available. Paid delivery pending approval.
-10 Admin overview, directory, deletion, case review and audit APIs available. Verification and remaining staff UI pending.
+10 Admin overview, directories, deletion, verification tracking, case review, audit, community analytics, public engagement and membership lookup available. Verification decisions and commercial workflows remain pending.
 11 Flutter/Dart mobile app integration.
 12 Member website integration — responsive home experience, legal/auth UI preview, and theme foundation in progress; backend auth integration and browser review remain.
 13 Public landing website and SEO.
