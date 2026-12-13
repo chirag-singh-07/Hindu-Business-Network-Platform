@@ -59,11 +59,41 @@ let browserSessionPromise: Promise<RestoredAdminSession> | null = null
 
 function refreshBrowserAdminSession(): Promise<RestoredAdminSession> {
   if (!browserSessionPromise) {
-    const trackedPromise = (async () => {
-      const csrfToken = getStoredCsrfToken() || (await fetchAdminCsrf())
-      const session = await refreshBrowserSession(csrfToken)
+    const restoreSession = async (): Promise<RestoredAdminSession> => {
+      let csrfToken = getStoredCsrfToken()
+      if (!csrfToken) csrfToken = await fetchAdminCsrf()
+
+      let session: AuthResponse
+      try {
+        session = await refreshBrowserSession(csrfToken)
+      } catch (error) {
+        if (
+          !(error instanceof Error) ||
+          !error.message.toLowerCase().includes("csrf")
+        ) {
+          throw error
+        }
+
+        // The CSRF cookie may have rotated in another tab. Re-sync once, then
+        // retry the refresh with a matching cookie/header pair.
+        csrfToken = await fetchAdminCsrf()
+        session = await refreshBrowserSession(csrfToken)
+      }
+
       const user = await fetchAdminProfile(session.accessToken)
       return { accessToken: session.accessToken, user }
+    }
+
+    const trackedPromise = (async () => {
+      // Refresh cookies are shared by tabs. Serialize rotation across tabs so
+      // one tab cannot invalidate the cookie another tab is currently using.
+      if (typeof navigator !== "undefined" && navigator.locks) {
+        return navigator.locks.request(
+          "hbn-admin-browser-session-refresh",
+          restoreSession
+        )
+      }
+      return restoreSession()
     })().finally(() => {
       if (browserSessionPromise === trackedPromise) {
         browserSessionPromise = null
@@ -98,7 +128,13 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         setAdmin(user)
       })
       .catch(() => {
-        // Unauthenticated or offline: allow access to sign-in.
+        if (!active || generationAtStart !== sessionGeneration.current) return
+        setAccessToken("")
+        setAdmin(null)
+        setStoredCsrfToken("")
+        setFlashNotice(
+          "Your saved admin session could not be restored. Sign in again to continue."
+        )
       })
       .finally(() => {
         window.clearTimeout(timeoutId)
@@ -240,7 +276,15 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const refreshSession = useCallback(async (): Promise<boolean> => {
     setBusy(true)
     try {
-      return Boolean(await refreshAccessToken())
+      const refreshed = await refreshAccessToken()
+      if (refreshed) return true
+
+      sessionGeneration.current += 1
+      setStoredCsrfToken("")
+      setAccessToken("")
+      setAdmin(null)
+      setFlashNotice("Your admin session expired. Sign in again to continue.")
+      return false
     } finally {
       setBusy(false)
     }

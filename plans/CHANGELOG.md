@@ -5,6 +5,12 @@
 - Share refresh work across startup restoration, member requests, password-change session checks, and logout. Make new login/logout operations wait for an already-running rotation, preventing concurrent token rotation from invalidating the active session.
 - Prevent failed member-list refreshes from clearing the admin context; newer login, refresh, and sign-out actions supersede delayed startup restoration.
 
+## 2026-12-13 — Recover expired admin sessions
+- Retry browser refresh once after re-syncing the CSRF cookie when the stored CSRF value is stale, including when another tab rotated it.
+- Serialize refresh-cookie rotation across browser tabs, preventing parallel page reloads from invalidating each other's session.
+- Make Check session visibly report success and return to sign-in with an expiry notice when the refresh cookie cannot restore an admin session.
+- Update the Members page recovery text to explain the expired-session path.
+
 ## 2026-12-13 — Recover admin member list after access-token expiry
 - On a 401 response, the Members page now refreshes the browser session using the existing CSRF-protected HttpOnly refresh cookie and retries the request once with the rotated access token.
 - If the refresh session is no longer valid, the provider clears the stale local session so the admin sign-in screen appears instead of repeating the same invalid-token request.

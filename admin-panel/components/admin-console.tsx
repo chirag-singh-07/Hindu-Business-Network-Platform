@@ -84,6 +84,7 @@ export function AdminConsole() {
   const { admin, busy, refreshSession, signOut } = useAdminAuth()
   const [section, setSection] = useState("Overview")
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [sessionCheckMessage, setSessionCheckMessage] = useState("")
 
   if (!admin) return null
 
@@ -93,6 +94,12 @@ export function AdminConsole() {
   function selectSection(label: string) {
     setSection(label)
     setMobileNavOpen(false)
+  }
+
+  async function checkSession() {
+    setSessionCheckMessage("")
+    const isValid = await refreshSession()
+    if (isValid) setSessionCheckMessage("Session verified.")
   }
 
   return (
@@ -197,12 +204,18 @@ export function AdminConsole() {
               variant="ghost"
               size="sm"
               className="mt-2 h-7 px-0 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground"
-              onClick={() => void refreshSession()}
+              onClick={() => void checkSession()}
               disabled={busy}
             >
-              <ShieldCheckIcon data-icon="inline-start" /> Check session{" "}
+              <ShieldCheckIcon data-icon="inline-start" />
+              {busy ? "Checking…" : "Check session"}{" "}
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
+            {sessionCheckMessage ? (
+              <p className="mt-1 text-[11px] text-muted-foreground" role="status">
+                {sessionCheckMessage}
+              </p>
+            ) : null}
           </div>
           <div className="border-t border-sidebar-border px-1 py-3">
             <DropdownMenu>
@@ -298,7 +311,7 @@ export function AdminConsole() {
                 <Button
                   variant="outline"
                   className="gap-2"
-                  onClick={() => void refreshSession()}
+                  onClick={() => void checkSession()}
                   disabled={busy}
                 >
                   <ActivityIcon />

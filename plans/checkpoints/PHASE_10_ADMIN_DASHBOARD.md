@@ -13,6 +13,8 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] Refresh an expired admin access token through the browser session endpoint and retry the directory read once; do not loop on unauthorized responses.
 - [x] Restore admin state after reload from the HttpOnly refresh cookie, and deduplicate refresh-token rotation across startup, protected-page retry, password-change, and sign-out flows.
 - [x] Keep signed-in admin state on directory refresh failure, show a recovery message, and prevent delayed startup restore from overwriting newer auth actions.
+- [x] Re-sync stale CSRF state once during session recovery; make Check session report success or return to sign-in with an expiry message when the refresh cookie is invalid.
+- [x] Serialize refresh-token rotation across browser tabs and explain when a saved session cannot be restored during page startup.
 - [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
 - [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password requirement.
 - [x] Provision initial super admin (`admin@gmail.com`) against MongoDB Atlas.

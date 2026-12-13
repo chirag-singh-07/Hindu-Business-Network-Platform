@@ -1,8 +1,8 @@
 # Current Status and AI Handoff
 ## Admin session restoration on page reload (2026-12-13)
 - Admin authentication remains in the shared React context with access tokens in memory and refresh credentials in the HttpOnly cookie. Startup now restores through the cookie-backed, CSRF-protected refresh flow.
-- A single shared refresh operation now deduplicates startup restore, protected-page retries, password-change session restoration, and sign-out waits. This prevents concurrent callers from rotating the same refresh cookie and invalidating the replacement session.
-- A failed member-list refresh no longer clears the signed-in admin state or forces a login redirect. New login, refresh, and sign-out actions take precedence over delayed startup restoration. Admin panel checks pass; live browser/API behavior remains unverified.
+- A single shared refresh operation deduplicates startup restore, protected-page retries, password-change session restoration, and sign-out waits; the Web Locks API also serializes refresh-cookie rotation across browser tabs. A stale CSRF value is re-synced once before retrying.
+- A failed automatic member-list refresh keeps the panel state long enough to show recovery options. Manual session check now re-syncs stale CSRF values once and, when the refresh cookie is invalid, clears stale in-memory auth and returns to sign-in with an explanation. Admin panel checks pass; live browser/API behavior remains unverified.
 
 ## Admin member directory token recovery (2026-12-13)
 - The Members page now handles a `401 Invalid access token` by rotating the existing browser session through the CSRF-protected refresh endpoint, then retrying the directory request once with the new access token. If the refresh session is invalid, it clears the stale local session and returns to sign-in.
