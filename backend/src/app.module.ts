@@ -10,7 +10,7 @@ import { MembersModule } from './modules/members/members.module';
 import { SocialModule } from './modules/social/social.module';
 import { ConnectionsModule } from './modules/connections/connections.module';
 import { MembershipModule } from './modules/membership/membership.module';
-import { AdminModule } from './modules/admin/admin.module';
+import { AdminMembersModule } from './modules/admin-members/admin-members.module';
 
 @Module({
   imports: [
@@ -31,7 +31,7 @@ import { AdminModule } from './modules/admin/admin.module';
     SocialModule,
     ConnectionsModule,
     MembershipModule,
-    AdminModule,
+    AdminMembersModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

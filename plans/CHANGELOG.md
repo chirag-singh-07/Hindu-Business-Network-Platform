@@ -1,29 +1,42 @@
 # Changelog
+## 2026-12-13 — Connect admin member directory
+- Added a browser-only, admin-role protected `GET /api/v1/admin/members` endpoint with bounded pagination, escaped name/email search, account-status filtering and status totals. Responses mask email and omit phone, street address, password/session data, GSTIN and private business contacts.
+- Replaced the Members placeholder with a responsive live directory showing account state, join date, and safe business profile summary. Account suspension/deletion and role changes remain disabled until the audited permission workflow is implemented.
+- Backend and admin panel typecheck, lint, and production builds pass; live API/database behavior was not exercised.
 
-## 2026-12-13 — Connect the admin dashboard and member management
-- Added staff-only overview and member directory endpoints with aggregate member/business counts, UTC signup series, masked-email directory projection, status/search filters, and bounded cursor pagination.
-- Added super-admin-only transactional member deletion: clear account/authentication PII, revoke sessions, remove profiles/network relationships/reactions, redact authored content, cancel active subscription snapshots, and record a PII-free audit event.
-- Connected the responsive dashboard to live counts and a registration graph/status diagram; added period selection, top quick navigation, and loading/error/empty states. Replaced the member preview with real search, filters, pagination, and role-aware deletion UI.
-- Updated Phase 10, API, database, admin PRD and panel docs. Backend and panel typecheck, lint and production builds pass. No tests or live database operations were run.
+## 2026-12-13 — Fix member email OTP submission
+- Disable native constraint validation on the segmented OTP form and validate email state plus the six-digit code in the submit handler, with toast feedback for missing/partial values.
+- Removed native `required`/`minLength` from the visually hidden input so browser validation no longer prevents the form submit event.
+- Member website typecheck, lint, and production build pass; Next prerendered all 26 routes.
 
-## 2026-12-13 — Apply the primary theme to the admin auth panel
-- Changed the left, informational side of the admin auth shell to the HBN primary color and tuned foreground, decorative rings, and supporting card surfaces for contrast.
-- Kept the form surface, auth endpoints, and session behavior unchanged.
-- Verification: admin-panel `typecheck`, `lint`, and optimized `build -- --webpack` pass. No tests were run.
+## 2026-12-13 — Simplify member email verification
+- Replaced the editable email input with a read-only sent-to display, retained a change-email link to signup, and removed duplicate return links.
 
-## 2026-12-12 — Polish admin authentication UI
-- Refined the shared auth shell and sign-in, forgot/reset-password, change-password, and session-loading cards with clearer HBN brand hierarchy and more consistent mobile sizing.
-- Reduced duplicate mobile branding, removed automatic email-field focus, and sized the six-digit reset control for narrow phones. Auth endpoints, validation rules, session transport, and behavior are unchanged.
-- Verification: admin-panel `typecheck`, `lint`, and optimized `build -- --webpack` pass. No tests were run.
+## 2026-12-13 — Add member auth password visibility controls
+- Added accessible show/hide eye controls to sign-in, registration, and new/confirmation password inputs on reset.
+- Improved the email OTP page with six individually styled code slots, signup progress, inbox guidance, and clearer resend/security actions.
 
-## 2026-12-12 — Build the admin Members workspace
-- Replaced the generic Members placeholder with a responsive directory page containing summary cards, a semantic table shell, search/export affordances, and an explicit empty state.
-- Kept member records, search, and exports unavailable until an approved admin-scoped directory API and projection exist; the UI does not call member-only routes or invent records.
-- Verification: admin-panel `typecheck`, `lint`, and optimized `build -- --webpack` pass. No tests were run.
+## 2026-12-13 — Improve member auth forms
+- Added useful placeholders and client-side validation/toast feedback across sign-in, two-step registration, email verification, password recovery, and reset; reset now confirms the new password before sending.
+- Member website typecheck, lint, and production build pass; 26 routes prerendered.
+
+## 2026-12-13 — Widen registration form
+- Increased the registration form's maximum width at tablet and desktop breakpoints without widening login or password-recovery forms; small-screen sizing remains fluid.
+
+## 2026-12-13 — Build member signup and business onboarding
+- Added two-step registration with personal/contact/location fields, password-strength meter and required terms acceptance; verification now creates a browser session and continues to business profile setup.
+- Added authenticated business-profile creation with server-validated, private local logo storage, owner-only personal/business addresses, product/service business types, and member-profile creation from verified signup details.
+- Connected the member website business setup page, required logo preview/upload, home-feed redirect, and global success/error toast notifications. Backend and member website typecheck, lint, and production build pass; no tests or live email/database/upload operations were run.
+
+## 2026-12-12 — Hide public chrome on member auth pages
+- Removed the shared marketing navbar and footer from sign-in, registration, verification, forgot-password, and reset-password routes while keeping the focused auth page layout.
 
 ## 2026-12-12 — Accept display-name Resend sender configuration
 - Fixed startup validation so `EMAIL_FROM` accepts both a plain email and a display-name sender such as `Hindu Business Network <noreply@example.com>`, while rejecting malformed addresses and header line breaks.
 - Added focused environment validation tests and documented the accepted `.env` format. Backend typecheck, lint, build, and Jest pass (6 suites, 35 tests).
+
+## 2026-12-12 — Improve member-site button interactions
+- Increased shared button heights and touch targets, added subtle hover/pressed animations and CTA arrow feedback, and respected reduced-motion preferences.
 
 ## 2026-12-12 — Verify Resend and initialize development superadmin
 - Confirmed the configured Resend API key with a read-only domains request (HTTP 200); the configured sender domain reports `verified`. No email was sent, so delivery remains unverified.

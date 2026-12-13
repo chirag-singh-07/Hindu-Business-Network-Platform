@@ -24,8 +24,7 @@ import {
   XIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
-import { MembersPage } from "@/components/admin/members-page"
-import { AdminOverview } from "@/components/admin/admin-overview"
+import { AdminMembersPage } from "@/components/admin-members-page"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
 import { cn } from "@/lib/utils"
@@ -35,6 +34,9 @@ import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card"
 import {
   DropdownMenu,
@@ -55,8 +57,31 @@ const sections = [
   { label: "Activity log", icon: FileClockIcon, group: "System" },
 ]
 
+const metrics = [
+  {
+    label: "Total members",
+    icon: UsersRoundIcon,
+    note: "Member analytics not connected",
+  },
+  {
+    label: "Pending verification",
+    icon: FingerprintIcon,
+    note: "Review queue not connected",
+  },
+  {
+    label: "Open reports",
+    icon: FlagIcon,
+    note: "Moderation queue not connected",
+  },
+  {
+    label: "Active businesses",
+    icon: BriefcaseBusinessIcon,
+    note: "Directory analytics not connected",
+  },
+]
+
 export function AdminConsole() {
-  const { admin, accessToken, busy, refreshSession, signOut } = useAdminAuth()
+  const { admin, busy, refreshSession, signOut } = useAdminAuth()
   const [section, setSection] = useState("Overview")
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
@@ -146,7 +171,7 @@ export function AdminConsole() {
                         {label === "Verification" ||
                         label === "Content review" ? (
                           <span
-                            className="ml-auto size-1.5 rounded-full bg-primary"
+                            className="ml-auto size-1.5 rounded-full bg-brand-saffron"
                             aria-label="Not connected"
                           />
                         ) : null}
@@ -160,8 +185,8 @@ export function AdminConsole() {
           <div className="m-2 mb-3 rounded-xl border border-border bg-background p-3.5">
             <div className="flex items-center gap-2 text-xs font-medium">
               <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/45 motion-reduce:animate-none" />
-                <span className="relative inline-flex size-2 rounded-full bg-primary" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-600" />
               </span>
               Admin access active
             </div>
@@ -242,9 +267,6 @@ export function AdminConsole() {
             <span className="font-medium text-foreground">{section}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <nav aria-label="Quick navigation" className="mr-2 hidden items-center gap-1 md:flex">
-              {["Overview", "Members"].map((label) => <Button key={label} variant={section === label ? "secondary" : "ghost"} size="sm" aria-current={section === label ? "page" : undefined} onClick={() => selectSection(label)}>{label}</Button>)}
-            </nav>
             <Badge
               variant="outline"
               className="mr-1 hidden gap-1.5 font-normal capitalize sm:inline-flex"
@@ -258,7 +280,7 @@ export function AdminConsole() {
 
         <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
           {section === "Members" ? (
-            <MembersPage />
+            <AdminMembersPage />
           ) : section === "Overview" ? (
             <>
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -304,10 +326,9 @@ export function AdminConsole() {
                         </Badge>
                       </div>
                       <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-                        Admin sign-in and session protection are active. Live
-                        member and business reporting is available below;
-                        verification and moderation queues are still being
-                        connected.
+                        Admin sign-in and session protection are active.
+                        Operational queues and reporting will appear here when
+                        their services are connected.
                       </p>
                     </div>
                   </div>
@@ -324,7 +345,133 @@ export function AdminConsole() {
                 </CardContent>
               </Card>
 
-              <AdminOverview accessToken={accessToken} />
+              <section
+                aria-label="Platform metrics"
+                className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+              >
+                {metrics.map(({ label, icon: Icon, note }) => (
+                  <Card
+                    key={label}
+                    className="shadow-none transition-colors hover:border-primary/25"
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {label}
+                        </p>
+                        <Icon
+                          className="size-4 text-muted-foreground/70"
+                          strokeWidth={1.8}
+                        />
+                      </div>
+                      <p
+                        className="mt-3 text-[27px] font-semibold tracking-tight text-muted-foreground/60"
+                        aria-label="Data unavailable"
+                      >
+                        —
+                      </p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {note}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </section>
+
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(290px,0.85fr)]">
+                <Card className="shadow-none">
+                  <CardHeader className="flex-row items-start justify-between space-y-0 border-b pb-4">
+                    <div>
+                      <CardTitle className="text-sm">
+                        Workspace activity
+                      </CardTitle>
+                      <CardDescription className="mt-1 text-xs">
+                        A record of recent operational changes.
+                      </CardDescription>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="-mr-2 h-7 text-xs text-muted-foreground"
+                      onClick={() => selectSection("Activity log")}
+                    >
+                      View activity
+                      <ArrowRightIcon data-icon="inline-end" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="flex min-h-52 flex-col items-center justify-center px-6 py-10 text-center">
+                    <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <FileClockIcon className="size-[18px]" />
+                    </div>
+                    <p className="text-xs font-medium">
+                      Activity records will show here
+                    </p>
+                    <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-muted-foreground">
+                      The audit log isn’t connected yet. Once enabled, recent
+                      staff actions will be listed here.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-4"
+                      onClick={() => selectSection("Activity log")}
+                    >
+                      Open activity log
+                      <ArrowRightIcon data-icon="inline-end" />
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-none">
+                  <CardHeader className="border-b pb-4">
+                    <CardTitle className="text-sm">Operations</CardTitle>
+                    <CardDescription className="text-xs">
+                      Tools for the HBN admin team.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="divide-y p-0">
+                    {[
+                      {
+                        name: "Member management",
+                        description: "Accounts and access",
+                        icon: UsersRoundIcon,
+                        target: "Members",
+                      },
+                      {
+                        name: "Business verification",
+                        description: "Review submitted details",
+                        icon: FingerprintIcon,
+                        target: "Verification",
+                      },
+                      {
+                        name: "Content reports",
+                        description: "Community safety queue",
+                        icon: FlagIcon,
+                        target: "Content review",
+                      },
+                    ].map(({ name, description, icon: Icon, target }) => (
+                      <button
+                        key={target}
+                        onClick={() => selectSection(target)}
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium">
+                            {name}
+                          </span>
+                          <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                            {description}
+                          </span>
+                        </span>
+                        <ArrowUpRightIcon className="size-3.5 text-muted-foreground" />
+                      </button>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
               <div className="mt-6 flex items-center justify-between border-t pt-4 text-[10px] text-muted-foreground">
                 <span>Hindu Business Network · Admin</span>
                 <span className="flex items-center gap-1.5">

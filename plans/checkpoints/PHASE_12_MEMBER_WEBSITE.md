@@ -8,6 +8,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Show the signup email as read-only on the OTP page, keep a clear change-email path, and remove duplicate footer links.
 - [x] Add keyboard-accessible show/hide controls to every member auth password input.
 - [x] Improve the email OTP screen with segmented digit entry, a signup progress marker, inbox guidance, and clearer resend/security actions.
+- [x] Ensure OTP submission reaches its handler and validates the complete six-digit code in the form instead of relying on native validation of the hidden segmented input.
 - [x] Add descriptive placeholders and client-side validation feedback through toast notifications across every member auth form; require a matching password confirmation on reset.
 - [x] Widen the registration form at tablet and desktop breakpoints while preserving its existing narrow-screen layout.
 - [x] Add two-step member signup with personal details, live password-strength guidance, mandatory terms acceptance, six-digit email verification, and session establishment.
@@ -46,6 +47,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 Registration calls `POST /api/v1/auth/register` with member details, password and terms acceptance; email verification issues a browser session. Business onboarding sends `multipart/form-data` to `POST /api/v1/members/me/business-profile`; the API creates the member profile from verified signup details and stores its logo privately.
 
 ## Verification and completion criteria
+- [x] Member website typecheck, lint, and production build pass after the OTP submit fix; Next prerendered 26 routes.
 - [x] Member website `npm run typecheck`, `npm run lint`, and `npm run build` pass after auth-form validation updates (26 routes prerendered).
 - [x] Member website `npm run typecheck`, `npm run lint`, and `npm run build` pass after registration-width adjustment.
 - [ ] Unit/integration/authorization checks for changed behavior.
