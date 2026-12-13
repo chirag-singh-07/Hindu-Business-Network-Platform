@@ -10,6 +10,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] Expand the signed-in console into a responsive admin overview with staff/session controls, workspace navigation previews, and clear unavailable states for metrics, activity, and modules without APIs.
 - [x] Add the browser-only, admin-role protected read-only `GET /api/v1/admin/members` API with bounded pagination, escaped name/email search, status filtering, status totals, and masked email/privacy-minimized projections.
 - [x] Replace the Members placeholder with a responsive directory, status totals, loading/error/empty states, search, filtering, and pagination; keep account mutation controls disabled until audit and permission policies exist.
+- [x] Refresh an expired admin access token through the browser session endpoint and retry the directory read once; do not loop on unauthorized responses.
 - [x] Fix React Strict Mode session-check hang (`AdminAuthProvider`) and `ThemeHotkey` undefined-key `TypeError`.
 - [x] Update `scripts/bootstrap-super-admin.ts` to support listing all super admins (`npm run admin:list`) and creating multiple `super_admin` accounts (`npm run admin:bootstrap`) with a 12–128 character bootstrap password requirement.
 - [x] Provision initial super admin (`admin@gmail.com`) against MongoDB Atlas.
@@ -32,6 +33,7 @@ Admin Panel: `components/admin-members-page.tsx` connected from `components/admi
 - [x] Backend `typecheck`, `lint`, `build`, Jest unit checks (4/4), and `npm run admin:list` pass.
 - [x] Admin Panel `typecheck` (`tsc --noEmit`) and `lint` (`eslint`) pass.
 - [x] Backend typecheck, lint, and build plus Admin Panel typecheck, lint, and build pass after adding the member directory.
+- [x] Admin Panel typecheck, lint, and production build pass after adding automatic member-directory session recovery.
 - [x] Admin overview update typecheck, ESLint, and production build pass. The root layout uses a system font stack so production builds do not depend on Google Fonts network access.
 - [ ] End-to-end browser verification of live sign-in, session refresh, password change, and sign-out with running backend.
 - [ ] Role/RBAC matrix, audit trails, and admin CRUD modules.

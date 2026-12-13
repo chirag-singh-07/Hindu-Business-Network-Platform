@@ -1,4 +1,9 @@
 # Changelog
+## 2026-12-13 — Recover admin member list after access-token expiry
+- On a 401 response, the Members page now refreshes the browser session using the existing CSRF-protected HttpOnly refresh cookie and retries the request once with the rotated access token.
+- If the refresh session is no longer valid, the provider clears the stale local session so the admin sign-in screen appears instead of repeating the same invalid-token request.
+- Admin panel typecheck, lint, and production build pass; live API behavior was not exercised.
+
 ## 2026-12-13 — Connect admin member directory
 - Added a browser-only, admin-role protected `GET /api/v1/admin/members` endpoint with bounded pagination, escaped name/email search, account-status filtering and status totals. Responses mask email and omit phone, street address, password/session data, GSTIN and private business contacts.
 - Replaced the Members placeholder with a responsive live directory showing account state, join date, and safe business profile summary. Account suspension/deletion and role changes remain disabled until the audited permission workflow is implemented.

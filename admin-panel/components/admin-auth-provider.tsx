@@ -40,6 +40,7 @@ type AdminAuthContextValue = {
     currentPassword: string,
     newPassword: string
   ) => Promise<string>
+  refreshAccessToken: () => Promise<string | null>
   refreshSession: () => Promise<boolean>
   signOut: () => Promise<void>
 }
@@ -204,19 +205,28 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     [accessToken]
   )
 
-  const refreshSession = useCallback(async (): Promise<boolean> => {
-    setBusy(true)
+  const refreshAccessToken = useCallback(async (): Promise<string | null> => {
     try {
       const csrf = getStoredCsrfToken() || (await fetchAdminCsrf())
       const session = await refreshBrowserSession(csrf)
       await establishSession(session.accessToken)
-      return true
+      return session.accessToken
     } catch {
-      return false
+      setStoredCsrfToken("")
+      setAccessToken("")
+      setAdmin(null)
+      return null
+    }
+  }, [establishSession])
+
+  const refreshSession = useCallback(async (): Promise<boolean> => {
+    setBusy(true)
+    try {
+      return Boolean(await refreshAccessToken())
     } finally {
       setBusy(false)
     }
-  }, [establishSession])
+  }, [refreshAccessToken])
 
   const signOut = useCallback(async () => {
     setBusy(true)
@@ -254,6 +264,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         requestPasswordReset,
         resetPassword,
         changePassword,
+        refreshAccessToken,
         refreshSession,
         signOut,
       }}

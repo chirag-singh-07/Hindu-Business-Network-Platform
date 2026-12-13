@@ -72,7 +72,7 @@ function statusVariant(status: MemberStatus): "default" | "secondary" | "outline
 }
 
 export function AdminMembersPage() {
-  const { accessToken } = useAdminAuth()
+  const { accessToken, refreshAccessToken } = useAdminAuth()
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState<StatusFilter>("all")
   const [page, setPage] = useState(1)
@@ -90,11 +90,21 @@ export function AdminMembersPage() {
         const params = new URLSearchParams({ page: String(page), limit: "10", status })
         if (query.trim()) params.set("q", query.trim())
         try {
-          const response = await fetch(`${API_BASE}/admin/members?${params}`, {
-            headers: { ...CLIENT_HEADERS, Authorization: `Bearer ${accessToken}` },
+          const url = `${API_BASE}/admin/members?${params}`
+          const requestOptions = (token: string): RequestInit => ({
+            headers: { ...CLIENT_HEADERS, Authorization: `Bearer ${token}` },
             credentials: "include",
             signal: controller.signal,
           })
+          let response = await fetch(url, requestOptions(accessToken))
+          if (response.status === 401) {
+            const refreshedToken = await refreshAccessToken()
+            if (!refreshedToken) {
+              throw new Error("Your admin session expired. Sign in again to load members.")
+            }
+            if (controller.signal.aborted) return
+            response = await fetch(url, requestOptions(refreshedToken))
+          }
           if (!response.ok) throw new Error(await getApiMessage(response))
           setResult((await response.json()) as MemberDirectoryResponse)
         } catch (cause) {
@@ -110,7 +120,7 @@ export function AdminMembersPage() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [accessToken, page, query, reloadKey, status])
+  }, [accessToken, page, query, refreshAccessToken, reloadKey, status])
 
   function updateFilter(next: StatusFilter) {
     setStatus(next)

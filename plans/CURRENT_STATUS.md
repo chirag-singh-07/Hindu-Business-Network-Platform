@@ -1,4 +1,8 @@
 # Current Status and AI Handoff
+## Admin member directory token recovery (2026-12-13)
+- The Members page now handles a `401 Invalid access token` by rotating the existing browser session through the CSRF-protected refresh endpoint, then retrying the directory request once with the new access token. If the refresh session is invalid, it clears the stale local session and returns to sign-in.
+- Admin auth exposes this refresh path to protected data screens while keeping refresh credentials in HttpOnly cookies and access tokens in memory. Admin panel typecheck, lint, and production build pass; a live browser/API session was not exercised.
+
 ## Admin member directory update (2026-12-13)
 - Replaced the Members workspace placeholder with a live responsive directory connected to `GET /api/v1/admin/members`: server-side name/email search, status filters, totals, and bounded pagination.
 - The endpoint requires a browser client header plus an active admin/super-admin bearer session. It returns masked account email, registration name, status, join date, public business name, and business verification state. It has no account mutation controls pending audited staff permissions.
