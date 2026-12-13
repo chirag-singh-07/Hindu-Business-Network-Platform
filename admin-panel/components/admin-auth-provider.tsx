@@ -47,7 +47,31 @@ type AdminAuthContextValue = {
 
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null)
 
-const SESSION_CHECK_TIMEOUT_MS = 4500
+const SESSION_CHECK_TIMEOUT_MS = 12000
+
+type RestoredAdminSession = {
+  accessToken: string
+  user: AdminUser
+}
+
+let sessionRestorePromise: Promise<RestoredAdminSession> | null = null
+
+function restoreBrowserAdminSession(): Promise<RestoredAdminSession> {
+  if (!sessionRestorePromise) {
+    const trackedPromise = (async () => {
+      const csrfToken = getStoredCsrfToken() || (await fetchAdminCsrf())
+      const session = await refreshBrowserSession(csrfToken)
+      const user = await fetchAdminProfile(session.accessToken)
+      return { accessToken: session.accessToken, user }
+    })().finally(() => {
+      if (sessionRestorePromise === trackedPromise) {
+        sessionRestorePromise = null
+      }
+    })
+    sessionRestorePromise = trackedPromise
+  }
+  return sessionRestorePromise
+}
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [admin, setAdmin] = useState<AdminUser | null>(null)
@@ -68,36 +92,31 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   )
 
   useEffect(() => {
-    const controller = new AbortController()
-    let timedOut = false
+    let active = true
 
     const timeoutId = window.setTimeout(() => {
-      timedOut = true
-      controller.abort()
+      if (active) setCheckingSession(false)
     }, SESSION_CHECK_TIMEOUT_MS)
 
-    async function restoreSession() {
-      try {
-        const csrfToken = await fetchAdminCsrf(controller.signal)
-        const session = await refreshBrowserSession(csrfToken, controller.signal)
-        await establishSession(session.accessToken, controller.signal)
-      } catch {
-        // Unauthenticated, offline, or timed-out: allow immediate access to sign-in.
-      } finally {
+    void restoreBrowserAdminSession()
+      .then(({ accessToken: restoredAccessToken, user }) => {
+        if (!active) return
+        setAccessToken(restoredAccessToken)
+        setAdmin(user)
+      })
+      .catch(() => {
+        // Unauthenticated or offline: allow access to sign-in.
+      })
+      .finally(() => {
         window.clearTimeout(timeoutId)
-        if (timedOut || !controller.signal.aborted) {
-          setCheckingSession(false)
-        }
-      }
-    }
-
-    void restoreSession()
+        if (active) setCheckingSession(false)
+      })
 
     return () => {
+      active = false
       window.clearTimeout(timeoutId)
-      controller.abort()
     }
-  }, [establishSession])
+  }, [])
 
   const login = useCallback(
     async (email: string, password: string): Promise<AdminUser> => {

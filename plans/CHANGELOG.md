@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-13 — Keep admin session across page reloads
+- Restore the signed-in admin through the persistent HttpOnly refresh cookie after reload; continue keeping access tokens in memory instead of browser storage.
+- Share one startup refresh operation across Strict Mode effect replays to avoid racing refresh-token rotation and invalidating the session. Increased the restore timeout and stopped aborting the in-flight rotation on timeout.
+
 ## 2026-12-13 — Recover admin member list after access-token expiry
 - On a 401 response, the Members page now refreshes the browser session using the existing CSRF-protected HttpOnly refresh cookie and retries the request once with the rotated access token.
 - If the refresh session is no longer valid, the provider clears the stale local session so the admin sign-in screen appears instead of repeating the same invalid-token request.

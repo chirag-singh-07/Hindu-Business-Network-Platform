@@ -1,4 +1,8 @@
 # Current Status and AI Handoff
+## Admin session restoration on page reload (2026-12-13)
+- Admin authentication remains in the shared React context with access tokens in memory and refresh credentials in the HttpOnly cookie. Startup now restores through the cookie-backed, CSRF-protected refresh flow.
+- Deduplicated the startup refresh request so React Strict Mode does not rotate the same refresh cookie twice, and increased the startup wait window without aborting an in-flight rotation. Admin panel checks are being rerun; live browser/API behavior remains unverified.
+
 ## Admin member directory token recovery (2026-12-13)
 - The Members page now handles a `401 Invalid access token` by rotating the existing browser session through the CSRF-protected refresh endpoint, then retrying the directory request once with the new access token. If the refresh session is invalid, it clears the stale local session and returns to sign-in.
 - Admin auth exposes this refresh path to protected data screens while keeping refresh credentials in HttpOnly cookies and access tokens in memory. Admin panel typecheck, lint, and production build pass; a live browser/API session was not exercised.
