@@ -1,4 +1,7 @@
 # Phase 04 — SOCIAL NETWORKING
+
+## 2026-12-14 backend progress
+Members may report posts and comments. Super admins may remove or dismiss a reported item with a reason. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress (initial backend text-feed slice). **Depends on:** Phase 02 member auth; Phase 03 member identity/profile slice.
 
 ## Objective

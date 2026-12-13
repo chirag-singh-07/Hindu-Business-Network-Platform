@@ -1,7 +1,11 @@
+import { models } from '../community/community.schema';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { IdentityModule } from '../identity/identity.module';
-import { AuthSession, AuthSessionSchema } from '../identity/schemas/auth-session.schema';
+import {
+  AuthSession,
+  AuthSessionSchema,
+} from '../identity/schemas/auth-session.schema';
 import { User, UserSchema } from '../identity/schemas/user.schema';
 import {
   BusinessProfile,
@@ -20,20 +24,27 @@ import {
   PostReactionSchema,
 } from '../social/schemas/post-reaction.schema';
 import { Post, PostSchema } from '../social/schemas/post.schema';
-import { Connection, ConnectionSchema } from '../connections/schemas/connection.schema';
+import {
+  Connection,
+  ConnectionSchema,
+} from '../connections/schemas/connection.schema';
 import {
   Subscription,
   SubscriptionSchema,
 } from '../membership/schemas/subscription.schema';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
-import { AdminAuditLog, AdminAuditLogSchema } from './schemas/admin-audit-log.schema';
+import {
+  AdminAuditLog,
+  AdminAuditLogSchema,
+} from './schemas/admin-audit-log.schema';
 import { SuperAdminGuard } from './super-admin.guard';
 
 @Module({
   imports: [
     IdentityModule,
     MongooseModule.forFeature([
+      ...models,
       { name: User.name, schema: UserSchema },
       { name: AuthSession.name, schema: AuthSessionSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },

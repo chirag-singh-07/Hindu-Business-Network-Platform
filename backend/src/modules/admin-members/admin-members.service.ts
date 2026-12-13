@@ -37,7 +37,7 @@ export class AdminMembersService {
   async list(input: ListAdminMembersDto) {
     const page = input.page ?? 1;
     const limit = input.limit ?? 10;
-    const baseFilter: QueryFilter<User> = { role: UserRole.Member };
+    const baseFilter: QueryFilter<User> = { role: UserRole.Member,status:{$ne:UserStatus.Deleted} };
     const filter: QueryFilter<User> = { ...baseFilter };
 
     if (input.status && input.status !== 'all')

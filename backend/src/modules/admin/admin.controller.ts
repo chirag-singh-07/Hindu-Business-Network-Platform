@@ -19,7 +19,10 @@ import { AuthGuard } from '../identity/auth.guard';
 import type { UserRole } from '../identity/schemas/user.schema';
 // Nest reads the DTO classes from emitted parameter metadata for validation.
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-import { AdminMemberListQueryDto, AdminOverviewQueryDto } from './dto/admin.dto';
+import {
+  AdminMemberListQueryDto,
+  AdminOverviewQueryDto,
+} from './dto/admin.dto';
 import { AdminService } from './admin.service';
 import { SuperAdminGuard } from './super-admin.guard';
 
@@ -44,7 +47,7 @@ export class AdminController {
     return this.admin.getOverview(query.days);
   }
 
-  @Get('members')
+  @Get('members/cursor')
   @ApiOperation({ summary: 'List members using a privacy-limited projection' })
   listMembers(
     @Query() query: AdminMemberListQueryDto,

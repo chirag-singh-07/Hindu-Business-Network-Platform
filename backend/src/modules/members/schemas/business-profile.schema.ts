@@ -81,8 +81,7 @@ export class BusinessProfile {
   @Prop({
     trim: true,
     uppercase: true,
-    minlength: 2,
-    maxlength: 2,
+    match: /^(?:[A-Z]{2})?$/,
     default: '',
   })
   countryCode!: string;

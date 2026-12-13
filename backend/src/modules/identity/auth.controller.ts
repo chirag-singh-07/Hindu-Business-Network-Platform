@@ -157,7 +157,7 @@ export class AuthController {
     @Req() request: AuthRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
-    if (!this.isBrowser(request)) return this.auth.refresh(body?.refreshToken ?? '');
+    if (!this.isBrowser(request)) return this.auth.refresh(body?.refreshToken ?? '', 'member');
     const scope = this.browserScope(request);
     this.assertCsrf(request, scope);
     const refreshToken = this.readCookie(request, browserCookies[scope].refresh);

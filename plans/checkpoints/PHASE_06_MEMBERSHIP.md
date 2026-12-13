@@ -1,4 +1,7 @@
 # Phase 06 — MEMBERSHIP
+
+## 2026-12-14 backend progress
+Message access checks the active premium chat.send snapshot. No payment or grant routes. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress (read-only membership catalog and effective-entitlement slice). **Depends on:** Phase 02 member auth. Billing remains gated on provider and commercial policy decisions.
 
 ## Objective
@@ -17,7 +20,7 @@ Deliver the approved scope for MEMBERSHIP. See ../ROADMAP.md, product and domain
 Added versioned `membership_plans` with unique `(code,version)` and one active version per code, plus `subscriptions` with a plan/price/entitlement snapshot and period/status fields. No backfill, plan seed, subscription write, or live database write. Added public `GET /api/v1/membership/plans` and token-derived member `GET /api/v1/membership/me`; checkout and mutation routes remain deferred.
 
 ## Verification and completion criteria
-- [ ] Unit/integration/authorization checks for changed behavior (not run; no tests were requested).
+- [x] Isolated free and premium chat access checks passed. Additional entitlement boundary coverage remains open.
 - [ ] Client accessibility/responsive/device checks where applicable.
 - [ ] Security, failure and abuse cases reviewed.
 - [x] Backend `npm run typecheck` passes.

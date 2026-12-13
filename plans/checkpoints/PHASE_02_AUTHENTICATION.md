@@ -1,4 +1,7 @@
 # Phase 02 — AUTHENTICATION
+
+## 2026-12-14 backend progress
+Added atomic verification and password reset consumption and scoped mobile refresh to members. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress. **Started:** 2026-12-03. **Depends on:** Phase 01 scaffold; Resend email delivery configuration and live integration tests remain to be verified.
 
 ## Objective

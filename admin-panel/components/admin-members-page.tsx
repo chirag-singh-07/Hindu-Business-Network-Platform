@@ -72,7 +72,28 @@ function statusVariant(status: MemberStatus): "default" | "secondary" | "outline
 }
 
 export function AdminMembersPage() {
-  const { accessToken, refreshAccessToken } = useAdminAuth()
+  const { admin, accessToken, refreshAccessToken } = useAdminAuth()
+  const [deleting,setDeleting]=useState("")
+  const [notice,setNotice]=useState("")
+  async function remove(member:AdminMember){
+    if(deleting||!window.confirm("Permanently delete "+member.displayName+" ("+member.email+", ID "+member.id+")? This revokes access and removes their profiles, posts, messages, reviews, connections and ad drafts. This cannot be undone."))return
+    setDeleting(member.id)
+    setNotice("")
+    try{
+      const send=(token:string)=>fetch(API_BASE+"/admin/members/"+member.id,{method:"DELETE",credentials:"include",headers:{...CLIENT_HEADERS,Authorization:"Bearer "+token}})
+      let response=await send(accessToken)
+      if(response.status===401){
+        const token=await refreshAccessToken()
+        if(token)response=await send(token)
+      }
+      if(!response.ok)throw new Error(await getApiMessage(response))
+      setNotice("Member deleted.")
+      setResult(null)
+      setPage(1)
+      setReloadKey(key=>key+1)
+    }catch(e){setNotice(e instanceof Error ? e.message : "Unable to delete this member.")}
+    finally{setDeleting("")}
+  }
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState<StatusFilter>("all")
   const [page, setPage] = useState(1)
@@ -148,7 +169,7 @@ export function AdminMembersPage() {
         </Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Member account totals">
+      {notice && <Alert><AlertTitle>{notice}</AlertTitle></Alert>}<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Member account totals">
         {stats.map(({ label, value, icon: Icon }) => (
           <Card key={label} className="shadow-none">
             <CardContent className="flex items-start justify-between p-4">
@@ -194,7 +215,7 @@ export function AdminMembersPage() {
                     {member.verificationStatus ? <p className="mt-1 pl-5 text-[11px] capitalize text-muted-foreground">Business: {member.verificationStatus.replaceAll("_", " ")}</p> : null}
                   </div>
                   <p className="shrink-0 text-xs text-muted-foreground sm:w-32 sm:text-right">Joined {formatDate(member.joinedAt)}</p>
-                </article>
+                {admin?.role==="super_admin" && <Button variant="destructive" size="sm" disabled={!!deleting||loading} onClick={()=>void remove(member)}>{deleting===member.id?"Deleting…":"Delete"}</Button>}</article>
               })}
             </div>
           ) : !loading ? (
@@ -208,7 +229,7 @@ export function AdminMembersPage() {
           {result ? <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground"><span>Showing {result.total === 0 ? 0 : (result.page - 1) * result.limit + 1}–{Math.min(result.page * result.limit, result.total)} of {result.total}</span><div className="flex items-center gap-2"><Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))}><ChevronLeftIcon data-icon="inline-start" /></Button><span>Page {result.page} of {Math.max(result.totalPages, 1)}</span><Button variant="outline" size="icon-sm" aria-label="Next page" disabled={page >= result.totalPages || loading} onClick={() => setPage((current) => current + 1)}><ChevronRightIcon data-icon="inline-end" /></Button></div></div> : null}
         </CardContent>
       </Card>
-      <p className="text-xs text-muted-foreground">This directory is read-only. Account access changes will be enabled with audited staff permissions.</p>
+      <p className="text-xs text-muted-foreground">Only super admins can delete accounts. Deletions are logged.</p>
     </section>
   )
 }

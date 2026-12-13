@@ -1,5 +1,8 @@
 # Database Documentation — MongoDB Logical Model
 
+## Community collections, 2026-12-14
+The community schemas implement messages (unique sender/clientId, delivery/read dates), member_blocks (unique owner/peer), reviews (unique author/subject), content_reports (unique reporter/target/kind) and owner-scoped ad_drafts. User status deleted retains a tombstone. Audit entries record report evidence reads, decisions and member deletions. Report decisions and member deletion require replica-set transactions. Apply indexes from the schemas before production writes because autoIndex is disabled in production.
+
 MongoDB is the system of record. Use Mongoose schemas with explicit collection names, validators, timestamps, projections and reviewed indexes. This is a logical collection model, not a fixed implementation.
 
 ## Collections

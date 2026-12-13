@@ -1,4 +1,11 @@
 # Current Status and AI Handoff
+
+2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
+
+## 2026-12-14 - Shared client API
+The shared Nest API now serves profile discovery, blocking, connection-based premium messaging, receipts, notification summaries and WebSocket updates, reviews, ad drafts, and super-admin case review and audit. Reconnected the overview and deletion controls alongside the current directory and separate browser sessions. See [client integration](../backend/CLIENTS.md).
+
+Open work includes provider and commercial terms for billing and paid ads, verification storage and permissions, calibrated rankings and badges, push delivery, Flutter/device and browser acceptance checks, production index rollout, retention, load testing and hosting.
 ## Backend session lookup and browser separation (2026-12-13)
 - Backend and member site typecheck, lint and production builds passed. Compiled Nest HTTP checks with synthetic users, in-memory collections and a stub directory passed login, two admin refreshes, guarded profile and directory requests, stale token rejection, role and CSRF checks, and independent logout. Live browser and Atlas verification remains open.
 - Confirmed that the previous Nest schema treated the session owner as Mixed. The database stored an ObjectId but access-token checks queried with a string. The updated schema casts both session references to ObjectId, including owner filters from bearer claims.
@@ -100,7 +107,7 @@
 - Flutter SDK health is unknown; Flutter app is planned for Phase 11.
 
 ## Exact next task
-Complete responsive browser review of the shared member-site pages and admin panel; run controlled member email-flow checks and verify MongoDB-backed `/api/v1/health` plus session continuity. The development/test MongoDB database is reachable and now has one active superadmin. Review Phase 03 profile privacy, Phase 04 feed authorization/media/moderation scope, Phase 05 connection transitions/search policy, and Phase 06 entitlement edge cases. Define admin permissions/audit requirements and finalize billing policy before any checkout/subscription writes or manual grants.
+Review the new client contract, exercise signed-in browser and device clients, approve retention and production index deployment, and decide billing, evidence and reputation rules before extending those flows.
 
 ## Handoff
 Read `AGENTS.md`, this file, `ROADMAP.md`, `RISKS_AND_DECISIONS.md`, `architecture/ADR-001-BACKEND-STACK.md`, and the relevant checkpoint. Preserve MongoDB/Mongoose and Flutter/Dart as active decisions, and preserve the `admin-panel/` shadcn `base-nova` preset (`bJMTbSeu`). Update status, checkpoint, and changelog each session.

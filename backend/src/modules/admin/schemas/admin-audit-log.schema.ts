@@ -3,6 +3,9 @@ import { Types } from 'mongoose';
 
 export enum AdminAuditAction {
   MemberDeleted = 'member.deleted',
+  CaseViewed = 'report.viewed',
+  CaseDismissed = 'report.dismissed',
+  ContentRemoved = 'report.removed',
 }
 
 @Schema({ timestamps: true, collection: 'admin_audit_logs', versionKey: false })

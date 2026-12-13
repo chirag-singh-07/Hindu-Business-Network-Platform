@@ -6,9 +6,7 @@ import {
   ActivityIcon,
   ArrowDownRightIcon,
   ArrowRightIcon,
-  ArrowUpRightIcon,
   BriefcaseBusinessIcon,
-  CheckCircle2Icon,
   ChevronDownIcon,
   CommandIcon,
   FileClockIcon,
@@ -24,6 +22,7 @@ import {
   XIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
+import { AdminOverview } from '@/components/admin/admin-overview'
 import { AdminMembersPage } from "@/components/admin-members-page"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
@@ -31,13 +30,6 @@ import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,31 +49,8 @@ const sections = [
   { label: "Activity log", icon: FileClockIcon, group: "System" },
 ]
 
-const metrics = [
-  {
-    label: "Total members",
-    icon: UsersRoundIcon,
-    note: "Member analytics not connected",
-  },
-  {
-    label: "Pending verification",
-    icon: FingerprintIcon,
-    note: "Review queue not connected",
-  },
-  {
-    label: "Open reports",
-    icon: FlagIcon,
-    note: "Moderation queue not connected",
-  },
-  {
-    label: "Active businesses",
-    icon: BriefcaseBusinessIcon,
-    note: "Directory analytics not connected",
-  },
-]
-
 export function AdminConsole() {
-  const { admin, busy, refreshSession, signOut } = useAdminAuth()
+  const { admin, accessToken, busy, refreshSession, signOut } = useAdminAuth()
   const [section, setSection] = useState("Overview")
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [sessionCheckMessage, setSessionCheckMessage] = useState("")
@@ -275,9 +244,7 @@ export function AdminConsole() {
             >
               <MenuIcon />
             </Button>
-            <span className="hidden sm:inline">Workspace</span>
-            <span className="hidden sm:inline">/</span>
-            <span className="font-medium text-foreground">{section}</span>
+            <nav className="flex items-center gap-1" aria-label="Quick navigation">{["Overview","Members"].map(label=><Button key={label} size="sm" variant={section===label?"default":"ghost"} aria-current={section===label?"page":undefined} onClick={()=>selectSection(label)}>{label}</Button>)}</nav>
           </div>
           <div className="flex items-center gap-1.5">
             <Badge
@@ -319,172 +286,7 @@ export function AdminConsole() {
                 </Button>
               </div>
 
-              <Card className="mb-6 border-primary/20 bg-gradient-to-r from-primary/[0.07] via-card to-card shadow-none">
-                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                  <div className="flex gap-3.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <LockKeyholeIcon className="size-5" />
-                    </div>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-sm font-semibold">
-                          Your workspace is ready
-                        </h2>
-                        <Badge
-                          variant="secondary"
-                          className="gap-1 font-normal"
-                        >
-                          <CheckCircle2Icon />
-                          Secure session
-                        </Badge>
-                      </div>
-                      <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-                        Admin sign-in and session protection are active.
-                        Operational queues and reporting will appear here when
-                        their services are connected.
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="shrink-0"
-                    render={<Link href="/change-password" />}
-                    nativeButton={false}
-                  >
-                    Review account security
-                    <ArrowUpRightIcon data-icon="inline-end" />
-                  </Button>
-                </CardContent>
-              </Card>
-
-              <section
-                aria-label="Platform metrics"
-                className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-              >
-                {metrics.map(({ label, icon: Icon, note }) => (
-                  <Card
-                    key={label}
-                    className="shadow-none transition-colors hover:border-primary/25"
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between">
-                        <p className="text-xs font-medium text-muted-foreground">
-                          {label}
-                        </p>
-                        <Icon
-                          className="size-4 text-muted-foreground/70"
-                          strokeWidth={1.8}
-                        />
-                      </div>
-                      <p
-                        className="mt-3 text-[27px] font-semibold tracking-tight text-muted-foreground/60"
-                        aria-label="Data unavailable"
-                      >
-                        —
-                      </p>
-                      <p className="mt-1 text-[10px] text-muted-foreground">
-                        {note}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </section>
-
-              <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(290px,0.85fr)]">
-                <Card className="shadow-none">
-                  <CardHeader className="flex-row items-start justify-between space-y-0 border-b pb-4">
-                    <div>
-                      <CardTitle className="text-sm">
-                        Workspace activity
-                      </CardTitle>
-                      <CardDescription className="mt-1 text-xs">
-                        A record of recent operational changes.
-                      </CardDescription>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="-mr-2 h-7 text-xs text-muted-foreground"
-                      onClick={() => selectSection("Activity log")}
-                    >
-                      View activity
-                      <ArrowRightIcon data-icon="inline-end" />
-                    </Button>
-                  </CardHeader>
-                  <CardContent className="flex min-h-52 flex-col items-center justify-center px-6 py-10 text-center">
-                    <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                      <FileClockIcon className="size-[18px]" />
-                    </div>
-                    <p className="text-xs font-medium">
-                      Activity records will show here
-                    </p>
-                    <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-muted-foreground">
-                      The audit log isn’t connected yet. Once enabled, recent
-                      staff actions will be listed here.
-                    </p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-4"
-                      onClick={() => selectSection("Activity log")}
-                    >
-                      Open activity log
-                      <ArrowRightIcon data-icon="inline-end" />
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-none">
-                  <CardHeader className="border-b pb-4">
-                    <CardTitle className="text-sm">Operations</CardTitle>
-                    <CardDescription className="text-xs">
-                      Tools for the HBN admin team.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="divide-y p-0">
-                    {[
-                      {
-                        name: "Member management",
-                        description: "Accounts and access",
-                        icon: UsersRoundIcon,
-                        target: "Members",
-                      },
-                      {
-                        name: "Business verification",
-                        description: "Review submitted details",
-                        icon: FingerprintIcon,
-                        target: "Verification",
-                      },
-                      {
-                        name: "Content reports",
-                        description: "Community safety queue",
-                        icon: FlagIcon,
-                        target: "Content review",
-                      },
-                    ].map(({ name, description, icon: Icon, target }) => (
-                      <button
-                        key={target}
-                        onClick={() => selectSection(target)}
-                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60"
-                      >
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
-                          <Icon className="size-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-xs font-medium">
-                            {name}
-                          </span>
-                          <span className="mt-0.5 block text-[10px] text-muted-foreground">
-                            {description}
-                          </span>
-                        </span>
-                        <ArrowUpRightIcon className="size-3.5 text-muted-foreground" />
-                      </button>
-                    ))}
-                  </CardContent>
-                </Card>
-              </div>
+              <AdminOverview accessToken={accessToken} />
               <div className="mt-6 flex items-center justify-between border-t pt-4 text-[10px] text-muted-foreground">
                 <span>Hindu Business Network · Admin</span>
                 <span className="flex items-center gap-1.5">

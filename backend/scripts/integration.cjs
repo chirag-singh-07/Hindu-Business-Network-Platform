@@ -1,0 +1,428 @@
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { MongoMemoryReplSet } = require('mongodb-memory-server-core');
+const { NestFactory } = require('@nestjs/core');
+const { ValidationPipe } = require('@nestjs/common');
+const request = require('supertest');
+const { getConnectionToken } = require('@nestjs/mongoose');
+async function check() {
+  const repl = await MongoMemoryReplSet.create({
+    binary: { version: '8.0.12' },
+    replSet: { count: 1 },
+  });
+  let app;
+  try {
+    process.env.MONGODB_URI = repl.getUri('isolated');
+    process.env.NODE_ENV = 'test';
+    process.env.AUTH_ACCESS_TOKEN_SECRET = crypto
+      .randomBytes(40)
+      .toString('hex');
+    const { AppModule } = require('../dist/app.module');
+    app = await NestFactory.create(AppModule, {
+      logger: ['error'],
+      abortOnError: false,
+    });
+    app.setGlobalPrefix('api/v1');
+    app.useGlobalPipes(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      }),
+    );
+    const { attachLive } = require('../dist/modules/community/live');
+    attachLive(app, 'api/v1', []);
+    await app.listen(0, '127.0.0.1');
+    const db = app.get(getConnectionToken());
+    assert.equal(db.name, 'isolated');
+    await Promise.all(Object.values(db.models).map((m) => m.init()));
+    const call = async (
+      method,
+      path,
+      auth,
+      body,
+      status = 200,
+      headers = {},
+    ) => {
+      let req = request(app.getHttpServer())
+        [method]('/api/v1/' + path)
+        .set(headers);
+      if (auth) req.set('Authorization', 'Bearer ' + auth);
+      if (body) req.send(body);
+      const res = await req;
+      if (res.status !== status)
+        throw Error(
+          method +
+            ' ' +
+            path +
+            ' expected ' +
+            status +
+            ' got ' +
+            res.status +
+            ' ' +
+            JSON.stringify(res.body.message),
+        );
+      return res;
+    };
+    const password = crypto.randomBytes(18).toString('hex');
+    const salt = crypto.randomBytes(16);
+    const hash = crypto.scryptSync(password, salt, 64, {
+      N: 32768,
+      r: 8,
+      p: 1,
+      maxmem: 67108864,
+    });
+    const browser = { 'X-Client-Type': 'browser' };
+    async function account(name, role = 'member', visibility = 'members') {
+      const email = name + '@example.org';
+      const u = await db.model('User').create({
+        email,
+        role,
+        status: 'active',
+        passwordHash: [
+          'scrypt',
+          32768,
+          8,
+          1,
+          salt.toString('base64url'),
+          hash.toString('base64url'),
+        ].join('$'),
+      });
+      if (role === 'member')
+        await db.model('MemberProfile').create({
+          userId: u._id,
+          displayName: name,
+          fullName: name,
+          visibility,
+        });
+      const login = await call(
+        'post',
+        role === 'member' ? 'auth/login' : 'auth/admin/login',
+        null,
+        { email, password },
+        200,
+        role === 'member' ? { 'X-Client-Type': 'mobile' } : browser,
+      );
+      return {
+        id: u.id,
+        token: login.body.accessToken,
+        refresh: login.body.refreshToken,
+        email,
+      };
+    }
+    await call('get', 'health', null);
+    await call('get', 'membership/plans', null);
+    const a = await account('alpha'),
+      b = await account('beta'),
+      c = await account('hidden', 'member', 'private'),
+      admin = await account('staff', 'admin'),
+      owner = await account('owner', 'super_admin');
+    const { WebSocket } = require('ws');
+    await new Promise((resolve, reject) => {
+      const ws = new WebSocket(
+        'ws://127.0.0.1:' + app.getHttpServer().address().port + '/api/v1/live',
+      );
+      const timeout = setTimeout(() => {
+        ws.terminate();
+        reject(Error('Socket timeout'));
+      }, 10000);
+      ws.once('open', () => ws.send('Bearer ' + a.token));
+      ws.once('error', reject);
+      ws.once('message', (data) => {
+        clearTimeout(timeout);
+        ws.close();
+        if (JSON.parse(String(data)).type === 'ready') resolve();
+        else reject(Error('Expected ready'));
+      });
+    });
+    const login = await call(
+      'post',
+      'auth/login',
+      null,
+      { email: b.email, password },
+      200,
+      browser,
+    );
+    assert.ok(!login.body.refreshToken);
+    const cookie = login.headers['set-cookie']
+      .map((c) => c.split(';')[0])
+      .join('; ');
+    const scoped = { ...browser, Cookie: cookie, 'X-Session-Scope': 'member' };
+    await call('post', 'auth/refresh', null, {}, 403, scoped);
+    await call('post', 'auth/refresh', null, {}, 200, {
+      ...scoped,
+      'X-CSRF-Token': login.headers['x-csrf-token'],
+    });
+    const rotated = await call('post', 'auth/refresh', null, {
+      refreshToken: c.refresh,
+    });
+    await call('get', 'auth/me', c.token, null, 401);
+    await call('get', 'auth/me', rotated.body.accessToken);
+    console.log(
+      'Browser CSRF, mobile token rotation, session revocation passed',
+    );
+    await call('get', 'directory', admin.token, null, 403);
+    const listing = (await call('get', 'directory?q=be', a.token)).body;
+    assert.deepEqual(
+      listing.items.map((r) => r.userId),
+      [b.id],
+    );
+    assert.equal(
+      (await call('get', 'directory', a.token)).body.items.length,
+      1,
+    );
+    await call('get', 'directory?limit=10000', a.token, null, 400);
+    await call('get', 'admin/overview', a.token, null, 403, browser);
+    await call('get', 'admin/overview', admin.token, null, 403);
+    const overview = (
+      await call(
+        'get',
+        'admin/overview?days=7',
+        admin.token,
+        null,
+        200,
+        browser,
+      )
+    ).body;
+    assert.equal(overview.memberStats.total, 3);
+    assert.equal(overview.memberRegistrations.length, 7);
+    await call('get', 'admin/members?page=1', admin.token, null, 200, browser);
+    await call('get', 'admin/members/cursor', admin.token, null, 200, browser);
+    await call(
+      'delete',
+      'admin/members/' + b.id,
+      admin.token,
+      null,
+      403,
+      browser,
+    );
+    await call('get', 'notifications', a.token);
+    const memberProfile = await call(
+      'get',
+      'members/' + b.id + '/profile',
+      a.token,
+    );
+    assert.ok(!('phone' in memberProfile.body));
+    const post = (
+      await call(
+        'post',
+        'posts',
+        a.token,
+        { content: 'Integration example', visibility: 'members' },
+        201,
+      )
+    ).body;
+    await call('get', 'posts/public/' + post.id, null, null, 404);
+    await call('get', 'posts/' + post.id, b.token);
+    assert.equal(
+      (await call('get', 'membership/me', a.token)).body.tier,
+      'free',
+    );
+    const path = 'conversations/' + b.id + '/messages';
+    const msg = { clientId: crypto.randomUUID(), text: 'Sample' };
+    await call('post', path, a.token, msg, 404);
+    const link = (
+      await call(
+        'post',
+        'connections/requests',
+        a.token,
+        { targetUserId: b.id },
+        201,
+      )
+    ).body;
+    await call(
+      'post',
+      'connections/' + link.id + '/accept',
+      b.token,
+      null,
+      201,
+    );
+    await call('post', path, a.token, msg, 403);
+    for (const user of [a, b])
+      await db.model('Subscription').create({
+        userId: user.id,
+        status: 'active',
+        currentPeriodStart: new Date(Date.now() - 60000),
+        currentPeriodEnd: new Date(Date.now() + 3600000),
+        planSnapshot: {
+          code: 'test',
+          tier: 'premium',
+          entitlements: ['chat.send'],
+          displayName: 'Test',
+          version: 1,
+          billingInterval: 'monthly',
+          priceAmountMinor: 0,
+          currencyCode: 'INR',
+        },
+      });
+    const sent = (await call('post', path, a.token, msg, 201)).body;
+    assert.equal(
+      sent.id,
+      (await call('post', path, a.token, msg, 201)).body.id,
+    );
+    assert.equal((await call('get', path, a.token)).body.items.length, 1);
+    assert.equal(
+      (await call('get', 'conversations', b.token)).body.items[0].unread,
+      1,
+    );
+    await call('put', 'messages/' + sent.id + '/read', a.token, null, 404);
+    await call('put', 'messages/' + sent.id + '/read', b.token);
+    const report = (
+      await call(
+        'post',
+        'reports',
+        b.token,
+        { targetId: sent.id, kind: 'message', reason: 'test' },
+        201,
+      )
+    ).body;
+    await call(
+      'get',
+      'admin/reports/' + report.id,
+      admin.token,
+      null,
+      403,
+      browser,
+    );
+    assert.equal(
+      (
+        await call(
+          'get',
+          'admin/reports/' + report.id,
+          owner.token,
+          null,
+          200,
+          browser,
+        )
+      ).body.text,
+      msg.text,
+    );
+    await call(
+      'patch',
+      'admin/reports/' + report.id,
+      owner.token,
+      { action: 'remove', reason: 'test' },
+      200,
+      browser,
+    );
+    assert.equal((await call('get', path, a.token)).body.items[0].text, null);
+    console.log(
+      'Discovery, permissions, chat entitlement, receipts and case review passed',
+    );
+    const review = { rating: 4, text: 'Test' };
+    await call('post', 'reviews/' + b.id, a.token, review, 201);
+    await call('post', 'reviews/' + b.id, a.token, review, 409);
+    assert.equal(
+      (await call('get', 'reviews/' + b.id, b.token)).body.average,
+      4,
+    );
+    const draft = (
+      await call(
+        'post',
+        'ads/drafts',
+        a.token,
+        { title: 'test', copy: 'test', url: 'https://example.org' },
+        201,
+      )
+    ).body;
+    await call('delete', 'ads/drafts/' + draft.id, b.token, null, 404);
+    await call('put', 'blocks/' + a.id, b.token);
+    await call('get', 'members/' + a.id + '/profile', b.token, null, 404);
+    await call('get', path, a.token, null, 404);
+    await call(
+      'post',
+      'connections/requests',
+      a.token,
+      { targetUserId: b.id },
+      404,
+    );
+    await call(
+      'delete',
+      'admin/members/' + a.id,
+      owner.token,
+      null,
+      200,
+      browser,
+    );
+    await call('get', 'auth/me', a.token, null, 401);
+    assert.equal(
+      (await call('get', 'admin/members', owner.token, null, 200, browser)).body
+        .total,
+      2,
+    );
+    assert.equal(
+      (await call('get', 'admin/audit', owner.token, null, 200, browser)).body
+        .items.length,
+      3,
+    );
+    const {
+      EmailDeliveryService,
+    } = require('../dist/modules/identity/email-delivery.service');
+    let otp;
+    app.get(EmailDeliveryService).sendCode = async (_email, _kind, code) => {
+      otp = code;
+    };
+    const email = 'signup@example.org';
+    await call(
+      'post',
+      'auth/register',
+      null,
+      {
+        email,
+        password,
+        firstName: 'Example',
+        lastName: 'Account',
+        phone: '+12025550123',
+        addressLine1: 'Test',
+        city: 'Test',
+        state: 'Test',
+        postalCode: '12345',
+        countryCode: 'US',
+        termsAccepted: true,
+      },
+      202,
+    );
+    const verified = (
+      await call('post', 'auth/verify-email', null, { email, code: otp })
+    ).body;
+    await call('post', 'auth/verify-email', null, { email, code: otp }, 400);
+    await call(
+      'post',
+      'members/me/profile',
+      verified.accessToken,
+      { fullName: 'Example Account', displayName: 'Example' },
+      201,
+    );
+    await call('post', 'auth/logout', null, {
+      refreshToken: verified.refreshToken,
+    });
+    await call('get', 'auth/me', verified.accessToken, null, 401);
+    await call('post', 'auth/password/forgot', null, { email }, 202);
+    const reset = {
+      email,
+      code: otp,
+      newPassword: crypto.randomBytes(24).toString('hex'),
+    };
+    await call('post', 'auth/password/reset', null, reset);
+    await call('post', 'auth/password/reset', null, reset, 400);
+    await call('post', 'auth/login', null, {
+      email,
+      password: reset.newPassword,
+    });
+    console.log(
+      'Health, profiles, membership, post visibility, registration, verification and logout passed',
+    );
+    assert.equal(await db.model('AdDraft').countDocuments(), 0);
+    assert.equal(await db.model('DirectMessage').countDocuments(), 0);
+    console.log(
+      'Reviews, drafts, blocks, transactional deletion and audit passed',
+    );
+  } finally {
+    if (app) await app.close();
+    await repl.stop();
+  }
+}
+check().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

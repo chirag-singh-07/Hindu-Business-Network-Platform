@@ -1,4 +1,7 @@
 # Phase 05 — CONNECTIONS
+
+## 2026-12-14 backend progress
+Directory queries filter private, inactive and blocked peers. Blocks remove connections and prevent new requests. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress (initial backend connection lifecycle slice). **Depends on:** Phase 02 member auth and Phase 03 member profiles; directory/search remains gated on profile privacy review.
 
 ## Objective

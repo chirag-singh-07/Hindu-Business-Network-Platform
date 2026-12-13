@@ -1,4 +1,11 @@
 # Changelog
+
+2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
+
+## 2026-12-14 - Shared client API and admin integration
+The shared Nest API now serves profile discovery, blocking, connection-based premium messaging, receipts, notification summaries and WebSocket updates, reviews, ad drafts, and super-admin case review and audit. Reconnected the overview and deletion controls alongside the current directory and separate browser sessions. See [client integration](../backend/CLIENTS.md).
+
+Added a disposable MongoDB replica-set integration suite with synthetic users, simulated email, web and mobile authentication, realtime, authorization and deletion checks. Optional country codes now support the documented empty default. Email verification and password reset consume codes atomically.
 ## 2026-12-13 — Fix authentication after admin reload
 - Corrected the Mongoose type for session owner and replacement IDs so access-token checks can find active sessions after login and rotation.
 - Separated member and admin browser cookies and checked the current account role before browser rotation. Member login, verification, refresh and logout now use member cookies.

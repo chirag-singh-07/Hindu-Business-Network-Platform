@@ -17,11 +17,11 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
-- The signed-in overview includes responsive workspace navigation, the authenticated staff identity, session refresh and account-security controls, plus explicit unavailable states for metrics and activity. Members opens the live directory below; verification, content review, business operations, and activity log remain previews.
+- The signed-in overview shows the registration timeline, member status distribution and business counts. The top bar links to Members.
 - `/login` — Staff email/password sign-in.
 - `/forgot-password` — Request a 6-digit password reset code.
 - `/reset-password` — Enter reset code (`InputOTP`) and new password.
 - `/change-password` — Authenticated password rotation (`POST /api/v1/auth/password/change`).
 - `/verify` — Legacy route redirecting cleanly to `/` or `/login`.
 
-The Members workspace is connected to the read-only `GET /api/v1/admin/members` API and supports server-side search, status filters, totals, and pagination. Member/account mutations, detailed permissions, audit, moderation, and remaining operational data are deferred until their authorization and audit policies are implemented. See `../plans/admin/ADMIN_PANEL_PRD.md` and `../plans/checkpoints/PHASE_10_ADMIN_DASHBOARD.md`.
+The Members page includes filtered search, pagination, session recovery and confirmed super-admin deletion. The backend supports case review and audit APIs. Those two admin screens and business verification remain previews. See [client integration](../backend/CLIENTS.md).

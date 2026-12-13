@@ -1,3 +1,5 @@
+import type { Request, Response, NextFunction } from 'express';
+import { attachLive } from './modules/community/live';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
@@ -20,6 +22,10 @@ async function bootstrap(): Promise<void> {
     .filter(Boolean);
 
   app.use(helmet());
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    next();
+  });
   app.enableCors({
     origin: origins,
     credentials: true,
@@ -37,6 +43,7 @@ async function bootstrap(): Promise<void> {
 
   if (env !== 'production') {
     const options = new DocumentBuilder()
+      .addBearerAuth()
       .setTitle('Hindu Business Network API')
       .setDescription('Versioned API for the Hindu Business Network platform')
       .setVersion('0.1.0')
@@ -48,7 +55,8 @@ async function bootstrap(): Promise<void> {
     );
   }
 
-  await app.listen(port, '0.0.0.0');
+  attachLive(app, prefix, origins);
+  await app.listen(port, config.getOrThrow<string>('BIND_HOST'));
 }
 
 void bootstrap();

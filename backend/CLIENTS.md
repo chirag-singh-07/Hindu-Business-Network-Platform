@@ -1,0 +1,41 @@
+# Connecting the HBN clients
+
+Use the same Nest API for both websites and Flutter. The default base is `http://localhost:3000/api/v1`. Set `NEXT_PUBLIC_API_BASE_URL` before starting or building each Next app. Serve browser clients and the API on the same site in production, over HTTPS. Match browser origins exactly in `CORS_ORIGINS`. Use a MongoDB replica set. Production disables automatic indexing, so create and verify the schema indexes before opening writes.
+
+## Session transport
+
+- Send bearer access tokens on protected requests. A 401 permits one coordinated refresh and retry. A 403 means the operation is unavailable for this account. Never retry a destructive request after an ambiguous network failure without reloading state.
+- Admin browser clients use `X-Client-Type: browser`, credentials included, `POST /auth/admin/login`, and the default admin cookie scope. Member browsers use `POST /auth/login` or `POST /auth/verify-email` and add `X-Session-Scope: member` for refresh and logout. Send `X-CSRF-Token` from the current scope with those two requests. Access tokens stay in memory.
+- Flutter uses `X-Client-Type: mobile` with member login or verification. Store the returned refresh token in OS secure storage. Submit JSON `{"refreshToken":"…"}` to `POST /auth/refresh` or `POST /auth/logout`. Replace the pair after every rotation. Check `GET /auth/me` and `GET /membership/me` before rendering protected actions. A phone needs a reachable HTTPS API hostname. Localhost on a phone refers to the device itself.
+- For development inspect `GET /docs-json` and `/docs` under the API base. The API contract in `../plans/architecture/API_DOCUMENTATION.md` covers existing profile, feed, and connection endpoints.
+
+## Member routes
+
+Collections below use newest IDs first, `?limit=20&before=<nextCursor>` with a maximum of 50. Stop when nextCursor is null.
+
+| Method and path | Inputs and behavior |
+| --- | --- |
+| GET /directory | Optional q up to 80 characters. Active visible members only, excluding self and blocks. Returns userId, displayName and headline. |
+| GET /blocks, PUT or DELETE /blocks/:peer | List, block, or unblock. Blocking ends the relationship. Unblocking does not restore it. Public posts remain public. |
+| GET /conversations | Latest message ID and unread count per active accepted peer. |
+| GET or POST /conversations/:peer/messages | Send a clientId UUID and text up to 2,000 characters. Retry with the same UUID and payload. A conflicting reuse returns 409. |
+| PUT /messages/:id/delivered or /read | Recipient only. Reading implies delivery. |
+| GET /notifications | Pending connection count, received review count, and up to 50 latest conversation summaries. Use /conversations for further pages. |
+| POST or GET /reviews/:subject | One rating (1–5) and text (1–1,000 characters) per accepted peer. GET returns visible reviews, average and count. Reviews do not attest to a purchase. |
+| DELETE /reviews/:id | Withdraw your review. The uniqueness record is retained. |
+| POST /reports | kind (message, post, comment or review), targetId and reason. Only the recipient may report a direct message and only the subject may report a review. |
+| GET or POST /ads/drafts, PUT or DELETE /ads/drafts/:id | Owner-only drafts with title, copy and HTTPS url. No submission, billing or delivery. |
+
+Chat requires the caller's current premium `chat.send` entitlement for inbox, send, history and receipts. Disabled or blocked relationships cannot exchange messages. Client-supplied plan data has no effect. Connect a WebSocket to `/api/v1/live` over WSS. Within five seconds send one text frame containing `Bearer <member access token>`. After `ready`, listen for version 1 `notifications.changed` hints and fetch fresh REST state. Reconcile after reconnect and after sending. The server checks sessions and notification summaries every ten seconds. This is a receive-only notification channel. It has no message previews, typing indicators, offline push, or guaranteed event delivery.
+
+## Staff routes
+
+Admin and super-admin browsers can read `GET /admin/overview?days=7|30|90` and `GET /admin/members?page=1&limit=10&q=&status=all`. The alternate `GET /admin/members/cursor` supports search, status, cursor and limit (10–100). Both omit deleted accounts.
+
+Only a super admin can call `DELETE /admin/members/:memberId`. It revokes access and clears account credentials and personal fields, removes profiles, connections, blocks, drafts, submitted reports, associated reviews and conversations, and redacts authored posts and comments including replies on removed posts. Active subscription snapshots are cancelled. The database retains an anonymized account, history and an audit entry. File cleanup for previously stored private logos and backup retention still need an operational policy.
+
+Super admins can read `GET /admin/reports` and the single reported item at `GET /admin/reports/:id`. Viewing evidence creates an audit record. Resolve once via `PATCH /admin/reports/:id` with action (dismiss or remove) and reason. `GET /admin/audit` returns actor ID, target ID, action and time. Staff lists for reports and audit use the before cursor convention above.
+
+## Verification
+
+Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` and `npm run test:integration` in backend. The last command builds the API and starts a temporary loopback MongoDB 8 replica set. First use downloads a platform-specific binary. It uses synthetic accounts and an email stub. Do not use this script as a production seed. Client rendering, device storage, real email, external billing, production indexes, performance under load and hosting require separate validation.

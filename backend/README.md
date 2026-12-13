@@ -1,5 +1,7 @@
 # Backend
 
+See [Client integration](CLIENTS.md) for admin, web member, Flutter and WebSocket contracts and the isolated replica-set verification command.
+
 NestJS API scaffold for the Hindu Business Network. Requires Node.js 24.15+ on the 24 line and npm 11. Copy `.env.example` to `.env` for local development; `.env` is ignored by Git.
 
 ## Local development

@@ -1,5 +1,10 @@
 # Phase 14 — TESTING AND SECURITY
-**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
+
+2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
+
+## 2026-12-14 backend progress
+Added backend/scripts/integration.cjs with a disposable replica set, simulated mail delivery, synthetic identities and cross-role checks. Load, browser and device testing remain open. See [client contract](../../backend/CLIENTS.md).
+**Status:** In progress. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for TESTING AND SECURITY. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -11,10 +16,10 @@ Deliver the approved scope for TESTING AND SECURITY. See ../ROADMAP.md, product 
 - [ ] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
-To be determined during phase planning; record exact changed files before closing this checkpoint.
+See backend/src/modules/community, backend/src/modules/admin and backend/scripts/integration.cjs.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+See the API and database documentation in plans/architecture.
 
 ## Verification and completion criteria
 - [ ] Unit/integration/authorization checks for changed behavior.

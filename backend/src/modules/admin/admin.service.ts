@@ -5,7 +5,14 @@ import {
 } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
-import type { Connection, Model } from 'mongoose';
+import type {
+  Block,
+  Message,
+  Review,
+  Draft,
+  Report,
+} from '../community/community.schema';
+import type { Connection, Model, QueryFilter } from 'mongoose';
 import { AuthSession } from '../identity/schemas/auth-session.schema';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import {
@@ -14,14 +21,18 @@ import {
 } from '../members/schemas/business-profile.schema';
 import { MemberProfile } from '../members/schemas/member-profile.schema';
 import { Connection as MemberConnection } from '../connections/schemas/connection.schema';
-import {
-  PostComment,
-} from '../social/schemas/post-comment.schema';
+import { PostComment } from '../social/schemas/post-comment.schema';
 import { PostReaction } from '../social/schemas/post-reaction.schema';
 import { Post, PostStatus } from '../social/schemas/post.schema';
-import { Subscription, SubscriptionStatus } from '../membership/schemas/subscription.schema';
+import {
+  Subscription,
+  SubscriptionStatus,
+} from '../membership/schemas/subscription.schema';
 import type { AdminMemberListQueryDto } from './dto/admin.dto';
-import { AdminAuditAction, AdminAuditLog } from './schemas/admin-audit-log.schema';
+import {
+  AdminAuditAction,
+  AdminAuditLog,
+} from './schemas/admin-audit-log.schema';
 
 type MemberCursor = { createdAt: Date; id: Types.ObjectId };
 
@@ -47,6 +58,11 @@ export class AdminService {
     private readonly subscriptions: Model<Subscription>,
     @InjectModel(AdminAuditLog.name)
     private readonly auditLogs: Model<AdminAuditLog>,
+    @InjectModel('MemberBlock') private readonly blocks: Model<Block>,
+    @InjectModel('DirectMessage') private readonly messages: Model<Message>,
+    @InjectModel('PeerReview') private readonly reviews: Model<Review>,
+    @InjectModel('ContentReport') private readonly reports: Model<Report>,
+    @InjectModel('AdDraft') private readonly drafts: Model<Draft>,
   ) {}
 
   async getOverview(days: number) {
@@ -73,7 +89,10 @@ export class AdminService {
         ...memberBase,
         status: UserStatus.PendingVerification,
       }),
-      this.users.countDocuments({ ...memberBase, status: UserStatus.Suspended }),
+      this.users.countDocuments({
+        ...memberBase,
+        status: UserStatus.Suspended,
+      }),
       this.businessProfiles.countDocuments({}),
       this.businessProfiles.countDocuments({
         verificationStatus: BusinessVerificationStatus.Verified,
@@ -126,7 +145,7 @@ export class AdminService {
   }
 
   async listMembers(query: AdminMemberListQueryDto) {
-    const conditions: Record<string, unknown>[] = [
+    const conditions: QueryFilter<User>[] = [
       { role: UserRole.Member },
       { status: { $ne: UserStatus.Deleted } },
     ];
@@ -140,7 +159,9 @@ export class AdminService {
       const profileIds = (await this.memberProfiles.distinct('userId', {
         displayName: regex,
       })) as Types.ObjectId[];
-      conditions.push({ $or: [{ email: regex }, { _id: { $in: profileIds } }] });
+      conditions.push({
+        $or: [{ email: regex }, { _id: { $in: profileIds } }],
+      });
     }
 
     const totalFilter = { $and: [...conditions] };
@@ -158,14 +179,14 @@ export class AdminService {
     const limit = query.limit ?? 25;
     const [users, total] = await Promise.all([
       this.users
-        .find(filter as never)
+        .find(filter)
         .select('email status createdAt')
         .sort({ createdAt: -1, _id: -1 })
         .limit(limit + 1)
         .lean(),
       this.users.countDocuments({
         $and: totalFilter.$and,
-      } as never),
+      }),
     ]);
 
     const hasMore = users.length > limit;
@@ -182,7 +203,10 @@ export class AdminService {
         .lean(),
     ]);
     const profileById = new Map(
-      profiles.map((profile) => [profile.userId.toString(), profile.displayName]),
+      profiles.map((profile) => [
+        profile.userId.toString(),
+        profile.displayName,
+      ]),
     );
     const businessIds = new Set(
       businesses.map((business) => business.userId.toString()),
@@ -284,7 +308,10 @@ export class AdminService {
 
         await this.sessions.deleteMany({ userId: targetId }, { session });
         await this.memberProfiles.deleteMany({ userId: targetId }, { session });
-        await this.businessProfiles.deleteMany({ userId: targetId }, { session });
+        await this.businessProfiles.deleteMany(
+          { userId: targetId },
+          { session },
+        );
         await this.posts.updateMany(
           { authorId: targetId },
           {
@@ -333,6 +360,20 @@ export class AdminService {
           { $set: { status: SubscriptionStatus.Cancelled, cancelledAt: now } },
           { session },
         );
+        await this.messages.deleteMany(
+          { $or: [{ sender: targetId }, { recipient: targetId }] },
+          { session },
+        );
+        await this.reviews.deleteMany(
+          { $or: [{ author: targetId }, { subject: targetId }] },
+          { session },
+        );
+        await this.blocks.deleteMany(
+          { $or: [{ owner: targetId }, { peer: targetId }] },
+          { session },
+        );
+        await this.drafts.deleteMany({ owner: targetId }, { session });
+        await this.reports.deleteMany({ reporter: targetId }, { session });
         await this.auditLogs.create(
           [
             {
@@ -364,7 +405,10 @@ function maskEmail(email: string): string {
 
 function encodeCursor(cursor: MemberCursor): string {
   return Buffer.from(
-    JSON.stringify({ createdAt: cursor.createdAt.toISOString(), id: cursor.id.toString() }),
+    JSON.stringify({
+      createdAt: cursor.createdAt.toISOString(),
+      id: cursor.id.toString(),
+    }),
   ).toString('base64url');
 }
 
@@ -384,7 +428,11 @@ function decodeCursor(encoded: string): MemberCursor {
       throw new Error();
     }
     const createdAt = new Date(value.createdAt);
-    if (!Number.isFinite(createdAt.getTime())) throw new Error();
+    if (
+      !Number.isFinite(createdAt.getTime()) ||
+      createdAt.toISOString() !== value.createdAt
+    )
+      throw new Error();
     return { createdAt, id: new Types.ObjectId(value.id) };
   } catch {
     throw new BadRequestException('Member cursor is invalid');

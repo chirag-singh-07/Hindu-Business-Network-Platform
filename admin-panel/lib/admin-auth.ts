@@ -140,7 +140,7 @@ export async function fetchAdminMembers(
   if (options.status) params.set("status", options.status)
   if (options.cursor) params.set("cursor", options.cursor)
   if (options.limit) params.set("limit", String(options.limit))
-  const response = await fetch(`${API_BASE}/admin/members?${params}`, {
+  const response = await fetch(`${API_BASE}/admin/members/cursor?${params}`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
       "X-Client-Type": "browser",

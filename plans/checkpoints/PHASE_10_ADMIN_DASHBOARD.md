@@ -1,4 +1,9 @@
 # Phase 10 — ADMIN DASHBOARD
+
+2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
+
+## 2026-12-14 backend progress
+Overview and deletion are wired alongside the paginated directory. Report cases and audit are available via API to super admins. Remaining staff screens are pending. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress (authentication foundation). **Started:** 2026-12-03. **Depends on:** shared Phase 02 identity and email delivery configuration.
 
 ## Objective
@@ -47,7 +52,7 @@ Admin Panel: `components/admin-members-page.tsx` connected from `components/admi
 
 ## Known issues
 The configured Resend key and sender domain passed a read-only API check on 2026-12-12, but no email delivery was tested. Live Chrome DevTools browser inspection could not run in this environment because remote debugging was inactive. Staff management, role CRUD, and audit views remain unimplemented.
-The member directory is read-only; member suspension, deletion, role changes, and business verification decisions remain unavailable until the audited permission and review workflow is defined. No live MongoDB request was exercised for this slice.
+Member deletion is limited to super admins and audited. Suspension, role changes and verification are deferred.
 
 ## Next phase dependency
 Next: run live browser verification of `admin-panel` against `backend`, provision additional client/developer `super_admin` accounts via `npm run admin:bootstrap` as needed, then build admin permissions, audit logging, and operational modules after Phase 03+ domain models arrive.

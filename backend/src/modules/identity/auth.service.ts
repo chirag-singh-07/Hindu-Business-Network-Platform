@@ -73,7 +73,9 @@ export class AuthService {
     const email = this.normalizeEmail(input.email);
     let user = await this.users
       .findOne({ email })
-      .select('+emailVerificationCodeHash +emailVerificationExpiresAt +passwordHash +firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode +termsAcceptedAt +termsVersion');
+      .select(
+        '+emailVerificationCodeHash +emailVerificationExpiresAt +passwordHash +firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode +termsAcceptedAt +termsVersion',
+      );
     if (user && user.status !== UserStatus.PendingVerification) {
       return {
         message:
@@ -139,7 +141,11 @@ export class AuthService {
     };
   }
 
-  async verifyEmail(input: VerifyEmailDto): Promise<TokenPair & { user: { id: string; email: string; role: UserRole } }> {
+  async verifyEmail(
+    input: VerifyEmailDto,
+  ): Promise<
+    TokenPair & { user: { id: string; email: string; role: UserRole } }
+  > {
     const user = await this.users
       .findOne({
         email: this.normalizeEmail(input.email),
@@ -165,13 +171,27 @@ export class AuthService {
     }
     if (user.emailVerificationAttempts >= 5)
       throw new BadRequestException('Verification code is invalid or expired');
-    user.status = UserStatus.Active;
-    user.emailVerificationCodeHash = undefined;
-    user.emailVerificationExpiresAt = undefined;
-    user.emailVerificationAttempts = 0;
-    await user.save();
-    const pair = await this.createSession(user);
-    return { ...pair, user: { id: user.id, email: user.email, role: user.role } };
+    const verified = await this.users.findOneAndUpdate(
+      {
+        _id: user._id,
+        status: UserStatus.PendingVerification,
+        emailVerificationCodeHash: user.emailVerificationCodeHash,
+        emailVerificationExpiresAt: { $gt: new Date() },
+        emailVerificationAttempts: { $lt: 5 },
+      },
+      {
+        $set: { status: UserStatus.Active, emailVerificationAttempts: 0 },
+        $unset: { emailVerificationCodeHash: 1, emailVerificationExpiresAt: 1 },
+      },
+      { returnDocument: 'after' },
+    );
+    if (!verified)
+      throw new BadRequestException('Verification code is invalid or expired');
+    const pair = await this.createSession(verified);
+    return {
+      ...pair,
+      user: { id: user.id, email: user.email, role: user.role },
+    };
   }
 
   async resendVerification(emailInput: string): Promise<{ message: string }> {
@@ -204,6 +224,7 @@ export class AuthService {
       .select('+passwordHash');
     if (
       !user ||
+      !user.passwordHash ||
       !(await this.verifyPassword(input.password, user.passwordHash)) ||
       user.role !== UserRole.Member
     ) {
@@ -233,6 +254,7 @@ export class AuthService {
       .select('+passwordHash');
     if (
       !user ||
+      !user.passwordHash ||
       !(await this.verifyPassword(input.password, user.passwordHash)) ||
       user.status !== UserStatus.Active ||
       !this.isStaffRole(user.role)
@@ -295,7 +317,7 @@ export class AuthService {
         revokedAt: null,
       },
       { $set: { revokedAt } },
-      { new: false },
+      { returnDocument: 'before' },
     );
     if (!rotated) throw new UnauthorizedException('Invalid refresh token');
     const pair = await this.createSession(user);
@@ -366,11 +388,22 @@ export class AuthService {
     }
     if (user.passwordResetAttempts >= 5)
       throw new BadRequestException('Reset code is invalid or expired');
-    user.passwordHash = await this.hashPassword(input.newPassword);
-    user.passwordResetCodeHash = undefined;
-    user.passwordResetExpiresAt = undefined;
-    user.passwordResetAttempts = 0;
-    await user.save();
+    const passwordHash = await this.hashPassword(input.newPassword);
+    const changed = await this.users.updateOne(
+      {
+        _id: user._id,
+        status: UserStatus.Active,
+        passwordResetCodeHash: user.passwordResetCodeHash,
+        passwordResetExpiresAt: { $gt: new Date() },
+        passwordResetAttempts: { $lt: 5 },
+      },
+      {
+        $set: { passwordHash, passwordResetAttempts: 0 },
+        $unset: { passwordResetCodeHash: 1, passwordResetExpiresAt: 1 },
+      },
+    );
+    if (changed.modifiedCount !== 1)
+      throw new BadRequestException('Reset code is invalid or expired');
     await this.sessions.updateMany(
       { userId: user._id, revokedAt: null },
       { $set: { revokedAt: new Date() } },
@@ -387,12 +420,25 @@ export class AuthService {
       .select('+passwordHash');
     if (
       !user ||
+      !user.passwordHash ||
       !(await this.verifyPassword(input.currentPassword, user.passwordHash))
     ) {
       throw new UnauthorizedException('Current password is incorrect');
     }
-    user.passwordHash = await this.hashPassword(input.newPassword);
-    await user.save();
+    const passwordHash = await this.hashPassword(input.newPassword);
+    const changed = await this.users.updateOne(
+      {
+        _id: user._id,
+        status: UserStatus.Active,
+        passwordHash: user.passwordHash,
+      },
+      {
+        $set: { passwordHash, passwordResetAttempts: 0 },
+        $unset: { passwordResetCodeHash: 1, passwordResetExpiresAt: 1 },
+      },
+    );
+    if (changed.modifiedCount !== 1)
+      throw new UnauthorizedException('Password change unavailable');
     await this.sessions.updateMany(
       { userId: user._id, revokedAt: null },
       { $set: { revokedAt: new Date() } },
