@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Connected admin console on the original ports
+
+The six navigation destinations use the shared API. Business search and verification tracking share status counts and cursor paging. Super admins have audited evidence access, confirmed decisions with reasons and an activity log. Member search now matches profile display names. The dashboard links to the directories and supports 7/30/90-day charts. The sign-in page only shows the saved-session notice when a session marker existed.
+
+Backend typecheck, lint, build, 35 unit tests and isolated replica-set integration checks passed. The built admin panel served the new page code at localhost:3003 with localhost:3000/api/v1. Health and OpenAPI returned 200, the browser preflight returned 204, and anonymous calls to all five staff read endpoints returned 401. Browser review reached sign-in. Signed-in visual and phone tests remain open. No live deletions or report decisions were made. Verification remains read-only pending review policy.
+
 2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
 
 ## 2026-12-14 - Shared client API

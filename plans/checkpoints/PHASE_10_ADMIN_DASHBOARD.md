@@ -1,10 +1,16 @@
 # Phase 10 — ADMIN DASHBOARD
 
+## 2026-12-14 - Connected admin console on the original ports
+
+The six navigation destinations use the shared API. Business search and verification tracking share status counts and cursor paging. Super admins have audited evidence access, confirmed decisions with reasons and an activity log. Member search now matches profile display names. The dashboard links to the directories and supports 7/30/90-day charts. The sign-in page only shows the saved-session notice when a session marker existed.
+
+Backend typecheck, lint, build, 35 unit tests and isolated replica-set integration checks passed. The built admin panel served the new page code at localhost:3003 with localhost:3000/api/v1. Health and OpenAPI returned 200, the browser preflight returned 204, and anonymous calls to all five staff read endpoints returned 401. Browser review reached sign-in. Signed-in visual and phone tests remain open. No live deletions or report decisions were made. Verification remains read-only pending review policy.
+
 2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
 
 ## 2026-12-14 backend progress
-Overview and deletion are wired alongside the paginated directory. Report cases and audit are available via API to super admins. Remaining staff screens are pending. See [client contract](../../backend/CLIENTS.md).
-**Status:** In progress (authentication foundation). **Started:** 2026-12-03. **Depends on:** shared Phase 02 identity and email delivery configuration.
+Overview and deletion are wired alongside the paginated directory. Report cases and audit are available via API to super admins. Business profiles and verification tracking now use the business directory API. Report review and audit are available from the super-admin navigation. See [client contract](../../backend/CLIENTS.md).
+**Status:** In progress (connected console). **Started:** 2026-12-03. **Depends on:** shared Phase 02 identity and email delivery configuration.
 
 ## Objective
 Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -27,7 +33,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] On 2026-12-12, verify the updated development MongoDB `test` database had no staff account and bootstrap one active superadmin using a generated one-time password; credential is not recorded in repository files.
 - [ ] Add route-level authorization/integration checks and visually inspect full browser flows against running backend + Resend.
 - [ ] Implement admin permissions, audit log, moderation, verification, and operational modules.
-- [ ] Connect admin APIs and replace preview/empty states with authorized, server-backed operational data.
+- [x] Connect the six console pages to authorized live data with loading, error and empty states. Verification decisions remain outside the approved scope.
 
 ## Files/modules
 Backend: `src/modules/identity/` (`auth.controller.ts`, `auth.service.ts`, `admin-role.guard.ts`, `dto/auth.dto.ts`, `identity.module.ts`, `schemas/user.schema.ts`), `src/config/environment.ts`, `src/config/dns-fallback.ts`, `scripts/bootstrap-super-admin.ts`, `package.json`, `test/modules/identity/auth.service.spec.ts`.

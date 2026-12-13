@@ -21,7 +21,7 @@ function maskEmail(email: string): string {
   if (separator < 1) return 'Hidden email';
   const local = email.slice(0, separator);
   const visible = local.slice(0, 1);
-  return `${visible}${'*'.repeat(Math.min(local.length - 1, 6))}${email.slice(separator)}`;
+  return `${visible}${'*'.repeat(Math.max(2, Math.min(local.length - 1, 6)))}${email.slice(separator)}`;
 }
 
 @Injectable()
@@ -37,7 +37,10 @@ export class AdminMembersService {
   async list(input: ListAdminMembersDto) {
     const page = input.page ?? 1;
     const limit = input.limit ?? 10;
-    const baseFilter: QueryFilter<User> = { role: UserRole.Member,status:{$ne:UserStatus.Deleted} };
+    const baseFilter: QueryFilter<User> = {
+      role: UserRole.Member,
+      status: { $ne: UserStatus.Deleted },
+    };
     const filter: QueryFilter<User> = { ...baseFilter };
 
     if (input.status && input.status !== 'all')
@@ -50,6 +53,13 @@ export class AdminMembersService {
         { email: match },
         { firstName: match },
         { lastName: match },
+        {
+          _id: {
+            $in: await this.memberProfiles.distinct('userId', {
+              displayName: match,
+            }),
+          },
+        },
       ];
     }
 
@@ -68,7 +78,10 @@ export class AdminMembersService {
         ...baseFilter,
         status: UserStatus.PendingVerification,
       }),
-      this.users.countDocuments({ ...baseFilter, status: UserStatus.Suspended }),
+      this.users.countDocuments({
+        ...baseFilter,
+        status: UserStatus.Suspended,
+      }),
     ]);
 
     const ids = records.map((record) => record._id);

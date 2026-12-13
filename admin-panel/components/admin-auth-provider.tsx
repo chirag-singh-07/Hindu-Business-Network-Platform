@@ -116,6 +116,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true
     const generationAtStart = sessionGeneration.current
+    const hadSession = Boolean(getStoredCsrfToken())
 
     const timeoutId = window.setTimeout(() => {
       if (active) setCheckingSession(false)
@@ -132,9 +133,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         setAccessToken("")
         setAdmin(null)
         setStoredCsrfToken("")
-        setFlashNotice(
-          "Your saved admin session could not be restored. Sign in again to continue."
-        )
+        if (hadSession) {
+          setFlashNotice(
+            "Your saved admin session could not be restored. Sign in again to continue."
+          )
+        }
       })
       .finally(() => {
         window.clearTimeout(timeoutId)

@@ -46,3 +46,10 @@ export class AdminOverviewQueryDto {
   @IsIn([7, 30, 90])
   days = 30;
 }
+
+export class BusinessQueryDto {
+  @IsOptional() @IsString() @MaxLength(100) q?: string;
+  @IsOptional() @Matches(/^[a-f0-9]{24}$/i) before?: string;
+  @IsIn(['all', 'not_submitted', 'pending', 'verified', 'rejected'])
+  status: 'all' | 'not_submitted' | 'pending' | 'verified' | 'rejected' = 'all';
+}

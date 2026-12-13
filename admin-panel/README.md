@@ -17,11 +17,11 @@ Admin sign-in requires an active `admin` or `super_admin` account and password (
 
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
-- The signed-in overview shows the registration timeline, member status distribution and business counts. The top bar links to Members.
+- Signed-in pages can be bookmarked with /#overview, /#members, /#businesses, /#verification, /#content-review and /#activity-log. The last two require a super admin. The overview shows daily registrations for 7, 30 or 90 days, account status and business totals.
 - `/login` — Staff email/password sign-in.
 - `/forgot-password` — Request a 6-digit password reset code.
 - `/reset-password` — Enter reset code (`InputOTP`) and new password.
 - `/change-password` — Authenticated password rotation (`POST /api/v1/auth/password/change`).
 - `/verify` — Legacy route redirecting cleanly to `/` or `/login`.
 
-The Members page includes filtered search, pagination, session recovery and confirmed super-admin deletion. The backend supports case review and audit APIs. Those two admin screens and business verification remain previews. See [client integration](../backend/CLIENTS.md).
+The Members page includes filtered search, pagination, session recovery and confirmed super-admin deletion. Businesses and Verification share searchable, paginated profiles and status totals. Verification is read-only. Super admins can explicitly open reported content, dismiss a report or remove content with a reason and confirmation, and inspect audit events. Opening evidence creates an audit record. See [client integration](../backend/CLIENTS.md).

@@ -22,6 +22,7 @@ import type { UserRole } from '../identity/schemas/user.schema';
 import {
   AdminMemberListQueryDto,
   AdminOverviewQueryDto,
+  BusinessQueryDto,
 } from './dto/admin.dto';
 import { AdminService } from './admin.service';
 import { SuperAdminGuard } from './super-admin.guard';
@@ -36,6 +37,16 @@ type AdminRequest = Request & {
 @UseGuards(AuthGuard, AdminRoleGuard)
 export class AdminController {
   constructor(@Inject(AdminService) private readonly admin: AdminService) {}
+
+  @Get('businesses')
+  @ApiOperation({
+    summary:
+      'Search business profiles by name, industry and verification status',
+  })
+  businesses(@Query() query: BusinessQueryDto, @Req() request: AdminRequest) {
+    this.assertBrowser(request);
+    return this.admin.businesses(query);
+  }
 
   @Get('overview')
   @ApiOperation({ summary: 'Read aggregate platform overview metrics' })

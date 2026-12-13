@@ -28,7 +28,10 @@ import {
   Subscription,
   SubscriptionStatus,
 } from '../membership/schemas/subscription.schema';
-import type { AdminMemberListQueryDto } from './dto/admin.dto';
+import type {
+  AdminMemberListQueryDto,
+  BusinessQueryDto,
+} from './dto/admin.dto';
 import {
   AdminAuditAction,
   AdminAuditLog,
@@ -65,6 +68,59 @@ export class AdminService {
     @InjectModel('AdDraft') private readonly drafts: Model<Draft>,
   ) {}
 
+  async businesses(query: BusinessQueryDto) {
+    const filter: QueryFilter<BusinessProfile> = {};
+    if (query.q?.trim()) {
+      const pattern = new RegExp(escapeRegex(query.q.trim()), 'i');
+      filter.$or = [{ businessName: pattern }, { industry: pattern }];
+    }
+    const statuses = Object.values(BusinessVerificationStatus);
+    const [counts, rows] = await Promise.all([
+      Promise.all(
+        statuses.map((verificationStatus) =>
+          this.businessProfiles.countDocuments({
+            ...filter,
+            verificationStatus,
+          }),
+        ),
+      ),
+      this.businessProfiles
+        .find({
+          ...filter,
+          ...(query.status === 'all'
+            ? {}
+            : {
+                verificationStatus: query.status as BusinessVerificationStatus,
+              }),
+          ...(query.before
+            ? { _id: { $lt: new Types.ObjectId(query.before) } }
+            : {}),
+        })
+        .sort({ _id: -1 })
+        .limit(16)
+        .select(
+          'businessName businessType industry category verificationStatus createdAt updatedAt',
+        )
+        .lean(),
+    ]);
+    return {
+      counts: Object.fromEntries(statuses.map((s, i) => [s, counts[i]])),
+      items: rows
+        .slice(0, 15)
+        .map((r) => ({
+          id: String(r._id),
+          name: r.businessName,
+          type: r.businessType,
+          industry: r.industry,
+          category: r.category,
+          status: r.verificationStatus,
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        })),
+      nextCursor: rows.length > 15 ? String(rows[14]!._id) : null,
+    };
+  }
+
   async getOverview(days: number) {
     const start = new Date();
     start.setUTCHours(0, 0, 0, 0);
@@ -78,6 +134,7 @@ export class AdminService {
       suspendedMembers,
       businesses,
       verifiedBusinesses,
+      pendingBusinesses,
       registrations,
     ] = await Promise.all([
       this.users.countDocuments({
@@ -96,6 +153,9 @@ export class AdminService {
       this.businessProfiles.countDocuments({}),
       this.businessProfiles.countDocuments({
         verificationStatus: BusinessVerificationStatus.Verified,
+      }),
+      this.businessProfiles.countDocuments({
+        verificationStatus: BusinessVerificationStatus.Pending,
       }),
       this.users.aggregate<{ _id: string; count: number }>([
         {
@@ -139,7 +199,11 @@ export class AdminService {
         pendingVerification: pendingMembers,
         suspended: suspendedMembers,
       },
-      businessStats: { total: businesses, verified: verifiedBusinesses },
+      businessStats: {
+        total: businesses,
+        pending: pendingBusinesses,
+        verified: verifiedBusinesses,
+      },
       memberRegistrations,
     };
   }

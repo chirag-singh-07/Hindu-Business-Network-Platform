@@ -1,14 +1,18 @@
 "use client"
 
-import { useState } from "react"
+import { Businesses } from "./admin/businesses"
+import { ContentReview, ActivityLog } from "./admin/operations"
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+} from "@/components/ui/input-group"
+import { useState, useSyncExternalStore, useEffect } from "react"
 import Link from "next/link"
 import {
-  ActivityIcon,
-  ArrowDownRightIcon,
   ArrowRightIcon,
   BriefcaseBusinessIcon,
   ChevronDownIcon,
-  CommandIcon,
   FileClockIcon,
   FingerprintIcon,
   FlagIcon,
@@ -22,7 +26,7 @@ import {
   XIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
-import { AdminOverview } from '@/components/admin/admin-overview'
+import { AdminOverview } from "@/components/admin/admin-overview"
 import { AdminMembersPage } from "@/components/admin-members-page"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
@@ -43,28 +47,64 @@ import {
 const sections = [
   { label: "Overview", icon: LayoutDashboardIcon, group: "Workspace" },
   { label: "Members", icon: UsersRoundIcon, group: "Workspace" },
-  { label: "Verification", icon: FingerprintIcon, group: "Workspace" },
-  { label: "Content review", icon: FlagIcon, group: "Workspace" },
   { label: "Businesses", icon: BriefcaseBusinessIcon, group: "Workspace" },
+  { label: "Verification", icon: FingerprintIcon, group: "Workspace" },
+  { label: "Content review", icon: FlagIcon, group: "System" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
 ]
+function subscribe(update: () => void) {
+  window.addEventListener("hashchange", update)
+  return () => window.removeEventListener("hashchange", update)
+}
+function href(label: string) {
+  return "#" + label.toLowerCase().replaceAll(" ", "-")
+}
 
 export function AdminConsole() {
-  const { admin, accessToken, busy, refreshSession, signOut } = useAdminAuth()
-  const [section, setSection] = useState("Overview")
+  const { admin, busy, refreshSession, signOut } = useAdminAuth()
+  const hash = useSyncExternalStore(
+    subscribe,
+    () => window.location.hash,
+    () => ""
+  )
+  const [query, setQuery] = useState("")
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [sessionCheckMessage, setSessionCheckMessage] = useState("")
 
+  useEffect(() => {
+    if (!mobileNavOpen) return
+    const media = window.matchMedia("(min-width:1024px)")
+    const reset = () => setMobileNavOpen(false)
+    media.addEventListener("change", reset)
+    function close(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileNavOpen(false)
+    }
+    window.addEventListener("keydown", close)
+    return () => {
+      window.removeEventListener("keydown", close)
+      media.removeEventListener("change", reset)
+    }
+  }, [mobileNavOpen])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [hash])
   if (!admin) return null
 
   const initials = admin.email.slice(0, 2).toUpperCase()
   const formattedRole = admin.role.replaceAll("_", " ")
 
-  function selectSection(label: string) {
-    setSection(label)
+  const available = sections.filter(
+    (item) => item.group === "Workspace" || admin.role === "super_admin"
+  )
+  const section =
+    available.find((item) => href(item.label) === hash)?.label ?? "Overview"
+  const visible = available.filter((item) =>
+    item.label.toLowerCase().includes(query.trim().toLowerCase())
+  )
+  function closeNavigation() {
     setMobileNavOpen(false)
+    setQuery("")
   }
-
   async function checkSession() {
     setSessionCheckMessage("")
     const isValid = await refreshSession()
@@ -74,7 +114,7 @@ export function AdminConsole() {
   return (
     <div className="min-h-svh bg-muted/40 text-foreground lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <aside
-        className={`${mobileNavOpen ? "fixed inset-0 z-40 flex" : "hidden"} border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col`}
+        className={`${mobileNavOpen ? "fixed inset-0 z-40 flex" : "hidden"} border-r border-sidebar-border text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:bg-sidebar`}
       >
         {mobileNavOpen ? (
           <button
@@ -106,56 +146,59 @@ export function AdminConsole() {
           </div>
 
           <div className="px-2 pt-4 pb-5">
-            <div
-              aria-label="Workspace search unavailable"
-              className="flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs text-muted-foreground/70"
-            >
-              <SearchIcon className="size-3.5" />
-              <span className="flex-1">Search workspace</span>
-              <span className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
-                Soon
-              </span>
-            </div>
+            <InputGroup className="h-10 bg-background">
+              <InputGroupAddon>
+                <SearchIcon />
+              </InputGroupAddon>
+              <InputGroupInput
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Find a page"
+                placeholder="Find a page"
+              />
+            </InputGroup>
           </div>
 
           <nav
             aria-label="Admin navigation"
             className="flex-1 space-y-6 overflow-y-auto px-2"
           >
-            {["Workspace", "System"].map((group) => (
-              <div key={group}>
-                <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
-                  {group}
-                </p>
-                <div className="space-y-1">
-                  {sections
-                    .filter((item) => item.group === group)
-                    .map(({ label, icon: Icon }) => (
-                      <button
-                        key={label}
-                        aria-current={section === label ? "page" : undefined}
-                        onClick={() => selectSection(label)}
-                        className={cn(
-                          "flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors",
-                          section === label
-                            ? "bg-primary/10 font-medium text-primary"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                        )}
-                      >
-                        <Icon className="size-4" strokeWidth={1.8} />
-                        {label}
-                        {label === "Verification" ||
-                        label === "Content review" ? (
-                          <span
-                            className="ml-auto size-1.5 rounded-full bg-brand-saffron"
-                            aria-label="Not connected"
-                          />
-                        ) : null}
-                      </button>
-                    ))}
+            {!visible.length && (
+              <p className="text-sm text-muted-foreground">
+                No matching pages.
+              </p>
+            )}
+            {Array.from(new Set(visible.map((item) => item.group))).map(
+              (group) => (
+                <div key={group}>
+                  <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
+                    {group}
+                  </p>
+                  <div className="space-y-1">
+                    {visible
+                      .filter((item) => item.group === group)
+                      .map(({ label, icon: Icon }) => (
+                        <a
+                          href={href(label)}
+                          key={label}
+                          aria-current={section === label ? "page" : undefined}
+                          onClick={closeNavigation}
+                          className={cn(
+                            "flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+                            section === label
+                              ? "bg-primary font-medium text-primary-foreground shadow-sm"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                          )}
+                        >
+                          <Icon className="size-4" strokeWidth={1.8} />
+                          {label}
+                        </a>
+                      ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </nav>
 
           <div className="m-2 mb-3 rounded-xl border border-border bg-background p-3.5">
@@ -181,7 +224,10 @@ export function AdminConsole() {
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
             {sessionCheckMessage ? (
-              <p className="mt-1 text-[11px] text-muted-foreground" role="status">
+              <p
+                className="mt-1 text-[11px] text-muted-foreground"
+                role="status"
+              >
                 {sessionCheckMessage}
               </p>
             ) : null}
@@ -232,7 +278,7 @@ export function AdminConsole() {
         </div>
       </aside>
 
-      <div className="min-w-0">
+      <div className="min-w-0" inert={mobileNavOpen || undefined}>
         <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-7 lg:px-10">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Button
@@ -244,7 +290,26 @@ export function AdminConsole() {
             >
               <MenuIcon />
             </Button>
-            <nav className="flex items-center gap-1" aria-label="Quick navigation">{["Overview","Members"].map(label=><Button key={label} size="sm" variant={section===label?"default":"ghost"} aria-current={section===label?"page":undefined} onClick={()=>selectSection(label)}>{label}</Button>)}</nav>
+            <span className="font-medium text-foreground sm:hidden">
+              {section}
+            </span>
+            <nav
+              className="hidden items-center gap-1 sm:flex"
+              aria-label="Quick navigation"
+            >
+              {["Overview", "Members", "Businesses"].map((label) => (
+                <Button
+                  render={<a href={href(label)} />}
+                  nativeButton={false}
+                  key={label}
+                  size="sm"
+                  variant={section === label ? "secondary" : "ghost"}
+                  aria-current={section === label ? "page" : undefined}
+                >
+                  {label}
+                </Button>
+              ))}
+            </nav>
           </div>
           <div className="flex items-center gap-1.5">
             <Badge
@@ -261,88 +326,20 @@ export function AdminConsole() {
         <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
           {section === "Members" ? (
             <AdminMembersPage />
-          ) : section === "Overview" ? (
-            <>
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Admin workspace
-                  </p>
-                  <h1 className="mt-1.5 text-[26px] font-semibold tracking-[-0.04em] sm:text-[32px]">
-                    Welcome back<span className="text-primary">.</span>
-                  </h1>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Here’s the current state of your operations workspace.
-                  </p>
-                </div>
-                <Button
-                  variant="outline"
-                  className="gap-2"
-                  onClick={() => void checkSession()}
-                  disabled={busy}
-                >
-                  <ActivityIcon />
-                  {busy ? "Checking…" : "Check session"}
-                </Button>
-              </div>
-
-              <AdminOverview accessToken={accessToken} />
-              <div className="mt-6 flex items-center justify-between border-t pt-4 text-[10px] text-muted-foreground">
-                <span>Hindu Business Network · Admin</span>
-                <span className="flex items-center gap-1.5">
-                  <CommandIcon className="size-3" />
-                  Protected workspace
-                </span>
-              </div>
-            </>
-          ) : (
-            <SectionPlaceholder
-              section={section}
-              onBack={() => selectSection("Overview")}
+          ) : section === "Verification" || section === "Businesses" ? (
+            <Businesses
+              key={section}
+              verification={section === "Verification"}
             />
+          ) : section === "Content review" ? (
+            <ContentReview />
+          ) : section === "Activity log" ? (
+            <ActivityLog />
+          ) : (
+            <AdminOverview />
           )}
         </main>
       </div>
-    </div>
-  )
-}
-
-function SectionPlaceholder({
-  section,
-  onBack,
-}: {
-  section: string
-  onBack: () => void
-}) {
-  const entry = sections.find((item) => item.label === section) ?? sections[0]
-  const Icon = entry.icon
-  return (
-    <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center text-center">
-      <div className="mb-5 flex size-14 items-center justify-center rounded-2xl border bg-card text-primary shadow-sm">
-        <Icon className="size-6" strokeWidth={1.6} />
-      </div>
-      <Badge variant="outline" className="mb-3 gap-1.5 font-normal">
-        <ArrowDownRightIcon className="size-3.5" />
-        Module planned
-      </Badge>
-      <h1 className="text-2xl font-semibold tracking-tight">{section}</h1>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-        This workspace is being prepared. Its admin controls will be connected
-        after the related platform services and staff permissions are in place.
-      </p>
-      <div className="mt-6 rounded-xl border bg-card px-4 py-3 text-left">
-        <p className="text-xs font-medium">What’s available today</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Admin sign-in, account recovery and session security are active. This
-          module currently has no connected operational data.
-        </p>
-      </div>
-      <Button variant="outline" className="mt-5" onClick={onBack}>
-        Back to overview
-      </Button>
-      <p className="mt-8 text-[10px] text-muted-foreground">
-        Hindu Business Network · Admin
-      </p>
     </div>
   )
 }

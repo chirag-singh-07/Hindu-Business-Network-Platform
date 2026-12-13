@@ -30,7 +30,7 @@ export type AdminOverview = {
     pendingVerification: number
     suspended: number
   }
-  businessStats: { total: number; verified: number }
+  businessStats: { total: number; verified: number; pending: number }
   memberRegistrations: Array<{ date: string; count: number }>
 }
 

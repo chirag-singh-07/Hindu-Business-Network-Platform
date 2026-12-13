@@ -185,6 +185,60 @@ async function check() {
       )
     ).body;
     assert.equal(overview.memberStats.total, 3);
+    await db
+      .model('BusinessProfile')
+      .create({
+        userId: a.id,
+        businessName: 'Fixture Studio',
+        industry: 'Design',
+        businessType: 'service_based',
+        verificationStatus: 'pending',
+        logoFileName: crypto.randomUUID() + '.png',
+        contactEmail: 'private@example.org',
+      });
+    await call('get', 'admin/businesses', a.token, null, 403, browser);
+    await call('get', 'admin/businesses', admin.token, null, 403);
+    await call(
+      'get',
+      'admin/businesses?status=invalid',
+      admin.token,
+      null,
+      400,
+      browser,
+    );
+    const listingPage = (
+      await call(
+        'get',
+        'admin/businesses?q=studio&status=pending',
+        admin.token,
+        null,
+        200,
+        browser,
+      )
+    ).body;
+    assert.equal(listingPage.counts.pending, 1);
+    assert.equal(listingPage.items[0].name, 'Fixture Studio');
+    assert.ok(!('contactEmail' in listingPage.items[0]));
+    assert.equal(
+      (await call('get', 'admin/overview', admin.token, null, 200, browser))
+        .body.businessStats.pending,
+      1,
+    );
+    assert.equal(
+      (
+        await call(
+          'get',
+          'admin/members?q=alpha',
+          admin.token,
+          null,
+          200,
+          browser,
+        )
+      ).body.total,
+      1,
+    );
+    await call('get', 'admin/audit', admin.token, null, 403, browser);
+    await call('get', 'admin/reports', admin.token, null, 403, browser);
     assert.equal(overview.memberRegistrations.length, 7);
     await call('get', 'admin/members?page=1', admin.token, null, 200, browser);
     await call('get', 'admin/members/cursor', admin.token, null, 200, browser);
@@ -308,6 +362,11 @@ async function check() {
     assert.equal((await call('get', path, a.token)).body.items[0].text, null);
     console.log(
       'Discovery, permissions, chat entitlement, receipts and case review passed',
+    );
+    assert.equal(
+      (await call('get', 'admin/reports', owner.token, null, 200, browser)).body
+        .items.length,
+      0,
     );
     const review = { rating: 4, text: 'Test' };
     await call('post', 'reviews/' + b.id, a.token, review, 201);
