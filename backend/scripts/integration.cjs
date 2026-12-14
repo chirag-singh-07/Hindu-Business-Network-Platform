@@ -506,6 +506,22 @@ async function check() {
         201,
       )
     ).body;
+    await call(
+      'delete',
+      'admin/ad-drafts/mine/' + draft.id,
+      owner.token,
+      null,
+      404,
+      browser,
+    );
+    await call(
+      'delete',
+      'admin/posts/' + post.id,
+      owner.token,
+      null,
+      404,
+      browser,
+    );
     const ratings = await staffGet('reviews');
     assert.deepEqual(ratings.daily.at(-1).ratings, [0, 0, 0, 1, 0]);
     const advertising = await staffGet('ad-drafts');
@@ -570,6 +586,76 @@ async function check() {
       otp = code;
     };
     const email = 'signup@example.org';
+    const manage = async (
+      method,
+      path,
+      body = null,
+      status = method === 'post' ? 201 : 200,
+    ) =>
+      (await call(method, 'admin/' + path, owner.token, body, status, browser))
+        .body;
+    const entry = { email, firstName: 'New', lastName: 'Member' };
+    await call('post', 'admin/members', admin.token, entry, 403, browser);
+    await call('post', 'admin/members', owner.token, entry, 403);
+    await manage('post', 'members', { ...entry, role: 'super_admin' }, 400);
+    const pending = await manage('post', 'members', entry);
+    await manage('post', 'members', entry, 409);
+    await manage('post', 'members/' + pending.id + '/reviews', review, 404);
+    await call('post', 'auth/verify-email/resend', null, { email }, 202);
+    assert.equal(otp, undefined);
+    const postRecord = await manage('post', 'posts', {
+      content: 'Staff update',
+    });
+    const postPath = 'posts/' + postRecord.id;
+    const exposed = (await call('get', 'posts/public/' + postRecord.id)).body;
+    assert.equal(exposed.staffAuthored, true);
+    assert.equal(exposed.authorId, 'hbn');
+    const thread = postPath + '/comments';
+    const reply = await manage('post', thread, { content: 'Staff reply' });
+    assert.equal((await staffGet(thread)).items[0].staffAuthored, true);
+    await manage('delete', thread + '/' + reply.id);
+    assert.equal((await staffGet(thread)).items.length, 0);
+    await manage('post', thread, { content: 'Another reply' });
+    await manage('delete', postPath);
+    await staffGet(thread, 404);
+    await manage('delete', postPath, null, 404);
+    const records = 'reviews/records';
+    const memberReviews = 'members/' + b.id + '/reviews';
+    const staffReview = await manage('post', memberReviews, review);
+    await manage('post', memberReviews, review, 409);
+    await staffGet(records, 403);
+    const meta = (await manage('get', records)).items[0];
+    assert.equal(meta.id, staffReview.id);
+    assert.equal(meta.text, undefined);
+    assert.equal(
+      (await manage('get', records + '/' + meta.id)).text,
+      review.text,
+    );
+    const reputation = (await call('get', 'reviews/' + b.id, b.token)).body;
+    assert.equal(reputation.items[0].staffAuthored, true);
+    assert.equal(reputation.average, null);
+    assert.deepEqual(
+      (await staffGet('reviews')).daily.at(-1).ratings,
+      [0, 0, 0, 0, 0],
+    );
+    await manage('delete', records + '/' + meta.id);
+    await manage('get', records + '/' + meta.id, null, 404);
+    const mine = 'ad-drafts/mine';
+    const saved = await manage('post', mine, {
+      title: 'Draft',
+      copy: 'Copy',
+      url: 'https://example.org',
+    });
+    assert.equal((await manage('get', mine)).items[0].id, saved.id);
+    await manage('delete', mine + '/' + saved.id);
+    assert.equal((await manage('get', mine)).items.length, 0);
+    assert.ok(
+      (await manage('get', 'audit')).items.some(
+        (r) => r.action === 'review.viewed',
+      ),
+    );
+    console.log('Super-admin management, roles, privacy and audit passed');
+
     await call(
       'post',
       'auth/register',

@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## Staff management, 2026-12-14
+
+Browser-only super admins can provision pending members, manage public posts and comments, inspect and remove reviews, add separately attributed staff reviews and manage their own drafts. See the [management route table and projection changes](../../backend/CLIENTS.md#super-admin-record-management).
+
 ## Admin reporting endpoints
 
 The guarded GET /admin/overview now includes messaging, reviews, adDrafts, engagement and memberships. See [dashboard fields and UTC reporting rules](../../backend/CLIENTS.md#admin-community-and-services).

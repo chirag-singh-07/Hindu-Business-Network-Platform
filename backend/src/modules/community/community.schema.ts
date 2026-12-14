@@ -36,6 +36,7 @@ export const reviewSchema = new Schema(
   {
     author: id,
     subject: id,
+    staffAuthored: { type: Boolean, immutable: true, default: false },
     rating: { type: Number, required: true, min: 1, max: 5 },
     text: { ...body, maxlength: 1000 },
     removedAt: Date,

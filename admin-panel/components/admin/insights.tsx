@@ -1,4 +1,6 @@
 "use client"
+import { useAdminAuth } from "@/components/admin-auth-provider"
+import { ReviewRecords, DraftRecords } from "./records"
 import type { AdminReports as Reports } from "@/lib/admin-auth"
 import { useState } from "react"
 import {
@@ -188,7 +190,7 @@ const config = {
   ],
   reviews: [
     "Reviews & ratings",
-    "Ratings on retained reviews, grouped by the day members submitted them.",
+    "Ratings on retained peer reviews, grouped by the day members submitted them.",
   ],
   "ad-drafts": [
     "Advertisement drafts",
@@ -306,6 +308,7 @@ function summarize(
   }
 }
 export function Insights({ kind }: { kind: keyof Reports }) {
+  const { admin } = useAdminAuth()
   const [days, setDays] = useState(30)
   const result = useData<Reports[typeof kind]>(kind + "?days=" + days)
   const model = result.data && summarize(kind, result.data)
@@ -357,6 +360,12 @@ export function Insights({ kind }: { kind: keyof Reports }) {
           </>
         )}
       </Results>
+      {admin?.role === "super_admin" && kind === "reviews" && (
+        <ReviewRecords changed={result.refresh} />
+      )}
+      {admin?.role === "super_admin" && kind === "ad-drafts" && (
+        <DraftRecords changed={result.refresh} />
+      )}
     </div>
   )
 }

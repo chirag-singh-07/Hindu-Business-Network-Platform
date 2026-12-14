@@ -213,6 +213,16 @@ export function ContentReview() {
   )
 }
 const actions = {
+  "member.added": { label: "Member added", icon: ShieldCheck },
+  "post.added": { label: "Post added", icon: ShieldCheck },
+  "post.deleted": { label: "Post deleted", icon: Trash2 },
+  "comment.added": { label: "Comment added", icon: ShieldCheck },
+  "comment.deleted": { label: "Comment deleted", icon: Trash2 },
+  "review.viewed": { label: "Review viewed", icon: Eye },
+  "review.added": { label: "Review added", icon: ShieldCheck },
+  "review.deleted": { label: "Review deleted", icon: Trash2 },
+  "draft.added": { label: "Draft added", icon: ShieldCheck },
+  "draft.deleted": { label: "Draft deleted", icon: Trash2 },
   "member.deleted": { label: "Member deleted", icon: UserMinus },
   "report.viewed": { label: "Report opened", icon: Eye },
   "report.dismissed": { label: "Report dismissed", icon: ShieldCheck },
@@ -273,9 +283,9 @@ export function ActivityLog() {
                     {[
                       ["Staff ID", item.actorId],
                       [
-                        item.action === "member.deleted"
-                          ? "Member ID"
-                          : "Report ID",
+                        item.action.charAt(0).toUpperCase() +
+                          item.action.split(".")[0].slice(1) +
+                          " ID",
                         item.targetId,
                       ],
                       ["Event ID", item.id],

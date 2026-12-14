@@ -1,5 +1,9 @@
 # Phase 04 — Social Feed
 
+## Staff posts and comments, 2026-12-14
+
+Separate browser-only super-admin routes publish and remove content on public threads. Display staffAuthored content as HBN staff and skip member profile links for the reserved authorId hbn. See [admin management](../../backend/CLIENTS.md#super-admin-record-management).
+
 ## Initial backend scope
 
 This slice implements text posts, public/member feeds, comments, and one like per member per post. All write ownership is derived from the authenticated member token. Media uploads, reports, moderation queues, and notification fan-out are deferred until the storage and operational policies are defined.

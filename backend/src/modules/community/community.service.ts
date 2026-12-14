@@ -418,7 +418,7 @@ export class CommunityService {
         .sort({ _id: -1 })
         .limit(q.limit + 1),
       this.reviews.aggregate<{ average: number; count: number }>([
-        { $match: filter },
+        { $match: { ...filter, staffAuthored: { $ne: true } } },
         {
           $group: {
             _id: null,
@@ -432,6 +432,7 @@ export class CommunityService {
       ...page(rows, q.limit, (r) => ({
         id: String(r._id),
         rating: r.rating,
+        staffAuthored: !!r.staffAuthored,
         text: r.text,
         createdAt: r.createdAt,
         mine: me.equals(r.author),

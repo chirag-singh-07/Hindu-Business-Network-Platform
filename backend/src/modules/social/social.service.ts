@@ -21,6 +21,7 @@ import { Post, PostStatus, PostVisibility } from './schemas/post.schema';
 type PostView = {
   id: string;
   authorId: string;
+  staffAuthored?: boolean;
   content: string;
   visibility: PostVisibility;
   createdAt: Date;
@@ -31,6 +32,7 @@ type CommentView = {
   id: string;
   postId: string;
   authorId: string;
+  staffAuthored?: boolean;
   content: string;
   createdAt: Date;
   updatedAt: Date;
@@ -337,7 +339,8 @@ export class SocialService {
   private toPostView(post: Post): PostView {
     return {
       id: post._id.toString(),
-      authorId: post.authorId.toString(),
+      authorId: post.staffAuthored ? 'hbn' : post.authorId.toString(),
+      ...(post.staffAuthored ? { staffAuthored: true } : {}),
       content: post.content,
       visibility: post.visibility,
       createdAt: post.createdAt,
@@ -349,7 +352,8 @@ export class SocialService {
     return {
       id: comment._id.toString(),
       postId: comment.postId.toString(),
-      authorId: comment.authorId.toString(),
+      authorId: comment.staffAuthored ? 'hbn' : comment.authorId.toString(),
+      ...(comment.staffAuthored ? { staffAuthored: true } : {}),
       content: comment.content,
       createdAt: comment.createdAt,
       updatedAt: comment.updatedAt,

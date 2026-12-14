@@ -20,11 +20,12 @@ export function useRequest() {
     async <T,>(
       path: string,
       signal?: AbortSignal,
-      body?: unknown
+      body?: unknown,
+      method: "GET" | "PATCH" | "POST" | "DELETE" = body ? "PATCH" : "GET"
     ): Promise<T> => {
       const send = (token: string) =>
         fetch(API_BASE + "/admin/" + path, {
-          method: body ? "PATCH" : "GET",
+          method,
           credentials: "include",
           cache: "no-store",
           signal,

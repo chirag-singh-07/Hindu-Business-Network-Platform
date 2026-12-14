@@ -18,6 +18,9 @@ export class Post {
   @Prop({ type: Types.ObjectId, required: true, immutable: true })
   authorId!: Types.ObjectId;
 
+  @Prop({ type: Boolean, immutable: true, default: false })
+  staffAuthored?: boolean;
+
   @Prop({ required: true, trim: true, minlength: 1, maxlength: 3000 })
   content!: string;
 

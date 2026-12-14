@@ -12,7 +12,6 @@ import {
   LockKeyholeIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
-import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -41,7 +40,7 @@ import { Spinner } from "@/components/ui/spinner"
 
 export function ChangePasswordView() {
   const router = useRouter()
-  const { admin, busy, checkingSession, changePassword } = useAdminAuth()
+  const { admin, busy, changePassword } = useAdminAuth()
 
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
@@ -53,10 +52,6 @@ export function ChangePasswordView() {
 
   const passwordMismatch =
     confirmPassword.length > 0 && newPassword !== confirmPassword
-
-  if (checkingSession) {
-    return <SessionLoadingCard />
-  }
 
   if (!admin) {
     return (

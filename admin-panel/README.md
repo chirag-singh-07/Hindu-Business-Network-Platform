@@ -32,4 +32,10 @@ Open /#overview. Choose 7, 30 or 90 days for registrations and community activit
 
 ## Community and services
 
-Sign in as staff at http://localhost:3003 and use the sidebar or bookmark /#messaging, /#posts, /#reviews, /#memberships or /#ad-drafts. Messaging, Reviews and Ad drafts have 7/30/90-day summaries with selectable daily bars. Posts has text search, comment threads and like counts for public posts. Memberships searches the directory and loads a member's current plan and entitlement keys on selection. All five pages are read-only. Private evidence stays behind audited super-admin report review. Payments, entitlement grants and ad delivery remain outside these pages.
+Sign in as staff at http://localhost:3003 and use the sidebar or bookmark /#messaging, /#posts, /#reviews, /#memberships or /#ad-drafts. Messaging, Reviews and Ad drafts have 7/30/90-day summaries with selectable daily bars. Posts has text search, comment threads and like counts for public posts. Memberships searches the directory and loads a member's current plan and entitlement keys on selection. Both staff roles can read these reports. Super admins have the management actions below. Private evidence stays behind audited super-admin report review. Payments, entitlement grants and ad delivery remain outside these pages.
+
+## Managing records
+
+On Members, select View member to see the ID and entitlements. Super admins can create a pending member, delete an account or add a staff review for an active member. Ask the new member to register with the same address. No invite is sent. On Posts, publish or delete public posts and expand a thread to manage comments. Reviews lists records below the peer rating charts. Opening text is logged and reveals the delete action. Ad drafts includes a private list and creation form below the network summary. All deletes require confirmation.
+
+The branded session screen covers initial checks on /, /login, /verify and /change-password. The manual Check session action keeps the page mounted beneath the screen. The logo ring respects reduced motion.

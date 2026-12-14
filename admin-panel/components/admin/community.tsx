@@ -1,4 +1,5 @@
 "use client"
+import { CreateRecord, DeleteRecord } from "./controls"
 import { useState } from "react"
 import {
   Heart,
@@ -26,13 +27,15 @@ import {
 import { Heading, Results, date, usePages, useData, type Page } from "./data"
 
 function SearchBox({
+  initial = "",
   label,
   search,
 }: {
+  initial?: string
   label: string
   search: (text: string) => void
 }) {
-  const [value, setValue] = useState("")
+  const [value, setValue] = useState(initial)
   return (
     <form
       className="flex max-w-lg items-end gap-2"
@@ -65,12 +68,32 @@ function SearchBox({
     </form>
   )
 }
-type Reply = { id: string; createdAt: string; content: string }
+type Reply = {
+  id: string
+  createdAt: string
+  content: string
+  staffAuthored: boolean
+}
 type Post = Reply & { comments: number; likes: number }
-function Comments({ id }: { id: string }) {
+function Comments({
+  id,
+  changed,
+}: {
+  id: string
+  changed: (delta: number) => void
+}) {
   const replies = usePages<Page<Reply>>("posts/" + id + "/comments?limit=5")
   return (
     <div className="grid gap-4 border-t pt-4">
+      <CreateRecord
+        kind="comment"
+        path={"posts/" + id + "/comments"}
+        changed={() => {
+          replies.first()
+          replies.refresh()
+          changed(1)
+        }}
+      />
       <Results
         {...replies}
         empty={replies.data?.items.length ? undefined : "No public comments."}
@@ -78,11 +101,19 @@ function Comments({ id }: { id: string }) {
         {replies.data?.items.map((r) => (
           <div key={r.id} className="grid gap-2 rounded-xl bg-muted p-4">
             <time className="text-xs text-muted-foreground">
-              {date(r.createdAt)}
+              {date(r.createdAt)} {r.staffAuthored && <Badge>HBN staff</Badge>}
             </time>
             <p className="text-sm wrap-anywhere whitespace-pre-wrap">
               {r.content}
             </p>
+            <DeleteRecord
+              kind="comment"
+              path={"posts/" + id + "/comments/" + r.id}
+              changed={() => {
+                replies.refresh()
+                changed(-1)
+              }}
+            />
           </div>
         ))}
       </Results>
@@ -90,13 +121,15 @@ function Comments({ id }: { id: string }) {
     </div>
   )
 }
-function PostCard({ post }: { post: Post }) {
+function PostCard({ post, changed }: { post: Post; changed: () => void }) {
+  const [count, setCount] = useState(post.comments)
   const [open, toggle] = useState(false)
   return (
     <Card>
       <CardContent className="grid gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <Badge variant="secondary">Public</Badge>
+          {post.staffAuthored && <Badge>HBN staff</Badge>}
           <time className="text-xs text-muted-foreground">
             {date(post.createdAt)}
           </time>
@@ -118,15 +151,25 @@ function PostCard({ post }: { post: Post }) {
             <MessageCircle data-icon="inline-start" />
             {open
               ? "Hide comments"
-              : post.comments.toLocaleString() +
-                (post.comments === 1 ? " comment" : " comments")}
+              : count.toLocaleString() +
+                (count === 1 ? " comment" : " comments")}
             <ChevronDown
               data-icon="inline-end"
               className={open ? "rotate-180" : ""}
             />
           </Button>
+          <DeleteRecord
+            kind="post"
+            path={"posts/" + post.id}
+            changed={changed}
+          />
         </div>
-        {open && <Comments id={post.id} />}
+        {open && (
+          <Comments
+            id={post.id}
+            changed={(delta) => setCount((n) => Math.max(0, n + delta))}
+          />
+        )}
       </CardContent>
     </Card>
   )
@@ -143,7 +186,18 @@ export function Posts() {
         subtitle="Search public posts and expand their comments. Likes are counted per post."
         {...result}
       />
+      <CreateRecord
+        kind="post"
+        path="posts"
+        changed={() => {
+          setQuery("")
+          result.first()
+          result.refresh()
+        }}
+      />
       <SearchBox
+        key={query}
+        initial={query}
         label="Search public posts"
         search={(value) => {
           result.first()
@@ -171,7 +225,7 @@ export function Posts() {
         }
       >
         {result.data?.items.map((post) => (
-          <PostCard post={post} key={post.id} />
+          <PostCard post={post} key={post.id} changed={result.refresh} />
         ))}
       </Results>
       {result.pager}
@@ -193,14 +247,16 @@ const features: Record<string, string> = {
   "contact.view.premium": "View premium contacts",
   "directory.advanced_filters": "Advanced directory filters",
 }
-function Entitlements({ member }: { member: Member }) {
+export function Entitlements({ member }: { member: Member }) {
   const result = useData<Access>("members/" + member.id + "/entitlements")
   const record = result.data
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{member.displayName}</CardTitle>
-        <CardDescription>{member.email}</CardDescription>
+        <CardTitle className="wrap-anywhere">{member.displayName}</CardTitle>
+        <CardDescription className="wrap-anywhere">
+          {member.email}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <Results {...result}>

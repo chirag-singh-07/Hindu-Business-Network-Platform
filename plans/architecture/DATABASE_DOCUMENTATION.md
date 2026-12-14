@@ -1,5 +1,9 @@
 # Database Documentation — MongoDB Logical Model
 
+## Admin record changes, 2026-12-14
+
+Posts, comments and reviews use an immutable staffAuthored boolean. Missing values mean peer content. Author references remain internal for staff. Removed reviews keep their unique author and subject key. Admin-created pending users have a random unusable password hash and no terms record or code until registration. Ad drafts retain owner isolation. Audit events cover member creation, post/comment/review/draft additions and deletions and reading review text. Mutations and their audit records commit together.
+
 ## Community collections, 2026-12-14
 The community schemas implement messages (unique sender/clientId, delivery/read dates), member_blocks (unique owner/peer), reviews (unique author/subject), content_reports (unique reporter/target/kind) and owner-scoped ad_drafts. User status deleted retains a tombstone. Audit entries record report evidence reads, decisions and member deletions. Report decisions and member deletion require replica-set transactions. Apply indexes from the schemas before production writes because autoIndex is disabled in production.
 

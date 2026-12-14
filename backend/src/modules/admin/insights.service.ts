@@ -98,7 +98,7 @@ export class InsightsService {
       _id: { date: string; stars: number };
       count: number;
     }>([
-      { $match: { createdAt, removedAt: null } },
+      { $match: { createdAt, removedAt: null, staffAuthored: { $ne: true } } },
       { $group: { _id: { date: day, stars: '$rating' }, count: { $sum: 1 } } },
     ]);
     const daily = dates.map((date) => ({
@@ -291,7 +291,7 @@ export class InsightsService {
         .find({ ...filter, ...older(q) })
         .sort({ _id: -1 })
         .limit(q.limit + 1)
-        .select('content createdAt')
+        .select('content createdAt staffAuthored')
         .lean(),
       this.posts.countDocuments(filter),
       this.posts.countDocuments({
@@ -316,6 +316,7 @@ export class InsightsService {
       ...page(rows, q.limit, (r) => ({
         id: String(r._id),
         content: r.content,
+        staffAuthored: !!r.staffAuthored,
         createdAt: r.createdAt,
         comments: comments.find((c) => c._id.equals(r._id))?.count ?? 0,
         likes: likes.find((c) => c._id.equals(r._id))?.count ?? 0,
@@ -329,13 +330,14 @@ export class InsightsService {
       throw new NotFoundException('Public post unavailable');
     const rows = await this.comments
       .find({ postId, ...published, ...older(q) })
-      .select('content createdAt')
+      .select('content createdAt staffAuthored')
       .sort({ _id: -1 })
       .limit(q.limit + 1)
       .lean();
     return page(rows, q.limit, (r) => ({
       id: String(r._id),
       content: r.content,
+      staffAuthored: !!r.staffAuthored,
       createdAt: r.createdAt,
     }));
   }

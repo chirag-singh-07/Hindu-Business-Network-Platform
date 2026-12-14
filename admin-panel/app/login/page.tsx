@@ -1,4 +1,5 @@
 "use client"
+import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -16,10 +17,11 @@ export default function LoginPage() {
     }
   }, [admin, checkingSession, router])
 
+  if (checkingSession || admin) return <SessionLoadingCard />
+
   return (
     <AuthShell>
       <LoginView />
     </AuthShell>
   )
 }
-

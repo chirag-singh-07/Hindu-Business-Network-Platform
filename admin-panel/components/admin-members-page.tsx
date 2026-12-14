@@ -1,4 +1,6 @@
 "use client"
+import { CreateRecord } from "./admin/controls"
+import { Entitlements } from "./admin/community"
 
 import { useEffect, useState } from "react"
 import {
@@ -87,6 +89,7 @@ function statusVariant(
 
 export function AdminMembersPage() {
   const { admin, accessToken, refreshAccessToken } = useAdminAuth()
+  const [selected, select] = useState("")
   const [deleting, setDeleting] = useState("")
   const [notice, setNotice] = useState("")
   async function remove(member: AdminMember) {
@@ -214,6 +217,18 @@ export function AdminMembersPage() {
         loading={loading}
         refresh={() => setReloadKey((key) => key + 1)}
       />
+      <CreateRecord
+        kind="member"
+        path="members"
+        changed={() => {
+          setNotice("")
+          select("")
+          setStatus("pending_verification")
+          setQuery("")
+          setPage(1)
+          setReloadKey((k) => k + 1)
+        }}
+      />
       {notice && (
         <Alert>
           <AlertTitle>{notice}</AlertTitle>
@@ -319,50 +334,83 @@ export function AdminMembersPage() {
                 return (
                   <article
                     key={member.id}
-                    className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 transition-colors hover:border-primary/30 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+                    className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-primary/30"
                   >
-                    <Avatar>
-                      <AvatarFallback>{initials || "HB"}</AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="truncate text-sm font-semibold">
-                          {member.displayName}
-                        </h2>
-                        <Badge variant={statusVariant(member.status)}>
-                          {statusLabel(member.status)}
-                        </Badge>
+                    <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <Avatar>
+                          <AvatarFallback>{initials || "HB"}</AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="truncate text-sm font-semibold">
+                              {member.displayName}
+                            </h2>
+                            <Badge variant={statusVariant(member.status)}>
+                              {statusLabel(member.status)}
+                            </Badge>
+                          </div>
+                          <p className="mt-1 truncate text-xs text-muted-foreground">
+                            {member.email}
+                          </p>
+                        </div>
                       </div>
-                      <p className="mt-1 truncate text-xs text-muted-foreground">
-                        {member.email}
+                      <div className="min-w-0 xl:w-44">
+                        <div className="flex items-center gap-2 text-xs">
+                          <BriefcaseBusinessIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                          <span className="truncate">
+                            {member.businessName || "No business profile"}
+                          </span>
+                        </div>
+                        {member.verificationStatus ? (
+                          <p className="mt-1 pl-5 text-[11px] text-muted-foreground capitalize">
+                            Business:{" "}
+                            {member.verificationStatus.replaceAll("_", " ")}
+                          </p>
+                        ) : null}
+                      </div>
+                      <p className="shrink-0 text-xs text-muted-foreground xl:w-32 xl:text-right">
+                        Joined {formatDate(member.joinedAt)}
                       </p>
-                    </div>
-                    <div className="min-w-0 sm:w-52">
-                      <div className="flex items-center gap-2 text-xs">
-                        <BriefcaseBusinessIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                        <span className="truncate">
-                          {member.businessName || "No business profile"}
-                        </span>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-expanded={selected === member.id}
+                          onClick={() =>
+                            select(selected === member.id ? "" : member.id)
+                          }
+                        >
+                          {selected === member.id
+                            ? "Hide details"
+                            : "View member"}
+                        </Button>
+                        {admin?.role === "super_admin" && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            disabled={!!deleting || loading}
+                            onClick={() => void remove(member)}
+                          >
+                            {deleting === member.id ? "Deleting…" : "Delete"}
+                          </Button>
+                        )}
                       </div>
-                      {member.verificationStatus ? (
-                        <p className="mt-1 pl-5 text-[11px] text-muted-foreground capitalize">
-                          Business:{" "}
-                          {member.verificationStatus.replaceAll("_", " ")}
-                        </p>
-                      ) : null}
                     </div>
-                    <p className="shrink-0 text-xs text-muted-foreground sm:w-32 sm:text-right">
-                      Joined {formatDate(member.joinedAt)}
-                    </p>
-                    {admin?.role === "super_admin" && (
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        disabled={!!deleting || loading}
-                        onClick={() => void remove(member)}
-                      >
-                        {deleting === member.id ? "Deleting…" : "Delete"}
-                      </Button>
+                    {selected === member.id && (
+                      <div className="grid min-w-0 grid-cols-1 gap-4 border-t pt-4">
+                        <p className="text-xs wrap-anywhere text-muted-foreground">
+                          Member ID {member.id}
+                        </p>
+                        <Entitlements member={member} />
+                        {member.status === "active" && (
+                          <CreateRecord
+                            kind="review"
+                            path={"members/" + member.id + "/reviews"}
+                            changed={() => setNotice("")}
+                          />
+                        )}
+                      </div>
                     )}
                   </article>
                 )
@@ -416,7 +464,7 @@ export function AdminMembersPage() {
         </CardContent>
       </Card>
       <p className="text-xs text-muted-foreground">
-        Only super admins can delete accounts. Deletions are logged.
+        Only super admins can add or delete accounts. Both actions are logged.
       </p>
     </section>
   )

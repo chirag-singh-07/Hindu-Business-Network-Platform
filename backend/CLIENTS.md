@@ -47,7 +47,7 @@ Both staff roles can use these read-only GET endpoints with a browser bearer ses
 | Path | Scope |
 | --- | --- |
 | /admin/messaging | Current sent, delivered and read totals by send date. Reading implies delivery. Removed messages are excluded. No message text or participant IDs. |
-| /admin/reviews | Each day has ratings, an array of five counts in one-to-five-star order, excluding withdrawn and removed reviews. These are network totals across retained reviews, independent of viewer-specific filters. |
+| /admin/reviews | Each day has ratings, an array of five counts in one-to-five-star order, excluding withdrawn and removed reviews. These are network totals across retained peer reviews, independent of viewer-specific filters. |
 | /admin/ad-drafts | All saved drafts (total), daily creations and how many drafts in each creation cohort were edited later. Excludes deleted drafts. Titles, copy, destinations and owner identities stay private. |
 | /admin/posts | Optional literal content search q up to 100 characters. Returns public published items with comment and like counts, matching total, and a separate network-wide membersOnly count. |
 | /admin/posts/:id/comments | Published comments on a public published post. Both feed endpoints use before and limit (1–50, default 20), with items and nextCursor. Neither returns author or liker IDs. |
@@ -56,3 +56,23 @@ Both staff roles can use these read-only GET endpoints with a browser bearer ses
 ## Verification
 
 Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` and `npm run test:integration` in backend. The last command builds the API and starts a temporary loopback MongoDB 8 replica set. First use downloads a platform-specific binary. It uses synthetic accounts and an email stub. Do not use this script as a production seed. Client rendering, device storage, real email, external billing, production indexes, performance under load and hosting require separate validation.
+
+## Super-admin record management
+
+Use a browser session with X-Client-Type set to browser and a super_admin bearer token. The paths below are relative to /api/v1/admin. Creates return 201 and deletes return 200 with the record ID. Duplicate keys return 409. Lists use before and limit (default 20, maximum 50), returning items and nextCursor. Mutations require MongoDB transaction support and record actor, action, target and time in the audit log.
+
+| Method and path | Contract |
+| --- | --- |
+| POST /members | Supply firstName, lastName (1-60 characters each) and email. Creates a pending member without sending an invitation or accepting terms. The owner registers normally with the same email, supplies their own details and verifies the code. Resend requires completed registration. |
+| POST /posts | Supply content (1-3000 characters). Publishes a public staff post. |
+| DELETE /posts/:id | Redacts a published public post and its published comments and removes its likes. |
+| POST /posts/:id/comments | Supply content (1-2000 characters) on a published public post. |
+| DELETE /posts/:id/comments/:reply | Redacts the matching published comment on that public post. |
+| GET /reviews/records | Lists retained reviews with id, subjectId, rating, staffAuthored and createdAt. |
+| GET /reviews/records/:id | Returns text after logging a review.viewed event. |
+| POST /members/:id/reviews | Active member only. Supply integer rating (1-5) and text (1-1000 characters). One staff review per actor and subject, including after removal. |
+| DELETE /reviews/records/:id | Removes the text and sets removedAt. |
+| GET or POST /ad-drafts/mine | Lists the caller's drafts or creates one with title (1-100), copy (1-500) and HTTPS url (up to 2048 characters). No publication. |
+| DELETE /ad-drafts/mine/:id | Deletes only the caller's own draft. |
+
+Member and public clients should display the HBN staff label when staffAuthored is true. Staff post and comment responses use the reserved authorId string hbn, which has no member profile. Staff reviews appear in visible review lists, while count, average and staff rating charts cover peer reviews only.

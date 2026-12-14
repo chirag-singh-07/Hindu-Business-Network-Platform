@@ -199,6 +199,7 @@ export class AuthService {
     const user = await this.users.findOne({
       email,
       status: UserStatus.PendingVerification,
+      termsAcceptedAt: { $type: 'date' },
     });
     if (user) {
       const code = this.createCode();
@@ -558,6 +559,10 @@ export class AuthService {
       { _id: sessionId, revokedAt: null },
       { $set: { revokedAt: new Date() } },
     );
+  }
+
+  pendingPasswordHash(): Promise<string> {
+    return this.hashPassword(randomBytes(48).toString('base64url'));
   }
 
   private async hashPassword(password: string): Promise<string> {

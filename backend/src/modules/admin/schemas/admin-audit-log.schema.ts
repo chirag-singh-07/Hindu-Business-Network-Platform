@@ -2,6 +2,16 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 
 export enum AdminAuditAction {
+  MemberAdded = 'member.added',
+  PostAdded = 'post.added',
+  PostDeleted = 'post.deleted',
+  CommentAdded = 'comment.added',
+  CommentDeleted = 'comment.deleted',
+  ReviewAdded = 'review.added',
+  ReviewDeleted = 'review.deleted',
+  ReviewViewed = 'review.viewed',
+  DraftAdded = 'draft.added',
+  DraftDeleted = 'draft.deleted',
   MemberDeleted = 'member.deleted',
   CaseViewed = 'report.viewed',
   CaseDismissed = 'report.dismissed',
