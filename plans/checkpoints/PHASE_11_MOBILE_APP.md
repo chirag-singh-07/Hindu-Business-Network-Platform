@@ -1,5 +1,10 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-14 - Flutter onboarding and authentication design
+
+Added three illustrated onboarding scenes, replay from sign-in, refreshed authentication screens and a four-step registration form. Each step has three controls including final consent. Validation runs per step and back navigation keeps the draft in memory. The mobile API is unchanged. Widget checks passed at 320 x 568 for registration, including validation, back navigation, consent and OTP.
+
+
 ## 2026-12-14 - Flutter live feed
 
 Mobile feed and directory now use member bearer requests with coordinated refresh. Home loads ten posts at a time. Composer defaults to members only and supports one captioned gallery photo. Reactions, visible liker lists and comments use the production contract. Bookmarks are session-only and My posts filters loaded pages. Flutter analysis, 11 tests, Android debug build, 10 backend social tests and isolated MongoDB integration passed including WebP, audience, counts and cursor checks. Production public feed returned an empty page and the unauthenticated member route returned 401. No production writes. Next verify picker and signed-in cross-client activity on a device. iOS build requires macOS.

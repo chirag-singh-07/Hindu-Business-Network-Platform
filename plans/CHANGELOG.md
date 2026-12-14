@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 - Flutter onboarding and authentication design
+
+Added three illustrated onboarding scenes, replay from sign-in, refreshed authentication screens and a four-step registration form. Each step has three controls including final consent. Validation runs per step and back navigation keeps the draft in memory. The mobile API is unchanged. Widget checks passed at 320 x 568 for registration, including validation, back navigation, consent and OTP.
+
+
 ## 2026-12-14 - Flutter member feed
 
 Replaced the sample timeline and directory with authenticated requests. Added cursor pagination, member-only and public posts, gallery photos, protected image loading, reactions, visible liker lists and paginated comments. No backend contract changes.

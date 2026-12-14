@@ -118,6 +118,8 @@ void main() {
   testWidgets('Onboarding, login, cold restart and sign out', (t) async {
     await start(t);
     await tap(t, find.text('Already a member? Sign in'));
+    await tap(t, find.byTooltip('View introduction'));
+    await tap(t, find.text('Skip'));
     await fill(t, 'email', 'demo@example.com');
     await fill(t, 'password', 'sample password');
     await tap(t, find.text('Sign in'));
@@ -131,24 +133,40 @@ void main() {
   testWidgets('Registration goes to verification and submits six digits', (
     t,
   ) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     await start(t);
     await tap(t, find.text('Next'));
     await tap(t, find.text('Next'));
     await tap(t, find.text('Create account'));
-    for (final entry in {
-      'email': 'demo@example.com',
-      'firstName': 'Demo',
-      'lastName': 'Member',
-      'phone': '+919876543210',
-      'addressLine1': 'Sample street',
-      'state': 'Delhi',
-      'city': 'Delhi',
-      'postalCode': '110001',
-      'password': 'SamplePassword1!',
-      'confirm': 'SamplePassword1!',
-    }.entries) {
-      await fill(t, entry.key, entry.value);
-    }
+    expect(find.byType(TextFormField), findsNWidgets(3));
+    await tap(t, find.text('Continue'));
+    expect(find.text('Enter your first name.'), findsOneWidget);
+    await fill(t, 'firstName', 'Demo');
+    await fill(t, 'lastName', 'Member');
+    await fill(t, 'email', 'demo@example.com');
+    await tap(t, find.text('Continue'));
+    expect(find.byType(TextFormField), findsNWidgets(3));
+    await fill(t, 'phone', '+919876543210');
+    await fill(t, 'postalCode', '110001');
+    await tap(t, find.byTooltip('Previous step'));
+    expect(find.text('Demo'), findsOneWidget);
+    await tap(t, find.text('Continue'));
+    expect(find.text('110001'), findsOneWidget);
+    await tap(t, find.text('Continue'));
+    expect(find.byType(TextFormField), findsNWidgets(3));
+    await fill(t, 'addressLine1', 'Sample street');
+    await fill(t, 'city', 'Delhi');
+    await fill(t, 'state', 'Delhi');
+    await tap(t, find.text('Continue'));
+    expect(api.paths, isEmpty);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    await fill(t, 'password', 'SamplePassword1!');
+    await fill(t, 'confirm', 'SamplePassword1!');
+    await tap(t, find.byType(FilledButton));
+    expect(api.paths, isEmpty);
+    expect(find.text('Accept the terms to continue.'), findsOneWidget);
     await tap(t, find.byType(Checkbox));
     await tap(t, find.byType(FilledButton));
     expect(api.paths, contains('auth/register'));
