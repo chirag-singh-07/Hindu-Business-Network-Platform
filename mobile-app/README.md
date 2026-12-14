@@ -6,6 +6,17 @@ Android and iOS Flutter preview for Hindu Business Network. The application ID i
 
 Swipe the welcome illustration or tap Next. Use the question mark on sign-in to replay the introduction. Registration collects name and email, phone and postal details, street and region, then password, confirmation and consent. Previous step preserves entries until you leave registration. The app submits once after the final step and then requests the email code.
 
+## Required AI coding skills
+
+Follow the mobile rules in the repository AGENTS.md. With Node.js, Python 3 and Codex CLI available, install the following once per development environment. Run the initializer in a clean directory and keep only .agents/skills/ui-ux-pro-max in the project skills directory or copy that folder to ~/.codex/skills/ui-ux-pro-max. Restart Codex and confirm both skills are discoverable before mobile work.
+
+```sh
+npm install -g ui-ux-pro-max-cli
+uipro init --ai codex
+codex plugin marketplace add flutter/agent-plugins
+codex plugin add dart-flutter@dart-flutter
+```
+
 ## Run locally
 
 Use Flutter stable (tested SDK 3.38.5, Dart 3.10.4). Open this directory in Android Studio or VS Code. Install the Android SDK and an emulator using Android Studio, review any outstanding licenses with `flutter doctor --android-licenses` and run the following commands.

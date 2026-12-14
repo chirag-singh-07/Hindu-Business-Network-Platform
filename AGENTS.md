@@ -11,7 +11,14 @@ Read these files before making any code or architecture changes:
 - **Backend (`backend/`)**: NestJS 11, TypeScript (strict), MongoDB + Mongoose 9, Zod environment validation, Swagger/OpenAPI (`/api/v1/docs` in non-production). Enforce authentication, RBAC, ownership, and field projections server-side with explicit DTOs.
 - **Admin Panel (`admin-panel/`)**: Next.js 16 App Router (`--port 3003`), React 19, Tailwind CSS v4, **shadcn/ui (`base-nova` style, `@base-ui/react`, `stone` + `amber` theme preset `bJMTbSeu`, `lucide-react` icons)**. Follow `.agents/skills/shadcn/SKILL.md` rules: use semantic tokens (`bg-background`, `bg-card`, `bg-primary`, `bg-sidebar`, `text-muted-foreground`), `FieldGroup` + `Field`, `InputGroup`, `Card`, `Alert`, `Badge`, `Avatar`, `Spinner`, and Base UI `render` props (not `asChild`).
 - **Public Website (`website/`)**: Next.js marketing and legal draft routes.
-- **Member Website (`member-website/`)**: Next.js member web app with the white/orange UI foundation and auth/legal previews; auth forms are not yet connected to the backend. **Mobile App (`mobile-app/`)**: Flutter/Dart app remains planned.
+- **Member Website (`member-website/`)**: Next.js member web app with the white/orange UI foundation and auth/legal previews; auth forms are not yet connected to the backend.
+- **Mobile App (`mobile-app/`)** uses Flutter/Dart for Android and iOS.
+
+## Required skills for mobile work
+
+Every AI coder working on `mobile-app/` must read and use `ui-ux-pro-max` with its Flutter guidance and the applicable skills from `dart-flutter@dart-flutter` before editing. For layout work use `flutter-build-responsive-layout` or `flutter-fix-layout-issues`. For verification use `flutter-add-widget-test` where applicable and `dart-run-static-analysis`. Other AI clients must read the equivalent installed skill files. If a required skill is unavailable, report it and set it up before editing. See `mobile-app/README.md` for installation.
+
+For UI redesigns, audit first without edits and obtain approval for the audit recommendations and then the design system. Change one approved screen at a time. Preserve business logic, API contracts and data models unless explicitly approved. Run Flutter analysis, tests and a target build after each screen, report the result and wait for approval before continuing.
 
 ## Environment & Security Rules
 - Never commit `.env` files, API keys, database passwords, tokens, or PII. Only update `.env.example` with safe placeholders.
