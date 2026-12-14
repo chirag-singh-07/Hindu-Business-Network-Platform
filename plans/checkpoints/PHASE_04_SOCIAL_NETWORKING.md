@@ -1,5 +1,11 @@
 # Phase 04 — SOCIAL NETWORKING
 
+## 2026-12-14 - Infinite member feed and shared posts
+
+Member post and comment bylines and the new GET /posts/:postId/likes endpoint respect member profile visibility, active accounts and blocks in either direction. Public post detail includes totals without liker names or viewer state. Apply the post_reactions compound index (postId ascending, createdAt and _id descending) before production rollout.
+
+Integration coverage includes a concurrent insert during cursor paging, cross-role and block checks, private likes, public count projections and deleted posts.
+
 ## 2026-12-14 - Member feed
 
 Authenticated pages now include grouped like and published comment counts and the viewer's reaction. The isolated API suite and member browser flow covered engagement. Post image publishing remains deferred.

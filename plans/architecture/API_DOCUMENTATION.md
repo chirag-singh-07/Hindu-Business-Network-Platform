@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## Feed and shared posts
+
+GET /posts/feed and GET /posts/:id include likes, comments and the current member's liked state. Member posts and comments include authorName only when a peer's profile is visible. GET /posts/:id/likes is member-only and uses limit and cursor. It returns items with userId and displayName plus nextCursor. Hidden, blocked and inactive profiles are omitted. Totals can exceed the number of listed profiles. GET /posts/public/:id adds aggregate likes and comments only, without viewer state or profile names.
+
 ## Member web integration
 
 Member-only GET /followers, GET /following and PUT or DELETE /following/:peer support one-way follows. Directory responses include the caller's relationship state. GET /posts/feed adds per-post engagement counts and the caller's like state. See the [client contract](../../backend/CLIENTS.md#member-routes).

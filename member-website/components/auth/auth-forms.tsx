@@ -104,7 +104,8 @@ export function LoginForm() {
       const result = await response.json()
       if (!response.ok) throw new Error(result.message ?? "Unable to sign in. Check your credentials and try again.")
       if (typeof result.accessToken === "string") setMemberAccessToken(result.accessToken, result.expiresIn)
-      router.replace("/member")
+      const post = new URLSearchParams(window.location.search).get("post")
+      router.replace(post && /^[a-f0-9]{24}$/i.test(post) ? "/member/posts/" + post : "/member")
       toast({ title: "Welcome back", description: "You are signed in to your HBN member account.", variant: "success" })
     } catch (cause) {
       setError(true)

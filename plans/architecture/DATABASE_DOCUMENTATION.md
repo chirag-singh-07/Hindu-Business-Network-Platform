@@ -1,5 +1,9 @@
 # Database Documentation — MongoDB Logical Model
 
+## Reaction paging
+
+The post_reactions collection adds the compound index {postId: 1, createdAt: -1, _id: -1} for descending cursor paging. Keep the existing unique postId and userId index. Apply the new index before production rollout.
+
 ## Member follows
 
 member_follows stores owner and peer ObjectIds with timestamps. Enforce the unique owner/peer pair and indexes on owner/_id and peer/_id before production writes. Blocks and account deletion remove both directions. No member profile or contact data is copied.

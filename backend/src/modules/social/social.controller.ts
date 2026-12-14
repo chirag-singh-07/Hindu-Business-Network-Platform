@@ -88,8 +88,11 @@ export class SocialController {
   @Get(':postId')
   @UseGuards(AuthGuard, SocialMemberGuard)
   @ApiOperation({ summary: 'Read a public or member-only post' })
-  getMemberPost(@Param('postId') postId: string) {
-    return this.social.getMemberPost(postId);
+  getMemberPost(
+    @Req() request: AuthenticatedRequest,
+    @Param('postId') postId: string,
+  ) {
+    return this.social.getMemberPost(postId, request.user.id);
   }
 
   @ApiBearerAuth()
@@ -122,10 +125,11 @@ export class SocialController {
   @ApiQuery({ type: FeedQueryDto })
   @ApiOperation({ summary: 'Read comments on a post visible to the member' })
   getMemberComments(
+    @Req() request: AuthenticatedRequest,
     @Param('postId') postId: string,
     @Query() query: FeedQueryDto,
   ) {
-    return this.social.getMemberComments(postId, query);
+    return this.social.getMemberComments(postId, query, request.user.id);
   }
 
   @ApiBearerAuth()
@@ -165,6 +169,21 @@ export class SocialController {
     @Param('commentId') commentId: string,
   ) {
     return this.social.deleteComment(request.user.id, commentId);
+  }
+
+  @ApiBearerAuth()
+  @Get(':postId/likes')
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @ApiQuery({ type: FeedQueryDto })
+  @ApiOperation({
+    summary: 'List members with visible profiles who liked a published post',
+  })
+  likes(
+    @Req() request: AuthenticatedRequest,
+    @Param('postId') postId: string,
+    @Query() query: FeedQueryDto,
+  ) {
+    return this.social.listLikes(postId, request.user.id, query);
   }
 
   @ApiBearerAuth()

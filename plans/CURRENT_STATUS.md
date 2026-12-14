@@ -1,5 +1,13 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Infinite member feed and shared posts
+
+The member feed on port 3005 now appends ten posts per cursor request near the bottom, with duplicate protection, a manual fallback and retry. Members can view likes and comments, manage their own text posts and replies, and share public or sign-in-only links. Visible tabs check the first feed page every 30 seconds and offer Show latest posts without moving the reader. Image publishing remains deferred.
+
+Member post and comment bylines and the new GET /posts/:postId/likes endpoint respect member profile visibility, active accounts and blocks in either direction. Public post detail includes totals without liker names or viewer state. Apply the post_reactions compound index (postId ascending, createdAt and _id descending) before production rollout.
+
+Backend and member typecheck, lint and builds passed, along with 35 backend unit tests and the isolated integration suite. Chrome against a disposable Nest API and MongoDB replica set verified 10/10/3 paging, failed-page retry, post creation/editing/deletion, reactions, comments, public and protected links, sign-in return and widths of 320, 390, 768 and 1280 px. The test used a clipboard stub. Physical-device native sharing remains unverified. Staff listing and bootstrap were skipped because this change requires no access to real accounts.
+
 ## 2026-12-14 - Connected member workspace and admin navigation
 
 The member app on port 3005 now gates all 12 workspace routes through member session restoration and opens the feed after login. API-backed profiles, business editing, Explore, follows, connections, posts, comments, likes, messaging, notifications, reviews, membership and ad drafts replace the previews. Member follows are separate from accepted connections. Apply the new member_follows indexes before production writes. See member-website/README.md and backend/CLIENTS.md for details.

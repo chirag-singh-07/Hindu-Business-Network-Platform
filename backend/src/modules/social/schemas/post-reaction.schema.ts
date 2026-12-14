@@ -18,3 +18,4 @@ export class PostReaction {
 
 export const PostReactionSchema = SchemaFactory.createForClass(PostReaction);
 PostReactionSchema.index({ postId: 1, userId: 1 }, { unique: true });
+PostReactionSchema.index({ postId: 1, createdAt: -1, _id: -1 });

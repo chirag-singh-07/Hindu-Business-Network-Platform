@@ -1,231 +1,171 @@
 "use client"
-import { useState } from "react"
-import { Heart, MessageCircle, Globe, LockKeyhole, PenLine } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import {
-  api,
-  Action,
-  Editor,
-  Report,
-  Person,
-  Title,
-  Jump,
-  State,
-  useList,
-  useData,
-  useAction,
-  date,
-  type Profile,
-} from "./shared"
 
-type Comment = {
-  id: string
-  authorId: string
-  content: string
-  createdAt: string
-  staffAuthored?: boolean
-}
-type Post = Comment & {
-  likes: number
-  comments: number
-  liked: boolean
-  visibility: string
-}
-function Peer({ id, info }: { id: string; info: string }) {
-  const { data } = useData<Profile>("/members/" + id + "/profile")
-  return data ? (
-    <a href={"/member/explore?peer=" + id}>
-      <Person name={data.displayName} info={info} />
-    </a>
-  ) : (
-    <Person name="HBN member" info={info} />
-  )
-}
-function TextRecord({
-  item,
-  me,
-  path,
-  kind,
-  changed,
-}: {
-  item: Comment
-  me: string
-  path: string
-  kind: "post" | "comment"
-  changed: () => void
-}) {
-  const [edit, toggle] = useState(false)
-  const owner = item.authorId === me
-  const info = date(item.createdAt)
-  return (
-    <div className="grid min-w-0 grid-cols-1 gap-3">
-      {owner || item.staffAuthored ? (
-        <Person name={owner ? "You" : "HBN staff"} info={info} />
-      ) : (
-        <Peer id={item.authorId} info={info} />
-      )}
-      {edit ? (
-        <Editor
-          fields={[
-            [
-              "content",
-              "Edit " + kind,
-              kind === "post" ? 3000 : 2000,
-              "textarea",
-            ],
-          ]}
-          values={item}
-          submit="Save changes"
-          save={async (values) => {
-            if (!values.content.trim()) throw Error("Enter some text.")
-            await api(path, "PATCH", values)
-            toggle(false)
-            changed()
-          }}
-        />
-      ) : (
-        <p className="text-[15px] leading-7 whitespace-pre-wrap wrap-anywhere">
-          {item.content}
-        </p>
-      )}
-      {owner ? (
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="ghost" onClick={() => toggle(!edit)}>
-            {edit ? "Cancel" : "Edit"}
-          </Button>
-          <Action
-            path={path}
-            destructive
-            after={changed}
-            confirm={"Delete this " + kind + "?"}
-          >
-            Delete
-          </Action>
-        </div>
-      ) : (
-        <Report kind={kind} id={item.id} />
-      )}
-    </div>
-  )
-}
-function Replies({
-  id,
-  me,
-  changed,
-}: {
-  id: string
-  me: string
-  changed: () => void
-}) {
-  const path = "/posts/" + id + "/comments"
-  const r = useList<Comment>(path, "cursor")
-  const [key, reset] = useState(0)
-  return (
-    <div className="grid grid-cols-1 gap-4 border-t pt-4">
-      <Editor
-        key={key}
-        fields={[["content", "Add a comment", 2000, "textarea"]]}
-        submit="Post comment"
-        save={async (values) => {
-          if (!values.content.trim()) throw Error("Write a comment.")
-          await api(path, "POST", values)
-          reset((k) => k + 1)
-          r.first()
-          changed()
-        }}
-      />
-      <State
-        {...r}
-        empty={r.data?.items.length ? undefined : "Be the first to comment."}
-      >
-        {r.data?.items.map((c) => (
-          <div className="rounded-xl bg-muted p-4" key={c.id}>
-            <TextRecord
-              item={c}
-              me={me}
-              kind="comment"
-              path={"/posts/comments/" + c.id}
-              changed={() => {
-                r.refresh()
-                changed()
-              }}
-            />
-          </div>
-        ))}
-      </State>
-      {r.pager}
-    </div>
-  )
-}
-function Story({
-  post,
-  me,
-  changed,
-}: {
-  post: Post
-  me: string
-  changed: () => void
-}) {
-  const [open, toggle] = useState(false)
-  const { busy, run } = useAction()
-  const path = "/posts/" + post.id
-  return (
-    <Card>
-      <CardContent className="grid min-w-0 grid-cols-1 gap-4">
-        <div>
-          <Badge variant="secondary">
-            {post.visibility === "public" ? <Globe /> : <LockKeyhole />}
-            {post.visibility === "public" ? "Public" : "Members only"}
-          </Badge>
-        </div>
-        <TextRecord
-          item={post}
-          me={me}
-          path={path}
-          kind="post"
-          changed={changed}
-        />
-        <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-          <Button
-            variant={post.liked ? "secondary" : "ghost"}
-            size="sm"
-            aria-pressed={post.liked}
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await api(path + "/reaction", post.liked ? "DELETE" : "POST")
-                changed()
-              })
-            }
-          >
-            <Heart
-              data-icon="inline-start"
-              fill={post.liked ? "currentColor" : "none"}
-            />
-            {post.likes} {post.likes === 1 ? "like" : "likes"}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-expanded={open}
-            onClick={() => toggle(!open)}
-          >
-            <MessageCircle data-icon="inline-start" />
-            {post.comments} {post.comments === 1 ? "comment" : "comments"}
-          </Button>
-        </div>
-        {open && <Replies id={post.id} me={me} changed={changed} />}
-      </CardContent>
-    </Card>
-  )
-}
+import { useEffect, useRef, useState } from "react"
+import {
+  ArrowUp,
+  ArrowUpCircle,
+  CheckCircle2,
+  LoaderCircle,
+  PenLine,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Title, Jump, State, api, type Page } from "./shared"
+import { Story, type Post } from "./story"
+
+const firstPage = "/posts/feed?limit=10"
+type Batch = { items: Post[]; nextCursor: string | null; error?: string }
 export function Feed({ me }: { me: string }) {
-  const r = useList<Post>("/posts/feed", "cursor")
+  const [version, reset] = useState(0)
+  return (
+    <Timeline
+      key={version}
+      me={me}
+      refresh={() => {
+        window.scrollTo(0, 0)
+        reset((v) => v + 1)
+      }}
+    />
+  )
+}
+
+function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
+  const [batch, setBatch] = useState<Batch>()
+  const [pending, setPending] = useState(false)
+  const [newer, notify] = useState(false)
+  const sentinel = useRef<HTMLDivElement>(null)
+  const active = useRef<AbortController | null>(null)
+  const edits = useRef(0)
+  const firstId = batch?.items[0]?.id
+  const next = batch?.nextCursor
+  const error = batch?.error
+
+  useEffect(() => {
+    const abort = new AbortController()
+    active.current = abort
+    api<Page<Post>>(firstPage, "GET", undefined, abort.signal)
+      .then((page) => {
+        if (!abort.signal.aborted) setBatch(page)
+      })
+      .catch((e) => {
+        if (!abort.signal.aborted)
+          setBatch({
+            items: [],
+            nextCursor: null,
+            error: e.message || "Unable to load posts.",
+          })
+      })
+      .finally(() => {
+        if (active.current === abort) active.current = null
+      })
+    return () => {
+      abort.abort()
+      active.current?.abort()
+    }
+  }, [])
+
+  function append(cursor: string) {
+    if (active.current) return
+    const abort = new AbortController()
+    active.current = abort
+    setPending(true)
+    api<Page<Post>>(
+      firstPage + "&cursor=" + encodeURIComponent(cursor),
+      "GET",
+      undefined,
+      abort.signal
+    )
+      .then((page) => {
+        if (abort.signal.aborted) return
+        setBatch((prev) => {
+          if (!prev || prev.nextCursor !== cursor) return prev
+          const seen = new Set(prev.items.map((p) => p.id))
+          return {
+            items: [
+              ...prev.items,
+              ...page.items.filter((p) => !seen.has(p.id)),
+            ],
+            nextCursor: page.nextCursor === cursor ? null : page.nextCursor,
+          }
+        })
+      })
+      .catch((e) => {
+        if (!abort.signal.aborted)
+          setBatch(
+            (prev) =>
+              prev && {
+                ...prev,
+                error: e.message || "Unable to load more posts.",
+              }
+          )
+      })
+      .finally(() => {
+        if (active.current === abort) {
+          active.current = null
+          if (!abort.signal.aborted) setPending(false)
+        }
+      })
+  }
+  useEffect(() => {
+    const element = sentinel.current
+    if (
+      !element ||
+      !next ||
+      error ||
+      pending ||
+      !("IntersectionObserver" in window)
+    )
+      return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) append(next)
+      },
+      { rootMargin: "0px 0px 280px" }
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [next, error, pending])
+
+  // Check the head without moving the reader or discarding older pages.
+  const ready = !!batch && !error
+  useEffect(() => {
+    if (!ready || newer) return
+    const abort = new AbortController()
+    async function poll() {
+      if (document.hidden || active.current) return
+      const version = edits.current
+      try {
+        const page = await api<Page<Post>>(
+          firstPage,
+          "GET",
+          undefined,
+          abort.signal
+        )
+        if (abort.signal.aborted || version !== edits.current) return
+        if (page.items[0]?.id !== firstId) {
+          notify(true)
+          return
+        }
+        setBatch((prev) => {
+          if (!prev) return prev
+          const fresh = new Map(page.items.map((p) => [p.id, p]))
+          return { ...prev, items: prev.items.map((p) => fresh.get(p.id) ?? p) }
+        })
+      } catch {
+        /* Retain the current page during a temporary network failure. */
+      }
+    }
+    const timer = window.setInterval(poll, 30000)
+    return () => {
+      abort.abort()
+      window.clearInterval(timer)
+    }
+  }, [ready, newer, firstId])
+
   return (
     <>
-      <Title title="Community feed" refresh={r.refresh} />
+      <Title title="Community feed" refresh={refresh} />
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
@@ -237,19 +177,91 @@ export function Feed({ me }: { me: string }) {
           </Jump>
         </CardContent>
       </Card>
+      {newer && (
+        <Button
+          className="sticky top-[132px] z-10 justify-self-center lg:top-20"
+          onClick={refresh}
+        >
+          <ArrowUpCircle data-icon="inline-start" />
+          Show latest posts
+        </Button>
+      )}
       <State
-        {...r}
+        loading={!batch}
+        refresh={refresh}
+        error={!next ? error : undefined}
         empty={
-          r.data?.items.length
-            ? undefined
-            : "No posts yet. Share your first update."
+          batch && !batch.items.length && !next
+            ? "No posts yet. Share your first update."
+            : undefined
         }
       >
-        {r.data?.items.map((post) => (
-          <Story key={post.id} post={post} me={me} changed={r.refresh} />
+        {batch?.items.map((p) => (
+          <Story
+            key={p.id}
+            post={p}
+            me={me}
+            update={(patch) => {
+              edits.current++
+              setBatch(
+                (prev) =>
+                  prev && {
+                    ...prev,
+                    items: patch
+                      ? prev.items.map((item) =>
+                          item.id === p.id ? { ...item, ...patch } : item
+                        )
+                      : prev.items.filter((item) => item.id !== p.id),
+                  }
+              )
+            }}
+          />
         ))}
       </State>
-      {r.pager}
+      {next ? (
+        <div
+          ref={sentinel}
+          className="grid justify-items-center gap-2"
+          aria-live="polite"
+        >
+          {error && !pending && (
+            <Alert variant="destructive">
+              <AlertTitle>More posts couldn&apos;t load</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          <Button
+            variant="outline"
+            disabled={pending}
+            onClick={() => append(next)}
+          >
+            {pending ? (
+              <>
+                <LoaderCircle
+                  data-icon="inline-start"
+                  className="motion-safe:animate-spin"
+                />
+                Loading posts
+              </>
+            ) : error ? (
+              "Try again"
+            ) : (
+              "Load more posts"
+            )}
+          </Button>
+        </div>
+      ) : (
+        !!batch?.items.length && (
+          <div className="grid justify-items-center gap-3 py-6 text-sm text-muted-foreground">
+            <CheckCircle2 className="size-6 text-primary" />
+            You&apos;ve reached the end
+            <Button variant="ghost" onClick={() => window.scrollTo(0, 0)}>
+              <ArrowUp data-icon="inline-start" />
+              Back to top
+            </Button>
+          </div>
+        )
+      )}
     </>
   )
 }

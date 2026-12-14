@@ -30,7 +30,7 @@ Collections below use newest IDs first, `?limit=20&before=<nextCursor>` with a m
 
 Chat requires the caller's current premium `chat.send` entitlement for inbox, send, history and receipts. Disabled or blocked relationships cannot exchange messages. Client-supplied plan data has no effect. Connect a WebSocket to `/api/v1/live` over WSS. Within five seconds send one text frame containing `Bearer <member access token>`. After `ready`, listen for version 1 `notifications.changed` hints and fetch fresh REST state. Reconcile after reconnect and after sending. The server checks sessions and notification summaries every ten seconds. This is a receive-only notification channel. It has no message previews, typing indicators, offline push, or guaranteed event delivery.
 
-GET /posts/feed uses cursor instead of before. Each post includes likes, comments (published only) and liked for the current member. Public responses keep their original projections.
+Use cursor instead of before for posts, comments and likes. The member site requests ten posts per feed page. GET /posts/feed and GET /posts/:id include likes, comments and the current member's liked state. Member posts and comments include authorName only when a peer's profile is visible. GET /posts/:id/likes is member-only and uses limit and cursor. It returns items with userId and displayName plus nextCursor. Hidden, blocked and inactive profiles are omitted. Totals can exceed the number of listed profiles. GET /posts/public/:id adds aggregate likes and comments only, without viewer state or profile names.
 
 ## Staff routes
 

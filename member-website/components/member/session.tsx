@@ -11,7 +11,12 @@ export function useMember() {
 }
 export default function SessionGate({ children }: { children: ReactNode }) {
   useEffect(() => {
-    const login = () => window.location.replace("/login")
+    const login = () => {
+      const post = window.location.pathname.match(
+        /^\/member\/posts\/([a-f0-9]{24})$/i
+      )
+      window.location.replace(post ? "/login?post=" + post[1] : "/login")
+    }
     window.addEventListener("member-expired", login)
     return () => window.removeEventListener("member-expired", login)
   }, [])

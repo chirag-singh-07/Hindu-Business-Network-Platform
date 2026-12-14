@@ -19,6 +19,7 @@ describe('SocialService cursor handling', () => {
     posts as never,
     comments as never,
     reactions as never,
+    {} as never,
   );
 
   beforeEach(() => {

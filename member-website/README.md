@@ -17,7 +17,7 @@ The member app runs at http://localhost:3005 and uses NEXT_PUBLIC_API_BASE_URL (
 
 | Path | Available actions |
 | --- | --- |
-| /member and /member/create-post | Browse the paged feed. Publish text, like, comment, edit or delete your content, or report content. Post images are local previews only. |
+| /member and /member/create-post | Scroll through automatic ten-post batches. Select the like count to see visible profiles or the comment count to open a discussion. Publish text, like, comment, edit or delete your content, or report content. Post images are local previews only. |
 | /member/profile | Save personal and business profiles, change visibility and password, or unblock accounts. New businesses use /member/business-setup. |
 | /member/explore and /member/followers | Search visible profiles, inspect shared business information, follow, unfollow, connect or block. Following is separate from connections. |
 | /member/connections | View accepted connections, manage received and sent requests, and open reviews or messaging. |
@@ -29,6 +29,10 @@ The member app runs at http://localhost:3005 and uses NEXT_PUBLIC_API_BASE_URL (
 See [backend client contracts](../backend/CLIENTS.md) for permission and pagination rules.
 
 The package manifest and lockfile contain the Next.js, React, Tailwind, Base UI and shadcn dependencies. Run `npm ci` for a clean install. In the current checkout, `node_modules` is linked to the existing, version-matched `admin-panel/node_modules` because npm registry access stalled; that local junction is ignored by Git and is not part of the installation instructions.
+
+## Feed sharing and updates
+
+Share opens Copy link and the native share option on supported devices. Public links at /posts/:id show public content, totals and comments. Members-only links at /member/posts/:id require sign-in and return to that post after login. The newest feed page is checked every 30 seconds while visible. Show latest posts refreshes from the top. An interrupted next batch can be retried without clearing earlier posts.
 
 ## Commands
 

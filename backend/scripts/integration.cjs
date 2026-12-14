@@ -336,6 +336,7 @@ async function check() {
     const activity = (await call('get', 'posts/feed', b.token)).body.items.find(
       (p) => p.id === publicPost.id,
     );
+    assert.equal(activity.authorName, 'alpha');
     assert.equal(activity.likes, 1);
     assert.equal(activity.comments, 1);
     assert.equal(activity.liked, true);
@@ -567,6 +568,15 @@ async function check() {
     );
     await call('delete', 'ads/drafts/' + draft.id, b.token, null, 404);
     await call('put', 'blocks/' + a.id, b.token);
+    assert.equal(
+      (await call('get', 'posts/' + publicPost.id + '/likes', a.token)).body
+        .items.length,
+      0,
+    );
+    assert.equal(
+      (await call('get', 'posts/' + publicPost.id, b.token)).body.authorName,
+      undefined,
+    );
     await call('put', followPath, a.token, null, 404);
     assert.equal(
       (await call('get', 'following', a.token)).body.items.length,
@@ -734,6 +744,68 @@ async function check() {
     });
     console.log(
       'Health, profiles, membership, post visibility, registration, verification and logout passed',
+    );
+    // Insert a full set after the overview fixtures so chart totals stay deterministic.
+    const authorId = new db.base.Types.ObjectId(b.id);
+    const batch = await db.model('Post').insertMany(
+      Array.from({ length: 23 }, (_, i) => ({
+        content: 'Page ' + i,
+        authorId,
+        visibility: i % 2 ? 'public' : 'members',
+      })),
+    );
+    const fetchBatch = async (cursor) =>
+      (
+        await call(
+          'get',
+          'posts/feed?limit=10' + (cursor ? '&cursor=' + cursor : ''),
+          b.token,
+        )
+      ).body;
+    const first = await fetchBatch();
+    const newest = (
+      await call(
+        'post',
+        'posts',
+        b.token,
+        { content: 'Newer', visibility: 'public' },
+        201,
+      )
+    ).body;
+    const second = await fetchBatch(first.nextCursor);
+    const lastPage = await fetchBatch(second.nextCursor);
+    assert.deepEqual(
+      [first.items.length, second.items.length, lastPage.items.length],
+      [10, 10, 3],
+    );
+    assert.equal(lastPage.nextCursor, null);
+    assert.deepEqual(
+      [...first.items, ...second.items, ...lastPage.items].map((p) => p.id),
+      batch.map((p) => p.id).reverse(),
+    );
+    const detailPath = 'posts/' + newest.id;
+    await call('get', 'posts/public/' + batch[0].id, null, null, 404);
+    await call('get', detailPath + '/likes', null, null, 401);
+    await call('get', detailPath + '/likes', admin.token, null, 403);
+    const privateMember = await account('private-liker', 'member', 'private');
+    for (const token of [b.token, privateMember.token])
+      await call('post', detailPath + '/reaction', token, null, 201);
+    const detail = (await call('get', detailPath, b.token)).body;
+    assert.equal(detail.likes, 2);
+    assert.equal(detail.liked, true);
+    const preview = (await call('get', 'posts/public/' + newest.id)).body;
+    assert.equal(preview.likes, 2);
+    assert(!('liked' in preview));
+    assert(!('authorName' in preview));
+    const visible = (await call('get', detailPath + '/likes', b.token)).body;
+    assert.deepEqual(visible.items, [{ userId: b.id, displayName: 'beta' }]);
+    await call('delete', detailPath + '/reaction', b.token);
+    assert.equal((await call('get', detailPath, b.token)).body.liked, false);
+    await call('delete', detailPath, privateMember.token, null, 404);
+    await call('delete', detailPath, b.token);
+    await call('get', detailPath + '/likes', b.token, null, 404);
+    console.log(
+      'Feed 10/10/3, cursor continuity, shared counts and private likes passed',
     );
     assert.equal(await db.model('AdDraft').countDocuments(), 0);
     assert.equal(await db.model('DirectMessage').countDocuments(), 0);
