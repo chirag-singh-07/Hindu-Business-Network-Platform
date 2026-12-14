@@ -1,5 +1,11 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-14 - Shared mobile theme and onboarding
+
+Phase 4 UI work began after the audit and design approvals. Only onboarding uses the shared theme. Reviewed local Flutter renders of every slide plus compact, dark and landscape variants. Tests cover 200% text, screen reader progress, reduced motion, busy and retry states. Keep session data intact for the USB preview. Await approval before the next screen.
+
+Static analysis passed and all 16 Flutter tests passed. The Android debug APK built successfully (version code 5) and its signature verified. The USB phone was unavailable during the checks.
+
 ## 2026-12-14 - Mobile UI skill setup
 
 Added mandatory mobile skill guidance to AGENTS.md. Verified UI UX Pro Max Flutter search support and enabled the Dart/Flutter plugin 1.0.8 locally. Restart Codex before the read-only audit. No app source changed. Flutter build and tests deferred until an approved screen edit.

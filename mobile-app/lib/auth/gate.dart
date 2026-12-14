@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'session.dart';
 import 'market_art.dart';
+import 'onboarding.dart';
 
 enum StepId {
   loading,
@@ -554,8 +555,6 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
                 },
           icon: const Icon(Icons.help_outline_rounded, color: spice),
         ),
-      if (page == StepId.welcome && slide < 2)
-        link('Skip', () => begin(StepId.login)),
     ],
   );
   Widget heading(String title) => Text(
@@ -625,82 +624,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
       ),
     ],
   );
-  List<Widget> intro() {
-    const pages = [
-      (
-        'Find your business community.',
-        'Meet members by name and discover what they do, from neighbourhood shops to growing studios.',
-      ),
-      (
-        'Start a conversation.',
-        'Post a photo of your latest work, ask for advice or share a recommendation.',
-      ),
-      (
-        'Save what inspires you.',
-        'Bookmark a post to keep it handy while you explore the network.',
-      ),
-    ];
-    final item = pages[slide];
-    return [
-      logo,
-      const SizedBox(height: 26),
-      GestureDetector(
-        onHorizontalDragEnd: (d) {
-          if (busy) return;
-          final speed = d.primaryVelocity ?? 0;
-          if (speed < -80 && slide < 2) setState(() => slide++);
-          if (speed > 80 && slide > 0) setState(() => slide--);
-        },
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: MarketArt(slide, key: ValueKey(slide)),
-        ),
-      ),
-      const SizedBox(height: 24),
-      Row(
-        children: [
-          for (int i = 0; i < 3; i++)
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 230),
-              height: 6,
-              width: i == slide ? 32 : 7,
-              margin: const EdgeInsets.only(right: 6),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6),
-                color: i == slide ? spice : const Color(0xffdecabb),
-              ),
-            ),
-          const Spacer(),
-          Text(
-            '0${slide + 1}  /  03',
-            style: const TextStyle(
-              color: spice,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 18),
-      heading(item.$1),
-      const SizedBox(height: 12),
-      message(item.$2),
-      if (error.isNotEmpty) message(error, danger: true),
-      const SizedBox(height: 10),
-      button(slide == 2 ? 'Create account' : 'Next', () {
-        if (slide == 2) {
-          begin(StepId.register);
-        } else {
-          setState(() => slide++);
-        }
-      }),
-      const SizedBox(height: 8),
-      link('Already a member? Sign in', () => begin(StepId.login)),
-    ];
-  }
-
   List<Widget> content() {
-    if (page == StepId.welcome) return intro();
     if (page == StepId.loading) {
       return [
         logo,
@@ -910,38 +834,51 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
       onPopInvokedWithResult: (done, _) {
         if (!done && !busy && canReturn) back();
       },
-      child: Scaffold(
-        backgroundColor: cream,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              key: ValueKey((page, step, slide)),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: TweenAnimationBuilder<double>(
-                  duration: Duration(
-                    milliseconds: MediaQuery.disableAnimationsOf(context)
-                        ? 0
-                        : 250,
-                  ),
-                  tween: Tween(begin: 0, end: 1),
-                  builder: (_, v, child) => Transform.translate(
-                    offset: Offset(0, 12 * (1 - v)),
-                    child: Opacity(opacity: v, child: child),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: content(),
+      child: page == StepId.welcome
+          ? Onboarding(
+              slide: slide,
+              busy: busy,
+              error: error,
+              onSlide: (index) => setState(() => slide = index),
+              onSignIn: () => begin(StepId.login),
+              onRegister: () => begin(StepId.register),
+            )
+          : Scaffold(
+              backgroundColor: cream,
+              body: SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    key: ValueKey((page, step, slide)),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 20,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: TweenAnimationBuilder<double>(
+                        duration: Duration(
+                          milliseconds: MediaQuery.disableAnimationsOf(context)
+                              ? 0
+                              : 250,
+                        ),
+                        tween: Tween(begin: 0, end: 1),
+                        builder: (_, v, child) => Transform.translate(
+                          offset: Offset(0, 12 * (1 - v)),
+                          child: Opacity(opacity: v, child: child),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: content(),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

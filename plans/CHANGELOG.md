@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 - Shared mobile theme and onboarding
+
+Added HbnTheme, HbnPrimaryButton and a responsive Onboarding widget with the existing artwork. Updated progress announcements, swipe and reduced-motion behavior, action sizing, inline errors and busy feedback. Wide landscape layouts put the actions beside the illustration. No API or storage changes.
+
+Static analysis passed and all 16 Flutter tests passed. The Android debug APK built successfully (version code 5) and its signature verified. The USB phone was unavailable during the checks.
+
 ## 2026-12-14 - Mobile UI skill setup
 
 Added mandatory mobile skill guidance to AGENTS.md. Verified UI UX Pro Max Flutter search support and enabled the Dart/Flutter plugin 1.0.8 locally. Restart Codex before the read-only audit. No app source changed. Flutter build and tests deferred until an approved screen edit.

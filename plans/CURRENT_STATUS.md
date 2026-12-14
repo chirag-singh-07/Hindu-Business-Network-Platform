@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Shared mobile theme and onboarding
+
+The mobile audit and design system were approved. The shared light and dark Material theme is scoped to the three onboarding slides. Existing session restoration, login, registration and feed behavior are unchanged. Wait for the phone preview and explicit approval before starting another screen.
+
+Static analysis passed and all 16 Flutter tests passed. The Android debug APK built successfully (version code 5) and its signature verified. The USB phone was unavailable during the checks.
+
 ## 2026-12-14 - Mobile UI skill setup
 
 Added mandatory mobile skill guidance to AGENTS.md. Verified UI UX Pro Max Flutter search support and enabled the Dart/Flutter plugin 1.0.8 locally. Restart Codex before the read-only audit. No app source changed. Flutter build and tests deferred until an approved screen edit.

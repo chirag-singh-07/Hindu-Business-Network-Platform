@@ -137,7 +137,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await start(t);
-    await tap(t, find.text('Next'));
+    await tap(t, find.text('Explore HBN'));
     await tap(t, find.text('Next'));
     await tap(t, find.text('Create account'));
     expect(find.byType(TextFormField), findsNWidgets(3));

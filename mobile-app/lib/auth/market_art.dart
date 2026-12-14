@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 
 const ink = Color(0xff271d19);
 const spice = Color(0xffb93806);
@@ -11,7 +12,7 @@ class MarketArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(HbnTheme.artworkRadius),
       child: AspectRatio(
         aspectRatio: 360 / 258,
         child: CustomPaint(painter: _Market(scene)),
