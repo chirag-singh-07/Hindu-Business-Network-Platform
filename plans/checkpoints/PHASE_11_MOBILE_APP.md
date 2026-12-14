@@ -2,13 +2,17 @@
 
 ## 2026-12-14 backend progress
 Member token pair rotation and the shared HTTP and WebSocket contracts are available. Flutter device integration remains pending. See [client contract](../../backend/CLIENTS.md).
-**Status:** Not started. **Depends on:** backend API/authentication, membership authorization and core domain contracts.
+**Status:** Flutter preview in progress. **Depends on:** backend API/authentication, membership authorization and core domain contracts.
+
+## 2026-12-14 - Mobile preview
+
+Flutter 3.38.5 and Dart 3.10.4. Static analysis, three widget tests (also repeated in the root folder) and the Android debug APK build passed. Gradle uses 8.14.3. Flutter doctor reported outstanding Android licenses. No device run or iOS build on this Windows host. The preview uses in-memory samples. Next implement secure mobile sessions and API integration.
 
 ## Objective
 Deliver the member iOS/Android app in Flutter/Dart, sharing identity, permissions, profile, connections, membership, messages and ads with the website.
 
 ## Scope
-- [ ] Initialize Flutter stable app and commit `pubspec.lock`.
+- [x] Initialize Flutter stable app and commit `pubspec.lock`.
 - [ ] Use feature-first views, view models, repositories and services.
 - [ ] Select routing, state, API, secure storage, push and deep-link packages; record an ADR.
 - [ ] Consume REST/OpenAPI and authenticated WebSockets; never connect directly to MongoDB.
@@ -20,4 +24,4 @@ Deliver the member iOS/Android app in Flutter/Dart, sharing identity, permission
 The backend owns permissions and private field access. Client contracts follow OpenAPI. Build/analyze on supported targets; cover auth and entitlement flows with unit/widget/integration checks; review device accessibility, deep links, secure storage, push and reconnect behavior.
 
 ## Next dependency
-Start after backend API contracts and app environment are ready. See `../mobile-app/MOBILE_APP_PRD.md` and `../development/RECOMMENDED_AI_SKILLS.md`.
+Next add the mobile member authentication service and secure session storage. Keep sample data isolated from signed-in accounts. See `../mobile-app/MOBILE_APP_PRD.md` and `../development/RECOMMENDED_AI_SKILLS.md`.

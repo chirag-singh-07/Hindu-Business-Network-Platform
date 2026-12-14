@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 - HBN Members Flutter setup
+
+Added Android and iOS projects, HBN launcher icons, a local sample feed, member search, posting, comments, likes, bookmarks, profile and three Flutter widget tests. No backend changes.
+
+
 ## 2026-12-14 - Member form validation
 
 Added member input examples, field-level feedback, phone and country normalization, image checks and an editable verification email. Covered auth, business setup, profiles, search, social forms, messages, reviews, reports and ads. API contracts unchanged.

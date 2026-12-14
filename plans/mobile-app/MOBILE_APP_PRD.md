@@ -9,7 +9,7 @@ Welcome/onboarding; sign-up/sign-in/recovery/verification; profile/business edit
 Use feature-first Dart organization with clear UI, view-model/state, repository and service boundaries. Keep API and secure storage behind services; repositories own data/cache/error/retry behavior. Select state management and routing packages during Phase 11 and record versions in `pubspec.lock`. Use platform secure credential storage, deep links, push notifications, offline-safe reads and explicit conflict handling. Support native back/safe areas, accessible labels, scalable text, upload progress/retry and point-of-need permissions. Avoid persisting unnecessary private contacts/messages. Include loading/empty/error/offline states; do not imply unimplemented voice chat or fake analytics.
 
 ## Environment checklist
-- [ ] Flutter stable SDK and Dart version recorded.
+- [x] Flutter 3.38.5 stable and Dart 3.10.4 used to create the Android and iOS preview.
 - [ ] Android SDK/emulator configured; iOS build tooling documented for macOS.
 - [ ] API/auth, secure storage and deep-link strategy selected.
 - [ ] Push token lifecycle/privacy reviewed.

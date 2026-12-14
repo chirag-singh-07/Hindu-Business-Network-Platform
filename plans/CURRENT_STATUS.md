@@ -1,5 +1,10 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Member mobile preview
+
+Flutter 3.38.5 and Dart 3.10.4. Static analysis, three widget tests (also repeated in the root folder) and the Android debug APK build passed. Gradle uses 8.14.3. Flutter doctor reported outstanding Android licenses. No device run or iOS build on this Windows host. The preview uses in-memory samples. Next implement secure mobile sessions and API integration.
+
+
 ## 2026-12-14 - Member form validation
 
 Member forms now show examples, inline errors and focus the first invalid field. Email verification can resume from login. Typecheck, lint, production build, five rule tests and simulated form checks passed locally. Live deployment and real browser checks remain pending.
@@ -165,7 +170,7 @@ Open work includes provider and commercial terms for billing and paid ads, verif
 - Resend API key and configured sender domain are verified by a read-only API check; live delivery remains unverified because no email was sent.
 - On Windows setups where Node's `dns.getServers()` returns `127.0.0.1`, `mongodb+srv://` lookups fail without a DNS fallback; `src/config/dns-fallback.ts` handles this in non-production environments.
 - Live headless browser verification via Chrome DevTools could not connect on this machine because Chrome remote debugging was not active; `admin-panel` `typecheck` (`tsc --noEmit`) and `lint` (`eslint`) pass, and `backend` `typecheck`, `lint`, `build`, `jest` (4/4 tests), and `npm run admin:list` pass.
-- Flutter SDK health is unknown; Flutter app is planned for Phase 11.
+- Flutter preview initialized. See Phase 11 for tooling checks.
 
 ## Exact next task
 Review the new client contract, exercise signed-in browser and device clients, approve retention and production index deployment, and decide billing, evidence and reputation rules before extending those flows.
