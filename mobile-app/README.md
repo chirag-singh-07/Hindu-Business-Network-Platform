@@ -1,6 +1,6 @@
 # HBN Members
 
-Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member directory, text composer, comments, likes, saved posts and local profile use sample content. Closing the process clears edits. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Open Account to see the signed-in email or sign out.
+Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member search, posts, photos, likes and comments use live member data. Posting, commenting and reacting change real records. Bookmarks last for this session. My posts filters the loaded pages. Use Load more to search older pages. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Open Account to see the signed-in email or sign out.
 
 ## Run locally
 
@@ -24,8 +24,8 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 ## Structure
 
 - lib/main.dart owns Material theme and navigation.
-- lib/network.dart holds the local sample model and ChangeNotifier.
-- lib/feed and lib/directory contain the feature views.
+- lib/network.dart manages paginated feed state. Pull down to refresh or scroll for the next ten posts. The home tab checks every 30 minutes when visible at the top.
+- lib/feed and lib/directory contain the feature views. The composer defaults to members only. One optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels can accompany a required caption. For a device check use an approved test account and verify the new post, photo, reaction and comment after refreshing on the member website.
 - assets/hbn.jpg supplies the header and launcher artwork. Run `dart run flutter_launcher_icons` after changing it.
 
 - lib/auth/gate.dart manages onboarding, account forms, loading and retry. lib/auth/session.dart uses the mobile token contract in ../backend/CLIENTS.md. The refresh token and onboarding flag use flutter_secure_storage. Access tokens stay in memory. Cold starts rotate the refresh token, and the account and membership endpoints are checked on startup and resume. A rejected session requires a new login. An offline sign-out clears local access but cannot guarantee server revocation.

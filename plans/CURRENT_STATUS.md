@@ -1,5 +1,10 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Flutter live feed
+
+Mobile feed and directory now use member bearer requests with coordinated refresh. Home loads ten posts at a time. Composer defaults to members only and supports one captioned gallery photo. Reactions, visible liker lists and comments use the production contract. Bookmarks are session-only and My posts filters loaded pages. Flutter analysis, 11 tests, Android debug build, 10 backend social tests and isolated MongoDB integration passed including WebP, audience, counts and cursor checks. Production public feed returned an empty page and the unauthenticated member route returned 401. No production writes. Next verify picker and signed-in cross-client activity on a device. iOS build requires macOS.
+
+
 ## 2026-12-14 - Flutter member authentication
 
 Onboarding, secure session checks, sign-in, registration, email verification and resend, password recovery and sign-out use the production mobile contract. The social feed remains a local preview. Flutter analysis and eight tests passed, including simulated cold start, concurrent refresh, expiry, offline recovery and form flows. Android debug build passed. Live health and unauthenticated auth/me checks returned 200 and 401. No live user credentials or OTP were used. Next verify sign-in, force-stop, relaunch and sign-out with a dedicated account on Android and iOS. iOS build requires macOS.

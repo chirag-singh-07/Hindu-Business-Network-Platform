@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'network.dart';
+import 'feed/composer.dart';
+import 'feed/social.dart';
 import 'auth/gate.dart';
 import 'feed/feed.dart';
 import 'directory/directory.dart';
@@ -29,7 +32,8 @@ class HbnApp extends StatelessWidget {
       ),
     ),
     home: AuthGate(
-      home: (email, logout) => Home(email: email, logout: logout),
+      home: (email, logout, session) =>
+          Home(email: email, logout: logout, api: Social(session)),
     ),
   );
 }
@@ -37,23 +41,70 @@ class HbnApp extends StatelessWidget {
 class Home extends StatefulWidget {
   final String email;
   final VoidCallback logout;
-  const Home({super.key, required this.email, required this.logout});
+  final Social api;
+  const Home({
+    super.key,
+    required this.api,
+    required this.email,
+    required this.logout,
+  });
   @override
   State<Home> createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> {
-  final model = Network();
+  late final model = Timeline(widget.api);
+  final scroll = ScrollController();
   int tab = 0;
+  late final Timer timer;
+  @override
+  void initState() {
+    super.initState();
+    model.load();
+    scroll.addListener(() {
+      if (tab == 0 &&
+          scroll.hasClients &&
+          scroll.position.extentAfter < 300 &&
+          model.error == null) {
+        model.load(more: true);
+      }
+    });
+    timer = Timer.periodic(const Duration(minutes: 30), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          ModalRoute.of(context)?.isCurrent == true &&
+          tab == 0 &&
+          scroll.hasClients &&
+          scroll.offset < 20) {
+        model.load();
+      }
+    });
+  }
+
   @override
   void dispose() {
+    timer.cancel();
+    scroll.dispose();
     model.dispose();
     super.dispose();
   }
 
   void select(int i) {
     FocusScope.of(context).unfocus();
+    if (scroll.hasClients) scroll.jumpTo(0);
     setState(() => tab = i);
+  }
+
+  Future<void> create() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute<Map<String, dynamic>>(
+        builder: (_) => Composer(model.api),
+      ),
+    );
+    if (result != null && mounted) {
+      model.insert(result);
+      select(0);
+    }
   }
 
   @override
@@ -116,9 +167,7 @@ class _HomeState extends State<Home> {
                     child: const Text('Sign out'),
                   ),
                 ],
-                content: const Text(
-                  'Preview feed with sample members. Your posts and reactions stay on this device and clear on restart.',
-                ),
+                content: const Text('Signed in to Hindu Business Network.'),
               ),
             ),
             icon: const Icon(Icons.info_outline, size: 16),
@@ -132,15 +181,9 @@ class _HomeState extends State<Home> {
             constraints: const BoxConstraints(maxWidth: 620),
             child: ListenableBuilder(
               listenable: model,
-              builder: (_, _) => IndexedStack(
-                index: tab,
-                children: [
-                  Feed(model, key: ValueKey(model.posts.length)),
-                  const Directory(),
-                  Feed(model, saved: true),
-                  Feed(model, member: me),
-                ],
-              ),
+              builder: (_, _) => tab == 1
+                  ? Directory(model.api)
+                  : Feed(model, tab, scroll, create),
             ),
           ),
         ),
@@ -161,18 +204,12 @@ class _HomeState extends State<Home> {
                   shape: const CircleBorder(),
                   backgroundColor: saffron,
                   foregroundColor: Colors.white,
-                  onPressed: () async {
-                    final text = await compose(context, 'New post', 'Post');
-                    if (text != null && mounted) {
-                      model.publish(text);
-                      select(0);
-                    }
-                  },
+                  onPressed: create,
                   child: const Icon(Icons.add),
                 ),
               ),
               link(2, Icons.bookmark_outline, 'Saved'),
-              link(3, Icons.person_outline, 'Profile'),
+              link(3, Icons.person_outline, 'My posts'),
             ],
           ),
         ),

@@ -17,7 +17,7 @@ enum StepId {
 }
 
 class AuthGate extends StatefulWidget {
-  final Widget Function(String, VoidCallback) home;
+  final Widget Function(String, VoidCallback, Session) home;
   final Session? session;
   const AuthGate({super.key, required this.home, this.session});
   @override
@@ -43,12 +43,19 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    session.onExpired = () {
+      if (mounted && page == StepId.home) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        go(StepId.login, 'Please sign in again.');
+      }
+    };
     run(restore);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    session.onExpired = null;
     tick?.cancel();
     for (final f in fields.values) {
       f.dispose();
@@ -634,7 +641,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (page == StepId.home) return widget.home(email, logout);
+    if (page == StepId.home) return widget.home(email, logout, session);
     final back =
         [
           StepId.verify,

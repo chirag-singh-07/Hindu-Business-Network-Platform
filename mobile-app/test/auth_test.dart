@@ -92,7 +92,7 @@ void main() {
       MaterialApp(
         home: AuthGate(
           session: Session(api, vault),
-          home: (email, logout) => Scaffold(
+          home: (email, logout, session) => Scaffold(
             body: TextButton(onPressed: logout, child: Text(email)),
           ),
         ),

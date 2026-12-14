@@ -17,7 +17,7 @@ class Api {
     Future<Json> run() async {
       final req = await client.openUrl(
         body == null ? 'GET' : 'POST',
-        Uri.https('api.hindubusinessnetwork.in', '/api/v1/$path'),
+        Uri.parse('https://api.hindubusinessnetwork.in/api/v1/$path'),
       );
       req.followRedirects = false;
       req.headers.set('X-Client-Type', 'mobile');
@@ -97,15 +97,30 @@ class Session {
 
   Future<void> refresh() =>
       _rotation ??= _rotate().whenComplete(() => _rotation = null);
-  Future<Json> get(String path) async {
-    if (_access == null) await refresh();
-    final current = _access;
+  String userId = '';
+  int _generation = 0;
+  void Function()? onExpired;
+  Future<Json> get(String path) =>
+      authorized((token) => api.call(path, bearer: token));
+  Future<T> authorized<T>(Future<T> Function(String) request) async {
+    final generation = _generation;
     try {
-      return await api.call(path, bearer: current);
+      if (_access == null) await refresh();
+      final current = _access!;
+      try {
+        return await request(current);
+      } on Problem catch (e) {
+        if (e.status != 401) rethrow;
+        if (generation != _generation) rethrow;
+        if (current == _access) await refresh();
+        return await request(_access!);
+      }
     } on Problem catch (e) {
-      if (e.status != 401) rethrow;
-      if (current == _access) await refresh();
-      return api.call(path, bearer: _access);
+      if (e.status == 401 && generation == _generation && onExpired != null) {
+        await clear();
+        onExpired?.call();
+      }
+      rethrow;
     }
   }
 
@@ -116,6 +131,7 @@ class Session {
       if (user['role'] != 'member' || user['email'] is! String) {
         throw const Problem('Member account required.', 403);
       }
+      userId = user['id'] ?? '';
       await get('membership/me');
       return user['email'] as String;
     } on Problem catch (e) {
@@ -131,11 +147,16 @@ class Session {
   }
 
   Future<void> clear() async {
+    _generation++;
+    userId = '';
     _access = null;
     await vault.save('refresh', null);
   }
 
   Future<bool> logout() async {
+    try {
+      await _rotation;
+    } catch (_) {}
     final token = await vault.read('refresh');
     await clear();
     if (token == null) return true;

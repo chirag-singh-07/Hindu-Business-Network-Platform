@@ -1,87 +1,117 @@
 import 'package:flutter/material.dart';
+import 'feed/social.dart';
+import 'auth/session.dart';
 
 const saffron = Color(0xffc44609);
 
-class Member {
-  final String name, business, city, trade;
-  final Color color;
-  const Member(this.name, this.business, this.city, this.trade, this.color);
-}
+String failure(Object e) =>
+    e is Problem ? e.message : 'Unable to load this update. Please try again.';
 
-const me = Member('You', 'Your business', 'India', 'Preview', saffron);
-const members = [
-  Member('Ira', 'Gulabi Studio', 'Jaipur', 'Design', Color(0xffa34333)),
-  Member('Dev', 'Malabar Roasters', 'Kochi', 'Coffee', Color(0xff12594e)),
-  Member('Tara', 'Indigo Loom', 'Surat', 'Textiles', Color(0xff424987)),
-  Member('Om', 'Clay House', 'Pune', 'Ceramics', Color(0xff894521)),
-  Member('Asha', 'Neem Works', 'Delhi', 'Furniture', Color(0xff53652f)),
-];
-
-class Post {
-  final Member author;
-  final String body;
-  final String? title;
-  bool liked = false, saved = false;
-  final comments = <String>[];
-  Post(this.author, this.body, {this.title});
-}
-
-class Network extends ChangeNotifier {
-  final posts = [
-    Post(
-      members[0],
-      'Our Jaipur print collection is ready. We would love to meet independent retailers looking for small batches.',
-      title: 'Pink City',
-    ),
-    Post(
-      members[1],
-      'Looking for cafés to host our next tasting in Kochi. Which neighbourhood should we visit?',
-      title: 'Coffee Club',
-    ),
-    Post(
-      members[2],
-      'We have room for two more makers at our weaving workshop this weekend.',
-      title: 'Indigo',
-    ),
-  ];
-  void publish(String text) {
-    posts.insert(0, Post(me, text.trim()));
-    notifyListeners();
+class Timeline extends ChangeNotifier {
+  final Social api;
+  Timeline(this.api);
+  final posts = <Json>[];
+  final saved = <String, Json>{};
+  final pending = <String>{};
+  String? cursor, error;
+  bool loading = false, disposed = false, append = false;
+  int revision = 0;
+  void emit() {
+    if (!disposed) notifyListeners();
   }
 
-  void like(Post p) {
-    p.liked = !p.liked;
-    notifyListeners();
+  @override
+  void dispose() {
+    disposed = true;
+    super.dispose();
   }
 
-  void save(Post p) {
-    p.saved = !p.saved;
-    notifyListeners();
+  Future<void> load({bool more = false}) async {
+    if (loading || disposed || (more && cursor == null)) return;
+    final request = revision;
+    loading = true;
+    append = more;
+    error = null;
+    emit();
+    try {
+      final page = await api.page('posts/feed', cursor: more ? cursor : null);
+      if (disposed) return;
+      final rows = (page['items'] as List).cast<Json>();
+      final next = <String, Json>{
+        if (more || request != revision)
+          for (final p in posts) p['id']: p,
+      };
+      for (final p in rows) {
+        final id = p['id'] as String;
+        if (!next.containsKey(id)) next[id] = p;
+        if (saved.containsKey(id)) saved[id] = next[id]!;
+      }
+      posts
+        ..clear()
+        ..addAll(next.values);
+      cursor = page['nextCursor'];
+    } catch (e) {
+      error = failure(e);
+    } finally {
+      loading = false;
+      emit();
+    }
   }
 
-  void reply(Post p, String text) {
-    p.comments.add(text.trim());
-    notifyListeners();
+  void insert(Json post) {
+    revision++;
+    posts.removeWhere((p) => p['id'] == post['id']);
+    posts.insert(0, post);
+    emit();
+  }
+
+  void bookmark(Json p) {
+    if (saved.remove(p['id']) == null) saved[p['id']] = p;
+    emit();
+  }
+
+  void patch(Json post, Json fields) {
+    revision++;
+    post.addAll(fields);
+    for (final p in posts) {
+      if (p['id'] == post['id']) p.addAll(fields);
+    }
+    saved[post['id']]?.addAll(fields);
+    emit();
+  }
+
+  Future<void> like(Json post) async {
+    final id = post['id'] as String;
+    if (!pending.add(id)) return;
+    emit();
+    try {
+      final before = post['liked'] == true;
+      final liked = await api.react(id, before);
+      final count =
+          (post['likes'] as int? ?? 0) +
+          (before == liked
+              ? 0
+              : liked
+              ? 1
+              : -1);
+      patch(post, {'liked': liked, 'likes': count < 0 ? 0 : count});
+    } finally {
+      pending.remove(id);
+      emit();
+    }
   }
 }
 
 class Avatar extends StatelessWidget {
-  final Member member;
-  const Avatar(this.member, {super.key});
+  final String name;
+  const Avatar(this.name, {super.key});
   @override
   Widget build(BuildContext context) => CircleAvatar(
-    backgroundColor: Colors.white,
-    radius: 24,
-    child: CircleAvatar(
-      radius: 21,
-      backgroundColor: member.color,
-      child: Text(
-        member.name[0],
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
+    backgroundColor: const Color(0xffffebdc),
+    foregroundColor: saffron,
+    child: Text(
+      name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+      style: const TextStyle(fontWeight: FontWeight.bold),
     ),
   );
 }

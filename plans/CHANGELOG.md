@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 - Flutter member feed
+
+Replaced the sample timeline and directory with authenticated requests. Added cursor pagination, member-only and public posts, gallery photos, protected image loading, reactions, visible liker lists and paginated comments. No backend contract changes.
+
+
 ## 2026-12-14 - Flutter member authentication
 
 Added production mobile authentication, OS-backed refresh token storage, session rotation, account dialog and authentication tests.
