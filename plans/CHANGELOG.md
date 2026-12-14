@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 - Mobile sign-in
+
+Applied the shared HBN colors, typography, primary action and outlined controls to sign-in. Added persistent field labels, email-to-password keyboard navigation, keyboard submit and live error announcements. Kept existing validators, session handling and backend contracts.
+
+Static analysis and all 18 Flutter tests passed. The Android debug APK built with version code 6. Windows and ADB did not detect a phone for installation.
+
 ## 2026-12-14 - Shared mobile theme and onboarding
 
 Added HbnTheme, HbnPrimaryButton and a responsive Onboarding widget with the existing artwork. Updated progress announcements, swipe and reduced-motion behavior, action sizing, inline errors and busy feedback. Wide landscape layouts put the actions beside the illustration. No API or storage changes.

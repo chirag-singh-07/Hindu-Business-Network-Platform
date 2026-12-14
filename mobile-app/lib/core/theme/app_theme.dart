@@ -61,7 +61,38 @@ abstract final class HbnTheme {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
     );
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
     return base.copyWith(
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 16,
+        ),
+        hintStyle: text.bodyLarge!.copyWith(color: colors.onSurfaceVariant),
+        errorStyle: text.bodyMedium!.copyWith(color: colors.error),
+        border: border(colors.outline),
+        enabledBorder: border(colors.outline),
+        disabledBorder: border(colors.outline),
+        focusedBorder: border(colors.primary, 2),
+        errorBorder: border(colors.error),
+        focusedErrorBorder: border(colors.error, 2),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 56),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          side: BorderSide(color: colors.primary),
+          shape: shape,
+          textStyle: action,
+          animationDuration: press,
+        ),
+      ),
       textTheme: text.copyWith(
         headlineLarge: text.headlineLarge!.copyWith(
           fontSize: 32,

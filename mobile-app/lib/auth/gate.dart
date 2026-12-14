@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'session.dart';
 import 'market_art.dart';
 import 'onboarding.dart';
+import 'sign_in.dart';
 
 enum StepId {
   loading,
@@ -251,132 +252,168 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
       s.length <= 254 && RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s);
   Widget input(String name, String label, {String? hint}) {
     final pass = name == 'password' || name == 'confirm', code = name == 'code';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextFormField(
-        key: ValueKey(name),
-        controller: field(name),
-        enabled: !busy,
-        keyboardType: code
-            ? TextInputType.number
-            : name == 'email'
-            ? TextInputType.emailAddress
-            : name == 'phone'
-            ? TextInputType.phone
-            : TextInputType.text,
-        autofillHints: code
-            ? const [AutofillHints.oneTimeCode]
-            : name == 'email'
-            ? const [AutofillHints.email]
-            : pass
-            ? [
-                page == StepId.login
-                    ? AutofillHints.password
-                    : AutofillHints.newPassword,
-              ]
-            : null,
-        obscureText: pass && !visible.contains(name),
-        textCapitalization: name == 'countryCode'
-            ? TextCapitalization.characters
-            : labels.containsKey(name)
-            ? TextCapitalization.words
-            : TextCapitalization.none,
-        autocorrect: false,
-        enableSuggestions: !pass,
-        inputFormatters: code
-            ? [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(6),
-              ]
-            : null,
-        style: code
-            ? const TextStyle(
-                letterSpacing: 8,
-                fontSize: 23,
-                fontWeight: FontWeight.w700,
-              )
-            : null,
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: Icon(icons[name], size: 20),
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-          fillColor: Colors.white,
-          filled: true,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 20,
-            horizontal: 14,
+    final login = page == StepId.login;
+    final input = TextFormField(
+      textInputAction: login
+          ? (pass ? TextInputAction.done : TextInputAction.next)
+          : null,
+      onFieldSubmitted: login && pass && !busy ? (_) => submit() : null,
+      key: ValueKey(name),
+      controller: field(name),
+      enabled: !busy,
+      keyboardType: code
+          ? TextInputType.number
+          : name == 'email'
+          ? TextInputType.emailAddress
+          : name == 'phone'
+          ? TextInputType.phone
+          : TextInputType.text,
+      autofillHints: code
+          ? const [AutofillHints.oneTimeCode]
+          : name == 'email'
+          ? const [AutofillHints.email]
+          : pass
+          ? [
+              page == StepId.login
+                  ? AutofillHints.password
+                  : AutofillHints.newPassword,
+            ]
+          : null,
+      obscureText: pass && !visible.contains(name),
+      textCapitalization: name == 'countryCode'
+          ? TextCapitalization.characters
+          : labels.containsKey(name)
+          ? TextCapitalization.words
+          : TextCapitalization.none,
+      autocorrect: false,
+      enableSuggestions: !pass,
+      inputFormatters: code
+          ? [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+            ]
+          : null,
+      style: code
+          ? const TextStyle(
+              letterSpacing: 8,
+              fontSize: 23,
+              fontWeight: FontWeight.w700,
+            )
+          : null,
+      decoration:
+          (login
+                  ? InputDecoration(
+                      prefixIcon: Icon(
+                        pass
+                            ? Icons.lock_outline_rounded
+                            : Icons.mail_outline_rounded,
+                        size: 20,
+                      ),
+                      hintText: hint,
+                      errorMaxLines: 6,
+                    )
+                  : InputDecoration(
+                      labelText: label,
+                      prefixIcon: Icon(icons[name], size: 20),
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      fillColor: Colors.white,
+                      filled: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 20,
+                        horizontal: 14,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: Color(0xffe6dace)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: spice, width: 1.7),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                      hintText: hint,
+                      errorMaxLines: 3,
+                    ))
+              .copyWith(
+                suffixIcon: pass
+                    ? IconButton(
+                        tooltip: visible.contains(name)
+                            ? 'Hide password'
+                            : 'Show password',
+                        onPressed: login && busy
+                            ? null
+                            : () => setState(() {
+                                if (!visible.add(name)) visible.remove(name);
+                              }),
+                        icon: Icon(
+                          visible.contains(name)
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      )
+                    : null,
+              ),
+      validator: (raw) {
+        final v = pass ? raw! : raw!.trim();
+        if (v.isEmpty) return 'Enter your ${label.toLowerCase()}.';
+        final max = switch (name) {
+          'firstName' || 'lastName' => 60,
+          'addressLine1' => 160,
+          'city' || 'state' => 80,
+          'postalCode' => 20,
+          'email' => 254,
+          _ => 128,
+        };
+        if (v.length > max) return 'Use at most $max characters.';
+        if (name == 'email' && !validEmail(v)) {
+          return 'Use a valid email address.';
+        }
+        if (name == 'phone' &&
+            !RegExp(
+              r'^\+?[1-9]\d{7,14}$',
+            ).hasMatch(v.replaceAll(RegExp(r'[ ()-]'), ''))) {
+          return 'Include the country calling code and 8–15 digits.';
+        }
+        if (name == 'countryCode' && !RegExp(r'^[a-zA-Z]{2}$').hasMatch(v)) {
+          return 'Use two letters, such as IN.';
+        }
+        if (name == 'postalCode' &&
+            val('countryCode').toUpperCase() == 'IN' &&
+            !RegExp(r'^[1-9]\d{5}$').hasMatch(v)) {
+          return 'Enter a six-digit PIN code.';
+        }
+        if (code && v.length != 6) {
+          return 'Enter the six digits from your email.';
+        }
+        if (pass && page != StepId.login && v.length < 12) {
+          return 'Use 12–128 characters.';
+        }
+        if (name == 'confirm' && v != field('password').text) {
+          return 'Passwords do not match.';
+        }
+        return null;
+      },
+    );
+    if (!login) {
+      return Padding(padding: const EdgeInsets.only(bottom: 16), child: input);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Builder(
+            builder: (context) =>
+                Text(label, style: Theme.of(context).textTheme.labelLarge),
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Color(0xffe6dace)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: spice, width: 1.7),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
-          ),
-          hintText: hint,
-          errorMaxLines: 3,
-          suffixIcon: pass
-              ? IconButton(
-                  tooltip: visible.contains(name)
-                      ? 'Hide password'
-                      : 'Show password',
-                  onPressed: () => setState(() {
-                    if (!visible.add(name)) visible.remove(name);
-                  }),
-                  icon: Icon(
-                    visible.contains(name)
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                  ),
-                )
-              : null,
         ),
-        validator: (raw) {
-          final v = pass ? raw! : raw!.trim();
-          if (v.isEmpty) return 'Enter your ${label.toLowerCase()}.';
-          final max = switch (name) {
-            'firstName' || 'lastName' => 60,
-            'addressLine1' => 160,
-            'city' || 'state' => 80,
-            'postalCode' => 20,
-            'email' => 254,
-            _ => 128,
-          };
-          if (v.length > max) return 'Use at most $max characters.';
-          if (name == 'email' && !validEmail(v)) {
-            return 'Use a valid email address.';
-          }
-          if (name == 'phone' &&
-              !RegExp(
-                r'^\+?[1-9]\d{7,14}$',
-              ).hasMatch(v.replaceAll(RegExp(r'[ ()-]'), ''))) {
-            return 'Include the country calling code and 8–15 digits.';
-          }
-          if (name == 'countryCode' && !RegExp(r'^[a-zA-Z]{2}$').hasMatch(v)) {
-            return 'Use two letters, such as IN.';
-          }
-          if (name == 'postalCode' &&
-              val('countryCode').toUpperCase() == 'IN' &&
-              !RegExp(r'^[1-9]\d{5}$').hasMatch(v)) {
-            return 'Enter a six-digit PIN code.';
-          }
-          if (code && v.length != 6) {
-            return 'Enter the six digits from your email.';
-          }
-          if (pass && page != StepId.login && v.length < 12) {
-            return 'Use 12–128 characters.';
-          }
-          if (name == 'confirm' && v != field('password').text) {
-            return 'Passwords do not match.';
-          }
-          return null;
-        },
-      ),
+        const SizedBox(height: 8),
+        Semantics(label: label, child: input),
+      ],
     );
   }
 
@@ -544,17 +581,6 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
           ),
         ),
       ),
-      if (page == StepId.login)
-        IconButton(
-          tooltip: 'View introduction',
-          onPressed: busy
-              ? null
-              : () {
-                  slide = 0;
-                  go(StepId.welcome);
-                },
-          icon: const Icon(Icons.help_outline_rounded, color: spice),
-        ),
     ],
   );
   Widget heading(String title) => Text(
@@ -651,11 +677,6 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
       ];
     }
     final (title, subtitle, action) = switch (page) {
-      StepId.login => (
-        'Welcome back',
-        'Sign in to your member account.',
-        'Sign in',
-      ),
       StepId.register => (
         const [
           'Your details',
@@ -687,9 +708,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
         'Update password',
       ),
     };
-    final signup = page == StepId.register,
-        reset = page == StepId.reset,
-        login = page == StepId.login;
+    final signup = page == StepId.register, reset = page == StepId.reset;
     return [
       if (signup) progress else logo,
       const SizedBox(height: 28),
@@ -701,9 +720,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
             backgroundColor: const Color(0xffffe5ce),
             foregroundColor: spice,
             child: Icon(
-              login
-                  ? Icons.lock_open_rounded
-                  : page == StepId.verify
+              page == StepId.verify
                   ? Icons.mark_email_read_outlined
                   : Icons.key_rounded,
               size: 27,
@@ -738,19 +755,10 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
               input('email', 'Email address', hint: 'you@example.com'),
               if (reset || page == StepId.verify)
                 input('code', 'Verification code', hint: '000000'),
-              if (login || reset)
-                input(
-                  'password',
-                  reset ? 'New password' : 'Password',
-                  hint: login ? 'Enter your password' : '12–128 characters',
-                ),
+              if (reset)
+                input('password', 'New password', hint: '12–128 characters'),
               if (reset) input('confirm', 'Confirm password'),
             ],
-            if (login)
-              Align(
-                alignment: Alignment.centerRight,
-                child: link('Forgot password?', () => go(StepId.forgot)),
-              ),
             if (signup && step == 3) ...[
               Wrap(
                 children: [
@@ -786,20 +794,6 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
             const SizedBox(height: 12),
             button(action, () => submit()),
             const SizedBox(height: 14),
-            if (login) ...[
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  side: const BorderSide(color: Color(0xffe8c1a6)),
-                ),
-                onPressed: busy ? null : () => go(StepId.register),
-                child: const Text('Create account'),
-              ),
-              link('Verify email', () => go(StepId.verify)),
-            ],
             if (page == StepId.forgot)
               link('I have a reset code', () => go(StepId.reset)),
             if (reset || page == StepId.verify)
@@ -811,7 +805,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
                   seconds > 0 ? 'Resend in ${seconds}s' : 'Resend code',
                 ),
               ),
-            if (!login) link('Back to sign in', () => go(StepId.login)),
+            link('Back to sign in', () => go(StepId.login)),
           ],
         ),
       ),
@@ -842,6 +836,27 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
               onSlide: (index) => setState(() => slide = index),
               onSignIn: () => begin(StepId.login),
               onRegister: () => begin(StepId.register),
+            )
+          : page == StepId.login
+          ? SignIn(
+              formKey: form,
+              email: input('email', 'Email address', hint: hints['email']),
+              password: input(
+                'password',
+                'Password',
+                hint: 'Enter your password',
+              ),
+              busy: busy,
+              error: error,
+              notice: notice,
+              onIntroduction: () {
+                slide = 0;
+                go(StepId.welcome);
+              },
+              onForgot: () => go(StepId.forgot),
+              onRegister: () => go(StepId.register),
+              onVerify: () => go(StepId.verify),
+              onSubmit: () => submit(),
             )
           : Scaffold(
               backgroundColor: cream,

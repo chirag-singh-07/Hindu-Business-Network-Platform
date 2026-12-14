@@ -130,6 +130,73 @@ void main() {
     await tap(t, find.text('demo@example.com'));
     expect(find.text('Sign in'), findsOneWidget);
   });
+  testWidgets(
+    'Sign-in shows errors and keeps recovery and verification accessible',
+    (t) async {
+      vault.data['intro'] = 'yes';
+      await start(t);
+      expect(find.text('Email address'), findsOneWidget);
+      expect(find.text('Password'), findsOneWidget);
+      await tap(t, find.text('Sign in'));
+      expect(find.text('Enter your email address.'), findsOneWidget);
+      expect(find.text('Enter your password.'), findsOneWidget);
+      expect(api.paths, isEmpty);
+      await fill(t, 'email', 'broken');
+      await tap(t, find.text('Sign in'));
+      expect(find.text('Use a valid email address.'), findsOneWidget);
+      await fill(t, 'email', 'demo@example.com');
+      await fill(t, 'password', 'sample password');
+      await tap(t, find.byTooltip('Show password'));
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+      await tap(t, find.byTooltip('Hide password'));
+      api.offline = true;
+      await tap(t, find.text('Sign in'));
+      expect(find.text('Offline'), findsOneWidget);
+      expect(api.paths, ['auth/login']);
+      await tap(t, find.text('Verify email'));
+      expect(find.text('Verify and sign in'), findsOneWidget);
+      expect(find.text('demo@example.com'), findsOneWidget);
+      await tap(t, find.text('Back to sign in'));
+      await tap(t, find.text('Create account'));
+      expect(find.text('Your details'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Sign-in stays usable with a keyboard, dark mode and large text',
+    (t) async {
+      vault.data['intro'] = 'yes';
+      t.view.physicalSize = const Size(320, 568);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await start(t);
+      expect(
+        Theme.of(t.element(find.byType(FilledButton))).brightness,
+        Brightness.dark,
+      );
+      await fill(t, 'email', 'demo@example.com');
+      t.view.viewInsets = const FakeViewPadding(bottom: 240);
+      await t.pumpAndSettle();
+      await t.testTextInput.receiveAction(TextInputAction.next);
+      await t.pumpAndSettle();
+      final password = find.descendant(
+        of: find.byKey(const ValueKey('password')),
+        matching: find.byType(EditableText),
+      );
+      expect(t.widget<EditableText>(password).focusNode.hasFocus, isTrue);
+      expect(t.widget<EditableText>(password).obscureText, isTrue);
+      await fill(t, 'password', 'sample password');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      expect(api.paths.where((p) => p == 'auth/login'), hasLength(1));
+      expect(find.text('demo@example.com'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+  );
   testWidgets('Registration goes to verification and submits six digits', (
     t,
   ) async {

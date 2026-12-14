@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Mobile sign-in
+
+The owner authorized auth work. Sign-in now uses the same light and dark theme as onboarding. The connected-phone preview is still pending. Wait for approval of sign-in before restyling registration, recovery or verification.
+
+Static analysis and all 18 Flutter tests passed. The Android debug APK built with version code 6. Windows and ADB did not detect a phone for installation.
+
 ## 2026-12-14 - Shared mobile theme and onboarding
 
 The mobile audit and design system were approved. The shared light and dark Material theme is scoped to the three onboarding slides. Existing session restoration, login, registration and feed behavior are unchanged. Wait for the phone preview and explicit approval before starting another screen.

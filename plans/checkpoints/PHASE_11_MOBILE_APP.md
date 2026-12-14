@@ -1,5 +1,11 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-14 - Mobile sign-in
+
+Onboarding and sign-in use HbnTheme. Reviewed local Flutter renders for light, dark, compact and validation states. New widget coverage includes large text, keyboard insets, invalid input, offline failure, password visibility and navigation. On a signed-out phone use View introduction on sign-in to replay onboarding. Do not clear data or sign out an active session. Wait for review before the next screen.
+
+Static analysis and all 18 Flutter tests passed. The Android debug APK built with version code 6. Windows and ADB did not detect a phone for installation.
+
 ## 2026-12-14 - Shared mobile theme and onboarding
 
 Phase 4 UI work began after the audit and design approvals. Only onboarding uses the shared theme. Reviewed local Flutter renders of every slide plus compact, dark and landscape variants. Tests cover 200% text, screen reader progress, reduced motion, busy and retry states. Keep session data intact for the USB preview. Await approval before the next screen.

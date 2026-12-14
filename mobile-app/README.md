@@ -39,7 +39,7 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 ## Structure
 
 - lib/main.dart owns app navigation and the default Material theme.
-- lib/core/theme/app_theme.dart defines HbnTheme and HbnPrimaryButton. Only lib/auth/onboarding.dart opts into these light and dark styles so far. Keep the remaining screens on their current styles until each is approved.
+- lib/core/theme/app_theme.dart defines HbnTheme and HbnPrimaryButton. Both lib/auth/onboarding.dart and lib/auth/sign_in.dart opt into these light and dark styles. Sign-in supports keyboard Next and Done, autofill and persistent field labels. Keep the remaining screens on their current styles until each is approved.
 - lib/network.dart manages paginated feed state. Pull down to refresh or scroll for the next ten posts. The home tab checks every 30 minutes when visible at the top.
 - lib/feed and lib/directory contain the feature views. The composer defaults to members only. One optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels can accompany a required caption. For a device check use an approved test account and verify the new post, photo, reaction and comment after refreshing on the member website.
 - assets/hbn.jpg supplies the header and launcher artwork. Run `dart run flutter_launcher_icons` after changing it.
