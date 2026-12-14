@@ -1,5 +1,9 @@
 # Phase 04 — Social Feed
 
+## Member engagement
+
+The authenticated feed adds likes, published comments and the caller's liked flag using grouped queries over the returned page. Public projections are unchanged.
+
 ## Staff posts and comments, 2026-12-14
 
 Separate browser-only super-admin routes publish and remove content on public threads. Display staffAuthored content as HBN staff and skip member profile links for the reserved authorId hbn. See [admin management](../../backend/CLIENTS.md#super-admin-record-management).

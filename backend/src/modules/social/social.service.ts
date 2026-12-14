@@ -69,8 +69,43 @@ export class SocialService {
     );
   }
 
-  async getMemberFeed(query: FeedQueryDto): Promise<Page<PostView>> {
-    return this.getPostPage({ status: PostStatus.Published }, query);
+  async getMemberFeed(query: FeedQueryDto, viewer: string) {
+    const feed = await this.getPostPage(
+      { status: PostStatus.Published },
+      query,
+    );
+    const ids = feed.items.map((p) => this.toObjectId(p.id));
+    const match = { postId: { $in: ids } };
+    type Stats = { _id: Types.ObjectId; count: number };
+    const me = this.toObjectId(viewer);
+    const [likes, replies] = await Promise.all([
+      this.reactions.aggregate<Stats & { liked: number }>([
+        { $match: match },
+        {
+          $group: {
+            _id: '$postId',
+            count: { $sum: 1 },
+            liked: { $max: { $cond: [{ $eq: ['$userId', me] }, 1, 0] } },
+          },
+        },
+      ]),
+      this.comments.aggregate<Stats>([
+        { $match: { ...match, status: PostStatus.Published } },
+        { $group: { _id: '$postId', count: { $sum: 1 } } },
+      ]),
+    ]);
+    return {
+      ...feed,
+      items: feed.items.map((p) => {
+        const reaction = likes.find((l) => String(l._id) === p.id);
+        return {
+          ...p,
+          liked: !!reaction?.liked,
+          likes: reaction?.count ?? 0,
+          comments: replies.find((c) => String(c._id) === p.id)?.count ?? 0,
+        };
+      }),
+    };
   }
 
   async getPublicPost(postId: string): Promise<PostView> {

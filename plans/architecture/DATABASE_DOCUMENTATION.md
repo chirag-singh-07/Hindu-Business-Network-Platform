@@ -1,5 +1,9 @@
 # Database Documentation — MongoDB Logical Model
 
+## Member follows
+
+member_follows stores owner and peer ObjectIds with timestamps. Enforce the unique owner/peer pair and indexes on owner/_id and peer/_id before production writes. Blocks and account deletion remove both directions. No member profile or contact data is copied.
+
 ## Admin record changes, 2026-12-14
 
 Posts, comments and reviews use an immutable staffAuthored boolean. Missing values mean peer content. Author references remain internal for staff. Removed reviews keep their unique author and subject key. Admin-created pending users have a random unusable password hash and no terms record or code until registration. Ad drafts retain owner isolation. Audit events cover member creation, post/comment/review/draft additions and deletions and reading review text. Mutations and their audit records commit together.

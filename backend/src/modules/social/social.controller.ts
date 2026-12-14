@@ -65,8 +65,11 @@ export class SocialController {
   @UseGuards(AuthGuard, SocialMemberGuard)
   @ApiQuery({ type: FeedQueryDto })
   @ApiOperation({ summary: 'Read public and member-only posts' })
-  getMemberFeed(@Query() query: FeedQueryDto) {
-    return this.social.getMemberFeed(query);
+  getMemberFeed(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: FeedQueryDto,
+  ) {
+    return this.social.getMemberFeed(query, request.user.id);
   }
 
   @ApiBearerAuth()

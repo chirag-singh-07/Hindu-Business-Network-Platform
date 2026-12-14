@@ -32,6 +32,14 @@ export const blockSchema = new Schema(
 blockSchema.index({ owner: 1, peer: 1 }, { unique: true });
 blockSchema.index({ peer: 1, owner: 1 });
 export type Block = InferSchemaType<typeof blockSchema>;
+export const followSchema = new Schema(
+  { owner: id, peer: id },
+  { ...options, collection: 'member_follows' },
+);
+followSchema.index({ owner: 1, peer: 1 }, { unique: true });
+followSchema.index({ owner: 1, _id: -1 });
+followSchema.index({ peer: 1, _id: -1 });
+export type Follow = InferSchemaType<typeof followSchema>;
 export const reviewSchema = new Schema(
   {
     author: id,
@@ -74,6 +82,7 @@ export const draftSchema = new Schema(
 draftSchema.index({ owner: 1, _id: -1 });
 export type Draft = InferSchemaType<typeof draftSchema>;
 export const models = [
+  { name: 'MemberFollow', schema: followSchema },
   { name: 'DirectMessage', schema: messageSchema },
   { name: 'MemberBlock', schema: blockSchema },
   { name: 'PeerReview', schema: reviewSchema },

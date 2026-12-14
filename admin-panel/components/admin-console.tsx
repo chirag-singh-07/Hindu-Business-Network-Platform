@@ -10,7 +10,7 @@ import {
   InputGroupInput,
   InputGroupAddon,
 } from "@/components/ui/input-group"
-import { useState, useSyncExternalStore, useEffect } from "react"
+import { useRef, useState, useSyncExternalStore, useEffect } from "react"
 import Link from "next/link"
 import {
   MessageSquareText,
@@ -18,7 +18,9 @@ import {
   KeyRound,
   Megaphone,
   Newspaper,
-  ArrowRightIcon,
+  PanelLeftOpen,
+  PanelLeftClose,
+  ChevronRight,
   BriefcaseBusinessIcon,
   ChevronDownIcon,
   FileClockIcon,
@@ -39,7 +41,7 @@ import { AdminMembersPage } from "@/components/admin-members-page"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarBadge, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -52,6 +54,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog"
+import { Separator } from "./ui/separator"
 const sections = [
   { label: "Overview", icon: LayoutDashboardIcon, group: "Workspace" },
   { label: "Members", icon: UsersRoundIcon, group: "Workspace" },
@@ -73,6 +78,187 @@ function href(label: string) {
   return "#" + label.toLowerCase().replaceAll(" ", "-")
 }
 
+function Navigation({
+  items,
+  current,
+  compact = false,
+  close,
+}: {
+  items: typeof sections
+  current: string
+  compact?: boolean
+  close?: () => void
+}) {
+  return (
+    <nav
+      aria-label="Admin navigation"
+      className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-3"
+    >
+      {Array.from(new Set(items.map((i) => i.group))).map((group) => (
+        <div key={group} className="grid gap-1">
+          {compact ? (
+            <Separator className="mb-1" />
+          ) : (
+            <p className="px-3 pb-1 text-[10px] font-semibold tracking-[.14em] text-muted-foreground uppercase">
+              {group}
+            </p>
+          )}
+          {items
+            .filter((i) => i.group === group)
+            .map(({ label, icon: Icon }) => (
+              <a
+                key={label}
+                href={href(label)}
+                title={compact ? label : undefined}
+                aria-label={label}
+                aria-current={current === label ? "page" : undefined}
+                onClick={close}
+                className={cn(
+                  "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-ring lg:h-10",
+                  compact && "justify-center",
+                  current === label
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                )}
+              >
+                <Icon
+                  className={cn(
+                    "size-[18px] shrink-0",
+                    current !== label && "text-muted-foreground"
+                  )}
+                  strokeWidth={1.8}
+                />
+                {!compact && (
+                  <>
+                    {label}
+                    {current === label && (
+                      <ChevronRight className="ml-auto size-4" />
+                    )}
+                  </>
+                )}
+              </a>
+            ))}
+        </div>
+      ))}
+    </nav>
+  )
+}
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <BrandMark size="sm" priority />
+      {!compact && (
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold tracking-tight">
+            Hindu Business Network
+          </p>
+          <p className="text-xs text-muted-foreground">Admin console</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PageSearch({
+  items,
+  current,
+}: {
+  items: typeof sections
+  current: string
+}) {
+  const [open, toggle] = useState(false)
+  const [query, setQuery] = useState("")
+  const input = useRef<HTMLInputElement>(null)
+  const results = items.filter((i) =>
+    (i.label + " " + i.group).toLowerCase().includes(query.trim().toLowerCase())
+  )
+  function change(value: boolean) {
+    toggle(value)
+    if (!value) setQuery("")
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "k" &&
+        !document.querySelector('[role="dialog"],[inert] header')
+      ) {
+        e.preventDefault()
+        toggle(true)
+      }
+    }
+    window.addEventListener("keydown", key)
+    return () => window.removeEventListener("keydown", key)
+  }, [])
+  return (
+    <Dialog open={open} onOpenChange={change}>
+      <DialogTrigger
+        render={
+          <Button
+            variant="outline"
+            className="size-10 p-0 md:h-10 md:w-52 md:justify-start md:px-3 xl:w-64"
+            aria-label="Find a page"
+            aria-keyshortcuts="Control+k Meta+k"
+          />
+        }
+      >
+        <SearchIcon data-icon="inline-start" />
+        <span className="hidden md:inline">Find a page</span>
+        <kbd className="ml-auto hidden rounded-md border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground md:inline">
+          Ctrl K
+        </kbd>
+      </DialogTrigger>
+      <DialogContent
+        initialFocus={input}
+        className="max-h-[85dvh] grid-rows-[auto_auto_minmax(0,1fr)]"
+      >
+        <DialogTitle>Find a page</DialogTitle>
+        <InputGroup>
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            ref={input}
+            aria-label="Search admin pages"
+            placeholder="Search by page or group"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && results.length) {
+                window.location.hash = href(results[0].label)
+                change(false)
+              }
+            }}
+          />
+        </InputGroup>
+        <div className="grid gap-1 overflow-y-auto">
+          {!results.length && (
+            <p role="status" className="p-4 text-sm text-muted-foreground">
+              No matching pages.
+            </p>
+          )}
+          {results.map(({ label, group, icon: Icon }) => (
+            <Button
+              key={label}
+              variant={current === label ? "secondary" : "ghost"}
+              nativeButton={false}
+              render={<a href={href(label)} />}
+              onClick={() => change(false)}
+              className="justify-start"
+            >
+              <Icon data-icon="inline-start" />
+              {label}
+              <span className="ml-auto text-xs text-muted-foreground">
+                {group}
+              </span>
+            </Button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function AdminConsole() {
   const { admin, busy, refreshSession, signOut } = useAdminAuth()
   const hash = useSyncExternalStore(
@@ -80,55 +266,36 @@ export function AdminConsole() {
     () => window.location.hash,
     () => ""
   )
+  const [compact, collapse] = useState(false)
+  const [drawer, setDrawer] = useState(false)
   const [checking, setChecking] = useState(false)
-  const [query, setQuery] = useState("")
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [sessionCheckMessage, setSessionCheckMessage] = useState("")
-
-  useEffect(() => {
-    if (!mobileNavOpen) return
-    const media = window.matchMedia("(min-width:1024px)")
-    const reset = () => setMobileNavOpen(false)
-    media.addEventListener("change", reset)
-    function close(event: KeyboardEvent) {
-      if (event.key === "Escape") setMobileNavOpen(false)
-    }
-    window.addEventListener("keydown", close)
-    return () => {
-      window.removeEventListener("keydown", close)
-      media.removeEventListener("change", reset)
-    }
-  }, [mobileNavOpen])
+  const [verified, verify] = useState(false)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [hash])
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width:1024px)")
+    function close() {
+      setDrawer(false)
+    }
+    desktop.addEventListener("change", close)
+    return () => desktop.removeEventListener("change", close)
+  }, [])
   if (!admin) return null
-
-  const initials = admin.email.slice(0, 2).toUpperCase()
-  const formattedRole = admin.role.replaceAll("_", " ")
-
-  const available = sections.filter(
-    (item) => item.group !== "System" || admin.role === "super_admin"
+  const items = sections.filter(
+    (i) => i.group !== "System" || admin.role === "super_admin"
   )
-  const section =
-    available.find((item) => href(item.label) === hash)?.label ?? "Overview"
-  const visible = available.filter((item) =>
-    item.label.toLowerCase().includes(query.trim().toLowerCase())
-  )
-  function closeNavigation() {
-    setMobileNavOpen(false)
-    setQuery("")
-  }
+  const current = items.find((i) => href(i.label) === hash) ?? items[0]
+  const section = current.label
+  const role = admin.role.replaceAll("_", " ")
   async function checkSession() {
-    setSessionCheckMessage("")
     setChecking(true)
     try {
-      if (await refreshSession()) setSessionCheckMessage("Session verified.")
+      verify(await refreshSession())
     } finally {
       setChecking(false)
     }
   }
-
   return (
     <>
       {checking && (
@@ -138,218 +305,195 @@ export function AdminConsole() {
       )}
       <div
         inert={checking}
-        className="min-h-svh bg-muted/40 text-foreground lg:grid lg:grid-cols-[248px_minmax(0,1fr)]"
+        className={cn(
+          "min-h-svh bg-muted/40 text-foreground lg:grid",
+          compact
+            ? "lg:grid-cols-[76px_minmax(0,1fr)]"
+            : "lg:grid-cols-[260px_minmax(0,1fr)]"
+        )}
       >
-        <aside
-          className={`${mobileNavOpen ? "fixed inset-0 z-40 flex" : "hidden"} border-r border-sidebar-border text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:bg-sidebar`}
-        >
-          {mobileNavOpen ? (
-            <button
-              className="absolute inset-0 bg-black/40 lg:hidden"
-              aria-label="Close navigation"
-              onClick={() => setMobileNavOpen(false)}
-            />
-          ) : null}
-          <div className="relative flex h-full w-[min(292px,84vw)] flex-col bg-sidebar px-4 lg:w-full">
-            <div className="flex h-16 shrink-0 items-center gap-3 px-2">
-              <BrandMark size="sm" priority />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold tracking-tight">
-                  Hindu Business Network
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Operations console
-                </p>
+        <aside className="sticky top-0 hidden h-dvh min-w-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
+          <a
+            href="#overview"
+            className={cn(
+              "flex h-[72px] shrink-0 items-center border-b border-sidebar-border px-5",
+              compact && "justify-center"
+            )}
+            aria-label="HBN overview"
+          >
+            <Brand compact={compact} />
+          </a>
+          <Navigation items={items} current={section} compact={compact} />
+          <div className="border-t border-sidebar-border p-3">
+            <Button
+              disabled={busy}
+              variant="ghost"
+              className={cn("w-full", !compact && "justify-start")}
+              aria-label="Check session"
+              title="Check session"
+              onClick={checkSession}
+            >
+              <ShieldCheckIcon data-icon="inline-start" />
+              {!compact && "Check session"}
+            </Button>
+          </div>
+        </aside>
+        <div className="min-w-0">
+          <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur-lg">
+            <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-7 lg:h-[72px] lg:px-10">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                <Sheet open={drawer} onOpenChange={setDrawer}>
+                  <SheetTrigger
+                    render={
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="-ml-2 lg:hidden"
+                        aria-label="Open navigation"
+                      />
+                    }
+                  >
+                    <MenuIcon />
+                  </SheetTrigger>
+                  <SheetContent
+                    side="left"
+                    className="gap-0 data-[side=left]:w-[min(90vw,320px)]"
+                  >
+                    <SheetTitle className="sr-only">
+                      Admin navigation
+                    </SheetTitle>
+                    <div className="border-b py-4 pr-12 pl-4">
+                      <Brand />
+                    </div>
+                    <Navigation
+                      items={items}
+                      current={section}
+                      close={() => setDrawer(false)}
+                    />
+                  </SheetContent>
+                </Sheet>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="-ml-2 hidden lg:inline-flex"
+                  aria-expanded={!compact}
+                  aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+                  onClick={() => collapse(!compact)}
+                >
+                  {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+                </Button>
+                <Separator
+                  orientation="vertical"
+                  className="hidden sm:block data-vertical:h-5"
+                />
+                <span className="hidden text-sm text-muted-foreground sm:inline">
+                  {current.group}
+                </span>
+                <ChevronRight className="hidden size-4 text-muted-foreground sm:block" />
+                <span
+                  aria-current="page"
+                  className="truncate text-sm font-semibold"
+                >
+                  {section}
+                </span>
               </div>
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+                <PageSearch items={items} current={section} />
+                <ModeToggle />
+                <Separator
+                  orientation="vertical"
+                  className="hidden sm:block data-vertical:h-6"
+                />
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        className="gap-2 px-1"
+                        aria-label="Account menu"
+                      />
+                    }
+                  >
+                    <Avatar>
+                      <AvatarFallback>
+                        {admin.email.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                      <AvatarBadge>
+                        <ShieldCheckIcon />
+                      </AvatarBadge>
+                    </Avatar>
+                    <span className="hidden text-left xl:grid">
+                      <span className="max-w-36 truncate text-xs">
+                        {admin.email}
+                      </span>
+                      <span className="text-xs text-muted-foreground capitalize">
+                        {role}
+                      </span>
+                    </span>
+                    <ChevronDownIcon
+                      data-icon="inline-end"
+                      className="hidden sm:block"
+                    />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-64 p-2">
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="grid gap-1.5 pb-3">
+                        <span className="truncate">{admin.email}</span>
+                        <Badge variant="secondary" className="capitalize">
+                          {role}
+                        </Badge>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="min-h-10"
+                        disabled={busy}
+                        onClick={checkSession}
+                      >
+                        <ShieldCheckIcon />
+                        Check session
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="min-h-10"
+                        render={<Link href="/change-password" />}
+                      >
+                        <LockKeyholeIcon />
+                        Change password
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem
+                        className="min-h-10"
+                        variant="destructive"
+                        disabled={busy}
+                        onClick={() => void signOut()}
+                      >
+                        <LogOutIcon />
+                        Sign out securely
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+          </header>
+          {verified && !checking && (
+            <div
+              className="flex items-center justify-center gap-2 bg-accent p-1 text-sm"
+              role="status"
+            >
+              <ShieldCheckIcon className="size-4" />
+              Session verified.
               <Button
                 variant="ghost"
-                size="icon"
-                className="ml-auto lg:hidden"
-                aria-label="Close navigation"
-                onClick={() => setMobileNavOpen(false)}
+                size="icon-sm"
+                aria-label="Dismiss"
+                onClick={() => verify(false)}
               >
                 <XIcon />
               </Button>
             </div>
-
-            <div className="px-2 pt-1 pb-4">
-              <InputGroup className="h-10 bg-background">
-                <InputGroupAddon>
-                  <SearchIcon />
-                </InputGroupAddon>
-                <InputGroupInput
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  aria-label="Find a page"
-                  placeholder="Find a page"
-                />
-              </InputGroup>
-            </div>
-
-            <nav
-              aria-label="Admin navigation"
-              className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 pb-3"
-            >
-              {!visible.length && (
-                <p className="text-sm text-muted-foreground">
-                  No matching pages.
-                </p>
-              )}
-              {Array.from(new Set(visible.map((item) => item.group))).map(
-                (group) => (
-                  <div key={group}>
-                    <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
-                      {group}
-                    </p>
-                    <div className="grid gap-0.5">
-                      {visible
-                        .filter((item) => item.group === group)
-                        .map(({ label, icon: Icon }) => (
-                          <a
-                            href={href(label)}
-                            key={label}
-                            aria-current={
-                              section === label ? "page" : undefined
-                            }
-                            onClick={closeNavigation}
-                            className={cn(
-                              "flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm transition-colors",
-                              section === label
-                                ? "bg-primary font-medium text-primary-foreground shadow-sm"
-                                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                            )}
-                          >
-                            <Icon className="size-4" strokeWidth={1.8} />
-                            {label}
-                          </a>
-                        ))}
-                    </div>
-                  </div>
-                )
-              )}
-            </nav>
-
-            <div className="mx-2 my-2 rounded-xl border border-border bg-background p-2.5 [@media(max-height:680px)]:hidden">
-              <div className="flex items-center gap-2 text-xs font-medium">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-600" />
-                </span>
-                Admin access active
-              </div>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                className="mt-2 h-7 px-0 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground"
-                onClick={() => void checkSession()}
-                disabled={busy}
-              >
-                <ShieldCheckIcon data-icon="inline-start" />
-                {busy ? "Checking…" : "Check session"}{" "}
-                <ArrowRightIcon data-icon="inline-end" />
-              </Button>
-              {sessionCheckMessage ? (
-                <p
-                  className="mt-1 text-[11px] text-muted-foreground"
-                  role="status"
-                >
-                  {sessionCheckMessage}
-                </p>
-              ) : null}
-            </div>
-            <div className="border-t border-sidebar-border px-1 py-3">
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className="h-auto w-full justify-start gap-2.5 px-2 py-2"
-                    />
-                  }
-                >
-                  <Avatar size="sm">
-                    <AvatarFallback>{initials}</AvatarFallback>
-                  </Avatar>
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="block truncate text-xs font-medium">
-                      {admin.email}
-                    </span>
-                    <span className="mt-0.5 block text-[10px] text-muted-foreground capitalize">
-                      {formattedRole}
-                    </span>
-                  </span>
-                  <ChevronDownIcon className="size-3.5 text-muted-foreground" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" side="top" className="w-60">
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel>{admin.email}</DropdownMenuLabel>
-                    <DropdownMenuItem render={<Link href="/change-password" />}>
-                      <LockKeyholeIcon />
-                      Change password
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    disabled={busy}
-                    onClick={() => void signOut()}
-                  >
-                    <LogOutIcon />
-                    Sign out securely
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-        </aside>
-
-        <div className="min-w-0" inert={mobileNavOpen || undefined}>
-          <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-7 lg:px-10">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="-ml-2 lg:hidden"
-                aria-label="Open navigation"
-                onClick={() => setMobileNavOpen(true)}
-              >
-                <MenuIcon />
-              </Button>
-              <span className="font-medium text-foreground sm:hidden">
-                {section}
-              </span>
-              <nav
-                className="hidden items-center gap-1 sm:flex"
-                aria-label="Quick navigation"
-              >
-                {["Overview", "Members", "Businesses"].map((label) => (
-                  <Button
-                    render={<a href={href(label)} />}
-                    nativeButton={false}
-                    key={label}
-                    size="sm"
-                    variant={section === label ? "secondary" : "ghost"}
-                    aria-current={section === label ? "page" : undefined}
-                  >
-                    {label}
-                  </Button>
-                ))}
-              </nav>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Badge
-                variant="outline"
-                className="mr-1 hidden gap-1.5 font-normal capitalize sm:inline-flex"
-              >
-                <ShieldCheckIcon className="size-3.5" />
-                {formattedRole}
-              </Badge>
-              <ModeToggle />
-            </div>
-          </header>
-
+          )}
           <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
             {section === "Members" ? (
               <AdminMembersPage />

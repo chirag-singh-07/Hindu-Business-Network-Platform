@@ -1,5 +1,15 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Connected member workspace and admin navigation
+
+The member app on port 3005 now gates all 12 workspace routes through member session restoration and opens the feed after login. API-backed profiles, business editing, Explore, follows, connections, posts, comments, likes, messaging, notifications, reviews, membership and ad drafts replace the previews. Member follows are separate from accepted connections. Apply the new member_follows indexes before production writes. See member-website/README.md and backend/CLIENTS.md for details.
+
+The admin panel on 3003 now has a sticky page header, collapsible desktop sidebar, mobile sheet, role-filtered page finder and account menu. The API remains on 3000.
+
+Typecheck, lint and production builds passed for all three apps. All 35 backend unit tests and the isolated integration suite passed. Headless Chrome used an isolated Nest API and MongoDB replica set with synthetic members for sign-in, cookie refresh, interactions, profile saving, draft CRUD and sign-out. All member routes fit 320 px and the feed also fit 390, 768, 1024 and 1280 px. Admin navigation tests used simulated responses. Local smoke tests covered signed-out protection, API health and CORS. No live accounts were modified. Staff listing and bootstrap were unnecessary and skipped to avoid exposing or writing live accounts.
+
+Remaining checks include real email delivery, business logo submission in a signed-in browser, physical phones and deployment. Post images remain previews, plan changes and billing are unavailable, and ads remain drafts. Messages and notifications use periodic foreground refresh.
+
 ## 2026-12-14 - Record management and session checks
 
 Super admins can create pending members, publish and remove public posts and comments, open and remove retained reviews, add a staff review from an active member's details and manage their own ad drafts. Member details include effective plan access. Audited writes require replica-set transactions. See backend/CLIENTS.md for projections, the staff attribution flag and rating exclusions. Pending accounts require normal registration and verification. The full-page HBN loading screen covers initial and manual session checks and respects reduced motion.

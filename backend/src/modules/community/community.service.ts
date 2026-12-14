@@ -18,7 +18,7 @@ import {
   MemberProfileVisibility,
 } from '../members/schemas/member-profile.schema';
 import { MembershipService } from '../membership/membership.service';
-import type { Block, Draft, Message, Review } from './community.schema';
+import type { Block, Follow, Draft, Message, Review } from './community.schema';
 import type {
   MessageDto,
   PageDto,
@@ -75,6 +75,7 @@ export class CommunityService {
     @InjectModel(User.name) private readonly users: Model<User>,
     @InjectModel(MemberProfile.name)
     private readonly profiles: Model<MemberProfile>,
+    @InjectModel('MemberFollow') private readonly follows: Model<Follow>,
     @InjectModel('MemberBlock') private readonly blocks: Model<Block>,
     @InjectModel('DirectMessage') private readonly messages: Model<Message>,
     @InjectModel('PeerReview') private readonly reviews: Model<Review>,
@@ -122,11 +123,130 @@ export class CommunityService {
       { $limit: q.limit + 1 },
       { $project: { userId: 1, displayName: 1, headline: 1 } },
     ]);
-    return page(rows, q.limit, (r) => ({
-      userId: String(r.userId),
-      displayName: r.displayName,
-      headline: r.headline,
-    }));
+    return this.people(me, rows, q.limit);
+  }
+  async follow(user: string, peer: string, enabled: boolean) {
+    const owner = oid(user),
+      target = oid(peer);
+    if (owner.equals(target))
+      throw new BadRequestException('Choose a different member');
+    const key = { owner, peer: target };
+    if (!enabled) {
+      await this.follows.deleteOne(key);
+      return { following: false };
+    }
+    const [active, profile, blocked] = await Promise.all([
+      this.users.exists({
+        _id: target,
+        status: UserStatus.Active,
+        role: UserRole.Member,
+      }),
+      this.profiles.exists({
+        userId: target,
+        visibility: MemberProfileVisibility.Members,
+      }),
+      this.blocks.exists({ $or: [key, { owner: target, peer: owner }] }),
+    ]);
+    if (!active || !profile || blocked)
+      throw new NotFoundException('Member unavailable');
+    await this.follows.updateOne(key, { $setOnInsert: key }, { upsert: true });
+    return { following: true };
+  }
+  async followList(user: string, q: PageDto, incoming: boolean) {
+    const me = oid(user);
+    const rows = await this.follows.aggregate<{
+      _id: Types.ObjectId;
+      userId: Types.ObjectId;
+      displayName: string;
+      headline: string;
+    }>([
+      { $match: { ...older(q), ...(incoming ? { peer: me } : { owner: me }) } },
+      { $sort: { _id: -1 } },
+      { $set: { userId: incoming ? '$owner' : '$peer' } },
+      { $match: { userId: { $nin: await this.hidden(me) } } },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'userId',
+          foreignField: '_id',
+          pipeline: [
+            { $match: { status: UserStatus.Active, role: UserRole.Member } },
+            { $project: { _id: 1 } },
+          ],
+          as: 'account',
+        },
+      },
+      { $match: { 'account.0': { $exists: true } } },
+      {
+        $lookup: {
+          from: this.profiles.collection.name,
+          localField: 'userId',
+          foreignField: 'userId',
+          pipeline: [
+            { $match: { visibility: MemberProfileVisibility.Members } },
+            { $project: { displayName: 1, headline: 1 } },
+          ],
+          as: 'profile',
+        },
+      },
+      { $unwind: '$profile' },
+      { $limit: q.limit + 1 },
+      {
+        $project: {
+          userId: 1,
+          displayName: '$profile.displayName',
+          headline: '$profile.headline',
+        },
+      },
+    ]);
+    return this.people(me, rows, q.limit);
+  }
+  private async people(
+    me: Types.ObjectId,
+    rows: {
+      _id: Types.ObjectId;
+      userId: Types.ObjectId;
+      displayName: string;
+      headline: string;
+    }[],
+    limit: number,
+  ) {
+    const ids = rows.map((r) => r.userId);
+    const [following, connections] = await Promise.all([
+      this.follows
+        .find({ owner: me, peer: { $in: ids } })
+        .select('peer')
+        .lean(),
+      this.connections
+        .find({
+          status: {
+            $in: [ConnectionStatus.Pending, ConnectionStatus.Accepted],
+          },
+          $or: [
+            { memberAId: me, memberBId: { $in: ids } },
+            { memberBId: me, memberAId: { $in: ids } },
+          ],
+        })
+        .lean(),
+    ]);
+    return page(rows, limit, (r) => {
+      const connection = connections.find(
+        (c) => c.memberAId.equals(r.userId) || c.memberBId.equals(r.userId),
+      );
+      return {
+        userId: String(r.userId),
+        displayName: r.displayName,
+        headline: r.headline,
+        following: following.some((f) => f.peer.equals(r.userId)),
+        connection: connection
+          ? connection.status === ConnectionStatus.Accepted
+            ? 'accepted'
+            : connection.requestedById.equals(me)
+              ? 'outgoing'
+              : 'incoming'
+          : null,
+      };
+    });
   }
   async block(user: string, peer: string, enabled: boolean) {
     const owner = oid(user),
@@ -147,6 +267,12 @@ export class CommunityService {
         { $setOnInsert: { owner, peer: target } },
         { upsert: true },
       );
+      await this.follows.deleteMany({
+        $or: [
+          { owner, peer: target },
+          { owner: target, peer: owner },
+        ],
+      });
       await this.connections.updateMany(
         {
           $or: [

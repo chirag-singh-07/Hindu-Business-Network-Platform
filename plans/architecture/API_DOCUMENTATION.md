@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## Member web integration
+
+Member-only GET /followers, GET /following and PUT or DELETE /following/:peer support one-way follows. Directory responses include the caller's relationship state. GET /posts/feed adds per-post engagement counts and the caller's like state. See the [client contract](../../backend/CLIENTS.md#member-routes).
+
 ## Staff management, 2026-12-14
 
 Browser-only super admins can provision pending members, manage public posts and comments, inspect and remove reviews, add separately attributed staff reviews and manage their own drafts. See the [management route table and projection changes](../../backend/CLIENTS.md#super-admin-record-management).

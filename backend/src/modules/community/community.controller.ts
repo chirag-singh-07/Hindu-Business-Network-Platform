@@ -45,6 +45,24 @@ export class CommunityController {
   @Get('directory') directory(@Req() r: Session, @Query() q: SearchDto) {
     return this.api.directory(r.user.id, q);
   }
+  @Get('followers') followers(@Req() r: Session, @Query() q: PageDto) {
+    return this.api.followList(r.user.id, q, true);
+  }
+  @Get('following') following(@Req() r: Session, @Query() q: PageDto) {
+    return this.api.followList(r.user.id, q, false);
+  }
+  @Put('following/:peer') follow(
+    @Req() r: Session,
+    @Param('peer') peer: string,
+  ) {
+    return this.api.follow(r.user.id, peer, true);
+  }
+  @Delete('following/:peer') unfollow(
+    @Req() r: Session,
+    @Param('peer') peer: string,
+  ) {
+    return this.api.follow(r.user.id, peer, false);
+  }
   @Get('blocks') blocks(@Req() r: Session, @Query() q: PageDto) {
     return this.api.listBlocks(r.user.id, q);
   }

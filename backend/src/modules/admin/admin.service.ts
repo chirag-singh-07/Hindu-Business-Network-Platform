@@ -7,6 +7,7 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type {
   Block,
+  Follow,
   Message,
   Review,
   Draft,
@@ -61,6 +62,7 @@ export class AdminService {
     private readonly subscriptions: Model<Subscription>,
     @InjectModel(AdminAuditLog.name)
     private readonly auditLogs: Model<AdminAuditLog>,
+    @InjectModel('MemberFollow') private readonly follows: Model<Follow>,
     @InjectModel('MemberBlock') private readonly blocks: Model<Block>,
     @InjectModel('DirectMessage') private readonly messages: Model<Message>,
     @InjectModel('PeerReview') private readonly reviews: Model<Review>,
@@ -105,18 +107,16 @@ export class AdminService {
     ]);
     return {
       counts: Object.fromEntries(statuses.map((s, i) => [s, counts[i]])),
-      items: rows
-        .slice(0, 15)
-        .map((r) => ({
-          id: String(r._id),
-          name: r.businessName,
-          type: r.businessType,
-          industry: r.industry,
-          category: r.category,
-          status: r.verificationStatus,
-          createdAt: r.createdAt,
-          updatedAt: r.updatedAt,
-        })),
+      items: rows.slice(0, 15).map((r) => ({
+        id: String(r._id),
+        name: r.businessName,
+        type: r.businessType,
+        industry: r.industry,
+        category: r.category,
+        status: r.verificationStatus,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+      })),
       nextCursor: rows.length > 15 ? String(rows[14]!._id) : null,
     };
   }
@@ -430,6 +430,10 @@ export class AdminService {
         );
         await this.reviews.deleteMany(
           { $or: [{ author: targetId }, { subject: targetId }] },
+          { session },
+        );
+        await this.follows.deleteMany(
+          { $or: [{ owner: targetId }, { peer: targetId }] },
           { session },
         );
         await this.blocks.deleteMany(

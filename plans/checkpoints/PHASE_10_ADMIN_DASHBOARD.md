@@ -1,5 +1,9 @@
 # Phase 10 — ADMIN DASHBOARD
 
+## 2026-12-14 - Navigation
+
+The sticky toolbar, role-filtered page search, mobile drawer, desktop collapse and account controls preserve hash routes. Admin lint, typecheck and Webpack build passed. Chrome checks used simulated staff responses for mobile navigation, page search, desktop collapse and session checking.
+
 ## 2026-12-14 - Record management and session checks
 
 Super admins can create pending members, publish and remove public posts and comments, open and remove retained reviews, add a staff review from an active member's details and manage their own ad drafts. Member details include effective plan access. Audited writes require replica-set transactions. See backend/CLIENTS.md for projections, the staff attribution flag and rating exclusions. Pending accounts require normal registration and verification. The full-page HBN loading screen covers initial and manual session checks and respects reduced motion.

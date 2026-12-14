@@ -15,6 +15,10 @@ The admin authentication and console shell uses the shared NestJS backend API. I
 
 Admin sign-in requires an active `admin` or `super_admin` account and password (`POST /api/v1/auth/admin/login`). Browser refresh tokens use HttpOnly cookies (`hbn_refresh`) and CSRF protection (`X-CSRF-Token`). There is no public staff registration or role promotion route.
 
+## Navigation
+
+The sticky header displays the current section. Use Find a page or Ctrl+K (Command+K on Mac) and press Enter to open the first match. Desktop users can collapse the sidebar. Phones use a navigation drawer. The account menu includes Check session, Change password and Sign out. System pages require a super-admin account.
+
 ## Routes & Current Scope
 - `/` — Restores session cleanly (with abort/timeout guard) and shows the Admin Console when signed in or the Sign-In card when unauthenticated.
 - Signed-in pages can be bookmarked with /#overview, /#members, /#businesses, /#verification, /#content-review and /#activity-log. The last two require a super admin. The overview shows daily registrations for 7, 30 or 90 days, account status and business totals.

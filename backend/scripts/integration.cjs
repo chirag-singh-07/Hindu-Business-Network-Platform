@@ -314,6 +314,31 @@ async function check() {
       null,
       201,
     );
+    const followPath = 'following/' + b.id;
+    await call('put', 'following/' + c.id, a.token, null, 404);
+    await call('get', 'followers', admin.token, null, 403);
+    await call('put', followPath, a.token);
+    await call('put', followPath, a.token);
+    assert.equal(
+      (await call('get', 'followers', b.token)).body.items.length,
+      1,
+    );
+    assert.equal(
+      (await call('get', 'directory', a.token)).body.items[0].following,
+      true,
+    );
+    await call('delete', followPath, a.token);
+    assert.equal(
+      (await call('get', 'following', a.token)).body.items.length,
+      0,
+    );
+    await call('put', followPath, a.token);
+    const activity = (await call('get', 'posts/feed', b.token)).body.items.find(
+      (p) => p.id === publicPost.id,
+    );
+    assert.equal(activity.likes, 1);
+    assert.equal(activity.comments, 1);
+    assert.equal(activity.liked, true);
     const feed = await staffGet('posts?q=%5Btest%5D');
     assert.equal(feed.total, 1);
     assert.equal(feed.membersOnly, 1);
@@ -542,6 +567,11 @@ async function check() {
     );
     await call('delete', 'ads/drafts/' + draft.id, b.token, null, 404);
     await call('put', 'blocks/' + a.id, b.token);
+    await call('put', followPath, a.token, null, 404);
+    assert.equal(
+      (await call('get', 'following', a.token)).body.items.length,
+      0,
+    );
     await call('get', 'members/' + a.id + '/profile', b.token, null, 404);
     await call('get', path, a.token, null, 404);
     await call(
