@@ -1,3 +1,4 @@
+import { removePhoto } from '../social/post-image';
 import {
   ConflictException,
   Inject,
@@ -102,22 +103,28 @@ export class ManagementService {
       return row._id;
     });
   }
-  removePost(actor: string, id: string) {
+  async removePost(actor: string, id: string) {
     const postId = oid(id);
-    return this.write(actor, Action.PostDeleted, async (session) => {
-      const result = await this.posts.updateOne(
-        { _id: postId, ...publicPost },
-        redact(),
-        { session },
-      );
-      if (!result.matchedCount)
-        throw new NotFoundException('Public post unavailable');
-      await this.comments.updateMany({ postId, ...published }, redact(), {
-        session,
-      });
-      await this.likes.deleteMany({ postId }, { session });
-      return postId;
-    });
+    const result = await this.write(
+      actor,
+      Action.PostDeleted,
+      async (session) => {
+        const result = await this.posts.updateOne(
+          { _id: postId, ...publicPost },
+          redact(),
+          { session },
+        );
+        if (!result.matchedCount)
+          throw new NotFoundException('Public post unavailable');
+        await this.comments.updateMany({ postId, ...published }, redact(), {
+          session,
+        });
+        await this.likes.deleteMany({ postId }, { session });
+        return postId;
+      },
+    );
+    await removePhoto(postId);
+    return result;
   }
   comment(actor: string, id: string, dto: AddCommentDto) {
     const postId = oid(id);

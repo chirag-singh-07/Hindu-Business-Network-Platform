@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Title, Jump, State, api, type Page } from "./shared"
-import { Story, type Post } from "./story"
+import { FEED_REFRESH_MS, Story, type Post } from "./story"
 
 const firstPage = "/posts/feed?limit=10"
 type Batch = { items: Post[]; nextCursor: string | null; error?: string }
@@ -156,7 +156,7 @@ function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
         /* Retain the current page during a temporary network failure. */
       }
     }
-    const timer = window.setInterval(poll, 30000)
+    const timer = window.setInterval(poll, FEED_REFRESH_MS)
     return () => {
       abort.abort()
       window.clearInterval(timer)

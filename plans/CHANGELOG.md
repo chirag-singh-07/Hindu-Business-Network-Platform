@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 - Post images and 30-minute feed refresh
+
+The member composer publishes one optional JPEG, PNG or WebP with a text caption. The approved policy allows 5 MiB and 25 megapixels. Images load on the feed and shared pages with post visibility enforced by the API. Foreground feed, post, likes and comments checks now run every 30 minutes. Manual refresh and ten-post scrolling remain immediate.
+
+Keep backend/uploads/post-images on private persistent disk for this single-server deployment. See backend/CLIENTS.md for the approved review and cleanup policy. Typecheck, lint and builds passed for the API and member site. All 35 unit tests and the isolated integration suite passed, including validation, metadata removal, public and private reads and deletion. No real account changes or staff bootstrap were needed. Chrome at 360 px published a synthetic PNG, verified its rendered width on the feed and public and member detail pages, and deleted it with an isolated test account.
+
+
 ## 2026-12-14 - Infinite member feed and shared posts
 
 The member feed on port 3005 now appends ten posts per cursor request near the bottom, with duplicate protection, a manual fallback and retry. Members can view likes and comments, manage their own text posts and replies, and share public or sign-in-only links. Visible tabs check the first feed page every 30 seconds and offer Show latest posts without moving the reader. Image publishing remains deferred.

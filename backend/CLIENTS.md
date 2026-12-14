@@ -1,5 +1,13 @@
 # Connecting the HBN clients
 
+## 2026-12-14 - Post photos and feed refresh
+
+POST /posts accepts the original JSON or multipart/form-data with content, visibility and optional image. Responses include image dimensions (width and height) when attached. GET /posts/:postId/image requires member authentication. GET /posts/public/:postId/image serves only published public posts. Both return WebP with private, no-store caching.
+
+The member composer accepts one optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels with a text caption. Photos load near the viewport on the feed and post pages. Foreground refresh for the feed, open post details, likes and replies now runs every 30 minutes. Manual refresh and ten-post scrolling are immediate.
+
+Approved single-server policy (2026-12-14). Mount persistent private storage at uploads/post-images under the backend working directory. Never expose this directory as static content. Sharp validates and re-encodes still images without metadata at up to 1920 pixels per side. Publish immediately with member reporting and staff review. Deletion revokes access and removes the file after the database write. Monitor cleanup failures and reconcile orphaned files after crashes.
+
 Use the same Nest API for both websites and Flutter. The default base is `http://localhost:3000/api/v1`. Set `NEXT_PUBLIC_API_BASE_URL` before starting or building each Next app. Serve browser clients and the API on the same site in production, over HTTPS. Match browser origins exactly in `CORS_ORIGINS`. Use a MongoDB replica set. Production disables automatic indexing, so create and verify the schema indexes before opening writes.
 
 ## Session transport

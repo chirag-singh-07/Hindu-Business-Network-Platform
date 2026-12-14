@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## 2026-12-14 - Post photos and feed refresh
+
+POST /posts accepts the original JSON or multipart/form-data with content, visibility and optional image. Responses include image dimensions (width and height) when attached. GET /posts/:postId/image requires member authentication. GET /posts/public/:postId/image serves only published public posts. Both return WebP with private, no-store caching.
+
 ## Feed and shared posts
 
 GET /posts/feed and GET /posts/:id include likes, comments and the current member's liked state. Member posts and comments include authorName only when a peer's profile is visible. GET /posts/:id/likes is member-only and uses limit and cursor. It returns items with userId and displayName plus nextCursor. Hidden, blocked and inactive profiles are omitted. Totals can exceed the number of listed profiles. GET /posts/public/:id adds aggregate likes and comments only, without viewer state or profile names.

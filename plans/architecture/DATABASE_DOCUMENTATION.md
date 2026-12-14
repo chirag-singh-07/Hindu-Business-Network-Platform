@@ -1,5 +1,9 @@
 # Database Documentation — MongoDB Logical Model
 
+## 2026-12-14 - Post photos and feed refresh
+
+Posts may contain immutable image dimensions. The WebP file uses the post ObjectId as its basename. Approved single-server policy (2026-12-14). Mount persistent private storage at uploads/post-images under the backend working directory. Never expose this directory as static content. Sharp validates and re-encodes still images without metadata at up to 1920 pixels per side. Publish immediately with member reporting and staff review. Deletion revokes access and removes the file after the database write. Monitor cleanup failures and reconcile orphaned files after crashes.
+
 ## Reaction paging
 
 The post_reactions collection adds the compound index {postId: 1, createdAt: -1, _id: -1} for descending cursor paging. Keep the existing unique postId and userId index. Apply the new index before production rollout.

@@ -807,6 +807,51 @@ async function check() {
     console.log(
       'Feed 10/10/3, cursor continuity, shared counts and private likes passed',
     );
+    const sharp = require('sharp');
+    const sample = await sharp({
+      create: { width: 64, height: 48, channels: 3, background: 'orange' },
+    })
+      .png()
+      .withMetadata()
+      .toBuffer();
+    const upload = (data, visibility) =>
+      request(app.getHttpServer())
+        .post('/api/v1/posts')
+        .set('Authorization', 'Bearer ' + b.token)
+        .field('content', 'Photo')
+        .field('visibility', visibility)
+        .attach('image', data, 'sample.png');
+    await upload(Buffer.from('fake'), 'public').expect(400);
+    await upload(Buffer.alloc(5242881), 'public').expect(413);
+    for (const visibility of ['members', 'public']) {
+      const { body } = await upload(sample, visibility).expect(201);
+      assert.deepEqual(body.image, { width: 64, height: 48 });
+      const photo = 'posts/' + body.id + '/image';
+      const previewPath = 'posts/public/' + body.id + '/image';
+      await call('get', photo, null, null, 401);
+      await call(
+        'get',
+        previewPath,
+        null,
+        null,
+        visibility === 'members' ? 404 : 200,
+      );
+      const response = await call('get', photo, privateMember.token);
+      assert.match(response.headers['cache-control'], /no-store/);
+      const info = await sharp(response.body).metadata();
+      assert.equal(info.format, 'webp');
+      assert(!info.exif);
+      assert.deepEqual((await fetchBatch()).items[0].image, body.image);
+      await call('delete', 'posts/' + body.id, b.token);
+      await call('get', photo, b.token, null, 404);
+      await call('get', previewPath, null, null, 404);
+      assert(
+        !require('node:fs').existsSync(
+          'uploads/post-images/' + body.id + '.webp',
+        ),
+      );
+    }
+    console.log('Image validation, WebP, audience and cleanup passed');
     assert.equal(await db.model('AdDraft').countDocuments(), 0);
     assert.equal(await db.model('DirectMessage').countDocuments(), 0);
     console.log(

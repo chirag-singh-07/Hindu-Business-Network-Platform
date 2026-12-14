@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Story, type Post, type Comment } from "./story"
+import { FEED_REFRESH_MS, Story, type Post, type Comment } from "./story"
+import { PostPhoto } from "./post-photo"
 import { useMember } from "./session"
 import { State, Title, Jump, date, type Page, useData } from "./shared"
 import { API_BASE_URL } from "@/lib/member-session"
@@ -13,7 +14,7 @@ import { API_BASE_URL } from "@/lib/member-session"
 export function MemberPost({ id }: { id: string }) {
   const me = useMember()
   const router = useRouter()
-  const r = useData<Post>("/posts/" + id, 30000)
+  const r = useData<Post>("/posts/" + id, FEED_REFRESH_MS)
   return (
     <main className="mx-auto grid min-h-svh max-w-2xl grid-cols-1 content-start gap-5 px-4 py-8">
       <div>
@@ -103,6 +104,7 @@ export function PublicPost({ id }: { id: string }) {
                 <p className="text-base leading-7 whitespace-pre-wrap wrap-anywhere">
                   {data.post.content}
                 </p>
+                <PostPhoto post={data.post} anonymous />
                 <p className="text-sm text-muted-foreground">
                   {data.post.likes} {data.post.likes === 1 ? "like" : "likes"} ·{" "}
                   {data.post.comments}{" "}

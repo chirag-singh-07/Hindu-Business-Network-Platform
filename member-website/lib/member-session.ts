@@ -93,14 +93,23 @@ export async function memberApiFetch(path: string, init: RequestInit = {}) {
   return response
 }
 
-export async function createMemberTextPost(
+export async function createMemberPost(
   content: string,
-  visibility: "public" | "members"
+  visibility: "public" | "members",
+  image?: File
 ) {
+  const form = new FormData()
+  form.set("content", content)
+  form.set("visibility", visibility)
+  if (image) form.set("image", image)
   const response = await memberApiFetch("/posts", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content, visibility }),
+    ...(image
+      ? { body: form }
+      : {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content, visibility }),
+        }),
   })
   const result = await response.json().catch(() => ({}))
   if (!response.ok)

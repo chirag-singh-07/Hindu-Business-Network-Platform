@@ -23,7 +23,10 @@ import { PostComment } from './schemas/post-comment.schema';
 import { PostReaction } from './schemas/post-reaction.schema';
 import { Post, PostStatus, PostVisibility } from './schemas/post.schema';
 
+import { savePhoto, removePhoto, readPhoto, type Photo } from './post-image';
+
 type PostView = {
+  image?: Post['image'];
   id: string;
   authorId: string;
   staffAuthored?: boolean;
@@ -60,13 +63,40 @@ export class SocialService {
     private readonly profiles: Model<MemberProfile>,
   ) {}
 
-  async createPost(authorId: string, input: CreatePostDto): Promise<PostView> {
-    const post = await this.posts.create({
-      authorId: this.toObjectId(authorId),
-      content: input.content,
-      visibility: input.visibility ?? PostVisibility.Public,
+  async createPost(
+    authorId: string,
+    input: CreatePostDto,
+    photo?: Photo,
+  ): Promise<PostView> {
+    const owner = this.toObjectId(authorId);
+    if (!input.content.trim())
+      throw new BadRequestException('Add a caption or post text.');
+    const _id = new Types.ObjectId();
+    const image = photo ? await savePhoto(_id, photo) : undefined;
+    try {
+      const post = await this.posts.create({
+        _id,
+        authorId: owner,
+        content: input.content,
+        visibility: input.visibility ?? PostVisibility.Public,
+        ...(image ? { image } : {}),
+      });
+      return this.toPostView(post);
+    } catch (e) {
+      if (image) await removePhoto(_id);
+      throw e;
+    }
+  }
+  async photo(id: string, publicOnly: boolean) {
+    const _id = this.toObjectId(id);
+    const exists = await this.posts.exists({
+      _id,
+      status: PostStatus.Published,
+      'image.width': { $gt: 0 },
+      ...(publicOnly ? { visibility: PostVisibility.Public } : {}),
     });
-    return this.toPostView(post);
+    if (!exists) throw new NotFoundException('Image unavailable');
+    return readPhoto(_id);
   }
 
   async getPublicFeed(query: FeedQueryDto): Promise<Page<PostView>> {
@@ -297,6 +327,7 @@ export class SocialService {
     );
     if (result.matchedCount === 0)
       throw new NotFoundException('Post not found');
+    await removePhoto(this.toObjectId(postId));
     return { deleted: true };
   }
 
@@ -521,6 +552,9 @@ export class SocialService {
       ...(post.staffAuthored ? { staffAuthored: true } : {}),
       content: post.content,
       visibility: post.visibility,
+      ...(post.image?.width
+        ? { image: { width: post.image.width, height: post.image.height } }
+        : {}),
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     };

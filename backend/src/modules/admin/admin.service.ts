@@ -1,3 +1,4 @@
+import { removePhoto } from '../social/post-image';
 import {
   BadRequestException,
   Injectable,
@@ -309,6 +310,7 @@ export class AdminService {
     const targetId = new Types.ObjectId(memberId);
     const actorObjectId = new Types.ObjectId(actorId);
     const now = new Date();
+    let photos: Types.ObjectId[] = [];
     const session = await this.connection.startSession();
 
     try {
@@ -326,9 +328,10 @@ export class AdminService {
 
         const authoredPosts = await this.posts
           .find({ authorId: targetId })
-          .select('_id')
+          .select('_id image')
           .session(session)
           .lean();
+        photos = authoredPosts.filter((p) => p.image?.width).map((p) => p._id);
         const postIds = authoredPosts.map((post) => post._id);
 
         const update = await this.users.updateOne(
@@ -457,6 +460,7 @@ export class AdminService {
       await session.endSession();
     }
 
+    for (const id of photos) await removePhoto(id);
     return { id: memberId, deletedAt: now.toISOString() };
   }
 }

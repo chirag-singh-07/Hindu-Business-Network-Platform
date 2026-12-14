@@ -1,4 +1,7 @@
 import {
+  Header,
+  UploadedFile,
+  UseInterceptors,
   Body,
   Controller,
   Delete,
@@ -13,11 +16,15 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiExtraModels,
+  ApiConsumes,
   ApiBody,
   ApiOperation,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Photo } from './post-image';
 import type { Request } from 'express';
 import { AuthGuard } from '../identity/auth.guard';
 import {
@@ -75,13 +82,48 @@ export class SocialController {
   @ApiBearerAuth()
   @HttpPost()
   @UseGuards(AuthGuard, SocialMemberGuard)
-  @ApiBody({ type: CreatePostDto })
-  @ApiOperation({ summary: 'Create a text post' })
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+        files: 1,
+        fields: 2,
+        fieldSize: 16000,
+      },
+    }),
+  )
+  @ApiExtraModels(CreatePostDto)
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['content'],
+      properties: {
+        content: { type: 'string', maxLength: 3000 },
+        visibility: { type: 'string', enum: ['public', 'members'] },
+        image: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiOperation({ summary: 'Create a post with an optional image' })
   createPost(
     @Req() request: AuthenticatedRequest,
     @Body() body: CreatePostDto,
+    @UploadedFile() photo?: Photo,
   ) {
-    return this.social.createPost(request.user.id, body);
+    return this.social.createPost(request.user.id, body, photo);
+  }
+  @Get('public/:postId/image')
+  @Header('Cache-Control', 'private, no-store')
+  publicImage(@Param('postId') id: string) {
+    return this.social.photo(id, true);
+  }
+  @Get(':postId/image')
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @Header('Cache-Control', 'private, no-store')
+  image(@Param('postId') id: string) {
+    return this.social.photo(id, false);
   }
 
   @ApiBearerAuth()

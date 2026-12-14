@@ -34,6 +34,12 @@ export class Post {
   @Prop({ required: true, enum: PostStatus, default: PostStatus.Published })
   status!: PostStatus;
 
+  @Prop({
+    type: { width: Number, height: Number, _id: false },
+    immutable: true,
+  })
+  image?: { width: number; height: number };
+
   @Prop({ type: Date, default: null })
   deletedAt!: Date | null;
 

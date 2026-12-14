@@ -1,5 +1,11 @@
 # Phase 04 — Social Feed
 
+## 2026-12-14 - Post photos and feed refresh
+
+The member composer accepts one optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels with a text caption. Photos load near the viewport on the feed and post pages. Foreground refresh for the feed, open post details, likes and replies now runs every 30 minutes. Manual refresh and ten-post scrolling are immediate.
+
+POST /posts accepts the original JSON or multipart/form-data with content, visibility and optional image. Responses include image dimensions (width and height) when attached. GET /posts/:postId/image requires member authentication. GET /posts/public/:postId/image serves only published public posts. Both return WebP with private, no-store caching.
+
 ## Member engagement
 
 GET /posts/feed and GET /posts/:id include likes, comments and the current member's liked state. Member posts and comments include authorName only when a peer's profile is visible. GET /posts/:id/likes is member-only and uses limit and cursor. It returns items with userId and displayName plus nextCursor. Hidden, blocked and inactive profiles are omitted. Totals can exceed the number of listed profiles. GET /posts/public/:id adds aggregate likes and comments only, without viewer state or profile names.
@@ -10,7 +16,7 @@ Separate browser-only super-admin routes publish and remove content on public th
 
 ## Initial backend scope
 
-This slice implements text posts, public/member feeds, comments, and one like per member per post. All write ownership is derived from the authenticated member token. Media uploads, reports, moderation queues, and notification fan-out are deferred until the storage and operational policies are defined.
+This slice implements text posts, public/member feeds, comments, and one like per member per post. All write ownership is derived from the authenticated member token. Notification fan-out remains deferred.
 
 ## Routes (base `/api/v1`)
 
@@ -40,4 +46,4 @@ Paginated responses have `{ items, nextCursor }`. Cursors sort by `(createdAt DE
 
 ## Deferred decisions
 
-Media is deferred pending object storage provider, private/public object policy, upload limits, scanning/transcoding, and deletion lifecycle. Member reporting and staff review are available. Connection-aware ranking, saves and mobile UI remain open.
+Approved single-server policy (2026-12-14). Mount persistent private storage at uploads/post-images under the backend working directory. Never expose this directory as static content. Sharp validates and re-encodes still images without metadata at up to 1920 pixels per side. Publish immediately with member reporting and staff review. Deletion revokes access and removes the file after the database write. Monitor cleanup failures and reconcile orphaned files after crashes. Member reporting and staff review are available. Connection-aware ranking, saves and mobile UI remain open.

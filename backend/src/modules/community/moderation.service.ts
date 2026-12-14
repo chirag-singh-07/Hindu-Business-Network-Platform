@@ -1,3 +1,4 @@
+import { removePhoto } from '../social/post-image';
 import {
   ConflictException,
   Injectable,
@@ -117,6 +118,7 @@ export class ModerationService {
     const actorId = oid(user),
       targetId = oid(id),
       now = new Date();
+    let removedPost: ReturnType<typeof oid> | undefined;
     await this.db.transaction(async (session) => {
       const r = await this.reports.findOneAndUpdate(
         { _id: targetId, closedAt: null },
@@ -151,9 +153,10 @@ export class ModerationService {
             redact,
             { session },
           );
-        else if (r.kind === 'post')
+        else if (r.kind === 'post') {
           await this.posts.updateOne(key, remove, { session });
-        else await this.comments.updateOne(key, remove, { session });
+          removedPost = r.target;
+        } else await this.comments.updateOne(key, remove, { session });
       }
       await this.logs.create(
         [
@@ -169,6 +172,7 @@ export class ModerationService {
         { session },
       );
     });
+    if (removedPost) await removePhoto(removedPost);
     return { id, decision: d.action };
   }
   async audit(q: PageDto) {

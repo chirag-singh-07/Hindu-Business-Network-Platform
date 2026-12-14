@@ -28,6 +28,8 @@ import {
   date,
 } from "./shared"
 
+import { PostPhoto } from "./post-photo"
+export const FEED_REFRESH_MS = 30 * 60 * 1000
 export type Comment = {
   id: string
   authorId: string
@@ -37,6 +39,7 @@ export type Comment = {
   staffAuthored?: boolean
 }
 export type Post = Comment & {
+  image?: { width: number; height: number }
   likes: number
   comments: number
   liked: boolean
@@ -148,7 +151,7 @@ function Replies({
   changed: (delta: number) => void
 }) {
   const path = "/posts/" + id + "/comments"
-  const r = useList<Comment>(path, "cursor", 30000)
+  const r = useList<Comment>(path, "cursor", FEED_REFRESH_MS)
   const [key, reset] = useState(0)
   return (
     <div className="grid grid-cols-1 gap-4 border-t pt-4">
@@ -192,7 +195,7 @@ function Likes({ id, me }: { id: string; me: string }) {
   const r = useList<{ userId: string; displayName: string }>(
     "/posts/" + id + "/likes",
     "cursor",
-    30000
+    FEED_REFRESH_MS
   )
   return (
     <section className="grid grid-cols-1 gap-3 border-t pt-4">
@@ -334,6 +337,7 @@ export function Story({
             edited={(content) => update({ content })}
             removed={() => update(null)}
           />
+          <PostPhoto post={post} />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="secondary">
               {post.visibility === "public" ? <Globe /> : <LockKeyhole />}
