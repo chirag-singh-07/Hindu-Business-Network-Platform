@@ -1,107 +1,210 @@
 "use client"
-
+import { Suspense } from "react"
+import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { useState } from "react"
-import { ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness, Camera, Check, Compass, Heart, Lightbulb, MessageCircle, ShieldCheck, Sparkles, Users, Bell, Search, PenLine } from "lucide-react"
+import {
+  House,
+  Compass,
+  UsersRound,
+  MessagesSquare,
+  UserRound,
+  UserRoundPlus,
+  Star,
+  Bell,
+  PenLine,
+  LogOut,
+  Ticket,
+  Newspaper,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { CreatePostForm } from "@/components/member/create-post-form"
-import { ConnectionsPage, MemberInfoPage } from "@/components/member/member-sections"
+import { cn } from "@/lib/utils"
+import { signOut } from "@/lib/member-session"
+import { CreatePostForm } from "./create-post-form"
+import { ConnectionsPage, Explore, Followers, Reviews } from "./member-sections"
+import { Feed } from "./feed"
+import { Account, Membership, Drafts } from "./services"
+import { Messages, Notifications } from "./chat"
+import { useMember } from "./session"
+import { Person, useData, useAction, type Profile } from "./shared"
 
-type View = "feed" | "profile" | "followers" | "create-post" | "connections" | "explore" | "notifications" | "messages"
-
-const navItems = [
-  { href: "/member", label: "Home feed", icon: Compass, key: "feed" as View },
-  { href: "/member/profile", label: "My profile", icon: Users, key: "profile" as View },
-  { href: "/member/followers", label: "Followers", icon: Heart, key: "followers" as View },
-  { href: "/member/connections", label: "Connections", icon: Users, key: "connections" as View },
-  { href: "/member/explore", label: "Explore", icon: Search, key: "explore" as View },
-  { href: "/member/notifications", label: "Notifications", icon: Bell, key: "notifications" as View },
-  { href: "/member/messages", label: "Messages", icon: MessageCircle, key: "messages" as View },
-]
-
-function InitialAvatar({ name = "Your profile", size = "md" }: { name?: string; size?: "sm" | "md" | "lg" }) {
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "H"
-  return <div aria-label={name} className={`grid shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-primary ring-1 ring-primary/15 ${size === "sm" ? "size-9 text-xs" : size === "lg" ? "size-20 text-xl" : "size-11 text-sm"}`}>{initials}</div>
+const links = [
+  ["feed", "Home", House],
+  ["explore", "Explore", Compass],
+  ["connections", "Connections", UsersRound],
+  ["followers", "Followers", UserRoundPlus],
+  ["messages", "Messages", MessagesSquare],
+  ["notifications", "Notifications", Bell],
+  ["reviews", "Reviews", Star],
+  ["membership", "Membership", Ticket],
+  ["ad-drafts", "Ad drafts", Newspaper],
+  ["profile", "Profile", UserRound],
+] as const
+type View = (typeof links)[number][0] | "create-post"
+function Navigation({ view }: { view: View }) {
+  return (
+    <nav
+      aria-label="Member navigation"
+      className="member-scroll flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible"
+    >
+      {links.map(([slug, name, Icon]) => (
+        <Link
+          key={slug}
+          href={slug === "feed" ? "/member" : "/member/" + slug}
+          aria-current={view === slug ? "page" : undefined}
+          ref={(node) => {
+            if (node && slug === view && node.parentElement)
+              node.parentElement.scrollLeft = node.offsetLeft - 24
+          }}
+          className={cn(
+            "flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors",
+            view === slug
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          )}
+        >
+          <Icon className="size-[18px]" />
+          {name}
+        </Link>
+      ))}
+    </nav>
+  )
 }
-
-function MemberNav({ active }: { active: View }) {
-  return <nav aria-label="Member workspace" className="member-scroll flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
-    {navItems.map(({ href, label, icon: Icon, key }) => <Link key={key} href={href} aria-current={active === key ? "page" : undefined} className={`group flex min-w-max items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-200 lg:px-3 ${active === key ? "bg-accent text-accent-foreground shadow-sm ring-1 ring-primary/10" : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"}`}><span className={`grid size-8 place-items-center rounded-lg transition-colors ${active === key ? "bg-white text-primary shadow-sm" : "bg-transparent group-hover:bg-background"}`}><Icon className="size-[17px]" /></span>{label}{key === "followers" && <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">—</span>}</Link>)}
-  </nav>
+function DirectoryPage({ view, me }: { view: View; me: string }) {
+  const params = useSearchParams()
+  const raw = params.get("peer") ?? ""
+  const peer = /^[a-f0-9]{24}$/i.test(raw) ? raw : undefined
+  if (view === "messages") return <Messages me={me} peer={peer} />
+  if (view === "connections")
+    return (
+      <ConnectionsPage
+        key={params.toString()}
+        initial={params.get("tab") ?? ""}
+      />
+    )
+  return <Explore peer={peer} />
 }
-
-function Sidebar({ active }: { active: View }) {
-  return <aside className="member-scroll hidden h-full min-h-0 overflow-y-auto overscroll-y-contain rounded-3xl border border-border/70 bg-card/90 p-4 shadow-[0_10px_40px_-32px_rgba(102,57,28,0.45)] lg:block">
-    <div className="space-y-6 pb-5">
-      <Link href="/member" className="flex items-center gap-3 px-3 py-2" aria-label="Hindu Business Network member home"><Image src="/hbn-logo.jpg" alt="" width={42} height={42} className="size-10 rounded-full object-cover ring-2 ring-primary/10" /><span><span className="block text-sm font-bold tracking-tight">HBN</span><span className="block text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">Member space</span></span></Link>
-      <MemberNav active={active} />
-      <Link href="/member/create-post" aria-current={active === "create-post" ? "page" : undefined} className={`flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-[0_8px_20px_-12px_var(--primary)] transition duration-200 hover:-translate-y-0.5 ${active === "create-post" ? "bg-primary/90 text-primary-foreground" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}><PenLine className="size-4" /> Create a post</Link>
-      <div className="space-y-1 border-t border-border/70 pt-4"><p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">Discover HBN</p><Link href="/member/explore" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><Compass className="size-[18px]" /> Explore the network</Link><Link href="/membership" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"><BriefcaseBusiness className="size-[18px]" /> Membership</Link></div>
-      <div className="rounded-2xl border border-primary/10 bg-gradient-to-br from-orange-50 to-white p-4"><div className="flex size-9 items-center justify-center rounded-xl bg-white text-primary shadow-sm"><ShieldCheck className="size-4" /></div><p className="mt-3 text-sm font-semibold">A network built on trust</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Share generously. Respect each member’s privacy.</p><Link href="/community-guidelines" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">Community guidelines <ArrowRight className="size-3.5" /></Link></div>
-    </div>
-  </aside>
-}
-
-function RightRail() {
-  return <aside className="member-scroll hidden h-full min-h-0 overflow-y-auto overscroll-y-contain xl:block"><div className="space-y-5 pb-5">
-    <Card className="overflow-hidden border-border/70 shadow-sm"><div className="h-14 bg-gradient-to-r from-orange-100 via-amber-50 to-orange-50" /><CardContent className="-mt-7 p-4"><div className="flex items-end justify-between"><InitialAvatar size="lg" /><span className="mb-1 rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-primary shadow-sm">MEMBER</span></div><h2 className="mt-3 text-sm font-semibold">Your HBN profile</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">Add a short introduction so the community can get to know you.</p><Link href="/member/profile" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-primary/20 bg-accent/50 px-3 py-2 text-xs font-semibold text-primary transition hover:bg-accent">Complete profile <ArrowUpRight className="size-3.5" /></Link></CardContent></Card>
-    <section aria-labelledby="suggestions-heading" className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm"><div className="flex items-center justify-between gap-2"><h2 id="suggestions-heading" className="text-sm font-semibold">Suggested for you</h2><span className="text-[10px] font-medium text-muted-foreground">HBN</span></div><div className="mt-4 flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-100 text-primary"><Users className="size-4" /></span><div><p className="text-xs font-semibold">Member discovery is on its way</p><p className="mt-1 text-xs leading-5 text-muted-foreground">We’ll show real member suggestions when discovery is available.</p></div></div><Link href="/member/followers" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">View network status <ArrowRight className="size-3.5" /></Link></section>
-    <section className="px-1"><h2 className="text-xs font-semibold text-foreground">A little inspiration</h2><p className="mt-2 text-xs leading-5 text-muted-foreground">What is one useful lesson you’ve learned while building your business? Your experience could help someone else.</p><Link href="/about" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">Learn about HBN <ArrowRight className="size-3.5" /></Link></section>
-    <p className="px-1 text-[10px] leading-5 text-muted-foreground">HBN member space · Built for thoughtful business connections</p>
-  </div></aside>
-}
-
-function SamplePostCard() {
-  return <Card className="overflow-hidden rounded-3xl border-border/70 bg-white shadow-[0_12px_35px_-28px_rgba(102,57,28,0.5)]"><CardContent className="p-4 sm:p-5"><div className="flex items-center gap-3"><Image src="/hbn-logo.jpg" alt="HBN" width={40} height={40} className="size-10 rounded-full object-cover ring-2 ring-white shadow-sm" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">HBN community</p><p className="text-xs text-muted-foreground">Example post · Preview content</p></div><span className="rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-accent-foreground">SAMPLE</span></div></CardContent><Image src="/community-workshop.png" alt="Business owners sharing ideas around a table" width={960} height={620} className="max-h-[440px] w-full object-cover" /><CardContent className="p-4 sm:p-5"><div className="flex items-center gap-4 text-muted-foreground"><span className="inline-flex items-center gap-1.5 text-xs"><Heart className="size-5 transition hover:scale-110 hover:text-primary" /> Like</span><span className="inline-flex items-center gap-1.5 text-xs"><MessageCircle className="size-5" /> Comment</span><span className="ml-auto"><Bookmark className="size-5" /></span></div><p className="mt-4 text-sm leading-6"><span className="font-semibold">HBN community </span>What is one lesson from your business journey that you wish you had known earlier? Sharing experience can help someone else take their next step.</p><p className="mt-3 rounded-xl bg-muted/40 px-3 py-2 text-[11px] leading-5 text-muted-foreground">This example shows the feed layout. It is not a live community post.</p></CardContent></Card>
-}
-
-function Feed() {
-  return <>
-    <div className="mb-5 flex items-end justify-between rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-orange-50/80 to-amber-100/70 p-5 shadow-sm sm:p-7"><div><p className="text-[10px] font-bold tracking-[0.16em] text-primary uppercase">HBN member community</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Community feed</h1><p className="mt-1 text-sm text-muted-foreground">Ideas, experience, and progress shared together.</p></div><span className="hidden rounded-full border border-white bg-white/80 px-3 py-2 text-xs font-semibold text-primary shadow-sm sm:inline-flex"><Sparkles className="mr-1.5 size-3.5" /> A space to grow</span></div>
-    <section aria-label="Explore HBN" className="member-scroll mb-5 flex gap-3 overflow-x-auto rounded-3xl border border-border/70 bg-white/90 p-4 shadow-sm sm:gap-5 sm:p-5"><Link href="/about" className="flex min-w-[82px] flex-col items-center gap-2 text-center transition hover:-translate-y-0.5"><span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-amber-100 to-orange-200 p-1 text-primary ring-2 ring-orange-100 ring-offset-2 ring-offset-white"><span className="grid size-full place-items-center rounded-full bg-white"><Lightbulb className="size-5" /></span></span><span className="text-[11px] font-medium">About HBN</span></Link><Link href="/member/profile" className="flex min-w-[82px] flex-col items-center gap-2 text-center transition hover:-translate-y-0.5"><span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-orange-200 to-rose-100 p-1 text-primary ring-2 ring-orange-100 ring-offset-2 ring-offset-white"><span className="grid size-full place-items-center rounded-full bg-white"><Users className="size-5" /></span></span><span className="text-[11px] font-medium">Your profile</span></Link><Link href="/member/followers" className="flex min-w-[82px] flex-col items-center gap-2 text-center transition hover:-translate-y-0.5"><span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-yellow-100 to-orange-200 p-1 text-primary ring-2 ring-orange-100 ring-offset-2 ring-offset-white"><span className="grid size-full place-items-center rounded-full bg-white"><Heart className="size-5" /></span></span><span className="text-[11px] font-medium">Your network</span></Link><Link href="/community-guidelines" className="flex min-w-[82px] flex-col items-center gap-2 text-center transition hover:-translate-y-0.5"><span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-orange-300 to-amber-100 p-1 text-primary ring-2 ring-orange-100 ring-offset-2 ring-offset-white"><span className="grid size-full place-items-center rounded-full bg-white"><ShieldCheck className="size-5" /></span></span><span className="text-[11px] font-medium">Guidelines</span></Link></section>
-    <section className="mt-6 space-y-4"><div className="flex items-center justify-between gap-3 px-1"><div><h2 className="text-base font-semibold">Recent posts</h2><p className="mt-0.5 text-xs text-muted-foreground">A look at how your community feed will appear</p></div><span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground"><Compass className="size-3.5" /> Latest</span></div>
-      <SamplePostCard />
-    </section>
-  </>
-}
-
-function Profile() {
-  const [saved, setSaved] = useState(false)
-  return <>
-    <div className="mb-5 rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-orange-50/70 to-amber-100/70 p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold tracking-[0.17em] text-primary uppercase">Your presence</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">My profile</h1><p className="mt-1 text-sm text-muted-foreground">Introduce yourself to the HBN community.</p></div>
-    <Card className="overflow-hidden rounded-3xl border-border/70 bg-white/90 shadow-sm"><div className="relative h-32 bg-[radial-gradient(ellipse_at_top_right,rgba(249,115,22,.38),transparent_45%),linear-gradient(115deg,#fff7ed,#ffedd5_55%,#fef3c7)] sm:h-44"><span className="absolute right-5 bottom-4 rounded-full border border-white/80 bg-white/75 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-primary shadow-sm">HBN MEMBER</span></div><CardContent className="px-5 pb-6 sm:px-8"><div className="-mt-10 flex flex-wrap items-end justify-between gap-4"><InitialAvatar size="lg" /><span className="mb-1 rounded-full bg-accent/70 px-3 py-1.5 text-xs font-semibold text-primary">Profile preview</span></div><div className="mt-5"><h2 className="text-xl font-semibold">Your name</h2><p className="mt-1 text-sm text-muted-foreground">Add a headline about what you do</p></div><div className="mt-6 grid gap-3 sm:grid-cols-2"><div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 p-4"><span className="grid size-9 place-items-center rounded-xl bg-white text-primary shadow-sm"><BriefcaseBusiness className="size-4" /></span><div><p className="text-[11px] text-muted-foreground">Business</p><p className="text-sm font-medium">Add your business profile</p></div></div><div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/30 p-4"><span className="grid size-9 place-items-center rounded-xl bg-white text-primary shadow-sm"><Users className="size-4" /></span><div><p className="text-[11px] text-muted-foreground">Community connections</p><p className="text-sm font-medium">Counts appear when available</p></div></div></div>
-      <form onSubmit={(event) => { event.preventDefault(); setSaved(true) }} className="mt-7 grid gap-5 sm:grid-cols-2"><div><label htmlFor="profile-name" className="mb-2 block text-sm font-semibold">Display name</label><input id="profile-name" placeholder="How members should address you" className="h-12 w-full rounded-xl border border-input bg-background px-3.5 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/40 focus:ring-3 focus:ring-ring/20" /></div><div><label htmlFor="profile-headline" className="mb-2 block text-sm font-semibold">Headline</label><input id="profile-headline" placeholder="Your role, business, or expertise" className="h-12 w-full rounded-xl border border-input bg-background px-3.5 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/40 focus:ring-3 focus:ring-ring/20" /></div><div className="sm:col-span-2"><label htmlFor="profile-bio" className="mb-2 block text-sm font-semibold">About you</label><textarea id="profile-bio" rows={4} placeholder="Share a little about your work and what you hope to find in the community." className="w-full rounded-xl border border-input bg-background p-3.5 text-sm leading-6 outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/40 focus:ring-3 focus:ring-ring/20" /></div><div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 sm:col-span-2"><p className="max-w-md text-xs leading-5 text-muted-foreground">Profile edits will be saved after secure member profile access is connected.</p><Button type="submit" className="rounded-xl"><Check data-icon="inline-start" /> Save preview</Button></div>{saved && <p role="status" className="text-sm text-muted-foreground sm:col-span-2">Preview only — profile changes have not been saved to your account.</p>}</form>
-    </CardContent></Card>
-    <Card className="mt-5 rounded-2xl border-dashed border-primary/20 bg-orange-50/50 shadow-none"><CardContent className="flex items-start gap-3 p-5"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-primary shadow-sm"><Camera className="size-4" /></span><div><h3 className="text-sm font-semibold">Profile photos coming later</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">Profile image uploads need approved storage and moderation before they can be enabled.</p></div></CardContent></Card>
-  </>
-}
-
-function Followers() {
-  return <>
-    <div className="mb-5 rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-orange-50/70 to-amber-100/70 p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold tracking-[0.17em] text-primary uppercase">Your network</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Followers</h1><p className="mt-1 text-sm text-muted-foreground">See the people following your updates.</p></div>
-    <Card className="overflow-hidden rounded-3xl border-border/70 bg-white/90 shadow-sm"><div className="h-1.5 bg-gradient-to-r from-orange-300 via-amber-200 to-orange-100" /><CardContent className="flex flex-col items-center px-6 py-12 text-center sm:py-14"><span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-primary ring-1 ring-primary/10"><Heart className="size-7" /></span><h2 className="mt-5 text-lg font-semibold">Follower lists aren’t available yet</h2><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">The current member API supports connection requests, but it does not have follower relationships or follower lists. We’ll show real people here when that feature is implemented.</p><div className="mt-5 flex flex-wrap justify-center gap-3"><Link href="/member/profile" className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold transition hover:bg-muted"><Users className="size-4" /> View your profile</Link><Link href="/member" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"><Compass className="size-4" /> Open community feed</Link></div></CardContent></Card>
-    <Link href="/member/connections" className="mt-5 flex items-center justify-between rounded-2xl border border-primary/15 bg-gradient-to-r from-orange-50 to-white p-4 text-sm shadow-sm transition hover:border-primary/25 hover:bg-accent/50 sm:p-5"><span><span className="block font-semibold text-foreground">Looking for your HBN connections?</span><span className="mt-1 block text-xs text-muted-foreground">Manage requests and accepted connections.</span></span><span className="grid size-9 place-items-center rounded-full bg-white text-primary shadow-sm"><ArrowRight className="size-4" /></span></Link>
-  </>
-}
-
 export function MemberWorkspace({ view }: { view: View }) {
-  return <main className="h-dvh overflow-hidden bg-[radial-gradient(ellipse_at_top_left,rgba(255,237,213,.5),transparent_34%),linear-gradient(145deg,#fffdfa,#fffaf5_52%,#fff7ed)]">
-    <div className="mx-auto flex h-full max-w-[1600px] flex-col px-3 sm:px-6 lg:px-8">
-      <div className="relative my-3 flex shrink-0 items-center justify-between overflow-hidden rounded-2xl border border-primary/10 bg-white/85 px-4 py-3 shadow-[0_12px_36px_-30px_rgba(124,69,34,0.55)] backdrop-blur sm:my-4 sm:rounded-3xl sm:px-6 sm:py-4">
-        <div className="pointer-events-none absolute -top-12 right-24 size-36 rounded-full bg-orange-100/70 blur-3xl" />
-        <div className="relative flex min-w-0 items-center gap-3"><Image src="/hbn-logo.jpg" alt="" width={42} height={42} className="size-10 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm sm:size-11" /><div className="min-w-0"><p className="text-[10px] font-bold tracking-[0.16em] text-primary uppercase sm:text-[11px]">HBN · Member space</p><p className="mt-1 truncate text-xs text-muted-foreground sm:text-sm">Connect with purpose. Grow together.</p></div></div>
-        <div className="relative flex shrink-0 items-center gap-2 sm:gap-3"><span className="hidden items-center gap-2 rounded-full border border-primary/10 bg-white/80 px-3 py-2 text-xs font-medium text-muted-foreground md:inline-flex"><Sparkles className="size-3.5 text-primary" /> Community, built on trust</span><Link href="/member/create-post" className="inline-flex size-10 items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:bg-primary/90 sm:h-10 sm:w-auto sm:px-4" aria-label="Create a post"><PenLine className="size-4" /><span className="hidden text-sm font-semibold sm:inline">Create post</span></Link></div>
-      </div>
-      <div className={`grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-start gap-3 pb-3 sm:gap-5 lg:grid-cols-[228px_minmax(0,1fr)] lg:gap-6 ${view === "feed" ? "xl:grid-cols-[228px_minmax(0,680px)_290px]" : ""} xl:justify-center`}>
-        <Sidebar active={view} />
-        <section className="member-scroll h-full min-h-0 min-w-0 overflow-y-auto overscroll-y-contain rounded-3xl border border-border/50 bg-white/50 px-3 py-4 shadow-[0_14px_42px_-38px_rgba(102,57,28,0.55)] sm:px-5 sm:py-6 lg:border-transparent lg:bg-transparent lg:px-1 lg:py-1 lg:shadow-none">
-          <div className="sticky top-0 z-20 -mx-3 mb-5 border-b border-border/50 bg-background/90 px-3 py-2 backdrop-blur-md sm:-mx-5 sm:px-5 lg:hidden"><MemberNav active={view} /></div>
-          {view === "feed" ? <Feed /> : view === "profile" ? <Profile /> : view === "followers" ? <Followers /> : view === "create-post" ? <CreatePostForm /> : view === "connections" ? <ConnectionsPage /> : <MemberInfoPage page={view} />}
-        </section>
-        {view === "feed" && <RightRail />}
+  const me = useMember()
+  const profile = useData<Profile | null>("/members/me/profile")
+  const { run, busy } = useAction()
+  return (
+    <div className="min-h-svh bg-muted/40 text-foreground">
+      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/member" className="flex min-w-0 items-center gap-3">
+            <Image
+              src="/hbn-logo.jpg"
+              alt=""
+              width={40}
+              height={40}
+              priority
+              className="rounded-full"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold tracking-tight">
+                <span className="sm:hidden">HBN</span>
+                <span className="hidden sm:inline">Hindu Business Network</span>
+              </p>
+              <p className="truncate text-xs text-primary">Member space</p>
+            </div>
+          </Link>
+          <div className="flex items-center gap-1 sm:gap-3">
+            <Button
+              nativeButton={false}
+              render={<Link href="/member/create-post" />}
+              aria-label="Create post"
+              className="px-3"
+            >
+              <PenLine data-icon="inline-start" />
+              <span className="hidden sm:inline">Create post</span>
+            </Button>
+            <Button
+              nativeButton={false}
+              render={<Link href="/member/notifications" />}
+              aria-label="Notifications"
+              size="icon"
+              variant="ghost"
+            >
+              <Bell />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={busy}
+              aria-label="Sign out"
+              title="Sign out"
+              onClick={() => void run(signOut)}
+            >
+              <LogOut />
+            </Button>
+          </div>
+        </div>
+        <div className="relative px-2 pb-2 lg:hidden">
+          <Navigation view={view} />
+        </div>
+      </header>
+      <div
+        className={cn(
+          "mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-3 py-5 sm:px-6 sm:py-8 lg:grid-cols-[220px_minmax(0,1fr)]",
+          view === "feed" && "xl:grid-cols-[220px_minmax(0,1fr)_268px]"
+        )}
+      >
+        <aside className="member-scroll sticky top-24 hidden max-h-[calc(100dvh-7rem)] min-w-0 overflow-y-auto lg:grid lg:gap-4">
+          <Link href="/member/profile" className="min-w-0 px-2">
+            <Person
+              name={profile.data?.displayName || "My account"}
+              info={profile.data?.headline || me.email}
+            />
+          </Link>
+          <Navigation view={view} />
+        </aside>
+        <main className="mx-auto grid w-full max-w-3xl min-w-0 grid-cols-1 gap-5 pb-10">
+          {view === "feed" ? (
+            <Feed me={me.id} />
+          ) : view === "create-post" ? (
+            <CreatePostForm />
+          ) : view === "profile" ? (
+            <Account profile={profile} />
+          ) : view === "followers" ? (
+            <Followers />
+          ) : view === "notifications" ? (
+            <Notifications />
+          ) : view === "membership" ? (
+            <Membership />
+          ) : view === "reviews" ? (
+            <Reviews subject={me.id} own />
+          ) : view === "ad-drafts" ? (
+            <Drafts />
+          ) : (
+            <Suspense fallback={<p>Loading...</p>}>
+              <DirectoryPage view={view} me={me.id} />
+            </Suspense>
+          )}
+        </main>
+        {view === "feed" && (
+          <aside className="sticky top-24 hidden gap-4 xl:grid">
+            <Notifications compact />
+            <Card>
+              <CardContent className="grid gap-3">
+                <h2 className="font-semibold">Grow your network</h2>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Browse member profiles, follow people and send connection
+                  requests.
+                </p>
+                <Button
+                  nativeButton={false}
+                  render={<Link href="/member/explore" />}
+                  variant="secondary"
+                >
+                  Explore members
+                </Button>
+              </CardContent>
+            </Card>
+          </aside>
+        )}
       </div>
     </div>
-  </main>
+  )
 }

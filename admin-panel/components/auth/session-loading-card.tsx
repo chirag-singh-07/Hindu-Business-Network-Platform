@@ -1,38 +1,44 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Spinner } from "@/components/ui/spinner"
+import { ShieldCheck } from "lucide-react"
+import { BrandMark } from "@/components/brand-mark"
 
 export function SessionLoadingCard() {
   return (
-    <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
-      <CardHeader className="gap-2">
-        <div className="flex items-center gap-2.5">
-          <Spinner />
-          <CardTitle>Checking your session</CardTitle>
+    <div className="relative isolate grid min-h-svh place-items-center overflow-hidden bg-background px-5 py-12 text-foreground">
+      <div
+        aria-hidden="true"
+        className="absolute -z-10 size-[min(110vw,38rem)] rounded-full border border-primary/10 bg-primary/[0.025] ring-[5rem] ring-primary/[0.025]"
+      />
+      <div
+        className="grid justify-items-center text-center"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div className="relative grid size-24 place-items-center">
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full border-2 border-primary/15 border-t-primary border-r-primary motion-safe:animate-spin motion-safe:[animation-duration:1.5s]"
+          />
+          <BrandMark
+            size="lg"
+            priority
+            className="size-[4.5rem] shadow-lg shadow-primary/15"
+          />
         </div>
-        <CardDescription>
-          Verifying your admin credentials with the platform API.
-        </CardDescription>
-      </CardHeader>
-      <Separator />
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-11 w-full" />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-11 w-full" />
-        </div>
-        <Skeleton className="h-11 w-full" />
-      </CardContent>
-    </Card>
+        <p className="mt-7 text-sm font-medium text-muted-foreground">
+          Hindu Business Network
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          Checking your session
+        </h1>
+        <p className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+          <ShieldCheck
+            aria-hidden="true"
+            className="size-4 shrink-0 text-primary"
+          />
+          Verifying admin access
+        </p>
+      </div>
+    </div>
   )
 }

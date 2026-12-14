@@ -1,4 +1,8 @@
+[VPS installation, updates and rollback](../VPS-DEPLOYMENT.txt)
+
 # Backend
+
+See [Client integration](CLIENTS.md) for admin, web member, Flutter and WebSocket contracts and the isolated replica-set verification command.
 
 NestJS API scaffold for the Hindu Business Network. Requires Node.js 24.15+ on the 24 line and npm 11. Copy `.env.example` to `.env` for local development; `.env` is ignored by Git.
 
@@ -46,3 +50,7 @@ Member email/password authentication, the initial member/business profile API, P
 List existing `super_admin` accounts with `npm run admin:list`. Create `super_admin` accounts only from a trusted shell by setting `BOOTSTRAP_SUPER_ADMIN_EMAIL` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` (12–128 characters), then running `npm run admin:bootstrap`. The script refuses to promote or overwrite an existing non-super-admin account and uses the same scrypt password hash format as sign-in. Remove the bootstrap password from the environment immediately afterward.
 
 For local auth UI development only, `npm run member:demo-seed` can create an active member using `DEMO_MEMBER_EMAIL` and `DEMO_MEMBER_PASSWORD`. It requires `ALLOW_DEMO_MEMBER_SEED=true`, rejects production/unknown database names, requires the extra `ALLOW_REMOTE_DEMO_MEMBER_SEED=true` flag for Atlas, and never changes an existing account. Do not use demo credentials in production.
+
+## Admin record management
+
+See the [super-admin endpoint contract](CLIENTS.md#super-admin-record-management) for pending accounts, public content, reviews and private staff drafts. Use a transaction-capable MongoDB replica set. Run npm run test:integration to exercise these operations against an isolated database.

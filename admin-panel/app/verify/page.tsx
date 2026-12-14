@@ -3,7 +3,6 @@
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAdminAuth } from "@/components/admin-auth-provider"
-import { AuthShell } from "@/components/auth/auth-shell"
 import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 
 export default function VerifyPage() {
@@ -16,9 +15,5 @@ export default function VerifyPage() {
     }
   }, [admin, checkingSession, router])
 
-  return (
-    <AuthShell>
-      <SessionLoadingCard />
-    </AuthShell>
-  )
+  return <SessionLoadingCard />
 }

@@ -1,0 +1,90 @@
+# Connecting the HBN clients
+
+## 2026-12-14 - Post photos and feed refresh
+
+POST /posts accepts the original JSON or multipart/form-data with content, visibility and optional image. Responses include image dimensions (width and height) when attached. GET /posts/:postId/image requires member authentication. GET /posts/public/:postId/image serves only published public posts. Both return WebP with private, no-store caching.
+
+The member composer accepts one optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels with a text caption. Photos load near the viewport on the feed and post pages. Foreground refresh for the feed, open post details, likes and replies now runs every 30 minutes. Manual refresh and ten-post scrolling are immediate.
+
+Approved single-server policy (2026-12-14). Mount persistent private storage at uploads/post-images under the backend working directory. Never expose this directory as static content. Sharp validates and re-encodes still images without metadata at up to 1920 pixels per side. Publish immediately with member reporting and staff review. Deletion revokes access and removes the file after the database write. Monitor cleanup failures and reconcile orphaned files after crashes.
+
+Use the same Nest API for both websites and Flutter. The default base is `http://localhost:3000/api/v1`. Set `NEXT_PUBLIC_API_BASE_URL` before starting or building each Next app. Serve browser clients and the API on the same site in production, over HTTPS. Match browser origins exactly in `CORS_ORIGINS`. Use a MongoDB replica set. Production disables automatic indexing, so create and verify the schema indexes before opening writes.
+
+## Session transport
+
+- Send bearer access tokens on protected requests. A 401 permits one coordinated refresh and retry. A 403 means the operation is unavailable for this account. Never retry a destructive request after an ambiguous network failure without reloading state.
+- Admin browser clients use `X-Client-Type: browser`, credentials included, `POST /auth/admin/login`, and the default admin cookie scope. Member browsers use `POST /auth/login` or `POST /auth/verify-email` and add `X-Session-Scope: member` for refresh and logout. Send `X-CSRF-Token` from the current scope with those two requests. Access tokens stay in memory.
+- Flutter uses `X-Client-Type: mobile` with member login or verification. Store the returned refresh token in OS secure storage. Submit JSON `{"refreshToken":"…"}` to `POST /auth/refresh` or `POST /auth/logout`. Replace the pair after every rotation. Check `GET /auth/me` and `GET /membership/me` before rendering protected actions. A phone needs a reachable HTTPS API hostname. Localhost on a phone refers to the device itself.
+- For development inspect `GET /docs-json` and `/docs` under the API base. The API contract in `../plans/architecture/API_DOCUMENTATION.md` covers existing profile, feed, and connection endpoints.
+
+## Member routes
+
+Collections below use newest IDs first, `?limit=20&before=<nextCursor>` with a maximum of 50. Stop when nextCursor is null.
+
+| Method and path | Inputs and behavior |
+| --- | --- |
+| GET /directory | Optional q up to 80 characters. Active visible members only, excluding self and blocks. Returns userId, displayName, headline, following and connection (null, incoming, outgoing or accepted). |
+| GET /followers or /following | Private lists for the caller with the same fields and visibility rules as the directory. |
+| PUT or DELETE /following/:peer | Follow an active visible member or stop following. Blocking removes both directions. Following does not grant profile, chat or review access. |
+| GET /blocks, PUT or DELETE /blocks/:peer | List, block, or unblock. Blocking ends the relationship. Unblocking does not restore it. Public posts remain public. |
+| GET /conversations | Latest message ID and unread count per active accepted peer. |
+| GET or POST /conversations/:peer/messages | Send a clientId UUID and text up to 2,000 characters. Retry with the same UUID and payload. A conflicting reuse returns 409. |
+| PUT /messages/:id/delivered or /read | Recipient only. Reading implies delivery. |
+| GET /notifications | Pending connection count, received review count, and up to 50 latest conversation summaries. Use /conversations for further pages. |
+| POST or GET /reviews/:subject | One rating (1–5) and text (1–1,000 characters) per accepted peer. GET returns visible reviews, average and count. Reviews do not attest to a purchase. |
+| DELETE /reviews/:id | Withdraw your review. The uniqueness record is retained. |
+| POST /reports | kind (message, post, comment or review), targetId and reason. Only the recipient may report a direct message and only the subject may report a review. |
+| GET or POST /ads/drafts, PUT or DELETE /ads/drafts/:id | Owner-only drafts with title, copy and HTTPS url. No submission, billing or delivery. |
+
+Chat requires the caller's current premium `chat.send` entitlement for inbox, send, history and receipts. Disabled or blocked relationships cannot exchange messages. Client-supplied plan data has no effect. Connect a WebSocket to `/api/v1/live` over WSS. Within five seconds send one text frame containing `Bearer <member access token>`. After `ready`, listen for version 1 `notifications.changed` hints and fetch fresh REST state. Reconcile after reconnect and after sending. The server checks sessions and notification summaries every ten seconds. This is a receive-only notification channel. It has no message previews, typing indicators, offline push, or guaranteed event delivery.
+
+Use cursor instead of before for posts, comments and likes. The member site requests ten posts per feed page. GET /posts/feed and GET /posts/:id include likes, comments and the current member's liked state. Member posts and comments include authorName only when a peer's profile is visible. GET /posts/:id/likes is member-only and uses limit and cursor. It returns items with userId and displayName plus nextCursor. Hidden, blocked and inactive profiles are omitted. Totals can exceed the number of listed profiles. GET /posts/public/:id adds aggregate likes and comments only, without viewer state or profile names.
+
+## Staff routes
+
+Admin and super-admin browsers can read `GET /admin/overview?days=7|30|90` and `GET /admin/members?page=1&limit=10&q=&status=all`. The alternate `GET /admin/members/cursor` supports search, status, cursor and limit (10–100). Both omit deleted accounts.
+
+Staff can query GET /admin/businesses with q (up to 100 characters, literal business name or industry), status (all, pending, verified, rejected, not_submitted) and before (the previous nextCursor). The response includes items (up to 15, newest IDs first), nextCursor and counts for each status across the search. Items contain id, name, type, category, industry, status, createdAt and updatedAt. The verification tracker reads this same projection. No document or verification mutation endpoint is exposed. The overview includes businessStats.pending. Numbered member search also matches profile display names.
+
+Only a super admin can call `DELETE /admin/members/:memberId`. It revokes access and clears account credentials and personal fields, removes profiles, connections, blocks, drafts, submitted reports, associated reviews and conversations, and redacts authored posts and comments including replies on removed posts. Active subscription snapshots are cancelled. The database retains an anonymized account, history and an audit entry. File cleanup for previously stored private logos and backup retention still need an operational policy.
+
+Super admins can read `GET /admin/reports` and the single reported item at `GET /admin/reports/:id`. Viewing evidence creates an audit record. Resolve once via `PATCH /admin/reports/:id` with action (dismiss or remove) and reason. `GET /admin/audit` returns actor ID, target ID, action and time. Staff lists for reports and audit use the before cursor convention above.
+
+### Admin community and services
+
+GET /admin/overview?days=7|30|90 defaults to 30 days. It returns generatedAt, memberStats, businessStats and memberRegistrations plus messaging, reviews and adDrafts using the corresponding report shapes below. All daily series share the UTC date window ending at generatedAt. engagement.daily counts public posts, membersOnly posts, published comments and retained likes by their own creation dates. Comments and likes must belong to a currently public published post, even if the post predates the window. memberships counts active member accounts with an effective premium plan and access to chat, filters and contacts. Each account contributes at most once to each counter. Plan selection uses the latest period end then creation time among active, in-period subscriptions. Account, business and membership counts are current snapshots. No account IDs, message bodies or ad copy are returned.
+
+Both staff roles can use these read-only GET endpoints with a browser bearer session. For messaging, reviews and ad drafts, days accepts 7, 30 (default) or 90 calendar days through today in UTC. The daily array includes zero days, oldest first.
+
+| Path | Scope |
+| --- | --- |
+| /admin/messaging | Current sent, delivered and read totals by send date. Reading implies delivery. Removed messages are excluded. No message text or participant IDs. |
+| /admin/reviews | Each day has ratings, an array of five counts in one-to-five-star order, excluding withdrawn and removed reviews. These are network totals across retained peer reviews, independent of viewer-specific filters. |
+| /admin/ad-drafts | All saved drafts (total), daily creations and how many drafts in each creation cohort were edited later. Excludes deleted drafts. Titles, copy, destinations and owner identities stay private. |
+| /admin/posts | Optional literal content search q up to 100 characters. Returns public published items with comment and like counts, matching total, and a separate network-wide membersOnly count. |
+| /admin/posts/:id/comments | Published comments on a public published post. Both feed endpoints use before and limit (1–50, default 20), with items and nextCursor. Neither returns author or liker IDs. |
+| /admin/members/:id/entitlements | Current membership, subscription state, plan code and version, period end, entitlement keys and accountStatus for a non-deleted member. Uses the member service rules. An inactive account cannot exercise those rights. |
+
+## Verification
+
+Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test -- --runInBand` and `npm run test:integration` in backend. The last command builds the API and starts a temporary loopback MongoDB 8 replica set. First use downloads a platform-specific binary. It uses synthetic accounts and an email stub. Do not use this script as a production seed. Client rendering, device storage, real email, external billing, production indexes, performance under load and hosting require separate validation.
+
+## Super-admin record management
+
+Use a browser session with X-Client-Type set to browser and a super_admin bearer token. The paths below are relative to /api/v1/admin. Creates return 201 and deletes return 200 with the record ID. Duplicate keys return 409. Lists use before and limit (default 20, maximum 50), returning items and nextCursor. Mutations require MongoDB transaction support and record actor, action, target and time in the audit log.
+
+| Method and path | Contract |
+| --- | --- |
+| POST /members | Supply firstName, lastName (1-60 characters each) and email. Creates a pending member without sending an invitation or accepting terms. The owner registers normally with the same email, supplies their own details and verifies the code. Resend requires completed registration. |
+| POST /posts | Supply content (1-3000 characters). Publishes a public staff post. |
+| DELETE /posts/:id | Redacts a published public post and its published comments and removes its likes. |
+| POST /posts/:id/comments | Supply content (1-2000 characters) on a published public post. |
+| DELETE /posts/:id/comments/:reply | Redacts the matching published comment on that public post. |
+| GET /reviews/records | Lists retained reviews with id, subjectId, rating, staffAuthored and createdAt. |
+| GET /reviews/records/:id | Returns text after logging a review.viewed event. |
+| POST /members/:id/reviews | Active member only. Supply integer rating (1-5) and text (1-1000 characters). One staff review per actor and subject, including after removal. |
+| DELETE /reviews/records/:id | Removes the text and sets removedAt. |
+| GET or POST /ad-drafts/mine | Lists the caller's drafts or creates one with title (1-100), copy (1-500) and HTTPS url (up to 2048 characters). No publication. |
+| DELETE /ad-drafts/mine/:id | Deletes only the caller's own draft. |
+
+Member and public clients should display the HBN staff label when staffAuthored is true. Staff post and comment responses use the reserved authorId string hbn, which has no member profile. Staff reviews appear in visible review lists, while count, average and staff rating charts cover peer reviews only.

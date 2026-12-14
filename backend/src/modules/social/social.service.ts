@@ -6,7 +6,12 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
-import type { Model, QueryFilter } from 'mongoose';
+import { UserRole, UserStatus } from '../identity/schemas/user.schema';
+import {
+  MemberProfile,
+  MemberProfileVisibility,
+} from '../members/schemas/member-profile.schema';
+import type { Model, QueryFilter, PipelineStage } from 'mongoose';
 import type {
   CreatePostCommentDto,
   CreatePostDto,
@@ -18,9 +23,13 @@ import { PostComment } from './schemas/post-comment.schema';
 import { PostReaction } from './schemas/post-reaction.schema';
 import { Post, PostStatus, PostVisibility } from './schemas/post.schema';
 
+import { savePhoto, removePhoto, readPhoto, type Photo } from './post-image';
+
 type PostView = {
+  image?: Post['image'];
   id: string;
   authorId: string;
+  staffAuthored?: boolean;
   content: string;
   visibility: PostVisibility;
   createdAt: Date;
@@ -31,6 +40,7 @@ type CommentView = {
   id: string;
   postId: string;
   authorId: string;
+  staffAuthored?: boolean;
   content: string;
   createdAt: Date;
   updatedAt: Date;
@@ -49,15 +59,44 @@ export class SocialService {
     private readonly comments: Model<PostComment>,
     @InjectModel(PostReaction.name)
     private readonly reactions: Model<PostReaction>,
+    @InjectModel(MemberProfile.name)
+    private readonly profiles: Model<MemberProfile>,
   ) {}
 
-  async createPost(authorId: string, input: CreatePostDto): Promise<PostView> {
-    const post = await this.posts.create({
-      authorId: this.toObjectId(authorId),
-      content: input.content,
-      visibility: input.visibility ?? PostVisibility.Public,
+  async createPost(
+    authorId: string,
+    input: CreatePostDto,
+    photo?: Photo,
+  ): Promise<PostView> {
+    const owner = this.toObjectId(authorId);
+    if (!input.content.trim())
+      throw new BadRequestException('Add a caption or post text.');
+    const _id = new Types.ObjectId();
+    const image = photo ? await savePhoto(_id, photo) : undefined;
+    try {
+      const post = await this.posts.create({
+        _id,
+        authorId: owner,
+        content: input.content,
+        visibility: input.visibility ?? PostVisibility.Public,
+        ...(image ? { image } : {}),
+      });
+      return this.toPostView(post);
+    } catch (e) {
+      if (image) await removePhoto(_id);
+      throw e;
+    }
+  }
+  async photo(id: string, publicOnly: boolean) {
+    const _id = this.toObjectId(id);
+    const exists = await this.posts.exists({
+      _id,
+      status: PostStatus.Published,
+      'image.width': { $gt: 0 },
+      ...(publicOnly ? { visibility: PostVisibility.Public } : {}),
     });
-    return this.toPostView(post);
+    if (!exists) throw new NotFoundException('Image unavailable');
+    return readPhoto(_id);
   }
 
   async getPublicFeed(query: FeedQueryDto): Promise<Page<PostView>> {
@@ -67,27 +106,193 @@ export class SocialService {
     );
   }
 
-  async getMemberFeed(query: FeedQueryDto): Promise<Page<PostView>> {
-    return this.getPostPage({ status: PostStatus.Published }, query);
+  // Use the same profile, account and block checks for bylines and likes.
+  private visibleProfiles(viewer: Types.ObjectId): PipelineStage[] {
+    return [
+      { $match: { visibility: MemberProfileVisibility.Members } },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'userId',
+          foreignField: '_id',
+          pipeline: [
+            { $match: { role: UserRole.Member, status: UserStatus.Active } },
+            { $project: { _id: 1 } },
+          ],
+          as: 'account',
+        },
+      },
+      { $match: { 'account.0': { $exists: true } } },
+      {
+        $lookup: {
+          from: 'member_blocks',
+          let: { other: '$userId' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $or: [
+                    {
+                      $and: [
+                        { $eq: ['$owner', viewer] },
+                        { $eq: ['$peer', '$$other'] },
+                      ],
+                    },
+                    {
+                      $and: [
+                        { $eq: ['$peer', viewer] },
+                        { $eq: ['$owner', '$$other'] },
+                      ],
+                    },
+                  ],
+                },
+              },
+            },
+            { $limit: 1 },
+            { $project: { _id: 1 } },
+          ],
+          as: 'blocked',
+        },
+      },
+      { $match: { 'blocked.0': { $exists: false } } },
+      { $project: { displayName: 1, userId: 1, createdAt: 1 } },
+    ];
   }
 
-  async getPublicPost(postId: string): Promise<PostView> {
+  private async bylines(
+    items: { authorId: string; staffAuthored?: boolean }[],
+    viewer: Types.ObjectId,
+  ) {
+    const ids = [
+      ...new Set(
+        items
+          .filter((p) => !p.staffAuthored && p.authorId !== String(viewer))
+          .map((p) => p.authorId),
+      ),
+    ];
+    if (!ids.length) return new Map<string, string>();
+    const rows = await this.profiles.aggregate<{
+      userId: Types.ObjectId;
+      displayName: string;
+    }>([
+      { $match: { userId: { $in: ids.map((id) => this.toObjectId(id)) } } },
+      ...this.visibleProfiles(viewer),
+    ]);
+    return new Map(rows.map((p) => [String(p.userId), p.displayName]));
+  }
+
+  async listLikes(postId: string, viewer: string, query: FeedQueryDto) {
+    const post = this.toObjectId(postId),
+      me = this.toObjectId(viewer);
+    await this.requirePublishedPost(post);
+    const cursor = this.parseCursor(query.cursor);
+    const limit = query.limit ?? 20;
+    const rows = await this.reactions.aggregate<{
+      _id: Types.ObjectId;
+      createdAt: Date;
+      userId: Types.ObjectId;
+      displayName: string;
+    }>([
+      {
+        $match: {
+          postId: post,
+          ...(cursor
+            ? {
+                $or: [
+                  { createdAt: { $lt: cursor.createdAt } },
+                  { createdAt: cursor.createdAt, _id: { $lt: cursor.id } },
+                ],
+              }
+            : {}),
+        },
+      },
+      { $sort: { createdAt: -1, _id: -1 } },
+      {
+        $lookup: {
+          from: this.profiles.collection.name,
+          localField: 'userId',
+          foreignField: 'userId',
+          as: 'profile',
+        },
+      },
+      { $unwind: '$profile' },
+      {
+        $project: {
+          userId: 1,
+          createdAt: 1,
+          visibility: '$profile.visibility',
+          displayName: '$profile.displayName',
+        },
+      },
+      ...this.visibleProfiles(me),
+      { $limit: limit + 1 },
+    ]);
+    return this.makePage(rows, limit, (r) => ({
+      userId: String(r.userId),
+      displayName: r.displayName,
+    }));
+  }
+
+  async getMemberFeed(query: FeedQueryDto, viewer: string) {
+    const feed = await this.getPostPage(
+      { status: PostStatus.Published },
+      query,
+    );
+    return { ...feed, items: await this.engagement(feed.items, viewer) };
+  }
+
+  private async engagement(items: PostView[], viewer?: string) {
+    const ids = items.map((p) => this.toObjectId(p.id));
+    const match = { postId: { $in: ids } };
+    type Stats = { _id: Types.ObjectId; count: number };
+    const me = viewer ? this.toObjectId(viewer) : null;
+    const [names, likes, replies] = await Promise.all([
+      me ? this.bylines(items, me) : new Map<string, string>(),
+      this.reactions.aggregate<Stats & { liked: number }>([
+        { $match: match },
+        {
+          $group: {
+            _id: '$postId',
+            count: { $sum: 1 },
+            liked: { $max: { $cond: [{ $eq: ['$userId', me] }, 1, 0] } },
+          },
+        },
+      ]),
+      this.comments.aggregate<Stats>([
+        { $match: { ...match, status: PostStatus.Published } },
+        { $group: { _id: '$postId', count: { $sum: 1 } } },
+      ]),
+    ]);
+    return items.map((p) => {
+      const reaction = likes.find((l) => String(l._id) === p.id);
+      return {
+        ...p,
+        ...(me
+          ? { authorName: names.get(p.authorId), liked: !!reaction?.liked }
+          : {}),
+        likes: reaction?.count ?? 0,
+        comments: replies.find((c) => String(c._id) === p.id)?.count ?? 0,
+      };
+    });
+  }
+
+  async getPublicPost(postId: string) {
     const post = await this.posts.findOne({
       _id: this.toObjectId(postId),
       status: PostStatus.Published,
       visibility: PostVisibility.Public,
     });
     if (!post) throw new NotFoundException('Post not found');
-    return this.toPostView(post);
+    return (await this.engagement([this.toPostView(post)]))[0]!;
   }
 
-  async getMemberPost(postId: string): Promise<PostView> {
+  async getMemberPost(postId: string, viewer: string) {
     const post = await this.posts.findOne({
       _id: this.toObjectId(postId),
       status: PostStatus.Published,
     });
     if (!post) throw new NotFoundException('Post not found');
-    return this.toPostView(post);
+    return (await this.engagement([this.toPostView(post)], viewer))[0]!;
   }
 
   async updatePost(
@@ -122,6 +327,7 @@ export class SocialService {
     );
     if (result.matchedCount === 0)
       throw new NotFoundException('Post not found');
+    await removePhoto(this.toObjectId(postId));
     return { deleted: true };
   }
 
@@ -134,13 +340,18 @@ export class SocialService {
     return this.getCommentPage(id, query);
   }
 
-  async getMemberComments(
-    postId: string,
-    query: FeedQueryDto,
-  ): Promise<Page<CommentView>> {
+  async getMemberComments(postId: string, query: FeedQueryDto, viewer: string) {
     const id = this.toObjectId(postId);
     await this.requirePublishedPost(id);
-    return this.getCommentPage(id, query);
+    const page = await this.getCommentPage(id, query);
+    const names = await this.bylines(page.items, this.toObjectId(viewer));
+    return {
+      ...page,
+      items: page.items.map((c) => ({
+        ...c,
+        authorName: names.get(c.authorId),
+      })),
+    };
   }
 
   async createComment(
@@ -337,9 +548,13 @@ export class SocialService {
   private toPostView(post: Post): PostView {
     return {
       id: post._id.toString(),
-      authorId: post.authorId.toString(),
+      authorId: post.staffAuthored ? 'hbn' : post.authorId.toString(),
+      ...(post.staffAuthored ? { staffAuthored: true } : {}),
       content: post.content,
       visibility: post.visibility,
+      ...(post.image?.width
+        ? { image: { width: post.image.width, height: post.image.height } }
+        : {}),
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     };
@@ -349,7 +564,8 @@ export class SocialService {
     return {
       id: comment._id.toString(),
       postId: comment.postId.toString(),
-      authorId: comment.authorId.toString(),
+      authorId: comment.staffAuthored ? 'hbn' : comment.authorId.toString(),
+      ...(comment.staffAuthored ? { staffAuthored: true } : {}),
       content: comment.content,
       createdAt: comment.createdAt,
       updatedAt: comment.updatedAt,

@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Block } from '../community/community.schema';
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type { Model } from 'mongoose';
@@ -100,7 +101,22 @@ export class MembersService {
     private readonly businessProfiles: Model<BusinessProfile>,
     @InjectModel(User.name)
     private readonly users: Model<User>,
+    @InjectModel('MemberBlock') private readonly blocks?: Model<Block>,
   ) {}
+
+  async checkPeer(viewer: string, peer: string) {
+    const me = this.toObjectId(viewer),
+      other = this.toObjectId(peer);
+    if (
+      await this.blocks?.exists({
+        $or: [
+          { owner: me, peer: other },
+          { owner: other, peer: me },
+        ],
+      })
+    )
+      throw new NotFoundException('Member profile not found');
+  }
 
   async getOwnMemberProfile(userId: string): Promise<MemberProfileSelf | null> {
     const profile = await this.memberProfiles
@@ -116,7 +132,7 @@ export class MembersService {
     try {
       const profile = await this.memberProfiles.create({
         ...input,
-        displayName: input.displayName ?? input.fullName,
+        displayName: input.displayName ?? input.fullName.slice(0, 60),
         userId: this.toObjectId(userId),
       });
       return this.toMemberProfileSelf(profile);
@@ -193,21 +209,36 @@ export class MembersService {
     file: { buffer: Buffer; mimetype: string },
   ): Promise<BusinessProfileSelf> {
     const ownerId = this.toObjectId(userId);
-    if (!file?.buffer?.length) throw new BadRequestException('A business logo is required');
-    if (file.buffer.length > 5 * 1024 * 1024) throw new BadRequestException('Logo must be 5 MB or smaller');
+    if (!file?.buffer?.length)
+      throw new BadRequestException('A business logo is required');
+    if (file.buffer.length > 5 * 1024 * 1024)
+      throw new BadRequestException('Logo must be 5 MB or smaller');
     const detected = this.detectImage(file.buffer);
-    if (!detected || detected.mime !== file.mimetype) throw new BadRequestException('Upload a valid PNG, JPEG, or WebP image');
+    if (!detected || detected.mime !== file.mimetype)
+      throw new BadRequestException('Upload a valid PNG, JPEG, or WebP image');
 
-    let memberProfile = await this.memberProfiles.findOne({ userId: ownerId }).select('+fullName +phone +addressLine1 +postalCode');
+    let memberProfile = await this.memberProfiles
+      .findOne({ userId: ownerId })
+      .select('+fullName +phone +addressLine1 +postalCode');
     if (!memberProfile) {
-      const signup = await this.users.findOne({ _id: ownerId, role: UserRole.Member, status: UserStatus.Active })
-        .select('+firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode');
-      if (!signup?.firstName || !signup.lastName) throw new ConflictException('Member details are unavailable; contact support');
+      const signup = await this.users
+        .findOne({
+          _id: ownerId,
+          role: UserRole.Member,
+          status: UserStatus.Active,
+        })
+        .select(
+          '+firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode',
+        );
+      if (!signup?.firstName || !signup.lastName)
+        throw new ConflictException(
+          'Member details are unavailable; contact support',
+        );
       try {
         memberProfile = await this.memberProfiles.create({
           userId: ownerId,
           fullName: `${signup.firstName} ${signup.lastName}`,
-          displayName: `${signup.firstName} ${signup.lastName}`,
+          displayName: `${signup.firstName} ${signup.lastName}`.slice(0, 60),
           phone: signup.phone,
           addressLine1: signup.addressLine1,
           postalCode: signup.postalCode,
@@ -217,10 +248,15 @@ export class MembersService {
         });
       } catch (error) {
         if (!this.isDuplicateKey(error)) throw error;
-        memberProfile = await this.memberProfiles.findOne({ userId: ownerId }).select('+fullName +phone +addressLine1 +postalCode');
+        memberProfile = await this.memberProfiles
+          .findOne({ userId: ownerId })
+          .select('+fullName +phone +addressLine1 +postalCode');
       }
     }
-    if (!memberProfile) throw new ConflictException('Create a member profile before adding a business profile');
+    if (!memberProfile)
+      throw new ConflictException(
+        'Create a member profile before adding a business profile',
+      );
 
     const logoFileName = `${randomUUID()}.${detected.extension}`;
     const logoDirectory = join(process.cwd(), 'uploads', 'business-logos');
@@ -233,7 +269,23 @@ export class MembersService {
         userId: ownerId,
         logoFileName,
       });
-      await this.users.updateOne({ _id: ownerId }, { $unset: { firstName: '', lastName: '', phone: '', addressLine1: '', postalCode: '', city: '', state: '', countryCode: '' } }).catch(() => undefined);
+      await this.users
+        .updateOne(
+          { _id: ownerId },
+          {
+            $unset: {
+              firstName: '',
+              lastName: '',
+              phone: '',
+              addressLine1: '',
+              postalCode: '',
+              city: '',
+              state: '',
+              countryCode: '',
+            },
+          },
+        )
+        .catch(() => undefined);
       return this.toBusinessProfileSelf(profile);
     } catch (error) {
       await unlink(logoPath).catch(() => undefined);
@@ -361,10 +413,29 @@ export class MembersService {
     return new Types.ObjectId(value);
   }
 
-  private detectImage(buffer: Buffer): { mime: string; extension: string } | null {
-    if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return { mime: 'image/png', extension: 'png' };
-    if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return { mime: 'image/jpeg', extension: 'jpg' };
-    if (buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') return { mime: 'image/webp', extension: 'webp' };
+  private detectImage(
+    buffer: Buffer,
+  ): { mime: string; extension: string } | null {
+    if (
+      buffer.length >= 8 &&
+      buffer
+        .subarray(0, 8)
+        .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+    )
+      return { mime: 'image/png', extension: 'png' };
+    if (
+      buffer.length >= 3 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff
+    )
+      return { mime: 'image/jpeg', extension: 'jpg' };
+    if (
+      buffer.length >= 12 &&
+      buffer.toString('ascii', 0, 4) === 'RIFF' &&
+      buffer.toString('ascii', 8, 12) === 'WEBP'
+    )
+      return { mime: 'image/webp', extension: 'webp' };
     return null;
   }
 

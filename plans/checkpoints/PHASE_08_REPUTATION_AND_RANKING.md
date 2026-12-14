@@ -1,5 +1,8 @@
 # Phase 08 — REPUTATION AND RANKING
-**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
+
+## 2026-12-14 backend progress
+Implemented one review per accepted peer, withdrawal, visibility-filtered averages and subject reports. Ranking, ledger, badges and appeal rules remain open. See [client contract](../../backend/CLIENTS.md).
+**Status:** In progress. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for REPUTATION AND RANKING. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -11,10 +14,10 @@ Deliver the approved scope for REPUTATION AND RANKING. See ../ROADMAP.md, produc
 - [ ] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
-To be determined during phase planning; record exact changed files before closing this checkpoint.
+See backend/src/modules/community, backend/src/modules/admin and backend/scripts/integration.cjs.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+See the API and database documentation in plans/architecture.
 
 ## Verification and completion criteria
 - [ ] Unit/integration/authorization checks for changed behavior.

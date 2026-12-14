@@ -14,7 +14,6 @@ import {
   ShieldCheckIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
-import { BrandMark } from "@/components/brand-mark"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -69,27 +68,26 @@ export function LoginView() {
   }
 
   return (
-    <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
+    <Card className="border-border/70 shadow-xl shadow-foreground/5 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
       <CardHeader className="gap-2">
         <div className="flex items-center gap-2.5">
-          <BrandMark size="sm" priority className="lg:hidden" />
           <Badge variant="secondary" className="gap-1.5">
             <ShieldCheckIcon />
             Admin Portal
           </Badge>
         </div>
-        <CardTitle className="pt-1 text-2xl font-semibold tracking-tight">
-          Sign in to Admin Console
+        <CardTitle className="pt-1 text-[1.7rem] leading-tight font-semibold tracking-[-0.04em] sm:text-3xl">
+          Welcome back.
         </CardTitle>
-        <CardDescription>
-          Enter your approved staff email and password to access the HBN
-          platform console.
+        <CardDescription className="max-w-sm leading-relaxed">
+          Sign in with your approved staff account to continue to the HBN
+          operations console.
         </CardDescription>
       </CardHeader>
 
       <Separator />
 
-      <CardContent className="flex flex-col gap-5">
+      <CardContent className="flex flex-col gap-5 sm:gap-6">
         {flashNotice ? (
           <Alert>
             <CheckCircle2Icon />
@@ -122,11 +120,10 @@ export function LoginView() {
                   type="email"
                   autoComplete="username"
                   autoCapitalize="none"
-                  autoFocus
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="admin@hindubusinessnetwork.org"
+                  placeholder="name@company.com"
                   className="h-full"
                 />
               </InputGroup>
@@ -165,7 +162,9 @@ export function LoginView() {
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
                     size="icon-sm"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     onClick={() => setShowPassword((prev) => !prev)}
                   >
                     {showPassword ? <EyeOffIcon /> : <EyeIcon />}
@@ -178,7 +177,7 @@ export function LoginView() {
           <Button
             type="submit"
             size="lg"
-            className="h-11 w-full"
+            className="h-12 w-full"
             disabled={busy || !email.trim() || !password}
           >
             {busy ? (

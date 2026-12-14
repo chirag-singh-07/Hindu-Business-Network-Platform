@@ -1,5 +1,15 @@
 # Phase 15 — DEPLOYMENT
-**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
+
+## 2026-12-14 - Docker-free VPS release workflow
+
+See VPS-DEPLOYMENT.txt. Deploy as hbn with ./deploy.sh from /srv/hbn/repo on main. The script builds separate releases, preserves shared uploads, creates missing indexes and restarts four user systemd units with readiness checks and code rollback. Existing Nginx routes hindubusinessnetwork.in to loopback 3000, members to 8080, admin to 8443 and api to 5000 after the operator installs the supplied configuration. Member and admin API requests use same-origin proxies to preserve host-only CSRF and refresh cookies. Local development ports are unchanged.
+
+All four typechecks, lints and production builds passed locally. Verified the built sitemap, sign-in link, API URLs and upstream mappings. Backend 35 unit tests and isolated integration passed. Production index initialization passed twice on an isolated replica set. Bash syntax, simulated port collision and health rollback passed. No production accounts or bootstrap were needed. Windows verification did not exercise Linux systemd, nginx -t, DNS, certificates, real email, existing VPS databases or a live deployment. Next, follow the guide on the VPS and verify those items before launch.
+
+
+## 2026-12-14 backend progress
+Added BIND_HOST for loopback previews. Hosting, certificates, replica set setup, production index creation and backup/retention review are pending. See [client contract](../../backend/CLIENTS.md).
+**Status:** In progress. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for DEPLOYMENT. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -11,10 +21,10 @@ Deliver the approved scope for DEPLOYMENT. See ../ROADMAP.md, product and domain
 - [ ] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
-To be determined during phase planning; record exact changed files before closing this checkpoint.
+See backend/src/modules/community, backend/src/modules/admin and backend/scripts/integration.cjs.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+See the API and database documentation in plans/architecture.
 
 ## Verification and completion criteria
 - [ ] Unit/integration/authorization checks for changed behavior.

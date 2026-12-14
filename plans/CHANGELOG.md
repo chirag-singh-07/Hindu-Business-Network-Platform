@@ -1,4 +1,65 @@
 # Changelog
+
+## 2026-12-14 - Docker-free VPS release workflow
+
+See VPS-DEPLOYMENT.txt. Deploy as hbn with ./deploy.sh from /srv/hbn/repo on main. The script builds separate releases, preserves shared uploads, creates missing indexes and restarts four user systemd units with readiness checks and code rollback. Existing Nginx routes hindubusinessnetwork.in to loopback 3000, members to 8080, admin to 8443 and api to 5000 after the operator installs the supplied configuration. Member and admin API requests use same-origin proxies to preserve host-only CSRF and refresh cookies. Local development ports are unchanged.
+
+All four typechecks, lints and production builds passed locally. Verified the built sitemap, sign-in link, API URLs and upstream mappings. Backend 35 unit tests and isolated integration passed. Production index initialization passed twice on an isolated replica set. Bash syntax, simulated port collision and health rollback passed. No production accounts or bootstrap were needed. Windows verification did not exercise Linux systemd, nginx -t, DNS, certificates, real email, existing VPS databases or a live deployment. Next, follow the guide on the VPS and verify those items before launch.
+
+
+## 2026-12-14 - Post images and 30-minute feed refresh
+
+The member composer publishes one optional JPEG, PNG or WebP with a text caption. The approved policy allows 5 MiB and 25 megapixels. Images load on the feed and shared pages with post visibility enforced by the API. Foreground feed, post, likes and comments checks now run every 30 minutes. Manual refresh and ten-post scrolling remain immediate.
+
+Keep backend/uploads/post-images on private persistent disk for this single-server deployment. See backend/CLIENTS.md for the approved review and cleanup policy. Typecheck, lint and builds passed for the API and member site. All 35 unit tests and the isolated integration suite passed, including validation, metadata removal, public and private reads and deletion. No real account changes or staff bootstrap were needed. Chrome at 360 px published a synthetic PNG, verified its rendered width on the feed and public and member detail pages, and deleted it with an isolated test account.
+
+
+## 2026-12-14 - Infinite member feed and shared posts
+
+The member feed on port 3005 now appends ten posts per cursor request near the bottom, with duplicate protection, a manual fallback and retry. Members can view likes and comments, manage their own text posts and replies, and share public or sign-in-only links. Visible tabs check the first feed page every 30 seconds and offer Show latest posts without moving the reader. Image publishing remains deferred.
+
+Member post and comment bylines and the new GET /posts/:postId/likes endpoint respect member profile visibility, active accounts and blocks in either direction. Public post detail includes totals without liker names or viewer state. Apply the post_reactions compound index (postId ascending, createdAt and _id descending) before production rollout.
+
+## 2026-12-14 - Connected member workspace and admin navigation
+
+The member app on port 3005 now gates all 12 workspace routes through member session restoration and opens the feed after login. API-backed profiles, business editing, Explore, follows, connections, posts, comments, likes, messaging, notifications, reviews, membership and ad drafts replace the previews. Member follows are separate from accepted connections. Apply the new member_follows indexes before production writes. See member-website/README.md and backend/CLIENTS.md for details.
+
+The admin panel on 3003 now has a sticky page header, collapsible desktop sidebar, mobile sheet, role-filtered page finder and account menu. The API remains on 3000.
+
+Typecheck, lint and production builds passed for all three apps. All 35 backend unit tests and the isolated integration suite passed. Headless Chrome used an isolated Nest API and MongoDB replica set with synthetic members for sign-in, cookie refresh, interactions, profile saving, draft CRUD and sign-out. All member routes fit 320 px and the feed also fit 390, 768, 1024 and 1280 px. Admin navigation tests used simulated responses. Local smoke tests covered signed-out protection, API health and CORS. No live accounts were modified. Staff listing and bootstrap were unnecessary and skipped to avoid exposing or writing live accounts.
+
+Remaining checks include real email delivery, business logo submission in a signed-in browser, physical phones and deployment. Post images remain previews, plan changes and billing are unavailable, and ads remain drafts. Messages and notifications use periodic foreground refresh.
+
+## 2026-12-14 - Record management and session checks
+
+Super admins can create pending members, publish and remove public posts and comments, open and remove retained reviews, add a staff review from an active member's details and manage their own ad drafts. Member details include effective plan access. Audited writes require replica-set transactions. See backend/CLIENTS.md for projections, the staff attribution flag and rating exclusions. Pending accounts require normal registration and verification. The full-page HBN loading screen covers initial and manual session checks and respects reduced motion.
+
+Both projects passed typecheck, lint and builds (Next Webpack). All 35 backend unit tests and the isolated integration suite passed, including role, privacy, audit and registration paths. Headless Chrome with simulated API responses verified initial and manual checks, form and deletion requests, member layouts at 320, 390, 768 and 1280 px, and posts, reviews and drafts at 320 px without horizontal page overflow. Local checks passed for the new panel on 3003, API health and docs on 3000 and signed-out access rejection. No live accounts were changed. A signed-in round trip on the configured database and physical phone testing remain unverified. Account bootstrap and listing were skipped to avoid writing staff data or exposing account details.
+
+## 2026-12-14 - Responsive network overview
+
+The overview now adds messaging, public engagement, ratings, premium entitlements and ad draft metrics to the registration, status and business summaries. One browser-only staff request uses a shared 7/30/90-day UTC window. Membership reporting groups eligible subscriptions by normalized owner ID and counts one effective snapshot per active member. See the reporting contract in backend/CLIENTS.md.
+
+Both projects passed typecheck, lint and builds (Next Webpack). All 35 backend unit tests and the isolated integration suite passed, including date ranges, report parity, overlapping subscriptions, staff exclusion and deletion. Browser layout checks with populated and empty synthetic data at 320, 390, 768, 1024 and 1280 CSS pixels found no page or card overflow. Local checks confirmed the new panel bundle on 3003, API health and docs on 3000, and 401 on signed-out staff requests. A signed-in browser session against the configured database and a physical phone were not tested.
+
+## 2026-12-14 - Community and services pages
+
+Added five responsive admin destinations and six guarded read APIs. Staff can inspect delivery and read totals, browse public posts with likes and expandable comments, track ratings and saved ad draft activity, and look up the current plan and entitlements of a member. Daily reports support 7, 30 and 90 days. No private message text, member-only post text, reviews, unpublished creative or ad destinations are exposed by these reporting pages. Existing audited case review is unchanged. See backend/CLIENTS.md for details.
+
+Backend and admin typecheck, lint and builds passed (Next Webpack). All 35 backend tests and the isolated MongoDB integration suite passed, including staff projections, access checks and receipts. Replaced two competing local Next servers. Confirmed a single listener on 3003 with the five page markers, API health on 3000, CORS and 401 responses on all six new routes without credentials. Signed-in visual and device checks remain open. No real member records were changed.
+
+## 2026-12-14 - Connected admin console on the original ports
+
+The six navigation destinations use the shared API. Business search and verification tracking share status counts and cursor paging. Super admins have audited evidence access, confirmed decisions with reasons and an activity log. Member search now matches profile display names. The dashboard links to the directories and supports 7/30/90-day charts. The sign-in page only shows the saved-session notice when a session marker existed.
+
+Backend typecheck, lint, build, 35 unit tests and isolated replica-set integration checks passed. The built admin panel served the new page code at localhost:3003 with localhost:3000/api/v1. Health and OpenAPI returned 200, the browser preflight returned 204, and anonymous calls to all five staff read endpoints returned 401. Browser review reached sign-in. Signed-in visual and phone tests remain open. No live deletions or report decisions were made. Verification remains read-only pending review policy.
+
+2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
+
+## 2026-12-14 - Shared client API and admin integration
+The shared Nest API now serves profile discovery, blocking, connection-based premium messaging, receipts, notification summaries and WebSocket updates, reviews, ad drafts, and super-admin case review and audit. Reconnected the overview and deletion controls alongside the current directory and separate browser sessions. See [client integration](../backend/CLIENTS.md).
+
+Added a disposable MongoDB replica-set integration suite with synthetic users, simulated email, web and mobile authentication, realtime, authorization and deletion checks. Optional country codes now support the documented empty default. Email verification and password reset consume codes atomically.
 ## 2026-12-13 — Fix authentication after admin reload
 - Corrected the Mongoose type for session owner and replacement IDs so access-token checks can find active sessions after login and rotation.
 - Separated member and admin browser cookies and checked the current account role before browser rotation. Member login, verification, refresh and logout now use member cookies.

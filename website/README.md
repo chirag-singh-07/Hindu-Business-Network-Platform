@@ -1,3 +1,5 @@
+[VPS installation, updates and rollback](../VPS-DEPLOYMENT.txt)
+
 # HBN Public Landing Website
 
 The public landing page for Hindu Business Network, built with Next.js App Router, TypeScript, GSAP ScrollTrigger, and a small Animate.css entrance treatment. The page uses the approved HBN logo and its yellow, saffron, vermilion, and blue palette. It describes the planned product without implying that member registration or paid subscriptions are live. The footer links to a legal centre containing pre-launch policy drafts; those routes use `noindex` until finalized.

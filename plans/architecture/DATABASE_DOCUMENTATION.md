@@ -1,10 +1,30 @@
 # Database Documentation — MongoDB Logical Model
 
+## 2026-12-14 - Post photos and feed refresh
+
+Posts may contain immutable image dimensions. The WebP file uses the post ObjectId as its basename. Approved single-server policy (2026-12-14). Mount persistent private storage at uploads/post-images under the backend working directory. Never expose this directory as static content. Sharp validates and re-encodes still images without metadata at up to 1920 pixels per side. Publish immediately with member reporting and staff review. Deletion revokes access and removes the file after the database write. Monitor cleanup failures and reconcile orphaned files after crashes.
+
+## Reaction paging
+
+The post_reactions collection adds the compound index {postId: 1, createdAt: -1, _id: -1} for descending cursor paging. Keep the existing unique postId and userId index. Apply the new index before production rollout.
+
+## Member follows
+
+member_follows stores owner and peer ObjectIds with timestamps. Enforce the unique owner/peer pair and indexes on owner/_id and peer/_id before production writes. Blocks and account deletion remove both directions. No member profile or contact data is copied.
+
+## Admin record changes, 2026-12-14
+
+Posts, comments and reviews use an immutable staffAuthored boolean. Missing values mean peer content. Author references remain internal for staff. Removed reviews keep their unique author and subject key. Admin-created pending users have a random unusable password hash and no terms record or code until registration. Ad drafts retain owner isolation. Audit events cover member creation, post/comment/review/draft additions and deletions and reading review text. Mutations and their audit records commit together.
+
+## Community collections, 2026-12-14
+The community schemas implement messages (unique sender/clientId, delivery/read dates), member_blocks (unique owner/peer), reviews (unique author/subject), content_reports (unique reporter/target/kind) and owner-scoped ad_drafts. User status deleted retains a tombstone. Audit entries record report evidence reads, decisions and member deletions. Report decisions and member deletion require replica-set transactions. Apply indexes from the schemas before production writes because autoIndex is disabled in production.
+
 MongoDB is the system of record. Use Mongoose schemas with explicit collection names, validators, timestamps, projections and reviewed indexes. This is a logical collection model, not a fixed implementation.
 
 ## Collections
 - `users`: normalized email/phone, credentials/provider refs, status and timestamps; unique sparse indexes for optional normalized identities.
 - `auth_sessions`: user ID, hashed refresh token, device metadata and expiry/revocation; TTL index only where retention policy permits.
+- `admin_audit_logs`: staff actor ID, target ID, action and timestamp for high-impact administrative operations; the initial member-deletion event contains no member email or other personal data.
 - `roles` / `user_roles`: server-managed staff permission assignments.
 - `member_profiles` (Phase 03): unique user ID, owner-only full name, phone, street address and postal code, display name, headline, bio, coarse city/state/country location, profile visibility, location visibility, and timestamps. Sensitive personal fields are excluded by default and never enter peer projections.
 - `business_profiles` (Phase 03): unique owner ID, name/type, category/industry, description, website, bounded products/services, coarse location, owner-only street address/postal code/contact/GSTIN fields, server-generated logo filename, staff-controlled verification status, and timestamps. Logo bytes are stored privately in ignored `backend/uploads/business-logos/`, not in MongoDB or public static storage; other media/documents remain deferred.

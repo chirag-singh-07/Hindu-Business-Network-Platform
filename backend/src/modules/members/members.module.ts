@@ -1,3 +1,4 @@
+import { blockSchema } from '../community/community.schema';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { MembersController } from './members.controller';
@@ -18,6 +19,7 @@ import {
   imports: [
     IdentityModule,
     MongooseModule.forFeature([
+      { name: 'MemberBlock', schema: blockSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: BusinessProfile.name, schema: BusinessProfileSchema },
       { name: User.name, schema: UserSchema },

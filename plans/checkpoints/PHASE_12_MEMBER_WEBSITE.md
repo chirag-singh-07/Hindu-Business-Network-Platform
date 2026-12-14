@@ -1,5 +1,28 @@
 # Phase 12 — MEMBER WEBSITE
-**Status:** UI foundation in progress. **Depends on:** prior phases and relevant product/legal decisions.
+
+## 2026-12-14 - Post images and 30-minute feed refresh
+
+The member composer publishes one optional JPEG, PNG or WebP with a text caption. The approved policy allows 5 MiB and 25 megapixels. Images load on the feed and shared pages with post visibility enforced by the API. Foreground feed, post, likes and comments checks now run every 30 minutes. Manual refresh and ten-post scrolling remain immediate.
+
+Keep backend/uploads/post-images on private persistent disk for this single-server deployment. See backend/CLIENTS.md for the approved review and cleanup policy. Typecheck, lint and builds passed for the API and member site. All 35 unit tests and the isolated integration suite passed, including validation, metadata removal, public and private reads and deletion. No real account changes or staff bootstrap were needed. Chrome at 360 px published a synthetic PNG, verified its rendered width on the feed and public and member detail pages, and deleted it with an isolated test account.
+
+
+## 2026-12-14 - Infinite member feed and shared posts
+
+The member feed on port 3005 now appends ten posts per cursor request near the bottom, with duplicate protection, a manual fallback and retry. Members can view likes and comments, manage their own text posts and replies, and share public or sign-in-only links. Visible tabs check the first feed page every 30 seconds and offer Show latest posts without moving the reader. Image publishing remains deferred.
+
+Backend and member typecheck, lint and builds passed, along with 35 backend unit tests and the isolated integration suite. Chrome against a disposable Nest API and MongoDB replica set verified 10/10/3 paging, failed-page retry, post creation/editing/deletion, reactions, comments, public and protected links, sign-in return and widths of 320, 390, 768 and 1280 px. The test used a clipboard stub. Physical-device native sharing remains unverified. Staff listing and bootstrap were skipped because this change requires no access to real accounts.
+
+## 2026-12-14 - Connected member workspace and admin navigation
+
+The member app on port 3005 now gates all 12 workspace routes through member session restoration and opens the feed after login. API-backed profiles, business editing, Explore, follows, connections, posts, comments, likes, messaging, notifications, reviews, membership and ad drafts replace the previews. Member follows are separate from accepted connections. Apply the new member_follows indexes before production writes. See member-website/README.md and backend/CLIENTS.md for details.
+
+The admin panel on 3003 now has a sticky page header, collapsible desktop sidebar, mobile sheet, role-filtered page finder and account menu. The API remains on 3000.
+
+Typecheck, lint and production builds passed for all three apps. All 35 backend unit tests and the isolated integration suite passed. Headless Chrome used an isolated Nest API and MongoDB replica set with synthetic members for sign-in, cookie refresh, interactions, profile saving, draft CRUD and sign-out. All member routes fit 320 px and the feed also fit 390, 768, 1024 and 1280 px. Admin navigation tests used simulated responses. Local smoke tests covered signed-out protection, API health and CORS. No live accounts were modified. Staff listing and bootstrap were unnecessary and skipped to avoid exposing or writing live accounts.
+
+Remaining checks include real email delivery, business logo submission in a signed-in browser, physical phones and deployment. Post images remain previews, plan changes and billing are unavailable, and ads remain drafts. Messages and notifications use periodic foreground refresh.
+**Status:** Connected workspace implemented. External checks remain. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -34,10 +57,10 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Hide the public navbar and footer on login, registration, verification, and password-recovery routes.
 - [x] Add `/member/connections` with accepted/incoming/outgoing API lists, privacy-filtered profile names, and existing lifecycle actions.
 - [x] Add `/member/explore`, `/member/notifications`, and `/member/messages` entry pages with explicit states until those backend features exist.
-- [ ] Verify browser cookie/CSRF/session behavior in a browser against reachable MongoDB.
+- [x] Verify member cookie, CSRF and session behavior in Chrome against isolated MongoDB.
 - [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
-- [ ] Update affected product/technical documentation and API/schema contracts.
+- [x] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
 - `member-website/`: app routes, Tailwind v4/shadcn config, reusable auth/legal/member workspace components, page content, UI components, theme tokens, logo, and README.

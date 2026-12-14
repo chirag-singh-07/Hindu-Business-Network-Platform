@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import type { Block } from '../community/community.schema';
 import { InjectModel } from "@nestjs/mongoose";
 import { Types } from "mongoose";
 import type { Model, QueryFilter } from "mongoose";
@@ -42,6 +43,7 @@ export class ConnectionsService {
     private readonly profiles: Model<MemberProfile>,
     @InjectModel(User.name)
     private readonly users: Model<User>,
+    @InjectModel('MemberBlock') private readonly blocks?:Model<Block>,
   ) {}
 
   async createRequest(
@@ -69,7 +71,7 @@ export class ConnectionsService {
     if (!requesterProfile) {
       throw new ConflictException("Create a member profile before connecting");
     }
-    if (!targetProfile || !targetUser) {
+    if (!targetProfile || !targetUser || await this.blocks?.exists({$or:[{owner:requester,peer:target},{owner:target,peer:requester}]})) {
       throw new NotFoundException("Member not found");
     }
 

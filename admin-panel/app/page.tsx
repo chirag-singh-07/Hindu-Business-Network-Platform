@@ -9,13 +9,14 @@ import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 export default function AdminHomePage() {
   const { admin, checkingSession } = useAdminAuth()
 
-  if (!checkingSession && admin) {
+  if (checkingSession) return <SessionLoadingCard />
+  if (admin) {
     return <AdminConsole />
   }
 
   return (
     <AuthShell>
-      {checkingSession ? <SessionLoadingCard /> : <LoginView />}
+      <LoginView />
     </AuthShell>
   )
 }

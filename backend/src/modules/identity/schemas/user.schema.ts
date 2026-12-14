@@ -1,4 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Types } from 'mongoose';
 import type { HydratedDocument } from 'mongoose';
 
 export type UserDocument = HydratedDocument<User>;
@@ -13,10 +14,14 @@ export enum UserStatus {
   PendingVerification = 'pending_verification',
   Active = 'active',
   Suspended = 'suspended',
+  Deleted = 'deleted',
 }
 
 @Schema({ timestamps: true, collection: 'users', versionKey: false })
 export class User {
+  createdAt!: Date;
+  updatedAt!: Date;
+
   @Prop({ required: true, trim: true, lowercase: true, unique: true })
   email!: string;
 
@@ -63,6 +68,12 @@ export class User {
   })
   status!: UserStatus;
 
+  @Prop({ type: Date, default: null })
+  deletedAt!: Date | null;
+
+  @Prop({ type: Types.ObjectId, default: null })
+  deletedBy!: Types.ObjectId | null;
+
   @Prop({ select: false })
   emailVerificationCodeHash?: string;
 
@@ -84,3 +95,5 @@ export class User {
 
 export const UserSchema = SchemaFactory.createForClass(User);
 UserSchema.index({ role: 1 });
+UserSchema.index({role:1,createdAt:-1,_id:-1});
+UserSchema.index({role:1,status:1,createdAt:-1,_id:-1});

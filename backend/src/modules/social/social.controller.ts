@@ -1,4 +1,7 @@
 import {
+  Header,
+  UploadedFile,
+  UseInterceptors,
   Body,
   Controller,
   Delete,
@@ -13,11 +16,15 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiExtraModels,
+  ApiConsumes,
   ApiBody,
   ApiOperation,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Photo } from './post-image';
 import type { Request } from 'express';
 import { AuthGuard } from '../identity/auth.guard';
 import {
@@ -65,28 +72,69 @@ export class SocialController {
   @UseGuards(AuthGuard, SocialMemberGuard)
   @ApiQuery({ type: FeedQueryDto })
   @ApiOperation({ summary: 'Read public and member-only posts' })
-  getMemberFeed(@Query() query: FeedQueryDto) {
-    return this.social.getMemberFeed(query);
+  getMemberFeed(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: FeedQueryDto,
+  ) {
+    return this.social.getMemberFeed(query, request.user.id);
   }
 
   @ApiBearerAuth()
   @HttpPost()
   @UseGuards(AuthGuard, SocialMemberGuard)
-  @ApiBody({ type: CreatePostDto })
-  @ApiOperation({ summary: 'Create a text post' })
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+        files: 1,
+        fields: 2,
+        fieldSize: 16000,
+      },
+    }),
+  )
+  @ApiExtraModels(CreatePostDto)
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['content'],
+      properties: {
+        content: { type: 'string', maxLength: 3000 },
+        visibility: { type: 'string', enum: ['public', 'members'] },
+        image: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiOperation({ summary: 'Create a post with an optional image' })
   createPost(
     @Req() request: AuthenticatedRequest,
     @Body() body: CreatePostDto,
+    @UploadedFile() photo?: Photo,
   ) {
-    return this.social.createPost(request.user.id, body);
+    return this.social.createPost(request.user.id, body, photo);
+  }
+  @Get('public/:postId/image')
+  @Header('Cache-Control', 'private, no-store')
+  publicImage(@Param('postId') id: string) {
+    return this.social.photo(id, true);
+  }
+  @Get(':postId/image')
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @Header('Cache-Control', 'private, no-store')
+  image(@Param('postId') id: string) {
+    return this.social.photo(id, false);
   }
 
   @ApiBearerAuth()
   @Get(':postId')
   @UseGuards(AuthGuard, SocialMemberGuard)
   @ApiOperation({ summary: 'Read a public or member-only post' })
-  getMemberPost(@Param('postId') postId: string) {
-    return this.social.getMemberPost(postId);
+  getMemberPost(
+    @Req() request: AuthenticatedRequest,
+    @Param('postId') postId: string,
+  ) {
+    return this.social.getMemberPost(postId, request.user.id);
   }
 
   @ApiBearerAuth()
@@ -119,10 +167,11 @@ export class SocialController {
   @ApiQuery({ type: FeedQueryDto })
   @ApiOperation({ summary: 'Read comments on a post visible to the member' })
   getMemberComments(
+    @Req() request: AuthenticatedRequest,
     @Param('postId') postId: string,
     @Query() query: FeedQueryDto,
   ) {
-    return this.social.getMemberComments(postId, query);
+    return this.social.getMemberComments(postId, query, request.user.id);
   }
 
   @ApiBearerAuth()
@@ -162,6 +211,21 @@ export class SocialController {
     @Param('commentId') commentId: string,
   ) {
     return this.social.deleteComment(request.user.id, commentId);
+  }
+
+  @ApiBearerAuth()
+  @Get(':postId/likes')
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @ApiQuery({ type: FeedQueryDto })
+  @ApiOperation({
+    summary: 'List members with visible profiles who liked a published post',
+  })
+  likes(
+    @Req() request: AuthenticatedRequest,
+    @Param('postId') postId: string,
+    @Query() query: FeedQueryDto,
+  ) {
+    return this.social.listLikes(postId, request.user.id, query);
   }
 
   @ApiBearerAuth()

@@ -18,6 +18,9 @@ export class Post {
   @Prop({ type: Types.ObjectId, required: true, immutable: true })
   authorId!: Types.ObjectId;
 
+  @Prop({ type: Boolean, immutable: true, default: false })
+  staffAuthored?: boolean;
+
   @Prop({ required: true, trim: true, minlength: 1, maxlength: 3000 })
   content!: string;
 
@@ -30,6 +33,12 @@ export class Post {
 
   @Prop({ required: true, enum: PostStatus, default: PostStatus.Published })
   status!: PostStatus;
+
+  @Prop({
+    type: { width: Number, height: Number, _id: false },
+    immutable: true,
+  })
+  image?: { width: number; height: number };
 
   @Prop({ type: Date, default: null })
   deletedAt!: Date | null;

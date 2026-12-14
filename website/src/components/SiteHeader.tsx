@@ -25,8 +25,8 @@ export default function SiteHeader() {
         {links.map((link) => <Link key={link.href} href={link.href} scroll>{link.label}</Link>)}
       </nav>
 
-      <Link className="header-cta" href="/membership" scroll>
-        Explore HBN <span aria-hidden="true">↗</span>
+      <Link className="header-cta" href="https://members.hindubusinessnetwork.in/login">
+        Member sign in <span aria-hidden="true">↗</span>
       </Link>
 
       <details className="mobile-nav">
@@ -35,7 +35,7 @@ export default function SiteHeader() {
         </summary>
         <nav aria-label="Mobile navigation">
           {links.map((link) => <Link key={link.href} href={link.href} scroll>{link.label}</Link>)}
-          <Link href="/membership" scroll>Explore HBN <span aria-hidden="true">↗</span></Link>
+          <Link href="https://members.hindubusinessnetwork.in/login">Member sign in <span aria-hidden="true">↗</span></Link>
         </nav>
       </details>
     </header>
