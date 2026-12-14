@@ -7,7 +7,11 @@ void main() {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const HbnApp());
+    await t.pumpWidget(
+      MaterialApp(
+        home: Home(email: 'sample@example.com', logout: () {}),
+      ),
+    );
     await t.tap(find.text('Find'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'no matches');
@@ -20,7 +24,11 @@ void main() {
     expect(find.textContaining('Coffee'), findsOneWidget);
   });
   testWidgets('Saved and liked states follow the same post', (t) async {
-    await t.pumpWidget(const HbnApp());
+    await t.pumpWidget(
+      MaterialApp(
+        home: Home(email: 'sample@example.com', logout: () {}),
+      ),
+    );
     await t.tap(find.byTooltip('Like').first);
     await t.pump();
     await t.tap(find.byTooltip('Bookmark').first);
@@ -33,7 +41,11 @@ void main() {
     expect(find.textContaining('Bookmark a post'), findsOneWidget);
   });
   testWidgets('Compose, comment and view profile', (t) async {
-    await t.pumpWidget(const HbnApp());
+    await t.pumpWidget(
+      MaterialApp(
+        home: Home(email: 'sample@example.com', logout: () {}),
+      ),
+    );
     await t.tap(find.byTooltip('New post'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), '   ');

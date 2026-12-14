@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'network.dart';
+import 'auth/gate.dart';
 import 'feed/feed.dart';
 import 'directory/directory.dart';
 
@@ -27,12 +28,16 @@ class HbnApp extends StatelessWidget {
         ),
       ),
     ),
-    home: const Home(),
+    home: AuthGate(
+      home: (email, logout) => Home(email: email, logout: logout),
+    ),
   );
 }
 
 class Home extends StatefulWidget {
-  const Home({super.key});
+  final String email;
+  final VoidCallback logout;
+  const Home({super.key, required this.email, required this.logout});
   @override
   State<Home> createState() => _HomeState();
 }
@@ -100,15 +105,24 @@ class _HomeState extends State<Home> {
           TextButton.icon(
             onPressed: () => showDialog<void>(
               context: context,
-              builder: (context) => const AlertDialog(
-                title: Text('Local preview'),
-                content: Text(
-                  'These are sample members. Your posts and reactions stay on this device and clear on restart.',
+              builder: (context) => AlertDialog(
+                title: Text(widget.email),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.logout();
+                    },
+                    child: const Text('Sign out'),
+                  ),
+                ],
+                content: const Text(
+                  'Preview feed with sample members. Your posts and reactions stay on this device and clear on restart.',
                 ),
               ),
             ),
             icon: const Icon(Icons.info_outline, size: 16),
-            label: const Text('Preview'),
+            label: const Text('Account'),
           ),
         ],
       ),

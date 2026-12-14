@@ -1,5 +1,10 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Flutter member authentication
+
+Onboarding, secure session checks, sign-in, registration, email verification and resend, password recovery and sign-out use the production mobile contract. The social feed remains a local preview. Flutter analysis and eight tests passed, including simulated cold start, concurrent refresh, expiry, offline recovery and form flows. Android debug build passed. Live health and unauthenticated auth/me checks returned 200 and 401. No live user credentials or OTP were used. Next verify sign-in, force-stop, relaunch and sign-out with a dedicated account on Android and iOS. iOS build requires macOS.
+
+
 ## 2026-12-14 - Member mobile preview
 
 Flutter 3.38.5 and Dart 3.10.4. Static analysis, three widget tests (also repeated in the root folder) and the Android debug APK build passed. Gradle uses 8.14.3. Flutter doctor reported outstanding Android licenses. No device run or iOS build on this Windows host. The preview uses in-memory samples. Next implement secure mobile sessions and API integration.

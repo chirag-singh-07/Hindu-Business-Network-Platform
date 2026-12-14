@@ -1,6 +1,6 @@
 # HBN Members
 
-Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member directory, text composer, comments, likes, saved posts and local profile use sample content. Closing the process clears edits. No production requests or account credentials are involved.
+Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member directory, text composer, comments, likes, saved posts and local profile use sample content. Closing the process clears edits. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Open Account to see the signed-in email or sign out.
 
 ## Run locally
 
@@ -28,4 +28,6 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 - lib/feed and lib/directory contain the feature views.
 - assets/hbn.jpg supplies the header and launcher artwork. Run `dart run flutter_launcher_icons` after changing it.
 
-For backend integration follow ../backend/CLIENTS.md. Introduce a session service, secure storage and repositories before replacing preview data. Keep credentials out of assets and source control.
+- lib/auth/gate.dart manages onboarding, account forms, loading and retry. lib/auth/session.dart uses the mobile token contract in ../backend/CLIENTS.md. The refresh token and onboarding flag use flutter_secure_storage. Access tokens stay in memory. Cold starts rotate the refresh token, and the account and membership endpoints are checked on startup and resume. A rejected session requires a new login. An offline sign-out clears local access but cannot guarantee server revocation.
+
+Use a dedicated test account for device checks. Sign in, force-stop the app, reopen and confirm the email in Account. Repeat offline and retry after reconnecting. Sign out, relaunch and confirm the login screen. Automated tests use in-memory storage and a simulated API.

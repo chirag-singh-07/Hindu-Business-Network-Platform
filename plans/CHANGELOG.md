@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 - Flutter member authentication
+
+Added production mobile authentication, OS-backed refresh token storage, session rotation, account dialog and authentication tests.
+
+
 ## 2026-12-14 - HBN Members Flutter setup
 
 Added Android and iOS projects, HBN launcher icons, a local sample feed, member search, posting, comments, likes, bookmarks, profile and three Flutter widget tests. No backend changes.
