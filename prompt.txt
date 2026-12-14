@@ -27,3 +27,64 @@ and also make sure to implement a responsive design for the admin panel, ensurin
 and also make the codebase clean and maintainable by following best practices for code organization, naming conventions, and modularization. Use shadcn ui's component-based architecture to create reusable UI components that can be easily maintained and updated in the future. and also make sure to implement proper error handling and logging mechanisms to capture and report any errors or issues that may arise within the admin panel. Use shadcn ui's error handling components to display meaningful error messages to users and log errors for further analysis and debugging. 
 
 and also make sure to add graphical representations of data, such as charts and graphs, to provide visual insights into key metrics and performance indicators. Use shadcn ui's chart components to create interactive and visually appealing data visualizations that help admins make informed decisions. and also make sure to implement a notification system to keep admins informed about important events or updates within the application. Use shadcn ui's notification components to display alerts, messages, or reminders in a visually appealing manner. Ensure that notifications are easily dismissible and provide relevant information to the user.
+
+
+
+
+
+------------------------------------------------------------------------
+make the all btns more good and also add more section with the orange bg and white text and also add scorlling text and also add text on the above of navbar like make it more professional and also add the images in the home pages so for that add more sections and give the each elements for smooth animations so its nee to feel like a best webiste 
+
+
+
+
+------------------------------------------------------------------------
+okey so on the register member page take the details 2 steps  
+
+step 1 : 
+
+First Name
+Last NAme 
+Email 
+Phone no
+Address 
+Location 
+
+step 2 : 
+password 
+(show a password meter like which thing i need to add in the password to make it strong )
+terms checkbox (required)
+
+
+Then Redirect to email verification page to enter the code which is send on the email 
+
+Enter 6 digit code 
+
+then Redirect to Business Profile Setup page and take the business like 
+
+Business Name 
+Business Type : Product Base / Serivce Base 
+Address / location 
+Business Contect Deatils 
+    -> phone 
+    -> Email 
+Infomation About Business 
+Business Logo / profile pic (requird ) 
+
+and then can so to home feed page 
+
+and have the all images into the backend folder like uploads or something   
+
+so make this register flow add the thing in the backend , models ,routes, controllers etc 
+and also update the UI too and connect the member webiste with the backend and also used the 
+state mamangement if need so do that in the member website and also used the toast message system in the memeber website too 
+
+--------------------------------------------------------------------
+
+and also make the dashboard page more good with graphs and diagram for that and also add the navbar in the dashbaord too so make that in the admin panel 
+
+and also improve the colors in the whole admin panel like make the styles more good in the whole admin panel so do that for me and also make the 
+
+make the member page working and fetch the real data from the backend and also i can delete the memebers too so make that in UI and also if the backend is not ready for this member moduls of the admin panel and make the backend first and then start working the admin panel member page so make that for me 
+
+and also add the landing and error state and also the add the empty state to so make that admin panel best and good and also imporve the whole admin panel UI like make it more good and also make the Bottons more good in the admin panel so make that for me 
