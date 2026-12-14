@@ -1,5 +1,13 @@
 "use client"
+import {
+  CheckedForm,
+  CheckedField,
+  CheckedTextarea,
+  CheckedSelect,
+  CheckedInput,
+} from "@/components/checked-form"
 
+import { imageMessage } from "@/lib/field-rules"
 import Image from "next/image"
 import Link from "next/link"
 import {
@@ -24,12 +32,7 @@ import { createMemberPost } from "@/lib/member-session"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
+import { FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 
 type Visibility = "public" | "members"
 
@@ -55,12 +58,7 @@ export function CreatePostForm() {
     setError("")
     setSuccess("")
 
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      !file.size ||
-      file.size > 5 * 1024 * 1024
-    ) {
-      setError("Choose a JPEG, PNG or WebP up to 5 MB.")
+    if (imageMessage(file)) {
       event.target.value = ""
       return
     }
@@ -159,14 +157,15 @@ export function CreatePostForm() {
       <Card className="overflow-hidden rounded-3xl border-border/70 bg-white/90 shadow-sm">
         <div className="h-1 bg-gradient-to-r from-orange-300 via-amber-200 to-orange-100" />
         <CardContent className="p-5 sm:p-7">
-          <form onSubmit={submit}>
+          <CheckedForm onSubmit={submit}>
             <fieldset disabled={busy} className="min-w-0">
               <FieldGroup>
-                <Field>
+                <CheckedField name="content">
                   <FieldLabel htmlFor="post-content">
                     What would you like to share?
                   </FieldLabel>
-                  <textarea
+                  <CheckedTextarea
+                    name="content"
                     id="post-content"
                     value={content}
                     onChange={(event) => {
@@ -182,14 +181,16 @@ export function CreatePostForm() {
                   <FieldDescription className="text-right">
                     {content.length} / 3,000
                   </FieldDescription>
-                </Field>
+                </CheckedField>
 
-                <Field>
+                <CheckedField name="visibility">
                   <FieldLabel htmlFor="post-visibility">
                     Who can see this post?
                   </FieldLabel>
                   <div className="relative">
-                    <select
+                    <CheckedSelect
+                      name="visibility"
+                      required
                       id="post-visibility"
                       value={visibility}
                       onChange={(event) =>
@@ -203,7 +204,7 @@ export function CreatePostForm() {
                       <option value="members">
                         Members — visible to HBN members
                       </option>
-                    </select>
+                    </CheckedSelect>
                     <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground">
                       {visibility === "public" ? (
                         <Globe2 className="size-4" />
@@ -216,11 +217,12 @@ export function CreatePostForm() {
                     Choose the audience before publishing. You can edit or
                     delete your post later.
                   </FieldDescription>
-                </Field>
+                </CheckedField>
 
-                <Field>
+                <CheckedField name="image">
                   <FieldLabel>Image</FieldLabel>
-                  <input
+                  <CheckedInput
+                    name="image"
                     ref={inputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -271,7 +273,7 @@ export function CreatePostForm() {
                     Add a caption above. Your photo uses the same audience as
                     your post.
                   </FieldDescription>
-                </Field>
+                </CheckedField>
               </FieldGroup>
             </fieldset>
 
@@ -299,7 +301,7 @@ export function CreatePostForm() {
                 </Button>
               </div>
             </div>
-          </form>
+          </CheckedForm>
         </CardContent>
       </Card>
     </div>

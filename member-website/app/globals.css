@@ -120,6 +120,10 @@ a[class*="inline-flex"][class*="rounded-"] {
 a[class*="inline-flex"][class*="rounded-"]:hover { transform: translateY(-2px); }
 a[class*="inline-flex"][class*="rounded-"]:active { transform: translateY(0) scale(0.98); }
 
+[data-slot="field"] { min-width: 0; scroll-margin-top: 9rem; }
+[data-slot="field"] :is(textarea,select)[aria-invalid="true"], [data-slot="field"][data-invalid] label[for="logo"].border-dashed { border-color: var(--destructive); }
+@media (max-width: 640px) { form :is(input:not([type="checkbox"]),textarea,select) { font-size: 1rem; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;

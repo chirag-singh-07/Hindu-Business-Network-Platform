@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 - Member form validation
+
+Added member input examples, field-level feedback, phone and country normalization, image checks and an editable verification email. Covered auth, business setup, profiles, search, social forms, messages, reviews, reports and ads. API contracts unchanged.
+
+
 ## 2026-12-14 - Docker-free VPS release workflow
 
 See VPS-DEPLOYMENT.txt. Deploy as hbn with ./deploy.sh from /srv/hbn/repo on main. The script builds separate releases, preserves shared uploads, creates missing indexes and restarts four user systemd units with readiness checks and code rollback. Existing Nginx routes hindubusinessnetwork.in to loopback 3000, members to 8080, admin to 8443 and api to 5000 after the operator installs the supplied configuration. Member and admin API requests use same-origin proxies to preserve host-only CSRF and refresh cookies. Local development ports are unchanged.

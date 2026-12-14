@@ -1,11 +1,12 @@
 "use client"
+import { CheckedForm, CheckedField } from "@/components/checked-form"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardTitle, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { FieldGroup, FieldLabel } from "@/components/ui/field"
 import {
   api,
   Action,
@@ -274,7 +275,7 @@ export function Explore({ peer }: { peer?: string }) {
   return (
     <>
       <Title title="Explore" description="Find members by display name." />
-      <form
+      <CheckedForm
         onSubmit={(e) => {
           e.preventDefault()
           search(String(new FormData(e.currentTarget).get("q")).trim())
@@ -282,7 +283,7 @@ export function Explore({ peer }: { peer?: string }) {
         className="flex items-end gap-2"
       >
         <FieldGroup className="min-w-0 flex-1">
-          <Field>
+          <CheckedField name="q">
             <FieldLabel htmlFor="query" className="sr-only">
               Search members
             </FieldLabel>
@@ -291,15 +292,15 @@ export function Explore({ peer }: { peer?: string }) {
               name="q"
               type="search"
               maxLength={80}
-              placeholder="Search members"
+              placeholder="Search by display name"
               onChange={(e) => {
                 if (!e.target.value) search("")
               }}
             />
-          </Field>
+          </CheckedField>
         </FieldGroup>
         <Button type="submit">Search</Button>
-      </form>
+      </CheckedForm>
       <People key={query} path={"/directory?q=" + encodeURIComponent(query)} />
     </>
   )

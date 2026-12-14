@@ -1,4 +1,11 @@
 "use client"
+import {
+  CheckedForm,
+  CheckedField,
+  CheckedTextarea,
+  CheckedSelect,
+  formData,
+} from "@/components/checked-form"
 import Link from "next/link"
 import {
   useEffect,
@@ -13,7 +20,8 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { FieldGroup, Field, FieldLabel } from "@/components/ui/field"
+import { example } from "@/lib/field-rules"
+import { FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
   LoaderCircle,
@@ -358,14 +366,14 @@ export function Editor({
   function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = Object.fromEntries(
-      Array.from(new FormData(e.currentTarget), ([k, v]) => [k, String(v)])
+      Array.from(formData(e.currentTarget), ([k, v]) => [k, String(v)])
     )
     void run(async () => {
       await save(data)
     })
   }
   return (
-    <form onSubmit={send} className="grid grid-cols-1 gap-4">
+    <CheckedForm onSubmit={send} className="grid grid-cols-1 gap-4">
       <FieldGroup className="gap-4">
         {fields.map(([name, label, max, type, optional]) => {
           const id = prefix + name
@@ -379,41 +387,60 @@ export function Editor({
           const styles =
             "w-full rounded-xl border border-input bg-background p-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
           return (
-            <Field key={name}>
-              <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <CheckedField key={name} name={name}>
+              <FieldLabel htmlFor={id}>
+                {label}
+                {optional ? " (optional)" : ""}
+              </FieldLabel>
               {type === "textarea" ? (
-                <textarea
+                <CheckedTextarea
+                  placeholder={example(name, label)}
                   {...props}
                   maxLength={max}
                   rows={3}
                   className={styles}
                 />
               ) : type === "visibility" ? (
-                <select
+                <CheckedSelect
                   {...props}
                   defaultValue={props.defaultValue || "private"}
                   className={styles}
                 >
                   <option value="private">Private</option>
                   <option value="members">HBN members</option>
-                </select>
+                </CheckedSelect>
               ) : (
                 <Input
+                  placeholder={example(name, label)}
+                  minLength={
+                    name === "newPassword" || name === "confirm"
+                      ? 12
+                      : undefined
+                  }
+                  autoComplete={
+                    type === "password"
+                      ? name === "currentPassword"
+                        ? "current-password"
+                        : "new-password"
+                      : undefined
+                  }
                   {...props}
                   type={type ?? "text"}
-                  maxLength={max}
+                  maxLength={
+                    type === "number" ? undefined : type === "tel" ? 24 : max
+                  }
                   min={type === "number" ? 1 : undefined}
                   max={type === "number" ? max : undefined}
                 />
               )}
-            </Field>
+            </CheckedField>
           )
         })}
       </FieldGroup>
       <Button className="justify-self-start" type="submit" disabled={busy}>
         {busy ? "Saving..." : submit}
       </Button>
-    </form>
+    </CheckedForm>
   )
 }
 export function Report({ kind, id }: { kind: string; id: string }) {

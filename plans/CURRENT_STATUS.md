@@ -1,5 +1,10 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Member form validation
+
+Member forms now show examples, inline errors and focus the first invalid field. Email verification can resume from login. Typecheck, lint, production build, five rule tests and simulated form checks passed locally. Live deployment and real browser checks remain pending.
+
+
 ## 2026-12-14 - Docker-free VPS release workflow
 
 See VPS-DEPLOYMENT.txt. Deploy as hbn with ./deploy.sh from /srv/hbn/repo on main. The script builds separate releases, preserves shared uploads, creates missing indexes and restarts four user systemd units with readiness checks and code rollback. Existing Nginx routes hindubusinessnetwork.in to loopback 3000, members to 8080, admin to 8443 and api to 5000 after the operator installs the supplied configuration. Member and admin API requests use same-origin proxies to preserve host-only CSRF and refresh cookies. Local development ports are unchanged.

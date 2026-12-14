@@ -1,3 +1,5 @@
+"use client"
+import { useFeedback } from "@/components/checked-form"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 import { cn } from "cn"
 
@@ -10,6 +12,7 @@ function Input({ className, ...props }: InputPrimitive.Props) {
         className
       )}
       {...props}
+      {...useFeedback()}
     />
   )
 }

@@ -1,5 +1,12 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-14 - Member form validation
+
+- [x] Add member field examples and validation with accessible error feedback.
+- [x] Pass typecheck, lint, production build and five rule tests. A temporary jsdom harness checked business setup, login, reset and shared editor corrections with mocked requests.
+- [ ] Verify in a real browser after deployment, including mobile focus and file selection. The in-app browser was unavailable during local checks.
+
+
 ## 2026-12-14 - Post images and 30-minute feed refresh
 
 The member composer publishes one optional JPEG, PNG or WebP with a text caption. The approved policy allows 5 MiB and 25 megapixels. Images load on the feed and shared pages with post visibility enforced by the API. Foreground feed, post, likes and comments checks now run every 30 minutes. Manual refresh and ten-post scrolling remain immediate.

@@ -45,3 +45,9 @@ npm run build
 ```
 
 See `../plans/checkpoints/PHASE_12_MEMBER_WEBSITE.md` for phase scope and remaining decisions.
+
+## Member form validation
+
+Use the examples and checks in lib/field-rules.ts alongside components/checked-form.tsx for member forms. Keep visible labels and supply a prompt for selects or instructions for file fields. The form reports invalid fields on blur and submission and focuses the first error on submit. Form values are trimmed, country codes uppercased and phone separators removed. Passwords retain their original spacing. Server validation still applies.
+
+Run `node --test tests/field-rules.test.mjs` from this directory to check the rules.
