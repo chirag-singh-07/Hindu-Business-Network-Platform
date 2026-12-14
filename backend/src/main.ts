@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { Express, Request, Response, NextFunction } from 'express';
 import { attachLive } from './modules/community/live';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
@@ -21,6 +21,10 @@ async function bootstrap(): Promise<void> {
     .map((value) => value.trim())
     .filter(Boolean);
 
+  // The VPS proxy replaces X-Forwarded-For with its socket client.
+  if (env === 'production' && config.get('BIND_HOST') === '127.0.0.1') {
+    (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 'loopback');
+  }
   app.use(helmet());
   app.use((_req: Request, res: Response, next: NextFunction) => {
     res.setHeader('Cache-Control', 'private, no-store');

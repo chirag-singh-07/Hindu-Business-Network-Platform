@@ -1,5 +1,12 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Docker-free VPS release workflow
+
+See VPS-DEPLOYMENT.txt. Deploy as hbn with ./deploy.sh from /srv/hbn/repo on main. The script builds separate releases, preserves shared uploads, creates missing indexes and restarts four user systemd units with readiness checks and code rollback. Existing Nginx routes hindubusinessnetwork.in to loopback 3000, members to 8080, admin to 8443 and api to 5000 after the operator installs the supplied configuration. Member and admin API requests use same-origin proxies to preserve host-only CSRF and refresh cookies. Local development ports are unchanged.
+
+All four typechecks, lints and production builds passed locally. Verified the built sitemap, sign-in link, API URLs and upstream mappings. Backend 35 unit tests and isolated integration passed. Production index initialization passed twice on an isolated replica set. Bash syntax, simulated port collision and health rollback passed. No production accounts or bootstrap were needed. Windows verification did not exercise Linux systemd, nginx -t, DNS, certificates, real email, existing VPS databases or a live deployment. Next, follow the guide on the VPS and verify those items before launch.
+
+
 ## 2026-12-14 - Post images and 30-minute feed refresh
 
 The member composer publishes one optional JPEG, PNG or WebP with a text caption. The approved policy allows 5 MiB and 25 megapixels. Images load on the feed and shared pages with post visibility enforced by the API. Foreground feed, post, likes and comments checks now run every 30 minutes. Manual refresh and ten-post scrolling remain immediate.

@@ -1,3 +1,5 @@
+[VPS installation, updates and rollback](../VPS-DEPLOYMENT.txt)
+
 # HBN Admin Panel
 
 The admin authentication and console shell uses the shared NestJS backend API. In development the panel runs at `http://localhost:3003` and the API at `http://localhost:3000`.

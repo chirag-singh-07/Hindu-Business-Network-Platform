@@ -1,3 +1,5 @@
+[VPS installation, updates and rollback](VPS-DEPLOYMENT.txt)
+
 # Hindu Business Network Platform
 
 A trusted digital business network for Hindu business owners, entrepreneurs, professionals, traders, manufacturers, service providers, and organizations. The platform is planned for web and mobile, with shared accounts, profiles, connections, membership, messaging, reputation, and advertising.

@@ -1,3 +1,5 @@
+[VPS installation, updates and rollback](../VPS-DEPLOYMENT.txt)
+
 # Backend
 
 See [Client integration](CLIENTS.md) for admin, web member, Flutter and WebSocket contracts and the isolated replica-set verification command.

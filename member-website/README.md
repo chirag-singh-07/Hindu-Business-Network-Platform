@@ -1,3 +1,5 @@
+[VPS installation, updates and rollback](../VPS-DEPLOYMENT.txt)
+
 # HBN Member Website
 
 The member-facing web app uses Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui with the `base-nova` style and Base UI primitives.
