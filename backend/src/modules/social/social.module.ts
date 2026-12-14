@@ -1,7 +1,3 @@
-import {
-  MemberProfile,
-  MemberProfileSchema,
-} from '../members/schemas/member-profile.schema';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { IdentityModule } from '../identity/identity.module';
@@ -19,7 +15,6 @@ import { Post, PostSchema } from './schemas/post.schema';
   imports: [
     IdentityModule,
     MongooseModule.forFeature([
-      { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: Post.name, schema: PostSchema },
       { name: PostComment.name, schema: PostCommentSchema },
       { name: PostReaction.name, schema: PostReactionSchema },

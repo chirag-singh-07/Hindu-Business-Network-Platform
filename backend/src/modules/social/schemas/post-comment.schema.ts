@@ -12,9 +12,6 @@ export class PostComment {
   @Prop({ type: Types.ObjectId, required: true, immutable: true })
   authorId!: Types.ObjectId;
 
-  @Prop({ type: Boolean, immutable: true, default: false })
-  staffAuthored?: boolean;
-
   @Prop({ required: true, trim: true, minlength: 1, maxlength: 2000 })
   content!: string;
 

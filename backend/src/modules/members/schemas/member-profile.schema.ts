@@ -49,7 +49,8 @@ export class MemberProfile {
   @Prop({
     trim: true,
     uppercase: true,
-    match: /^(?:[A-Z]{2})?$/,
+    minlength: 2,
+    maxlength: 2,
     default: '',
   })
   countryCode!: string;

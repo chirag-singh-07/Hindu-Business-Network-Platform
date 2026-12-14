@@ -1,5 +1,3 @@
-[VPS installation, updates and rollback](../VPS-DEPLOYMENT.txt)
-
 # HBN Member Website
 
 The member-facing web app uses Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui with the `base-nova` style and Base UI primitives.
@@ -13,28 +11,9 @@ npm ci
 npm run dev
 ```
 
-The member app runs at http://localhost:3005 and uses NEXT_PUBLIC_API_BASE_URL (default http://localhost:3000/api/v1). Set it before building, allow the exact site origin in backend CORS_ORIGINS and keep both services on the same site. Sign in at /login. Signup, verification, recovery and business setup use the API. Email requires a verified Resend sender. Access tokens stay in memory. Member browser sessions rotate through member-scoped CSRF and refresh cookies.
-
-## Signed-in workspace
-
-| Path | Available actions |
-| --- | --- |
-| /member and /member/create-post | Scroll through automatic ten-post batches. Select the like count to see visible profiles or the comment count to open a discussion. Publish text, like, comment, edit or delete your content, or report content. Attach one JPEG, PNG or WebP up to 5 MiB and 25 megapixels. |
-| /member/profile | Save personal and business profiles, change visibility and password, or unblock accounts. New businesses use /member/business-setup. |
-| /member/explore and /member/followers | Search visible profiles, inspect shared business information, follow, unfollow, connect or block. Following is separate from connections. |
-| /member/connections | View accepted connections, manage received and sent requests, and open reviews or messaging. |
-| /member/messages and /member/notifications | Check requests, received reviews and unread conversations. Direct messages require chat access and a current connection. Use Mark as read to send a receipt. Foreground inbox, newest thread and activity counts refresh periodically. |
-| /member/reviews | View received reviews and report them. Write or withdraw reviews from a connection's details. |
-| /member/membership | Inspect effective features and the published plan catalog. Billing is outside this release. |
-| /member/ad-drafts | Create, edit and delete private drafts. No ad delivery. |
-
-See [backend client contracts](../backend/CLIENTS.md) for permission and pagination rules.
+The development server uses port `3005`. Public content and legal routes share the responsive HBN navigation and footer. Auth routes (`/login`, `/register`, `/verify-email`, `/forgot-password`, and `/reset-password`) use a focused layout without the public navbar/footer; `/member` and its subpages also hide the public chrome. The `/member` feed uses a responsive, Instagram-inspired three-column layout in HBN’s white/orange theme; its columns scroll independently with hidden scrollbars. Other member pages use two columns: navigation and main content. The sidebar links to `/member/profile`, `/member/followers`, `/member/connections`, `/member/explore`, `/member/notifications`, and `/member/messages`; create-post opens `/member/create-post`. Connections load accepted and pending relationships from the API, show privacy-filtered profile names/headlines, and support existing connection actions. Explore, notifications, and messages explain that their backend capabilities are not available yet; follower data also remains unavailable. Text posts publish through the member API, while image selection is a local preview until approved upload storage is available. The feed sample is labeled and does not represent live activity. Auth screens call the configured backend and member API access tokens stay in memory with refresh through the browser cookie/CSRF flow. Profile persistence, live feed reading, member discovery, followers, notifications, messages, and media storage/moderation remain pending. Copy `.env.example` to `.env.local` if the API is not at the default URL. Email delivery also requires a verified Resend sender in `backend/.env`. UI tokens and motion styles live in `app/globals.css`, and shadcn components live in `components/ui/`.
 
 The package manifest and lockfile contain the Next.js, React, Tailwind, Base UI and shadcn dependencies. Run `npm ci` for a clean install. In the current checkout, `node_modules` is linked to the existing, version-matched `admin-panel/node_modules` because npm registry access stalled; that local junction is ignored by Git and is not part of the installation instructions.
-
-## Feed sharing and updates
-
-Share opens Copy link and the native share option on supported devices. Public links at /posts/:id show public content, totals and comments. Members-only links at /member/posts/:id require sign-in and return to that post after login. The newest feed page is checked every 30 minutes while visible. Use Refresh to check immediately. Show latest posts refreshes from the top. An interrupted next batch can be retried without clearing earlier posts.
 
 ## Commands
 

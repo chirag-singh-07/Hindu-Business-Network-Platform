@@ -1,7 +1,4 @@
 # Phase 03 — MEMBER PROFILES
-
-## 2026-12-14 backend progress
-Optional country codes may be empty. Blocked peers cannot read each other’s profile or business data. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress (backend profile slice implemented; verification pending). **Depends on:** Phase 02 member auth.
 
 ## Objective

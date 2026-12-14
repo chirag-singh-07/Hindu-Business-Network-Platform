@@ -1,9 +1,5 @@
 # Connections — Initial Backend Slice
 
-## Following
-
-One-way follows are stored separately. They do not satisfy connection requirements for chat or reviews. New follows require a visible active target. Both lists respect blocks and current visibility. Blocking or deleting an account removes related follows.
-
 All routes use the `/api/v1` base and require a member bearer token. Connection ownership is derived from token claims; request DTOs accept only the target account ID.
 
 ## Routes

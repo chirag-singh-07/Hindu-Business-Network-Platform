@@ -81,7 +81,6 @@ function ActionFeedback({ message, error, nextHref, nextLabel }: { message: stri
 }
 
 export function LoginForm() {
-  const router = useRouter()
   const { toast } = useToast()
   const onInvalidCapture = useInvalidInputToast()
   const [busy, setBusy] = useState(false)
@@ -104,8 +103,7 @@ export function LoginForm() {
       const result = await response.json()
       if (!response.ok) throw new Error(result.message ?? "Unable to sign in. Check your credentials and try again.")
       if (typeof result.accessToken === "string") setMemberAccessToken(result.accessToken, result.expiresIn)
-      const post = new URLSearchParams(window.location.search).get("post")
-      router.replace(post && /^[a-f0-9]{24}$/i.test(post) ? "/member/posts/" + post : "/member")
+      setMessage(`Signed in as ${result.user.email} (${result.user.role}). A secure refresh cookie was set for this browser.`)
       toast({ title: "Welcome back", description: "You are signed in to your HBN member account.", variant: "success" })
     } catch (cause) {
       setError(true)
@@ -118,6 +116,7 @@ export function LoginForm() {
 
   return <>
     <AuthHeading eyebrow="MEMBER SIGN IN" title="Welcome back" description="Sign in with the email and password linked to your HBN member account." />
+    <Alert className="mb-6 border-primary/20 bg-accent/60"><MailCheck /><AlertTitle>Member authentication</AlertTitle><AlertDescription>Sign-in connects to HBN member authentication. Your refresh session is stored in a secure, HttpOnly browser cookie.</AlertDescription></Alert>
     <ActionFeedback message={message} error={error} />
     <Card className="border-border/80 shadow-sm"><CardContent className="pt-6">
       <form className="flex flex-col gap-5" onSubmit={handleLogin} onInvalidCapture={onInvalidCapture}>

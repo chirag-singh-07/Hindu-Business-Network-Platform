@@ -1,7 +1,4 @@
 # Phase 11 — Flutter Mobile App Integration
-
-## 2026-12-14 backend progress
-Member token pair rotation and the shared HTTP and WebSocket contracts are available. Flutter device integration remains pending. See [client contract](../../backend/CLIENTS.md).
 **Status:** Not started. **Depends on:** backend API/authentication, membership authorization and core domain contracts.
 
 ## Objective

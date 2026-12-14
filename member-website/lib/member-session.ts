@@ -1,120 +1,68 @@
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api/v1"
-).replace(/\/$/, "")
-let accessToken = ""
-let expires = 0
-let refreshing: Promise<string> | undefined
-let generation = 0
-export function setMemberAccessToken(token: string, seconds = 900) {
-  generation++
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api/v1").replace(/\/$/, "")
+
+let accessToken: string | null = null
+let accessTokenExpiresAt = 0
+
+export function setMemberAccessToken(token: string, expiresInSeconds = 900) {
   accessToken = token
-  expires = Date.now() + Math.max(0, seconds - 30) * 1000
+  accessTokenExpiresAt = Date.now() + Math.max(0, expiresInSeconds - 30) * 1000
 }
-function invalidate() {
-  setMemberAccessToken("")
-  window.dispatchEvent(new Event("member-expired"))
+
+function getCsrfCookie() {
+  const prefix = "hbn_member_csrf="
+  const value = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix))?.slice(prefix.length)
+  return value ? decodeURIComponent(value) : null
 }
-async function sessionRequest(action: "refresh" | "logout") {
-  const csrf = document.cookie
-    .split(";")
-    .map((s) => s.trim())
-    .find((s) => s.startsWith("hbn_member_csrf="))
-    ?.slice("hbn_member_csrf=".length)
-  if (!csrf) {
-    invalidate()
-    throw Error("Sign in to your member account.")
-  }
-  const response = await fetch(API_BASE_URL + "/auth/" + action, {
+
+async function refreshMemberAccessToken() {
+  const csrfToken = getCsrfCookie()
+  if (!csrfToken) throw new Error("Please verify your HBN member session before continuing.")
+
+  const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
     method: "POST",
     credentials: "include",
-    headers: {
-      "X-Client-Type": "browser",
-      "X-Session-Scope": "member",
-      "X-CSRF-Token": decodeURIComponent(csrf),
-    },
+    headers: { "X-Client-Type": "browser", "X-Session-Scope": "member", "X-CSRF-Token": csrfToken },
   })
-  if (!response.ok) {
-    if ([401, 403].includes(response.status)) invalidate()
-    throw Error("Unable to " + action + " your session. Please try again.")
+  const result = await response.json().catch(() => ({}))
+  if (!response.ok || typeof result.accessToken !== "string") {
+    accessToken = null
+    accessTokenExpiresAt = 0
+    throw new Error(response.status === 401 ? "Your member session has expired. Sign in again to continue." : result.message ?? "Could not refresh your member session.")
   }
-  return response
+  setMemberAccessToken(result.accessToken, result.expiresIn)
+  return result.accessToken as string
 }
-async function serialized<T>(fn: () => Promise<T>): Promise<T> {
-  return navigator.locks
-    ? await navigator.locks.request("hbn-member-rotation", fn)
-    : await fn()
+
+async function getMemberAccessToken() {
+  if (accessToken && Date.now() < accessTokenExpiresAt) return accessToken
+  return refreshMemberAccessToken()
 }
-function token() {
-  if (accessToken && Date.now() < expires) return Promise.resolve(accessToken)
-  if (!refreshing) {
-    const start = generation
-    refreshing = serialized(async () => {
-      const data = await (await sessionRequest("refresh")).json()
-      if (start !== generation || !data.accessToken)
-        throw Error("Session changed. Please reload.")
-      setMemberAccessToken(data.accessToken, data.expiresIn)
-      return accessToken
-    }).finally(() => {
-      refreshing = undefined
-    })
-  }
-  return refreshing
-}
-export async function signOut() {
-  await serialized(async () => {
-    await sessionRequest("logout")
-    setMemberAccessToken("")
-  })
-  window.location.replace("/login")
-}
+
 export async function memberApiFetch(path: string, init: RequestInit = {}) {
-  const request = (value: string) =>
-    fetch(API_BASE_URL + path, {
-      ...init,
-      cache: "no-store",
-      credentials: "include",
-      headers: {
-        ...Object.fromEntries(new Headers(init.headers).entries()),
-        "X-Client-Type": "browser",
-        Authorization: "Bearer " + value,
-      },
-    })
-  const current = await token()
-  let response = await request(current)
-  if (
-    response.status === 401 &&
-    path !== "/auth/password/change" &&
-    !init.signal?.aborted
-  ) {
-    if (accessToken === current) expires = 0
-    response = await request(await token())
-    if (response.status === 401) invalidate()
+  const request = (token: string) => fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: { ...Object.fromEntries(new Headers(init.headers).entries()), Authorization: `Bearer ${token}` },
+  })
+
+  let token = await getMemberAccessToken()
+  let response = await request(token)
+  if (response.status === 401) {
+    accessToken = null
+    accessTokenExpiresAt = 0
+    token = await refreshMemberAccessToken()
+    response = await request(token)
   }
   return response
 }
 
-export async function createMemberPost(
-  content: string,
-  visibility: "public" | "members",
-  image?: File
-) {
-  const form = new FormData()
-  form.set("content", content)
-  form.set("visibility", visibility)
-  if (image) form.set("image", image)
+export async function createMemberTextPost(content: string, visibility: "public" | "members") {
   const response = await memberApiFetch("/posts", {
     method: "POST",
-    ...(image
-      ? { body: form }
-      : {
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content, visibility }),
-        }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content, visibility }),
   })
   const result = await response.json().catch(() => ({}))
-  if (!response.ok)
-    throw new Error(
-      result.message ?? "Your post could not be published. Please try again."
-    )
+  if (!response.ok) throw new Error(result.message ?? "Your post could not be published. Please try again.")
   return result
 }

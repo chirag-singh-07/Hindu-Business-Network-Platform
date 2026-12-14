@@ -1,29 +1,4 @@
 # API Documentation — Initial Contract
-
-## 2026-12-14 - Post photos and feed refresh
-
-POST /posts accepts the original JSON or multipart/form-data with content, visibility and optional image. Responses include image dimensions (width and height) when attached. GET /posts/:postId/image requires member authentication. GET /posts/public/:postId/image serves only published public posts. Both return WebP with private, no-store caching.
-
-## Feed and shared posts
-
-GET /posts/feed and GET /posts/:id include likes, comments and the current member's liked state. Member posts and comments include authorName only when a peer's profile is visible. GET /posts/:id/likes is member-only and uses limit and cursor. It returns items with userId and displayName plus nextCursor. Hidden, blocked and inactive profiles are omitted. Totals can exceed the number of listed profiles. GET /posts/public/:id adds aggregate likes and comments only, without viewer state or profile names.
-
-## Member web integration
-
-Member-only GET /followers, GET /following and PUT or DELETE /following/:peer support one-way follows. Directory responses include the caller's relationship state. GET /posts/feed adds per-post engagement counts and the caller's like state. See the [client contract](../../backend/CLIENTS.md#member-routes).
-
-## Staff management, 2026-12-14
-
-Browser-only super admins can provision pending members, manage public posts and comments, inspect and remove reviews, add separately attributed staff reviews and manage their own drafts. See the [management route table and projection changes](../../backend/CLIENTS.md#super-admin-record-management).
-
-## Admin reporting endpoints
-
-The guarded GET /admin/overview now includes messaging, reviews, adDrafts, engagement and memberships. See [dashboard fields and UTC reporting rules](../../backend/CLIENTS.md#admin-community-and-services).
-
-Staff browser clients can read messaging receipts, review ratings, ad draft activity, engagement on public posts and comments, and individual member entitlements. See the [six route contracts](../../backend/CLIENTS.md#admin-community-and-services) for field projections, date windows and pagination.
-
-## Client routes added 2026-12-14
-See [request fields, permissions, paging and socket protocol](../../backend/CLIENTS.md). Member routes include /directory, /blocks, /conversations, /messages, /notifications, /reviews, /reports and /ads/drafts. The staff API adds /admin/overview, /admin/members/cursor, DELETE /admin/members/:memberId, /admin/reports and /admin/audit. The numbered directory retains its existing GET contract. Only super admins may delete accounts or access reports and audit.
 Base `/api/v1`; JSON, OpenAPI, stable error code/message/request ID, cursor pagination. Request/response DTOs are separate from Mongoose documents. Never return raw Mongo documents or allow client-supplied query operators.
 
 Browser `POST /auth/refresh` and `POST /auth/logout` require credentials, `X-Client-Type: browser`, and `X-CSRF-Token`. Members also send `X-Session-Scope: member` to select `hbn_member_refresh` and `hbn_member_csrf`. The admin panel uses the default `hbn_refresh` and `hbn_csrf` pair.
@@ -31,8 +6,6 @@ Browser `POST /auth/refresh` and `POST /auth/logout` require credentials, `X-Cli
 Implemented auth routes: `POST /auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/password/change`; `GET /auth/me`. Registration requires name, email, phone, street address, city/state/country/postal code, a 12–128 character password, and `termsAccepted: true`. Verification creates a session; browser clients receive the refresh credential in the HttpOnly cookie and an access token in JSON. Member `/auth/login` accepts active member accounts only; staff use `/auth/admin/login`. See `../backend/AUTHENTICATION.md` for details.
 
 Admin auth routes: `POST /auth/admin/login` checks active `admin`/`super_admin` credentials and creates a browser session directly; `GET /auth/admin/csrf` refreshes the CSRF token; `GET /auth/admin/me` requires a valid admin or super-admin access token (`AuthGuard` + `AdminRoleGuard`). Admin authentication endpoints require `X-Client-Type: browser` and use the HttpOnly refresh cookie and CSRF validation on refresh/logout.
-
-Staff can query GET /admin/businesses with q (up to 100 characters, literal business name or industry), status (all, pending, verified, rejected, not_submitted) and before (the previous nextCursor). The response includes items (up to 15, newest IDs first), nextCursor and counts for each status across the search. Items contain id, name, type, category, industry, status, createdAt and updatedAt. The verification tracker reads this same projection. No document or verification mutation endpoint is exposed. The overview includes businessStats.pending. Numbered member search also matches profile display names.
 
 Admin member directory: `GET /admin/members?page=1&limit=10&status=all|active|pending_verification|suspended&q=` requires an admin or super-admin bearer token and `X-Client-Type: browser`. Page and limit are bounded (limit max 50); search is regex-escaped and capped at 254 characters. The response contains a masked account email, registration name/status/join date, business name/verification state, and status totals. Phone, street/postal address, credentials/session data, GSTIN and business contact details are excluded. This is read-only; access or role changes require a separately approved audited permission flow.
 
@@ -42,8 +15,8 @@ Phase 04 initial social routes: public `GET /posts/public`, `GET /posts/public/:
 Phase 05 initial connection routes (member bearer token required): `POST /connections/requests`, `GET /connections/requests?direction=incoming|outgoing`, `POST /connections/:connectionId/accept`, `POST /connections/:connectionId/reject`, `DELETE /connections/:connectionId/request`, `GET /connections`, and `DELETE /connections/:connectionId`. Request ownership is token-derived and list pages use bounded opaque cursors; malformed or non-canonical cursors return `400`. Connection responses contain IDs/state/timestamps only; profile data is read through the existing visibility-filtered member routes. See `../features/CONNECTIONS.md` and `ADR-003-CONNECTIONS-LIFECYCLE.md`.
 Phase 06 initial membership routes: public `GET /membership/plans` lists the Free baseline and active configured plans; member-only `GET /membership/me` returns the token owner's effective tier and premium entitlements. No purchase or subscription mutation route is implemented. See `../features/MEMBERSHIP.md` and `ADR-004-MEMBERSHIP-ENTITLEMENTS.md`.
 
-Open work includes provider and commercial terms for billing and paid ads, verification storage and permissions, calibrated rankings and badges, push delivery, Flutter/device and browser acceptance checks, production index rollout, retention, load testing and hosting.
+Planned modules/routes: directory/filter/recommendations; posts/comments/reactions/saves/reports; connection request/accept/reject/withdraw/remove/list; plans/checkout/subscription/cancel/provider webhook; conversations/messages/receipts/block/report; reviews/leaderboards/badges; ad draft/submit/pause/performance and admin decisions; notifications/preferences/devices; scoped admin moderation, plans, audit and privacy requests.
 
 Enforce role, ownership, state, visibility, connection, entitlement and account status server-side. Use idempotency for financial/campaign/message writes, bounded inputs, allowlisted filters/sorts, rate limits and audit records. Use projections to avoid reading/serializing unnecessary PII. Responses omit private contacts, GSTIN, hidden profile attributes, message content, provider secrets and moderation data unless policy authorizes access.
 
-WebSocket /live currently provides authenticated version 1 refresh hints. Fetch durable history through REST. Presence, typing and push delivery are deferred.
+WebSocket events: client join/send/read/typing; server created/delivered/read/presence/typing/error. Include version and IDs/timestamps. Every event reauthorizes. Reconnect fetches durable data by cursor; presence/typing are ephemeral and privacy controlled. Breaking contracts are versioned; generate typed clients and contract tests.

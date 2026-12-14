@@ -12,6 +12,7 @@ import {
   LockKeyholeIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
+import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -40,7 +41,7 @@ import { Spinner } from "@/components/ui/spinner"
 
 export function ChangePasswordView() {
   const router = useRouter()
-  const { admin, busy, changePassword } = useAdminAuth()
+  const { admin, busy, checkingSession, changePassword } = useAdminAuth()
 
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
@@ -53,9 +54,13 @@ export function ChangePasswordView() {
   const passwordMismatch =
     confirmPassword.length > 0 && newPassword !== confirmPassword
 
+  if (checkingSession) {
+    return <SessionLoadingCard />
+  }
+
   if (!admin) {
     return (
-      <Card className="border-border/70 shadow-xl shadow-foreground/5 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
+      <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
         <CardHeader className="gap-2">
           <CardTitle className="text-2xl font-semibold tracking-tight">
             Sign in required
@@ -116,7 +121,7 @@ export function ChangePasswordView() {
   }
 
   return (
-    <Card className="border-border/70 shadow-xl shadow-foreground/5 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
+    <Card className="shadow-sm [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(7)]">
       <CardHeader className="gap-2">
         <div>
           <Button
@@ -129,10 +134,10 @@ export function ChangePasswordView() {
             Back to console
           </Button>
         </div>
-        <CardTitle className="text-[1.7rem] leading-tight font-semibold tracking-[-0.04em] sm:text-3xl">
-          Change your password.
+        <CardTitle className="text-2xl font-semibold tracking-tight">
+          Change password
         </CardTitle>
-        <CardDescription className="leading-relaxed">
+        <CardDescription>
           Updating your password for{" "}
           <span className="font-medium text-foreground">{admin.email}</span>{" "}
           will revoke active sessions so you can sign in fresh.
@@ -141,7 +146,7 @@ export function ChangePasswordView() {
 
       <Separator />
 
-      <CardContent className="flex flex-col gap-5 sm:gap-6">
+      <CardContent className="flex flex-col gap-5">
         {error ? (
           <Alert variant="destructive">
             <AlertCircleIcon />
@@ -278,7 +283,7 @@ export function ChangePasswordView() {
           <Button
             type="submit"
             size="lg"
-            className="h-12 w-full"
+            className="h-11 w-full"
             disabled={
               busy ||
               !currentPassword ||

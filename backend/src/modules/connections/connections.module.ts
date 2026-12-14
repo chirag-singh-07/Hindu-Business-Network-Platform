@@ -1,4 +1,3 @@
-import { blockSchema } from '../community/community.schema';
 import { Module } from "@nestjs/common";
 import { MongooseModule } from "@nestjs/mongoose";
 import { IdentityModule } from "../identity/identity.module";
@@ -15,7 +14,7 @@ import { ConnectionsRoleGuard } from "./connections-role.guard";
 @Module({
   imports: [
     IdentityModule,
-    MongooseModule.forFeature([{name:'MemberBlock',schema:blockSchema},
+    MongooseModule.forFeature([
       { name: Connection.name, schema: ConnectionSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: User.name, schema: UserSchema },

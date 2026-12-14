@@ -1,38 +1,5 @@
 # Phase 10 — ADMIN DASHBOARD
-
-## 2026-12-14 - Navigation
-
-The sticky toolbar, role-filtered page search, mobile drawer, desktop collapse and account controls preserve hash routes. Admin lint, typecheck and Webpack build passed. Chrome checks used simulated staff responses for mobile navigation, page search, desktop collapse and session checking.
-
-## 2026-12-14 - Record management and session checks
-
-Super admins can create pending members, publish and remove public posts and comments, open and remove retained reviews, add a staff review from an active member's details and manage their own ad drafts. Member details include effective plan access. Audited writes require replica-set transactions. See backend/CLIENTS.md for projections, the staff attribution flag and rating exclusions. Pending accounts require normal registration and verification. The full-page HBN loading screen covers initial and manual session checks and respects reduced motion.
-
-Both projects passed typecheck, lint and builds (Next Webpack). All 35 backend unit tests and the isolated integration suite passed, including role, privacy, audit and registration paths. Headless Chrome with simulated API responses verified initial and manual checks, form and deletion requests, member layouts at 320, 390, 768 and 1280 px, and posts, reviews and drafts at 320 px without horizontal page overflow. Local checks passed for the new panel on 3003, API health and docs on 3000 and signed-out access rejection. No live accounts were changed. A signed-in round trip on the configured database and physical phone testing remain unverified. Account bootstrap and listing were skipped to avoid writing staff data or exposing account details.
-
-## 2026-12-14 - Responsive network overview
-
-The overview now adds messaging, public engagement, ratings, premium entitlements and ad draft metrics to the registration, status and business summaries. One browser-only staff request uses a shared 7/30/90-day UTC window. Membership reporting groups eligible subscriptions by normalized owner ID and counts one effective snapshot per active member. See the reporting contract in backend/CLIENTS.md.
-
-Both projects passed typecheck, lint and builds (Next Webpack). All 35 backend unit tests and the isolated integration suite passed, including date ranges, report parity, overlapping subscriptions, staff exclusion and deletion. Browser layout checks with populated and empty synthetic data at 320, 390, 768, 1024 and 1280 CSS pixels found no page or card overflow. Local checks confirmed the new panel bundle on 3003, API health and docs on 3000, and 401 on signed-out staff requests. A signed-in browser session against the configured database and a physical phone were not tested.
-
-## 2026-12-14 - Community and services pages
-
-Added five responsive admin destinations and six guarded read APIs. Staff can inspect delivery and read totals, browse public posts with likes and expandable comments, track ratings and saved ad draft activity, and look up the current plan and entitlements of a member. Daily reports support 7, 30 and 90 days. No private message text, member-only post text, reviews, unpublished creative or ad destinations are exposed by these reporting pages. Existing audited case review is unchanged. See backend/CLIENTS.md for details.
-
-Backend and admin typecheck, lint and builds passed (Next Webpack). All 35 backend tests and the isolated MongoDB integration suite passed, including staff projections, access checks and receipts. Replaced two competing local Next servers. Confirmed a single listener on 3003 with the five page markers, API health on 3000, CORS and 401 responses on all six new routes without credentials. Signed-in visual and device checks remain open. No real member records were changed.
-
-## 2026-12-14 - Connected admin console on the original ports
-
-The six navigation destinations use the shared API. Business search and verification tracking share status counts and cursor paging. Super admins have audited evidence access, confirmed decisions with reasons and an activity log. Member search now matches profile display names. The dashboard links to the directories and supports 7/30/90-day charts. The sign-in page only shows the saved-session notice when a session marker existed.
-
-Backend typecheck, lint, build, 35 unit tests and isolated replica-set integration checks passed. The built admin panel served the new page code at localhost:3003 with localhost:3000/api/v1. Health and OpenAPI returned 200, the browser preflight returned 204, and anonymous calls to all five staff read endpoints returned 401. Browser review reached sign-in. Signed-in visual and phone tests remain open. No live deletions or report decisions were made. Verification remains read-only pending review policy.
-
-2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
-
-## 2026-12-14 backend progress
-Overview and deletion are wired alongside the paginated directory. Report cases and audit are available via API to super admins. Business profiles and verification tracking now use the business directory API. Report review and audit are available from the super-admin navigation. See [client contract](../../backend/CLIENTS.md).
-**Status:** In progress (connected console). **Started:** 2026-12-03. **Depends on:** shared Phase 02 identity and email delivery configuration.
+**Status:** In progress (authentication foundation). **Started:** 2026-12-03. **Depends on:** shared Phase 02 identity and email delivery configuration.
 
 ## Objective
 Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -55,7 +22,7 @@ Deliver the approved scope for ADMIN DASHBOARD. See ../ROADMAP.md, product and d
 - [x] On 2026-12-12, verify the updated development MongoDB `test` database had no staff account and bootstrap one active superadmin using a generated one-time password; credential is not recorded in repository files.
 - [ ] Add route-level authorization/integration checks and visually inspect full browser flows against running backend + Resend.
 - [ ] Implement admin permissions, audit log, moderation, verification, and operational modules.
-- [x] Connect the six console pages to authorized live data with loading, error and empty states. Verification decisions remain outside the approved scope.
+- [ ] Connect admin APIs and replace preview/empty states with authorized, server-backed operational data.
 
 ## Files/modules
 Backend: `src/modules/identity/` (`auth.controller.ts`, `auth.service.ts`, `admin-role.guard.ts`, `dto/auth.dto.ts`, `identity.module.ts`, `schemas/user.schema.ts`), `src/config/environment.ts`, `src/config/dns-fallback.ts`, `scripts/bootstrap-super-admin.ts`, `package.json`, `test/modules/identity/auth.service.spec.ts`.
@@ -80,7 +47,7 @@ Admin Panel: `components/admin-members-page.tsx` connected from `components/admi
 
 ## Known issues
 The configured Resend key and sender domain passed a read-only API check on 2026-12-12, but no email delivery was tested. Live Chrome DevTools browser inspection could not run in this environment because remote debugging was inactive. Staff management, role CRUD, and audit views remain unimplemented.
-Member deletion is limited to super admins and audited. Suspension, role changes and verification are deferred.
+The member directory is read-only; member suspension, deletion, role changes, and business verification decisions remain unavailable until the audited permission and review workflow is defined. No live MongoDB request was exercised for this slice.
 
 ## Next phase dependency
 Next: run live browser verification of `admin-panel` against `backend`, provision additional client/developer `super_admin` accounts via `npm run admin:bootstrap` as needed, then build admin permissions, audit logging, and operational modules after Phase 03+ domain models arrive.

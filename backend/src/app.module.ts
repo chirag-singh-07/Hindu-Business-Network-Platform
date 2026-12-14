@@ -10,8 +10,6 @@ import { MembersModule } from './modules/members/members.module';
 import { SocialModule } from './modules/social/social.module';
 import { ConnectionsModule } from './modules/connections/connections.module';
 import { MembershipModule } from './modules/membership/membership.module';
-import { AdminModule } from './modules/admin/admin.module';
-import { CommunityModule } from './modules/community/community.module';
 import { AdminMembersModule } from './modules/admin-members/admin-members.module';
 
 @Module({
@@ -34,8 +32,6 @@ import { AdminMembersModule } from './modules/admin-members/admin-members.module
     ConnectionsModule,
     MembershipModule,
     AdminMembersModule,
-    AdminModule,
-    CommunityModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

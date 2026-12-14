@@ -11,13 +11,7 @@ import {
   UseInterceptors,
   UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiConsumes,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { AuthGuard } from '../identity/auth.guard';
@@ -77,11 +71,7 @@ export class MembersController {
   @ApiOperation({
     summary: 'View another member’s safe, visibility-filtered profile',
   })
-  async getMemberProfile(
-    @Param('userId') userId: string,
-    @Req() request: AuthenticatedRequest,
-  ) {
-    await this.members.checkPeer(request.user.id, userId);
+  getMemberProfile(@Param('userId') userId: string) {
     return this.members.getMemberProfile(userId);
   }
 
@@ -94,32 +84,16 @@ export class MembersController {
   }
 
   @Post('me/business-profile')
-  @UseInterceptors(
-    FileInterceptor('logo', {
-      limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 20 },
-    }),
-  )
+  @UseInterceptors(FileInterceptor('logo', { limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 20 } }))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     type: CreateBusinessProfileDto,
     schema: {
       type: 'object',
-      required: [
-        'businessName',
-        'businessType',
-        'industry',
-        'addressLine1',
-        'postalCode',
-        'contactEmail',
-        'contactPhone',
-        'logo',
-      ],
+      required: ['businessName', 'businessType', 'industry', 'addressLine1', 'postalCode', 'contactEmail', 'contactPhone', 'logo'],
       properties: {
         businessName: { type: 'string', maxLength: 160 },
-        businessType: {
-          type: 'string',
-          enum: ['product_based', 'service_based'],
-        },
+        businessType: { type: 'string', enum: ['product_based', 'service_based'] },
         industry: { type: 'string', maxLength: 80 },
         description: { type: 'string', maxLength: 1500 },
         addressLine1: { type: 'string', maxLength: 160 },
@@ -158,11 +132,7 @@ export class MembersController {
   @ApiOperation({
     summary: 'View another member’s safe, visibility-filtered business profile',
   })
-  async getBusinessProfile(
-    @Param('userId') userId: string,
-    @Req() request: AuthenticatedRequest,
-  ) {
-    await this.members.checkPeer(request.user.id, userId);
+  getBusinessProfile(@Param('userId') userId: string) {
     return this.members.getBusinessProfile(userId);
   }
 }

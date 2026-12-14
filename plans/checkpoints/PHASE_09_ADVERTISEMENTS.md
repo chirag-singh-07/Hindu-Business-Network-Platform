@@ -1,8 +1,5 @@
 # Phase 09 — ADVERTISEMENTS
-
-## 2026-12-14 backend progress
-Owner-scoped HTTPS destination draft creation, editing, list and deletion implemented. Provider, commercial terms and delivery policy remain open. See [client contract](../../backend/CLIENTS.md).
-**Status:** In progress. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** Not started. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for ADVERTISEMENTS. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
@@ -14,10 +11,10 @@ Deliver the approved scope for ADVERTISEMENTS. See ../ROADMAP.md, product and do
 - [ ] Update affected product/technical documentation and API/schema contracts.
 
 ## Files/modules
-See backend/src/modules/community, backend/src/modules/admin and backend/scripts/integration.cjs.
+To be determined during phase planning; record exact changed files before closing this checkpoint.
 
 ## Data and API changes
-See the API and database documentation in plans/architecture.
+Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
 
 ## Verification and completion criteria
 - [ ] Unit/integration/authorization checks for changed behavior.

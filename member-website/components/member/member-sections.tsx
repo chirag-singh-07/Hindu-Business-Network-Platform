@@ -1,450 +1,88 @@
 "use client"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardTitle, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
-import {
-  api,
-  Action,
-  Editor,
-  Report,
-  Person,
-  Title,
-  Jump,
-  State,
-  useList,
-  useData,
-  date,
-  type Page,
-  type Profile,
-} from "./shared"
 
-type Peer = {
-  userId: string
-  displayName: string
-  headline?: string
-  following: boolean
-  connection: "incoming" | "outgoing" | "accepted" | null
+import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
+import { Bell, Check, Compass, LoaderCircle, MessageCircle, Search, ShieldCheck, UserRoundCheck, Users, X } from "lucide-react"
+import { memberApiFetch } from "@/lib/member-session"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+
+type Connection = { id: string; otherMemberId: string; status: string; requestedAt: string }
+type MemberProfile = { displayName: string; headline?: string; bio?: string; city?: string; state?: string }
+type PageResult = { items?: Connection[] }
+
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "H"
 }
-type Relation = { id: string; otherMemberId: string; requestedAt: string }
-type Review = {
-  id: string
-  rating: number
-  text: string
-  mine: boolean
-  staffAuthored: boolean
-  createdAt: string
-}
-type Business = {
-  businessName: string
-  industry: string
-  description: string
-  website: string
-  contactEmail?: string
-  contactPhone?: string
-}
-export function Reviews({
-  subject,
-  own = false,
-  connected = false,
-}: {
-  subject: string
-  own?: boolean
-  connected?: boolean
-}) {
-  const path = "/reviews/" + subject
-  const r = useList<
-    Review,
-    Page<Review> & { average: number | null; count: number }
-  >(path)
-  const [open, set] = useState(false)
-  return (
-    <section className="grid min-w-0 grid-cols-1 gap-4">
-      <Title title={own ? "My reviews" : "Reviews"} refresh={r.refresh} />
-      {r.data && (
-        <p className="text-sm text-muted-foreground">
-          {r.data.average?.toFixed(1) ?? "No rating yet"} · {r.data.count} peer
-          reviews
-        </p>
-      )}
-      {connected && !r.data?.items.some((v) => v.mine) && (
-        <>
-          <Button
-            className="justify-self-start"
-            variant="outline"
-            onClick={() => set(!open)}
-          >
-            {open ? "Cancel" : "Write review"}
-          </Button>
-          {open && (
-            <Editor
-              fields={[
-                ["rating", "Stars (1 to 5)", 5, "number"],
-                ["text", "Your review", 1000, "textarea"],
-              ]}
-              submit="Publish review"
-              save={async (data) => {
-                await api(path, "POST", {
-                  ...data,
-                  rating: Number(data.rating),
-                })
-                set(false)
-                r.first()
-              }}
-            />
-          )}
-        </>
-      )}
-      <State
-        {...r}
-        empty={r.data?.items.length ? undefined : "No reviews yet."}
-      >
-        {r.data?.items.map((v) => (
-          <Card key={v.id}>
-            <CardContent className="grid gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge>{v.rating} / 5</Badge>
-                <Badge variant="secondary">
-                  {v.staffAuthored ? "HBN staff" : v.mine ? "You" : "Peer"}
-                </Badge>
-                <span className="text-xs text-muted-foreground">
-                  {date(v.createdAt)}
-                </span>
-              </div>
-              <p className="whitespace-pre-wrap wrap-anywhere">{v.text}</p>
-              {v.mine && (
-                <Action
-                  path={"/reviews/" + v.id}
-                  after={r.refresh}
-                  destructive
-                  confirm="Withdraw your review? You cannot post a replacement."
-                >
-                  Withdraw
-                </Action>
-              )}
-              {own && <Report kind="review" id={v.id} />}
-            </CardContent>
-          </Card>
-        ))}
-      </State>
-      {r.pager}
-    </section>
-  )
-}
-export function PeerDetail({
-  id,
-  connected = false,
-  changed,
-}: {
-  id: string
-  connected?: boolean
-  changed?: () => void
-}) {
-  const router = useRouter()
-  const profile = useData<Profile>("/members/" + id + "/profile")
-  const business = useData<Business>("/members/" + id + "/business-profile")
-  const b = business.data
-  const p = profile.data
-  return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 border-t pt-4">
-      <State {...profile}>
-        {p && (
-          <div className="grid gap-2 wrap-anywhere">
-            <Person name={p.displayName} info={p.headline} />
-            <p>{p.bio}</p>
-            <p className="text-sm text-muted-foreground">
-              {[p.city, p.state, p.countryCode].filter(Boolean).join(", ")}
-            </p>
-          </div>
-        )}
-      </State>
-      {b && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{b.businessName}</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-2 text-sm wrap-anywhere">
-            <p>{b.industry}</p>
-            <p>{b.description}</p>
-            <p>
-              {[b.website, b.contactEmail, b.contactPhone]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </CardContent>
-        </Card>
-      )}
-      {p && <Reviews subject={id} connected={connected} />}
-      <div>
-        <Action
-          path={"/blocks/" + id}
-          method="PUT"
-          confirm="Block this member? Connections and follows will be removed."
-          destructive
-          after={changed ?? (() => router.replace("/member/explore"))}
-          success="Member blocked"
-        >
-          Block member
-        </Action>
-      </div>
+
+export function ConnectionsPage() {
+  const [tab, setTab] = useState<"connections" | "incoming" | "outgoing">("connections")
+  const [rows, setRows] = useState<Array<{ connection: Connection; profile: MemberProfile | null }>>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [busyId, setBusyId] = useState("")
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError("")
+    try {
+      const path = tab === "connections" ? "/connections?limit=50" : `/connections/requests?direction=${tab}&limit=50`
+      const response = await memberApiFetch(path)
+      const payload = await response.json().catch(() => ({})) as PageResult & { message?: string }
+      if (!response.ok) throw new Error(payload.message ?? "Your connections could not be loaded.")
+      const items = payload.items ?? []
+      const resolved = await Promise.all(items.map(async (connection) => {
+        try {
+          const profileResponse = await memberApiFetch(`/members/${encodeURIComponent(connection.otherMemberId)}/profile`)
+          if (!profileResponse.ok) return { connection, profile: null }
+          return { connection, profile: await profileResponse.json() as MemberProfile }
+        } catch { return { connection, profile: null } }
+      }))
+      setRows(resolved)
+    } catch (cause) {
+      setRows([])
+      setError(cause instanceof Error ? cause.message : "Your connections could not be loaded.")
+    } finally { setLoading(false) }
+  }, [tab])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load() }, 0)
+    return () => window.clearTimeout(timer)
+  }, [load])
+
+  async function act(row: Connection, action: "accept" | "reject" | "withdraw" | "remove") {
+    setBusyId(row.id)
+    setError("")
+    try {
+      const method = action === "withdraw" || action === "remove" ? "DELETE" : "POST"
+      const suffix = action === "withdraw" ? "/request" : action === "remove" ? "" : `/${action}`
+      const response = await memberApiFetch(`/connections/${encodeURIComponent(row.id)}${suffix}`, { method })
+      const payload = await response.json().catch(() => ({})) as { message?: string }
+      if (!response.ok) throw new Error(payload.message ?? "That connection update could not be completed.")
+      await load()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "That connection update could not be completed.") }
+    finally { setBusyId("") }
+  }
+
+  return <div className="mx-auto w-full max-w-3xl pb-10">
+    <header className="relative mb-6 overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-orange-50/80 to-amber-100/70 p-5 shadow-sm sm:p-7"><div className="pointer-events-none absolute -right-8 -top-12 size-44 rounded-full bg-white/70 blur-2xl" /><div className="relative flex items-center gap-4"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-primary shadow-sm ring-1 ring-primary/10"><Users className="size-6" /></span><div className="min-w-0"><p className="text-[10px] font-bold tracking-[0.17em] text-primary uppercase">Your network</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Connections</h1><p className="mt-1 text-sm leading-6 text-muted-foreground">Build trusted relationships across HBN.</p></div></div><div className="relative mt-5 flex flex-wrap gap-2 text-xs text-muted-foreground"><span className="rounded-full border border-white bg-white/75 px-3 py-1.5">Accepted connections</span><span className="rounded-full border border-white bg-white/75 px-3 py-1.5">Incoming requests</span><span className="rounded-full border border-white bg-white/75 px-3 py-1.5">Sent requests</span></div></header>
+    <div className="mb-5 flex gap-1 overflow-x-auto rounded-2xl border border-border/70 bg-white/80 p-1.5 shadow-sm" role="tablist" aria-label="Connection lists">
+      {([ ["connections", "Your connections"], ["incoming", "Received"], ["outgoing", "Sent"] ] as const).map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`min-w-max flex-1 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all sm:px-4 sm:text-sm ${tab === key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"}`}>{label}{key === tab && rows.length > 0 && <span className="ml-2 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">{rows.length}</span>}</button>)}
     </div>
-  )
+    {error && <div role="alert" className="mb-4 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}{error.toLowerCase().includes("sign") && <Link href="/login" className="ml-2 font-semibold underline">Sign in</Link>}</div>}
+    {loading ? <Card className="rounded-2xl border-border/70 bg-white/80 shadow-sm"><CardContent className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin text-primary" />Loading your network…</CardContent></Card> : rows.length === 0 ? <Card className="overflow-hidden rounded-3xl border-border/70 bg-white/85 shadow-sm"><div className="h-1.5 bg-gradient-to-r from-orange-300 via-amber-200 to-orange-100" /><CardContent className="flex flex-col items-center px-6 py-14 text-center"><span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-primary ring-1 ring-primary/10"><Users className="size-7" /></span><h2 className="mt-5 text-lg font-semibold">{error ? "Couldn’t load this list" : tab === "incoming" ? "No requests waiting" : tab === "outgoing" ? "No requests sent" : "Your network is just getting started"}</h2><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{error ? "Check your member session and try again." : "Connections appear here after you connect with members. Explore will open when HBN member discovery is ready."}</p>{error ? <Button variant="outline" onClick={() => void load()} className="mt-5">Try again</Button> : <Link href="/member/explore" className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:bg-primary/90"><Compass className="size-4" /> Explore HBN</Link>}</CardContent></Card> : <div className="space-y-3">{rows.map(({ connection, profile }) => <Card key={connection.id} className="rounded-2xl border-border/70 bg-white/90 shadow-[0_8px_24px_-22px_rgba(102,57,28,0.6)] transition hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md"><CardContent className="flex flex-wrap items-center gap-3 p-4 sm:p-5"><span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-orange-100 to-amber-50 font-semibold text-primary ring-2 ring-white shadow-sm">{profile ? initials(profile.displayName) : <Users className="size-5" />}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{profile?.displayName ?? "Member profile unavailable"}</p><p className="mt-0.5 truncate text-xs text-muted-foreground">{profile?.headline || [profile?.city, profile?.state].filter(Boolean).join(", ") || (profile ? "HBN member" : "This profile is private or unavailable")}</p><p className="mt-1.5 text-[11px] text-muted-foreground">{tab === "connections" ? "Connected" : `${tab === "incoming" ? "Received" : "Sent"} ${new Date(connection.requestedAt).toLocaleDateString()}`}</p></div><div className="ml-auto flex gap-2">{tab === "incoming" && <><Button size="sm" disabled={busyId === connection.id} onClick={() => void act(connection, "accept")}><Check data-icon="inline-start" />Accept</Button><Button size="sm" variant="outline" aria-label="Decline request" disabled={busyId === connection.id} onClick={() => void act(connection, "reject")}><X /></Button></>}{tab === "outgoing" && <Button size="sm" variant="outline" disabled={busyId === connection.id} onClick={() => void act(connection, "withdraw")}>Withdraw</Button>}{tab === "connections" && <Button size="sm" variant="outline" disabled={busyId === connection.id} onClick={() => void act(connection, "remove")}>Remove</Button>}</div></CardContent></Card>)}</div>}
+    <p className="mt-5 rounded-xl border border-dashed border-border p-4 text-xs leading-5 text-muted-foreground">Member names and headlines are loaded from the API’s privacy-filtered profiles. Contact details and account identifiers are never shown here.</p>
+  </div>
 }
-function People({ path }: { path: string }) {
-  const r = useList<Peer>(path)
-  const [open, toggle] = useState("")
-  return (
-    <>
-      <State
-        {...r}
-        empty={r.data?.items.length ? undefined : "No members here yet."}
-      >
-        {r.data?.items.map((p) => (
-          <Card key={p.userId}>
-            <CardContent className="grid grid-cols-1 gap-4">
-              <Person name={p.displayName} info={p.headline} />
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => toggle(open === p.userId ? "" : p.userId)}
-                >
-                  {open === p.userId ? "Close profile" : "View profile"}
-                </Button>
-                <Action
-                  path={"/following/" + p.userId}
-                  method={p.following ? "DELETE" : "PUT"}
-                  after={r.refresh}
-                >
-                  {p.following ? "Unfollow" : "Follow"}
-                </Action>
-                {!p.connection ? (
-                  <Action
-                    path="/connections/requests"
-                    method="POST"
-                    body={{ targetUserId: p.userId }}
-                    after={r.refresh}
-                    success="Request sent"
-                  >
-                    Connect
-                  </Action>
-                ) : (
-                  <Jump
-                    href={
-                      "/member/connections" +
-                      (p.connection === "accepted"
-                        ? ""
-                        : "?tab=" + p.connection)
-                    }
-                  >
-                    {p.connection === "accepted"
-                      ? "Connected"
-                      : p.connection === "incoming"
-                        ? "Review request"
-                        : "Request sent"}
-                  </Jump>
-                )}
-              </div>
-              {open === p.userId && (
-                <PeerDetail
-                  id={p.userId}
-                  changed={r.refresh}
-                  connected={p.connection === "accepted"}
-                />
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </State>
-      {r.pager}
-    </>
-  )
-}
-export function Explore({ peer }: { peer?: string }) {
-  const [query, search] = useState("")
-  if (peer)
-    return (
-      <>
-        <Jump href="/member/explore">Back to Explore</Jump>
-        <PeerDetail id={peer} />
-      </>
-    )
-  return (
-    <>
-      <Title title="Explore" description="Find members by display name." />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          search(String(new FormData(e.currentTarget).get("q")).trim())
-        }}
-        className="flex items-end gap-2"
-      >
-        <FieldGroup className="min-w-0 flex-1">
-          <Field>
-            <FieldLabel htmlFor="query" className="sr-only">
-              Search members
-            </FieldLabel>
-            <Input
-              id="query"
-              name="q"
-              type="search"
-              maxLength={80}
-              placeholder="Search members"
-              onChange={(e) => {
-                if (!e.target.value) search("")
-              }}
-            />
-          </Field>
-        </FieldGroup>
-        <Button type="submit">Search</Button>
-      </form>
-      <People key={query} path={"/directory?q=" + encodeURIComponent(query)} />
-    </>
-  )
-}
-export function Followers() {
-  const [tab, change] = useState("followers")
-  return (
-    <>
-      <Title title="Followers" />
-      <div className="flex flex-wrap gap-2">
-        {["followers", "following"].map((t) => (
-          <Button
-            key={t}
-            variant={tab === t ? "default" : "outline"}
-            aria-pressed={tab === t}
-            onClick={() => change(t)}
-          >
-            {t === "followers" ? "Followers" : "Following"}
-          </Button>
-        ))}
-      </div>
-      <People key={tab} path={"/" + tab} />
-    </>
-  )
-}
-function Relationship({
-  row,
-  tab,
-  changed,
-}: {
-  row: Relation
-  tab: string
-  changed: () => void
-}) {
-  const peer = row.otherMemberId
-  const { data } = useData<Profile>("/members/" + peer + "/profile")
-  const [open, toggle] = useState(false)
-  const path = "/connections/" + row.id
-  return (
-    <Card>
-      <CardContent className="grid grid-cols-1 gap-4">
-        <Person
-          name={data?.displayName ?? "Member " + peer.slice(-6)}
-          info={data?.headline || date(row.requestedAt)}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => toggle(!open)}>
-            {open ? "Close" : "Details"}
-          </Button>
-          {tab === "incoming" ? (
-            <>
-              <Action method="POST" path={path + "/accept"} after={changed}>
-                Accept
-              </Action>
-              <Action
-                method="POST"
-                path={path + "/reject"}
-                after={changed}
-                destructive
-              >
-                Decline
-              </Action>
-            </>
-          ) : tab === "outgoing" ? (
-            <Action path={path + "/request"} after={changed}>
-              Cancel request
-            </Action>
-          ) : (
-            <>
-              <Jump href={"/member/messages?peer=" + peer}>Message</Jump>
-              <Action
-                path={path}
-                confirm="Remove this connection?"
-                after={changed}
-                destructive
-              >
-                Remove
-              </Action>
-            </>
-          )}
-        </div>
-        {open && (
-          <PeerDetail
-            id={peer}
-            connected={tab === "connections"}
-            changed={changed}
-          />
-        )}
-      </CardContent>
-    </Card>
-  )
-}
-function Relations({ tab }: { tab: string }) {
-  const r = useList<Relation>(
-    tab === "connections"
-      ? "/connections"
-      : "/connections/requests?direction=" + tab,
-    "cursor"
-  )
-  return (
-    <>
-      <State
-        {...r}
-        empty={
-          r.data?.items.length
-            ? undefined
-            : tab === "connections"
-              ? "No connections yet. Find people in Explore."
-              : "No requests here."
-        }
-      >
-        {r.data?.items.map((row) => (
-          <Relationship key={row.id} row={row} tab={tab} changed={r.refresh} />
-        ))}
-      </State>
-      {r.pager}
-    </>
-  )
-}
-export function ConnectionsPage({ initial }: { initial: string }) {
-  const [tab, set] = useState(
-    ["incoming", "outgoing"].includes(initial) ? initial : "connections"
-  )
-  return (
-    <>
-      <Title title="Connections" />
-      <div className="flex flex-wrap gap-2">
-        {[
-          ["connections", "Connected"],
-          ["incoming", "Received"],
-          ["outgoing", "Sent"],
-        ].map(([t, label]) => (
-          <Button
-            key={t}
-            size="sm"
-            variant={tab === t ? "default" : "outline"}
-            aria-pressed={tab === t}
-            onClick={() => set(t)}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
-      <Relations key={tab} tab={tab} />
-      <Jump href="/member/explore">Find members</Jump>
-    </>
-  )
+
+const infoPages = {
+  explore: { eyebrow: "Find your people", title: "Explore HBN", description: "Discover members whose experience and interests can help your business grow.", icon: Search, status: "Member discovery is being prepared", detail: "Search and recommendations will appear here after HBN completes the member directory privacy and discoverability rules. Until then, profiles remain visible only through approved member connections.", cards: ["Discover businesses", "Find shared interests", "Build trusted connections"] },
+  notifications: { eyebrow: "Stay in the loop", title: "Notifications", description: "Keep track of connection requests and community activity.", icon: Bell, status: "Notifications are not connected yet", detail: "The current backend does not provide a notifications inbox. We’ll show real updates here once notification preferences and delivery are available.", cards: ["Connection updates", "Post conversations", "Important HBN news"] },
+  messages: { eyebrow: "Member conversations", title: "Messages", description: "Continue conversations with people in your HBN network.", icon: MessageCircle, status: "Member messaging is coming later", detail: "Private messaging and conversation history are not part of the current member API. Your conversations will appear here once that feature is ready.", cards: ["Private conversations", "Business introductions", "Keep in touch"] },
+} as const
+
+export function MemberInfoPage({ page }: { page: keyof typeof infoPages }) {
+  const info = infoPages[page]
+  const Icon = info.icon
+  return <div className="mx-auto w-full max-w-3xl pb-10"><header className="mb-6 rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-orange-50/80 to-amber-100/70 p-5 shadow-sm sm:p-7"><p className="text-[10px] font-bold tracking-[0.17em] text-primary uppercase">{info.eyebrow}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{info.title}</h1><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{info.description}</p></header><Card className="overflow-hidden rounded-3xl border-border/70 bg-white/90 shadow-sm"><div className="h-1.5 bg-gradient-to-r from-orange-300 via-amber-200 to-orange-100" /><CardContent className="flex flex-col items-center px-5 py-10 text-center sm:px-8 sm:py-14"><span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-primary ring-1 ring-primary/10"><Icon className="size-7" /></span><span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-accent/70 px-3 py-1.5 text-xs font-semibold text-primary"><ShieldCheck className="size-3.5" />Thoughtful by design</span><h2 className="mt-4 text-lg font-semibold">{info.status}</h2><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{info.detail}</p><div className="mt-7 grid w-full max-w-xl gap-2 sm:grid-cols-3">{info.cards.map((label) => <div key={label} className="rounded-xl border border-border/60 bg-muted/35 px-3 py-3 text-xs font-medium text-muted-foreground">{label}</div>)}</div><div className="mt-7 flex flex-wrap justify-center gap-3"><Link href="/member/connections" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:bg-primary/90"><UserRoundCheck className="size-4" />Manage connections</Link><Link href="/member" className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold transition hover:bg-muted"><Compass className="size-4" />Back to feed</Link></div></CardContent></Card></div>
 }

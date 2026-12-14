@@ -1,28 +1,16 @@
 "use client"
-import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 
-import { Posts, Memberships } from "./admin/community"
-import { Insights } from "./admin/insights"
-import { Businesses } from "./admin/businesses"
-import { ContentReview, ActivityLog } from "./admin/operations"
-import {
-  InputGroup,
-  InputGroupInput,
-  InputGroupAddon,
-} from "@/components/ui/input-group"
-import { useRef, useState, useSyncExternalStore, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import {
-  MessageSquareText,
-  Star,
-  KeyRound,
-  Megaphone,
-  Newspaper,
-  PanelLeftOpen,
-  PanelLeftClose,
-  ChevronRight,
+  ActivityIcon,
+  ArrowDownRightIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
   BriefcaseBusinessIcon,
+  CheckCircle2Icon,
   ChevronDownIcon,
+  CommandIcon,
   FileClockIcon,
   FingerprintIcon,
   FlagIcon,
@@ -36,14 +24,20 @@ import {
   XIcon,
 } from "lucide-react"
 import { useAdminAuth } from "@/components/admin-auth-provider"
-import { AdminOverview } from "@/components/admin/admin-overview"
 import { AdminMembersPage } from "@/components/admin-members-page"
 import { BrandMark } from "@/components/brand-mark"
 import { ModeToggle } from "@/components/mode-toggle"
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarBadge, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,474 +48,499 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet"
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog"
-import { Separator } from "./ui/separator"
 const sections = [
   { label: "Overview", icon: LayoutDashboardIcon, group: "Workspace" },
   { label: "Members", icon: UsersRoundIcon, group: "Workspace" },
-  { label: "Businesses", icon: BriefcaseBusinessIcon, group: "Workspace" },
   { label: "Verification", icon: FingerprintIcon, group: "Workspace" },
-  { label: "Messaging", icon: MessageSquareText, group: "Community" },
-  { label: "Posts", icon: Newspaper, group: "Community" },
-  { label: "Reviews", icon: Star, group: "Community" },
-  { label: "Memberships", icon: KeyRound, group: "Services" },
-  { label: "Ad drafts", icon: Megaphone, group: "Services" },
-  { label: "Content review", icon: FlagIcon, group: "System" },
+  { label: "Content review", icon: FlagIcon, group: "Workspace" },
+  { label: "Businesses", icon: BriefcaseBusinessIcon, group: "Workspace" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
 ]
-function subscribe(update: () => void) {
-  window.addEventListener("hashchange", update)
-  return () => window.removeEventListener("hashchange", update)
-}
-function href(label: string) {
-  return "#" + label.toLowerCase().replaceAll(" ", "-")
-}
 
-function Navigation({
-  items,
-  current,
-  compact = false,
-  close,
-}: {
-  items: typeof sections
-  current: string
-  compact?: boolean
-  close?: () => void
-}) {
+const metrics = [
+  {
+    label: "Total members",
+    icon: UsersRoundIcon,
+    note: "Member analytics not connected",
+  },
+  {
+    label: "Pending verification",
+    icon: FingerprintIcon,
+    note: "Review queue not connected",
+  },
+  {
+    label: "Open reports",
+    icon: FlagIcon,
+    note: "Moderation queue not connected",
+  },
+  {
+    label: "Active businesses",
+    icon: BriefcaseBusinessIcon,
+    note: "Directory analytics not connected",
+  },
+]
+
+export function AdminConsole() {
+  const { admin, busy, refreshSession, signOut } = useAdminAuth()
+  const [section, setSection] = useState("Overview")
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [sessionCheckMessage, setSessionCheckMessage] = useState("")
+
+  if (!admin) return null
+
+  const initials = admin.email.slice(0, 2).toUpperCase()
+  const formattedRole = admin.role.replaceAll("_", " ")
+
+  function selectSection(label: string) {
+    setSection(label)
+    setMobileNavOpen(false)
+  }
+
+  async function checkSession() {
+    setSessionCheckMessage("")
+    const isValid = await refreshSession()
+    if (isValid) setSessionCheckMessage("Session verified.")
+  }
+
   return (
-    <nav
-      aria-label="Admin navigation"
-      className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-3"
-    >
-      {Array.from(new Set(items.map((i) => i.group))).map((group) => (
-        <div key={group} className="grid gap-1">
-          {compact ? (
-            <Separator className="mb-1" />
-          ) : (
-            <p className="px-3 pb-1 text-[10px] font-semibold tracking-[.14em] text-muted-foreground uppercase">
-              {group}
-            </p>
-          )}
-          {items
-            .filter((i) => i.group === group)
-            .map(({ label, icon: Icon }) => (
-              <a
-                key={label}
-                href={href(label)}
-                title={compact ? label : undefined}
-                aria-label={label}
-                aria-current={current === label ? "page" : undefined}
-                onClick={close}
-                className={cn(
-                  "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-ring lg:h-10",
-                  compact && "justify-center",
-                  current === label
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "size-[18px] shrink-0",
-                    current !== label && "text-muted-foreground"
-                  )}
-                  strokeWidth={1.8}
-                />
-                {!compact && (
-                  <>
-                    {label}
-                    {current === label && (
-                      <ChevronRight className="ml-auto size-4" />
-                    )}
-                  </>
-                )}
-              </a>
+    <div className="min-h-svh bg-muted/40 text-foreground lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside
+        className={`${mobileNavOpen ? "fixed inset-0 z-40 flex" : "hidden"} border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col`}
+      >
+        {mobileNavOpen ? (
+          <button
+            className="absolute inset-0 bg-black/40 lg:hidden"
+            aria-label="Close navigation"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        ) : null}
+        <div className="relative flex h-full w-[min(292px,84vw)] flex-col bg-sidebar px-4 lg:w-full">
+          <div className="flex h-[76px] items-center gap-3 px-2">
+            <BrandMark size="sm" priority />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-tight">
+                Hindu Business Network
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Operations console
+              </p>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ml-auto lg:hidden"
+              aria-label="Close navigation"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <XIcon />
+            </Button>
+          </div>
+
+          <div className="px-2 pt-4 pb-5">
+            <div
+              aria-label="Workspace search unavailable"
+              className="flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs text-muted-foreground/70"
+            >
+              <SearchIcon className="size-3.5" />
+              <span className="flex-1">Search workspace</span>
+              <span className="rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
+                Soon
+              </span>
+            </div>
+          </div>
+
+          <nav
+            aria-label="Admin navigation"
+            className="flex-1 space-y-6 overflow-y-auto px-2"
+          >
+            {["Workspace", "System"].map((group) => (
+              <div key={group}>
+                <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.15em] text-muted-foreground uppercase">
+                  {group}
+                </p>
+                <div className="space-y-1">
+                  {sections
+                    .filter((item) => item.group === group)
+                    .map(({ label, icon: Icon }) => (
+                      <button
+                        key={label}
+                        aria-current={section === label ? "page" : undefined}
+                        onClick={() => selectSection(label)}
+                        className={cn(
+                          "flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] transition-colors",
+                          section === label
+                            ? "bg-primary/10 font-medium text-primary"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        <Icon className="size-4" strokeWidth={1.8} />
+                        {label}
+                        {label === "Verification" ||
+                        label === "Content review" ? (
+                          <span
+                            className="ml-auto size-1.5 rounded-full bg-brand-saffron"
+                            aria-label="Not connected"
+                          />
+                        ) : null}
+                      </button>
+                    ))}
+                </div>
+              </div>
             ))}
+          </nav>
+
+          <div className="m-2 mb-3 rounded-xl border border-border bg-background p-3.5">
+            <div className="flex items-center gap-2 text-xs font-medium">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-600" />
+              </span>
+              Admin access active
+            </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+              Your staff identity is verified for this session.
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-2 h-7 px-0 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground"
+              onClick={() => void checkSession()}
+              disabled={busy}
+            >
+              <ShieldCheckIcon data-icon="inline-start" />
+              {busy ? "Checking…" : "Check session"}{" "}
+              <ArrowRightIcon data-icon="inline-end" />
+            </Button>
+            {sessionCheckMessage ? (
+              <p className="mt-1 text-[11px] text-muted-foreground" role="status">
+                {sessionCheckMessage}
+              </p>
+            ) : null}
+          </div>
+          <div className="border-t border-sidebar-border px-1 py-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    className="h-auto w-full justify-start gap-2.5 px-2 py-2"
+                  />
+                }
+              >
+                <Avatar size="sm">
+                  <AvatarFallback>{initials}</AvatarFallback>
+                </Avatar>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block truncate text-xs font-medium">
+                    {admin.email}
+                  </span>
+                  <span className="mt-0.5 block text-[10px] text-muted-foreground capitalize">
+                    {formattedRole}
+                  </span>
+                </span>
+                <ChevronDownIcon className="size-3.5 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="top" className="w-60">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>{admin.email}</DropdownMenuLabel>
+                  <DropdownMenuItem render={<Link href="/change-password" />}>
+                    <LockKeyholeIcon />
+                    Change password
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  disabled={busy}
+                  onClick={() => void signOut()}
+                >
+                  <LogOutIcon />
+                  Sign out securely
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
-      ))}
-    </nav>
-  )
-}
-function Brand({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="flex min-w-0 items-center gap-3">
-      <BrandMark size="sm" priority />
-      {!compact && (
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold tracking-tight">
-            Hindu Business Network
-          </p>
-          <p className="text-xs text-muted-foreground">Admin console</p>
-        </div>
-      )}
+      </aside>
+
+      <div className="min-w-0">
+        <header className="sticky top-0 z-20 flex h-[60px] items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-7 lg:px-10">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-ml-2 lg:hidden"
+              aria-label="Open navigation"
+              onClick={() => setMobileNavOpen(true)}
+            >
+              <MenuIcon />
+            </Button>
+            <span className="hidden sm:inline">Workspace</span>
+            <span className="hidden sm:inline">/</span>
+            <span className="font-medium text-foreground">{section}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Badge
+              variant="outline"
+              className="mr-1 hidden gap-1.5 font-normal capitalize sm:inline-flex"
+            >
+              <ShieldCheckIcon className="size-3.5" />
+              {formattedRole}
+            </Badge>
+            <ModeToggle />
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
+          {section === "Members" ? (
+            <AdminMembersPage />
+          ) : section === "Overview" ? (
+            <>
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Admin workspace
+                  </p>
+                  <h1 className="mt-1.5 text-[26px] font-semibold tracking-[-0.04em] sm:text-[32px]">
+                    Welcome back<span className="text-primary">.</span>
+                  </h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Here’s the current state of your operations workspace.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  className="gap-2"
+                  onClick={() => void checkSession()}
+                  disabled={busy}
+                >
+                  <ActivityIcon />
+                  {busy ? "Checking…" : "Check session"}
+                </Button>
+              </div>
+
+              <Card className="mb-6 border-primary/20 bg-gradient-to-r from-primary/[0.07] via-card to-card shadow-none">
+                <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <div className="flex gap-3.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <LockKeyholeIcon className="size-5" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-sm font-semibold">
+                          Your workspace is ready
+                        </h2>
+                        <Badge
+                          variant="secondary"
+                          className="gap-1 font-normal"
+                        >
+                          <CheckCircle2Icon />
+                          Secure session
+                        </Badge>
+                      </div>
+                      <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+                        Admin sign-in and session protection are active.
+                        Operational queues and reporting will appear here when
+                        their services are connected.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    render={<Link href="/change-password" />}
+                    nativeButton={false}
+                  >
+                    Review account security
+                    <ArrowUpRightIcon data-icon="inline-end" />
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <section
+                aria-label="Platform metrics"
+                className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+              >
+                {metrics.map(({ label, icon: Icon, note }) => (
+                  <Card
+                    key={label}
+                    className="shadow-none transition-colors hover:border-primary/25"
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {label}
+                        </p>
+                        <Icon
+                          className="size-4 text-muted-foreground/70"
+                          strokeWidth={1.8}
+                        />
+                      </div>
+                      <p
+                        className="mt-3 text-[27px] font-semibold tracking-tight text-muted-foreground/60"
+                        aria-label="Data unavailable"
+                      >
+                        —
+                      </p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {note}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </section>
+
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(290px,0.85fr)]">
+                <Card className="shadow-none">
+                  <CardHeader className="flex-row items-start justify-between space-y-0 border-b pb-4">
+                    <div>
+                      <CardTitle className="text-sm">
+                        Workspace activity
+                      </CardTitle>
+                      <CardDescription className="mt-1 text-xs">
+                        A record of recent operational changes.
+                      </CardDescription>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="-mr-2 h-7 text-xs text-muted-foreground"
+                      onClick={() => selectSection("Activity log")}
+                    >
+                      View activity
+                      <ArrowRightIcon data-icon="inline-end" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="flex min-h-52 flex-col items-center justify-center px-6 py-10 text-center">
+                    <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                      <FileClockIcon className="size-[18px]" />
+                    </div>
+                    <p className="text-xs font-medium">
+                      Activity records will show here
+                    </p>
+                    <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-muted-foreground">
+                      The audit log isn’t connected yet. Once enabled, recent
+                      staff actions will be listed here.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-4"
+                      onClick={() => selectSection("Activity log")}
+                    >
+                      Open activity log
+                      <ArrowRightIcon data-icon="inline-end" />
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-none">
+                  <CardHeader className="border-b pb-4">
+                    <CardTitle className="text-sm">Operations</CardTitle>
+                    <CardDescription className="text-xs">
+                      Tools for the HBN admin team.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="divide-y p-0">
+                    {[
+                      {
+                        name: "Member management",
+                        description: "Accounts and access",
+                        icon: UsersRoundIcon,
+                        target: "Members",
+                      },
+                      {
+                        name: "Business verification",
+                        description: "Review submitted details",
+                        icon: FingerprintIcon,
+                        target: "Verification",
+                      },
+                      {
+                        name: "Content reports",
+                        description: "Community safety queue",
+                        icon: FlagIcon,
+                        target: "Content review",
+                      },
+                    ].map(({ name, description, icon: Icon, target }) => (
+                      <button
+                        key={target}
+                        onClick={() => selectSection(target)}
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium">
+                            {name}
+                          </span>
+                          <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                            {description}
+                          </span>
+                        </span>
+                        <ArrowUpRightIcon className="size-3.5 text-muted-foreground" />
+                      </button>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+              <div className="mt-6 flex items-center justify-between border-t pt-4 text-[10px] text-muted-foreground">
+                <span>Hindu Business Network · Admin</span>
+                <span className="flex items-center gap-1.5">
+                  <CommandIcon className="size-3" />
+                  Protected workspace
+                </span>
+              </div>
+            </>
+          ) : (
+            <SectionPlaceholder
+              section={section}
+              onBack={() => selectSection("Overview")}
+            />
+          )}
+        </main>
+      </div>
     </div>
   )
 }
 
-function PageSearch({
-  items,
-  current,
+function SectionPlaceholder({
+  section,
+  onBack,
 }: {
-  items: typeof sections
-  current: string
+  section: string
+  onBack: () => void
 }) {
-  const [open, toggle] = useState(false)
-  const [query, setQuery] = useState("")
-  const input = useRef<HTMLInputElement>(null)
-  const results = items.filter((i) =>
-    (i.label + " " + i.group).toLowerCase().includes(query.trim().toLowerCase())
-  )
-  function change(value: boolean) {
-    toggle(value)
-    if (!value) setQuery("")
-  }
-  useEffect(() => {
-    function key(e: KeyboardEvent) {
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === "k" &&
-        !document.querySelector('[role="dialog"],[inert] header')
-      ) {
-        e.preventDefault()
-        toggle(true)
-      }
-    }
-    window.addEventListener("keydown", key)
-    return () => window.removeEventListener("keydown", key)
-  }, [])
+  const entry = sections.find((item) => item.label === section) ?? sections[0]
+  const Icon = entry.icon
   return (
-    <Dialog open={open} onOpenChange={change}>
-      <DialogTrigger
-        render={
-          <Button
-            variant="outline"
-            className="size-10 p-0 md:h-10 md:w-52 md:justify-start md:px-3 xl:w-64"
-            aria-label="Find a page"
-            aria-keyshortcuts="Control+k Meta+k"
-          />
-        }
-      >
-        <SearchIcon data-icon="inline-start" />
-        <span className="hidden md:inline">Find a page</span>
-        <kbd className="ml-auto hidden rounded-md border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground md:inline">
-          Ctrl K
-        </kbd>
-      </DialogTrigger>
-      <DialogContent
-        initialFocus={input}
-        className="max-h-[85dvh] grid-rows-[auto_auto_minmax(0,1fr)]"
-      >
-        <DialogTitle>Find a page</DialogTitle>
-        <InputGroup>
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            ref={input}
-            aria-label="Search admin pages"
-            placeholder="Search by page or group"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && results.length) {
-                window.location.hash = href(results[0].label)
-                change(false)
-              }
-            }}
-          />
-        </InputGroup>
-        <div className="grid gap-1 overflow-y-auto">
-          {!results.length && (
-            <p role="status" className="p-4 text-sm text-muted-foreground">
-              No matching pages.
-            </p>
-          )}
-          {results.map(({ label, group, icon: Icon }) => (
-            <Button
-              key={label}
-              variant={current === label ? "secondary" : "ghost"}
-              nativeButton={false}
-              render={<a href={href(label)} />}
-              onClick={() => change(false)}
-              className="justify-start"
-            >
-              <Icon data-icon="inline-start" />
-              {label}
-              <span className="ml-auto text-xs text-muted-foreground">
-                {group}
-              </span>
-            </Button>
-          ))}
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-export function AdminConsole() {
-  const { admin, busy, refreshSession, signOut } = useAdminAuth()
-  const hash = useSyncExternalStore(
-    subscribe,
-    () => window.location.hash,
-    () => ""
-  )
-  const [compact, collapse] = useState(false)
-  const [drawer, setDrawer] = useState(false)
-  const [checking, setChecking] = useState(false)
-  const [verified, verify] = useState(false)
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [hash])
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width:1024px)")
-    function close() {
-      setDrawer(false)
-    }
-    desktop.addEventListener("change", close)
-    return () => desktop.removeEventListener("change", close)
-  }, [])
-  if (!admin) return null
-  const items = sections.filter(
-    (i) => i.group !== "System" || admin.role === "super_admin"
-  )
-  const current = items.find((i) => href(i.label) === hash) ?? items[0]
-  const section = current.label
-  const role = admin.role.replaceAll("_", " ")
-  async function checkSession() {
-    setChecking(true)
-    try {
-      verify(await refreshSession())
-    } finally {
-      setChecking(false)
-    }
-  }
-  return (
-    <>
-      {checking && (
-        <div className="fixed inset-0 z-50 overflow-auto">
-          <SessionLoadingCard />
-        </div>
-      )}
-      <div
-        inert={checking}
-        className={cn(
-          "min-h-svh bg-muted/40 text-foreground lg:grid",
-          compact
-            ? "lg:grid-cols-[76px_minmax(0,1fr)]"
-            : "lg:grid-cols-[260px_minmax(0,1fr)]"
-        )}
-      >
-        <aside className="sticky top-0 hidden h-dvh min-w-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
-          <a
-            href="#overview"
-            className={cn(
-              "flex h-[72px] shrink-0 items-center border-b border-sidebar-border px-5",
-              compact && "justify-center"
-            )}
-            aria-label="HBN overview"
-          >
-            <Brand compact={compact} />
-          </a>
-          <Navigation items={items} current={section} compact={compact} />
-          <div className="border-t border-sidebar-border p-3">
-            <Button
-              disabled={busy}
-              variant="ghost"
-              className={cn("w-full", !compact && "justify-start")}
-              aria-label="Check session"
-              title="Check session"
-              onClick={checkSession}
-            >
-              <ShieldCheckIcon data-icon="inline-start" />
-              {!compact && "Check session"}
-            </Button>
-          </div>
-        </aside>
-        <div className="min-w-0">
-          <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur-lg">
-            <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-7 lg:h-[72px] lg:px-10">
-              <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                <Sheet open={drawer} onOpenChange={setDrawer}>
-                  <SheetTrigger
-                    render={
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="-ml-2 lg:hidden"
-                        aria-label="Open navigation"
-                      />
-                    }
-                  >
-                    <MenuIcon />
-                  </SheetTrigger>
-                  <SheetContent
-                    side="left"
-                    className="gap-0 data-[side=left]:w-[min(90vw,320px)]"
-                  >
-                    <SheetTitle className="sr-only">
-                      Admin navigation
-                    </SheetTitle>
-                    <div className="border-b py-4 pr-12 pl-4">
-                      <Brand />
-                    </div>
-                    <Navigation
-                      items={items}
-                      current={section}
-                      close={() => setDrawer(false)}
-                    />
-                  </SheetContent>
-                </Sheet>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="-ml-2 hidden lg:inline-flex"
-                  aria-expanded={!compact}
-                  aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
-                  onClick={() => collapse(!compact)}
-                >
-                  {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
-                </Button>
-                <Separator
-                  orientation="vertical"
-                  className="hidden sm:block data-vertical:h-5"
-                />
-                <span className="hidden text-sm text-muted-foreground sm:inline">
-                  {current.group}
-                </span>
-                <ChevronRight className="hidden size-4 text-muted-foreground sm:block" />
-                <span
-                  aria-current="page"
-                  className="truncate text-sm font-semibold"
-                >
-                  {section}
-                </span>
-              </div>
-              <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-                <PageSearch items={items} current={section} />
-                <ModeToggle />
-                <Separator
-                  orientation="vertical"
-                  className="hidden sm:block data-vertical:h-6"
-                />
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        className="gap-2 px-1"
-                        aria-label="Account menu"
-                      />
-                    }
-                  >
-                    <Avatar>
-                      <AvatarFallback>
-                        {admin.email.slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                      <AvatarBadge>
-                        <ShieldCheckIcon />
-                      </AvatarBadge>
-                    </Avatar>
-                    <span className="hidden text-left xl:grid">
-                      <span className="max-w-36 truncate text-xs">
-                        {admin.email}
-                      </span>
-                      <span className="text-xs text-muted-foreground capitalize">
-                        {role}
-                      </span>
-                    </span>
-                    <ChevronDownIcon
-                      data-icon="inline-end"
-                      className="hidden sm:block"
-                    />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-64 p-2">
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel className="grid gap-1.5 pb-3">
-                        <span className="truncate">{admin.email}</span>
-                        <Badge variant="secondary" className="capitalize">
-                          {role}
-                        </Badge>
-                      </DropdownMenuLabel>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="min-h-10"
-                        disabled={busy}
-                        onClick={checkSession}
-                      >
-                        <ShieldCheckIcon />
-                        Check session
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="min-h-10"
-                        render={<Link href="/change-password" />}
-                      >
-                        <LockKeyholeIcon />
-                        Change password
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        className="min-h-10"
-                        variant="destructive"
-                        disabled={busy}
-                        onClick={() => void signOut()}
-                      >
-                        <LogOutIcon />
-                        Sign out securely
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
-          </header>
-          {verified && !checking && (
-            <div
-              className="flex items-center justify-center gap-2 bg-accent p-1 text-sm"
-              role="status"
-            >
-              <ShieldCheckIcon className="size-4" />
-              Session verified.
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Dismiss"
-                onClick={() => verify(false)}
-              >
-                <XIcon />
-              </Button>
-            </div>
-          )}
-          <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
-            {section === "Members" ? (
-              <AdminMembersPage />
-            ) : section === "Verification" || section === "Businesses" ? (
-              <Businesses
-                key={section}
-                verification={section === "Verification"}
-              />
-            ) : section === "Messaging" ? (
-              <Insights key={section} kind="messaging" />
-            ) : section === "Posts" ? (
-              <Posts />
-            ) : section === "Reviews" ? (
-              <Insights key={section} kind="reviews" />
-            ) : section === "Memberships" ? (
-              <Memberships />
-            ) : section === "Ad drafts" ? (
-              <Insights key={section} kind="ad-drafts" />
-            ) : section === "Content review" ? (
-              <ContentReview />
-            ) : section === "Activity log" ? (
-              <ActivityLog />
-            ) : (
-              <AdminOverview />
-            )}
-          </main>
-        </div>
+    <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center text-center">
+      <div className="mb-5 flex size-14 items-center justify-center rounded-2xl border bg-card text-primary shadow-sm">
+        <Icon className="size-6" strokeWidth={1.6} />
       </div>
-    </>
+      <Badge variant="outline" className="mb-3 gap-1.5 font-normal">
+        <ArrowDownRightIcon className="size-3.5" />
+        Module planned
+      </Badge>
+      <h1 className="text-2xl font-semibold tracking-tight">{section}</h1>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        This workspace is being prepared. Its admin controls will be connected
+        after the related platform services and staff permissions are in place.
+      </p>
+      <div className="mt-6 rounded-xl border bg-card px-4 py-3 text-left">
+        <p className="text-xs font-medium">What’s available today</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          Admin sign-in, account recovery and session security are active. This
+          module currently has no connected operational data.
+        </p>
+      </div>
+      <Button variant="outline" className="mt-5" onClick={onBack}>
+        Back to overview
+      </Button>
+      <p className="mt-8 text-[10px] text-muted-foreground">
+        Hindu Business Network · Admin
+      </p>
+    </div>
   )
 }
