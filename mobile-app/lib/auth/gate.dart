@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'session.dart';
-import 'market_art.dart';
+import '../core/theme/app_theme.dart';
+import 'auth_layout.dart';
 import 'onboarding.dart';
 import 'sign_in.dart';
 
@@ -250,14 +251,14 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
   };
   bool validEmail(String s) =>
       s.length <= 254 && RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s);
-  Widget input(String name, String label, {String? hint}) {
+  Widget input(String name, String label, {String? hint, bool last = false}) {
     final pass = name == 'password' || name == 'confirm', code = name == 'code';
-    final login = page == StepId.login;
+    final done = last || (page == StepId.login && pass);
     final input = TextFormField(
-      textInputAction: login
-          ? (pass ? TextInputAction.done : TextInputAction.next)
+      textInputAction: done ? TextInputAction.done : TextInputAction.next,
+      onFieldSubmitted: page == StepId.login && pass && !busy
+          ? (_) => submit()
           : null,
-      onFieldSubmitted: login && pass && !busy ? (_) => submit() : null,
       key: ValueKey(name),
       controller: field(name),
       enabled: !busy,
@@ -295,69 +296,33 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
           : null,
       style: code
           ? const TextStyle(
-              letterSpacing: 8,
-              fontSize: 23,
-              fontWeight: FontWeight.w700,
+              letterSpacing: 4,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
             )
           : null,
-      decoration:
-          (login
-                  ? InputDecoration(
-                      prefixIcon: Icon(
-                        pass
-                            ? Icons.lock_outline_rounded
-                            : Icons.mail_outline_rounded,
-                        size: 20,
-                      ),
-                      hintText: hint,
-                      errorMaxLines: 6,
-                    )
-                  : InputDecoration(
-                      labelText: label,
-                      prefixIcon: Icon(icons[name], size: 20),
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      fillColor: Colors.white,
-                      filled: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 20,
-                        horizontal: 14,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: Color(0xffe6dace)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: spice, width: 1.7),
-                      ),
-                      errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                      hintText: hint,
-                      errorMaxLines: 3,
-                    ))
-              .copyWith(
-                suffixIcon: pass
-                    ? IconButton(
-                        tooltip: visible.contains(name)
-                            ? 'Hide password'
-                            : 'Show password',
-                        onPressed: login && busy
-                            ? null
-                            : () => setState(() {
-                                if (!visible.add(name)) visible.remove(name);
-                              }),
-                        icon: Icon(
-                          visible.contains(name)
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                        ),
-                      )
-                    : null,
-              ),
+      decoration: InputDecoration(
+        hintText: hint,
+        errorMaxLines: 6,
+        prefixIcon: Icon(icons[name], size: 20),
+        suffixIcon: pass
+            ? IconButton(
+                tooltip: visible.contains(name)
+                    ? 'Hide password'
+                    : 'Show password',
+                onPressed: busy
+                    ? null
+                    : () => setState(() {
+                        if (!visible.add(name)) visible.remove(name);
+                      }),
+                icon: Icon(
+                  visible.contains(name)
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
+              )
+            : null,
+      ),
       validator: (raw) {
         final v = pass ? raw! : raw!.trim();
         if (v.isEmpty) return 'Enter your ${label.toLowerCase()}.';
@@ -388,7 +353,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
           return 'Enter a six-digit PIN code.';
         }
         if (code && v.length != 6) {
-          return 'Enter the six digits from your email.';
+          return 'The code must contain six digits.';
         }
         if (pass && page != StepId.login && v.length < 12) {
           return 'Use 12–128 characters.';
@@ -399,9 +364,6 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
         return null;
       },
     );
-    if (!login) {
-      return Padding(padding: const EdgeInsets.only(bottom: 16), child: input);
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -436,11 +398,12 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
     'state': 'Maharashtra',
     'password': '12–128 characters',
     'confirm': 'Repeat your password',
+    'code': '000000',
   };
   static const icons = {
     'firstName': Icons.person_outline_rounded,
     'lastName': Icons.person_outline_rounded,
-    'email': Icons.alternate_email_rounded,
+    'email': Icons.mail_outline_rounded,
     'phone': Icons.phone_outlined,
     'countryCode': Icons.public,
     'postalCode': Icons.pin_drop_outlined,
@@ -449,7 +412,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
     'state': Icons.map_outlined,
     'password': Icons.lock_outline_rounded,
     'confirm': Icons.lock_outline_rounded,
-    'code': Icons.password_rounded,
+    'code': Icons.tag_rounded,
   };
   void changeStep(int next) {
     FocusScope.of(context).unfocus();
@@ -473,73 +436,6 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
     }
   }
 
-  Widget button(String title, VoidCallback action) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      boxShadow: [
-        if (!busy)
-          const BoxShadow(
-            color: Color(0x33c34a12),
-            offset: Offset(0, 7),
-            blurRadius: 16,
-          ),
-      ],
-    ),
-    child: FilledButton(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(58),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-        backgroundColor: Colors.transparent,
-        disabledBackgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        backgroundBuilder: (context, states, child) => Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: LinearGradient(
-              colors: busy
-                  ? const [Color(0xffb96440), Color(0xffb96440)]
-                  : const [Color(0xffd14b0e), Color(0xffaf2f04)],
-            ),
-          ),
-          child: child,
-        ),
-      ),
-      onPressed: busy ? null : action,
-      child: busy
-          ? const SizedBox.square(
-              dimension: 23,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
-          : Row(
-              children: [
-                const SizedBox(width: 30),
-                Expanded(
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const CircleAvatar(
-                  radius: 15,
-                  backgroundColor: Color(0x30ffffff),
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 19,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-    ),
-  );
   Widget link(String title, VoidCallback action) =>
       TextButton(onPressed: busy ? null : action, child: Text(title));
   Widget legal(String title, String path) => link(title, () async {
@@ -558,124 +454,12 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
       );
     }
   });
-  Widget get logo => Row(
-    children: [
-      ClipOval(
-        child: Image.asset(
-          'assets/hbn.jpg',
-          width: 42,
-          height: 42,
-          fit: BoxFit.cover,
-        ),
-      ),
-      const SizedBox(width: 10),
-      const Expanded(
-        child: Text(
-          'Hindu Business\nNetwork',
-          style: TextStyle(
-            color: ink,
-            height: 1.1,
-            fontSize: 16,
-            letterSpacing: -.4,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    ],
-  );
-  Widget heading(String title) => Text(
-    title,
-    style: const TextStyle(
-      fontSize: 33,
-      fontWeight: FontWeight.w800,
-      color: ink,
-      height: 1.12,
-      letterSpacing: -1.1,
-    ),
-  );
-  Widget message(String text, {bool danger = false}) => Padding(
-    padding: const EdgeInsets.only(bottom: 18),
-    child: Semantics(
-      liveRegion: danger,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 15,
-          color: danger ? const Color(0xffad2016) : const Color(0xff695d55),
-          height: 1.46,
-        ),
-      ),
-    ),
-  );
-  Widget get progress => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        children: [
-          IconButton(
-            tooltip: 'Previous step',
-            onPressed: busy ? null : back,
-            style: IconButton.styleFrom(backgroundColor: Colors.white),
-            icon: const Icon(Icons.arrow_back_rounded),
-          ),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Create account',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-          ),
-          Text(
-            'Step ${step + 1} of 4',
-            style: const TextStyle(fontWeight: FontWeight.w700, color: spice),
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      Row(
-        children: [
-          for (int i = 0; i < 4; i++)
-            Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                height: 5,
-                margin: EdgeInsets.only(right: i == 3 ? 0 : 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  color: i <= step ? spice : const Color(0xffeadfd3),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ],
-  );
-  List<Widget> content() {
-    if (page == StepId.loading) {
-      return [
-        logo,
-        const SizedBox(height: 36),
-        const LinearProgressIndicator(
-          minHeight: 5,
-          borderRadius: BorderRadius.all(Radius.circular(4)),
-          color: spice,
-          backgroundColor: Color(0xffffe2cb),
-        ),
-        const SizedBox(height: 16),
-        const Text('Checking your session…'),
-      ];
-    }
-    if (page == StepId.failed) {
-      return [
-        logo,
-        const SizedBox(height: 32),
-        heading('Session check paused'),
-        const SizedBox(height: 18),
-        message(error, danger: true),
-        button('Retry', () => run(restore)),
-        link('Sign out', logout),
-      ];
-    }
+  Widget accountForm(BuildContext context, bool compact) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final signup = page == StepId.register;
+    final reset = page == StepId.reset;
+    final verify = page == StepId.verify;
     final (title, subtitle, action) = switch (page) {
       StepId.register => (
         const [
@@ -685,16 +469,16 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
           'Secure your account',
         ][step],
         const [
-          'Enter your name and the email you’ll use to sign in.',
+          'We’ll send a verification code to this email.',
           'Include your calling code and two-letter country code.',
           'Enter your street address, city and state.',
-          'Choose a password with 12–128 characters. We’ll email you a verification code.',
+          'Choose a password with 12–128 characters.',
         ][step],
-        step == 3 ? 'Create account' : 'Continue',
+        step == groups.length - 1 ? 'Create account' : 'Continue',
       ),
       StepId.verify => (
         'Verify your email',
-        'Enter the six-digit code sent to your inbox.',
+        'Enter the six digits from your email.',
         'Verify and sign in',
       ),
       StepId.forgot => (
@@ -702,114 +486,169 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
         'Enter your account email to request a reset code.',
         'Send reset code',
       ),
-      _ => (
+      StepId.reset => (
         'Reset password',
-        'Enter your email code and choose a new password.',
+        'Use 12–128 characters.',
         'Update password',
       ),
+      _ => throw StateError('Unexpected account form'),
     };
-    final signup = page == StepId.register, reset = page == StepId.reset;
-    return [
-      if (signup) progress else logo,
-      const SizedBox(height: 28),
-      if (!signup) ...[
-        Align(
-          alignment: Alignment.centerLeft,
-          child: CircleAvatar(
-            radius: 28,
-            backgroundColor: const Color(0xffffe5ce),
-            foregroundColor: spice,
-            child: Icon(
-              page == StepId.verify
-                  ? Icons.mark_email_read_outlined
-                  : Icons.key_rounded,
-              size: 27,
+    final fieldNames = signup
+        ? groups[step]
+        : [
+            'email',
+            if (reset || verify) 'code',
+            if (reset) ...['password', 'confirm'],
+          ];
+    final titles = {
+      ...labels,
+      'email': 'Email address',
+      'password': reset ? 'New password' : 'Password',
+      'confirm': 'Confirm password',
+      'code': reset ? 'Reset code' : 'Verification code',
+    };
+    final primary = HbnPrimaryButton(
+      label: action,
+      busy: busy,
+      onPressed: () => submit(),
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: compact ? 4 : 16),
+        if (signup)
+          RegistrationProgress(
+            step: step,
+            count: groups.length,
+            onBack: busy ? null : back,
+          )
+        else
+          const AuthBrand(),
+        SizedBox(height: compact || reset ? 16 : 24),
+        if (!signup && !reset && !compact) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: CircleAvatar(
+              radius: 24,
+              backgroundColor: colors.primaryContainer,
+              foregroundColor: colors.primary,
+              child: Icon(
+                verify
+                    ? Icons.mark_email_read_outlined
+                    : Icons.mail_outline_rounded,
+              ),
             ),
           ),
+          const SizedBox(height: 16),
+        ],
+        Semantics(
+          header: true,
+          child: Text(title, style: theme.textTheme.headlineLarge),
         ),
-        const SizedBox(height: 18),
-      ],
-      heading(title),
-      const SizedBox(height: 10),
-      message(subtitle),
-      if (notice.isNotEmpty) message(notice),
-      Form(
-        key: form,
-        autovalidateMode: AutovalidateMode.onUnfocus,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (signup)
-              for (final name in groups[step])
+        const SizedBox(height: 8),
+        Text(subtitle, style: theme.textTheme.bodyLarge),
+        if (notice.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          AuthMessage(notice),
+        ],
+        SizedBox(height: compact || reset ? 16 : 24),
+        AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final name in fieldNames) ...[
+                if (name != fieldNames.first) SizedBox(height: reset ? 12 : 16),
                 input(
                   name,
-                  labels[name] ??
-                      const {
-                        'email': 'Email address',
-                        'password': 'Password',
-                        'confirm': 'Confirm password',
-                      }[name]!,
+                  titles[name]!,
                   hint: hints[name],
-                )
-            else ...[
-              input('email', 'Email address', hint: 'you@example.com'),
-              if (reset || page == StepId.verify)
-                input('code', 'Verification code', hint: '000000'),
-              if (reset)
-                input('password', 'New password', hint: '12–128 characters'),
-              if (reset) input('confirm', 'Confirm password'),
-            ],
-            if (signup && step == 3) ...[
-              Wrap(
-                children: [
-                  legal('Terms of service', 'terms-of-service'),
-                  legal('Privacy policy', 'privacy-policy'),
-                ],
-              ),
-              FormField<bool>(
-                validator: (_) =>
-                    accepted ? null : 'Accept the terms to continue.',
-                builder: (state) => Column(
-                  children: [
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: const Text(
-                        'I agree to the terms and privacy policy.',
-                      ),
-                      value: state.value ?? accepted,
-                      onChanged: busy
-                          ? null
-                          : (v) {
-                              accepted = v ?? false;
-                              state.didChange(accepted);
-                            },
-                    ),
-                    if (state.hasError) message(state.errorText!, danger: true),
-                  ],
+                  last: name == fieldNames.last,
                 ),
-              ),
+              ],
             ],
-            if (error.isNotEmpty) message(error, danger: true),
-            const SizedBox(height: 12),
-            button(action, () => submit()),
-            const SizedBox(height: 14),
-            if (page == StepId.forgot)
-              link('I have a reset code', () => go(StepId.reset)),
-            if (reset || page == StepId.verify)
-              TextButton(
-                onPressed: seconds > 0 || busy
-                    ? null
-                    : () => submit(resend: true),
-                child: Text(
-                  seconds > 0 ? 'Resend in ${seconds}s' : 'Resend code',
-                ),
-              ),
-            link('Back to sign in', () => go(StepId.login)),
-          ],
+          ),
         ),
+        if (signup && step == 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: link('I have a verification code', () => go(StepId.verify)),
+          ),
+        if (signup && step == groups.length - 1) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: [
+              legal('Terms of service', 'terms-of-service'),
+              legal('Privacy policy', 'privacy-policy'),
+            ],
+          ),
+          FormField<bool>(
+            validator: (_) => accepted ? null : 'Accept the terms to continue.',
+            builder: (state) => Column(
+              children: [
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text('I agree to the terms and privacy policy.'),
+                  value: state.value ?? accepted,
+                  onChanged: busy
+                      ? null
+                      : (v) {
+                          accepted = v ?? false;
+                          state.didChange(accepted);
+                        },
+                ),
+                if (state.hasError)
+                  AuthMessage(state.errorText!, isError: true),
+              ],
+            ),
+          ),
+        ],
+        if (error.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          AuthMessage(error, isError: true),
+        ],
+        const SizedBox(height: 20),
+        if (!signup) ...[
+          primary,
+          const SizedBox(height: 8),
+          if (page == StepId.forgot)
+            link('I have a reset code', () => go(StepId.reset))
+          else
+            TextButton(
+              onPressed: seconds > 0 || busy
+                  ? null
+                  : () => submit(resend: true),
+              style: TextButton.styleFrom(
+                disabledForegroundColor: colors.onSurfaceVariant,
+              ),
+              child: Text(
+                seconds > 0 ? 'Resend in ${seconds}s' : 'Resend code',
+              ),
+            ),
+        ],
+      ],
+    );
+    return Form(
+      key: form,
+      autovalidateMode: AutovalidateMode.onUnfocus,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          content,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (signup) primary,
+              const SizedBox(height: 8),
+              link('Back to sign in', () => go(StepId.login)),
+              SizedBox(height: compact ? 4 : 16),
+            ],
+          ),
+        ],
       ),
-    ];
+    );
   }
 
   @override
@@ -855,44 +694,20 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
               },
               onForgot: () => go(StepId.forgot),
               onRegister: () => go(StepId.register),
-              onVerify: () => go(StepId.verify),
               onSubmit: () => submit(),
             )
-          : Scaffold(
-              backgroundColor: cream,
-              body: SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
-                    key: ValueKey((page, step, slide)),
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                      vertical: 20,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 440),
-                      child: TweenAnimationBuilder<double>(
-                        duration: Duration(
-                          milliseconds: MediaQuery.disableAnimationsOf(context)
-                              ? 0
-                              : 250,
-                        ),
-                        tween: Tween(begin: 0, end: 1),
-                        builder: (_, v, child) => Transform.translate(
-                          offset: Offset(0, 12 * (1 - v)),
-                          child: Opacity(opacity: v, child: child),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: content(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+          : AuthLayout(
+              key: ValueKey((page, step)),
+              builder: (context, compact) {
+                if (page == StepId.loading || page == StepId.failed) {
+                  return SessionStatus(
+                    error: page == StepId.failed ? error : null,
+                    onRetry: busy ? null : () => run(restore),
+                    onLogout: busy ? null : logout,
+                  );
+                }
+                return accountForm(context, compact);
+              },
             ),
     );
   }

@@ -2,10 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 
-const ink = Color(0xff271d19);
-const spice = Color(0xffb93806);
-const cream = Color(0xfffff9f1);
-
 class MarketArt extends StatelessWidget {
   final int scene;
   const MarketArt(this.scene, {super.key});

@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-14 - Mobile authentication screens
+
+The owner requested all remaining mobile auth screens together and waived individual screen approvals for this work. Onboarding, sign-in, registration, OTP, recovery, reset, session loading and retry now share the HBN light and dark theme. The sign-in footer ends at Create account. Use Create account > I have a verification code to resume verification. Pending device check when USB is available.
+
+Static analysis and all 22 Flutter tests passed. The signed Android debug APK (version code 7) was verified. Tests used simulated accounts. No live OTP was requested.
+
 ## 2026-12-14 - Mobile sign-in
 
 The owner authorized auth work. Sign-in now uses the same light and dark theme as onboarding. The connected-phone preview is still pending. Wait for approval of sign-in before restyling registration, recovery or verification.

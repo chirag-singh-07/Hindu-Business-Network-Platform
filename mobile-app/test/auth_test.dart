@@ -153,7 +153,9 @@ void main() {
       await tap(t, find.text('Sign in'));
       expect(find.text('Offline'), findsOneWidget);
       expect(api.paths, ['auth/login']);
-      await tap(t, find.text('Verify email'));
+      expect(find.text('Verify email'), findsNothing);
+      await tap(t, find.text('Create account'));
+      await tap(t, find.text('I have a verification code'));
       expect(find.text('Verify and sign in'), findsOneWidget);
       expect(find.text('demo@example.com'), findsOneWidget);
       await tap(t, find.text('Back to sign in'));
@@ -197,6 +199,77 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+  testWidgets(
+    'Verification shortcut accepts pasted digits and respects resend cooldown',
+    (t) async {
+      vault.data['intro'] = 'yes';
+      await start(t);
+      expect(find.text('Verify email'), findsNothing);
+      await tap(t, find.text('Create account'));
+      await tap(t, find.text('I have a verification code'));
+      await fill(t, 'email', 'demo@example.com');
+      await tap(t, find.text('Resend code'));
+      expect(api.paths, ['auth/verify-email/resend']);
+      expect(find.text('Resend in 45s'), findsOneWidget);
+      await fill(t, 'code', '12');
+      await tap(t, find.text('Verify and sign in'));
+      expect(find.text('The code must contain six digits.'), findsOneWidget);
+      await t.pump(const Duration(seconds: 46));
+      expect(find.text('Resend code'), findsOneWidget);
+      await fill(t, 'code', '01 23-45');
+      expect(find.text('012345'), findsOneWidget);
+      await tap(t, find.text('Verify and sign in'));
+      expect(api.paths, contains('auth/verify-email'));
+      expect(find.text('demo@example.com'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Session failure keeps the saved login available for retry', (
+    t,
+  ) async {
+    vault.data['refresh'] = 'refresh0';
+    api.valid = 'refresh0';
+    api.offline = true;
+    await start(t);
+    expect(find.text('Session check paused'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
+    expect(vault.data['refresh'], 'refresh0');
+    api.offline = false;
+    await tap(t, find.text('Retry'));
+    expect(find.text('demo@example.com'), findsOneWidget);
+    expect(vault.data['refresh'], 'refresh1');
+  });
+
+  for (final size in [const Size(320, 568), const Size(740, 360)]) {
+    testWidgets('Dark account forms with 200% text at $size', (t) async {
+      vault.data['intro'] = 'yes';
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await start(t);
+      await tap(t, find.text('Forgot password?'));
+      await tap(t, find.text('I have a reset code'));
+      expect(find.text('Reset code'), findsOneWidget);
+      expect(
+        Theme.of(t.element(find.byType(FilledButton))).brightness,
+        Brightness.dark,
+      );
+      await tap(t, find.text('Update password'));
+      expect(find.text('Enter your reset code.'), findsOneWidget);
+      await tap(t, find.text('Back to sign in'));
+      await tap(t, find.text('Create account'));
+      expect(find.text('1 of 4'), findsOneWidget);
+      await tap(t, find.text('I have a verification code'));
+      expect(find.text('Verify your email'), findsOneWidget);
+      await tap(t, find.text('Back to sign in'));
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
   testWidgets('Registration goes to verification and submits six digits', (
     t,
   ) async {

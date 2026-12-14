@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 - Mobile authentication screens
+
+Removed the Verify email footer button and added a way to resume verification under the email field on registration step one. Updated all four registration steps, forgot password, reset, OTP, loading and retry with themed fields, actions and keyboard-aware scrolling. Existing login, storage, API and password validation rules remain intact.
+
+Static analysis and all 22 Flutter tests passed. The signed Android debug APK (version code 7) was verified. Tests used simulated accounts. No live OTP was requested.
+
 ## 2026-12-14 - Mobile sign-in
 
 Applied the shared HBN colors, typography, primary action and outlined controls to sign-in. Added persistent field labels, email-to-password keyboard navigation, keyboard submit and live error announcements. Kept existing validators, session handling and backend contracts.

@@ -4,7 +4,7 @@ Android and iOS Flutter preview for Hindu Business Network. The application ID i
 
 ## Onboarding and registration
 
-Swipe the welcome illustration or tap Explore HBN, then Next. The introduction follows system brightness, reduced motion and text size. Wider landscape layouts place the controls beside the artwork. Use the question mark on sign-in to replay the introduction. Registration collects name and email, phone and postal details, street and region, then password, confirmation and consent. Previous step preserves entries until you leave registration. The app submits once after the final step and then requests the email code.
+Swipe the welcome illustration or tap Explore HBN, then Next. The introduction follows system brightness, reduced motion and text size. Wider landscape layouts place the controls beside the artwork. Use the question mark on sign-in to replay the introduction. Registration collects name and email, phone and postal details, street and region, then password, confirmation and consent. Previous step preserves entries until you leave registration. The app submits once after the final step and then requests the email code. To resume verification, open Create account and choose I have a verification code below the email field. Use Forgot password? for a reset code or to enter a code you already have.
 
 ## Required AI coding skills
 
@@ -39,7 +39,7 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 ## Structure
 
 - lib/main.dart owns app navigation and the default Material theme.
-- lib/core/theme/app_theme.dart defines HbnTheme and HbnPrimaryButton. Both lib/auth/onboarding.dart and lib/auth/sign_in.dart opt into these light and dark styles. Sign-in supports keyboard Next and Done, autofill and persistent field labels. Keep the remaining screens on their current styles until each is approved.
+- lib/core/theme/app_theme.dart defines HbnTheme and HbnPrimaryButton. Onboarding and all authentication screens follow system brightness. lib/auth/auth_layout.dart provides the shared keyboard-aware layout, brand, progress and session states. lib/auth/gate.dart handles the existing account flow, including OTP autofill and the resend timer.
 - lib/network.dart manages paginated feed state. Pull down to refresh or scroll for the next ten posts. The home tab checks every 30 minutes when visible at the top.
 - lib/feed and lib/directory contain the feature views. The composer defaults to members only. One optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels can accompany a required caption. For a device check use an approved test account and verify the new post, photo, reaction and comment after refreshing on the member website.
 - assets/hbn.jpg supplies the header and launcher artwork. Run `dart run flutter_launcher_icons` after changing it.

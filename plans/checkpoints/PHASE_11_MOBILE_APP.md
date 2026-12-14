@@ -1,5 +1,11 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-14 - Mobile authentication screens
+
+Completed the grouped auth UI as authorized. Registration retains three controls per step, including consent on the final step. Signup still opens verification. Tested the existing-code shortcut, paste and resend cooldown, offline session retry, and enlarged text in dark portrait and landscape layouts. Reviewed ten local Flutter screen renders. A physical device check remains pending.
+
+Static analysis and all 22 Flutter tests passed. The signed Android debug APK (version code 7) was verified. Tests used simulated accounts. No live OTP was requested.
+
 ## 2026-12-14 - Mobile sign-in
 
 Onboarding and sign-in use HbnTheme. Reviewed local Flutter renders for light, dark, compact and validation states. New widget coverage includes large text, keyboard insets, invalid input, offline failure, password visibility and navigation. On a signed-out phone use View introduction on sign-in to replay onboarding. Do not clear data or sign out an active session. Wait for review before the next screen.
