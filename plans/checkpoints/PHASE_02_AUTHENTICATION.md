@@ -1,5 +1,9 @@
 # Phase 02 — AUTHENTICATION
 
+## 2026-12-17 - Shared API
+
+Added authenticated session listing and revocation of other sessions. No raw tokens are returned. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-14 backend progress
 Added atomic verification and password reset consumption and scoped mobile refresh to members. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress. **Started:** 2026-12-03. **Depends on:** Phase 01 scaffold; Resend email delivery configuration and live integration tests remain to be verified.

@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Inject,
   Param,
   Patch,
@@ -43,6 +44,16 @@ export class MembersController {
   constructor(
     @Inject(MembersService) private readonly members: MembersService,
   ) {}
+
+  @Get('me/export')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Content-Disposition', 'attachment; filename="hbn-profile.json"')
+  @ApiOperation({
+    summary: 'Export my registration, consent and profile details',
+  })
+  exportProfile(@Req() request: AuthenticatedRequest) {
+    return this.members.exportProfile(request.user.id);
+  }
 
   @Get('me/profile')
   @ApiOperation({

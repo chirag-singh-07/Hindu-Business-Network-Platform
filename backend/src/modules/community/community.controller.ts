@@ -25,6 +25,11 @@ import { ModerationService } from './moderation.service';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import {
   PageDto,
+  HistoryDto,
+  DeviceDto,
+  RankingDto,
+  PreferencesDto,
+  DeletionRequestDto,
   SearchDto,
   MessageDto,
   ReviewDto,
@@ -44,6 +49,33 @@ export class CommunityController {
   ) {}
   @Get('directory') directory(@Req() r: Session, @Query() q: SearchDto) {
     return this.api.directory(r.user.id, q);
+  }
+  @Get('directory/suggestions') suggestions(
+    @Req() r: Session,
+    @Query() q: SearchDto,
+  ) {
+    return this.api.directory(r.user.id, q, true);
+  }
+  @Get('notifications/preferences') settings(@Req() r: Session) {
+    return this.api.settings(r.user.id);
+  }
+  @Put('notifications/preferences') preferences(
+    @Req() r: Session,
+    @Body() input: PreferencesDto,
+  ) {
+    return this.api.settings(r.user.id, input);
+  }
+  @Get('members/me/deletion-request') deletion(@Req() r: Session) {
+    return this.api.deletion(r.user.id);
+  }
+  @Put('members/me/deletion-request') requestDeletion(
+    @Req() r: Session,
+    @Body() input: DeletionRequestDto,
+  ) {
+    return this.api.deletion(r.user.id, input.reason);
+  }
+  @Delete('members/me/deletion-request') cancelDeletion(@Req() r: Session) {
+    return this.api.cancelDeletion(r.user.id);
   }
   @Get('followers') followers(@Req() r: Session, @Query() q: PageDto) {
     return this.api.followList(r.user.id, q, true);
@@ -81,7 +113,7 @@ export class CommunityController {
   @Get('conversations/:peer/messages') history(
     @Req() r: Session,
     @Param('peer') peer: string,
-    @Query() q: PageDto,
+    @Query() q: HistoryDto,
   ) {
     return this.api.history(r.user.id, peer, q);
   }
@@ -100,6 +132,35 @@ export class CommunityController {
     @Param('state') state: string,
   ) {
     return this.api.receipt(r.user.id, id, state);
+  }
+  @Get('notifications/inbox') alerts(@Req() r: Session, @Query() q: PageDto) {
+    return this.api.alerts(r.user.id, q);
+  }
+  @Put('notifications/seen/:id') seen(
+    @Req() r: Session,
+    @Param('id') id: string,
+  ) {
+    return this.api.seen(r.user.id, id);
+  }
+  @Get('notifications/devices') devices(@Req() r: Session) {
+    return this.api.devices(r.user.id);
+  }
+  @Put('notifications/devices')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  registerDevice(@Req() r: Session, @Body() input: DeviceDto) {
+    return this.api.registerDevice(r.user.id, input);
+  }
+  @Delete('notifications/devices/:id') unregister(
+    @Req() r: Session,
+    @Param('id') id: string,
+  ) {
+    return this.api.unregister(r.user.id, id);
+  }
+  @Get('rankings') rankings(@Req() r: Session, @Query() q: RankingDto) {
+    return this.api.rankings(r.user.id, q);
+  }
+  @Get('members/me/stats') stats(@Req() r: Session) {
+    return this.api.stats(r.user.id);
   }
   @Get('notifications') notifications(@Req() r: Session) {
     return this.api.notifications(r.user.id);
@@ -152,12 +213,20 @@ export class CommunityController {
 @UseGuards(AuthGuard, AdminRoleGuard, SuperAdminGuard)
 export class ModerationController {
   constructor(
+    @Inject(CommunityService) private readonly community: CommunityService,
     @Inject(ModerationService) private readonly api: ModerationService,
   ) {}
   private actor(r: Session) {
     if (r.headers['x-client-type'] !== 'browser')
       throw new ForbiddenException('Browser client required');
     return r.user.id;
+  }
+  @Get('deletion-requests') deletionRequests(
+    @Req() r: Session,
+    @Query() q: PageDto,
+  ) {
+    this.actor(r);
+    return this.community.deletionQueue(q);
   }
   @Get('reports') queue(@Req() r: Session, @Query() q: PageDto) {
     this.actor(r);

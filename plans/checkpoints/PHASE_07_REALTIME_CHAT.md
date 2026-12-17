@@ -1,5 +1,9 @@
 # Phase 07 — REALTIME CHAT
 
+## 2026-12-17 - Shared API
+
+Added live member commands, receipt hints, after pagination, opt-in typing and presence, alert inbox and preferences, and expiring device registrations. Push provider and cross-instance publication remain open. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-17 - Mobile messaging and navigation
 
 Flutter uses the existing REST inbox, connections, peer display names, history, text sends and read receipts. An active foreground thread marks visible incoming messages read. Inbox previews leave them unread. The first inbox page refreshes every 30 seconds and a thread near the latest messages checks every 12 seconds. Search filters loaded data. Retries reuse the UUID for unchanged drafts. Mock tests cover restrictions, keyboard layout, paging, search, receipt visibility and retry. Live messaging between premium connections and native iOS testing remain pending. No test messages were sent to members.

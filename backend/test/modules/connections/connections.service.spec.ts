@@ -86,7 +86,7 @@ describe("ConnectionsService authorization and pagination", () => {
           respondedAt: expect.any(Date),
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
   });
 
@@ -110,7 +110,7 @@ describe("ConnectionsService authorization and pagination", () => {
           respondedAt: expect.any(Date),
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
   });
 

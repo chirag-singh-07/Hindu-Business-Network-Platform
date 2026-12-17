@@ -5,10 +5,10 @@
 02 Backend authentication and authorization — implementation in progress; cloud DB and email delivery verification remain.
 03 Member registration and business profiles — backend profile API in progress; uploads and verification review remain pending.
 04 Social feed, posts, comments and media — initial text posts/comments/likes backend slice in progress; media/moderation and clients remain pending.
-05 Member discovery, blocks and connection lifecycle available. Recommendations remain open.
+05 Member discovery, location filters, suggestions, blocks and connection lifecycle available.
 06 Free/premium membership and subscription payments — read-only plan/effective-entitlement API in progress; billing policies remain open.
-07 Direct messaging, notification summaries and WebSocket hints available. Push and presence pending.
-08 Peer reviews and rating aggregates available. Ranking and badge rules pending.
+07 Direct messaging over REST and WebSocket, opt-in presence and typing, notification inbox, preferences and device registration available. External push and cross-server delivery pending.
+08 Peer reviews, rating leaderboards and current subscription badge available. Points calibration and additional badge rules pending.
 09 Owner ad drafts available. Paid delivery pending approval.
 10 Admin overview, directories, deletion, verification tracking, case review, audit, community analytics, public engagement and membership lookup available. Verification decisions and commercial workflows remain pending.
 11 Flutter/Dart mobile app integration.

@@ -1,5 +1,9 @@
 # Phase 10 — ADMIN DASHBOARD
 
+## 2026-12-17 - Shared API
+
+A browser-only super-admin queue lists pending account deletion requests. The audited removal transaction also clears new preference, device, request and bookmark records. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-14 - Navigation
 
 The sticky toolbar, role-filtered page search, mobile drawer, desktop collapse and account controls preserve hash routes. Admin lint, typecheck and Webpack build passed. Chrome checks used simulated staff responses for mobile navigation, page search, desktop collapse and session checking.

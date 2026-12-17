@@ -46,4 +46,4 @@ Open work includes provider and commercial terms for billing and paid ads, verif
 
 Enforce role, ownership, state, visibility, connection, entitlement and account status server-side. Use idempotency for financial/campaign/message writes, bounded inputs, allowlisted filters/sorts, rate limits and audit records. Use projections to avoid reading/serializing unnecessary PII. Responses omit private contacts, GSTIN, hidden profile attributes, message content, provider secrets and moderation data unless policy authorizes access.
 
-WebSocket /live currently provides authenticated version 1 refresh hints. Fetch durable history through REST. Presence, typing and push delivery are deferred.
+The [member API and WebSocket contract](../../backend/CLIENTS.md#member-backend-update-2026-12-17) covers session management, private profile export and deletion requests, visible author feeds, saved posts, discovery filters and suggestions, ratings, alert preferences and devices. WebSocket /live accepts authenticated version 1 join, leave, send, receipt and typing commands. Recover newer messages via the after cursor. External push still needs a provider.

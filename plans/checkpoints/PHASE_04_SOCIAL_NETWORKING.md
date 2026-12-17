@@ -1,5 +1,9 @@
 # Phase 04 — SOCIAL NETWORKING
 
+## 2026-12-17 - Shared API
+
+Saved posts persist per owner. Author feeds support me or a visible, active and unblocked member, with a total and cursor. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-14 - Flutter live feed
 
 Mobile feed and directory now use member bearer requests with coordinated refresh. Home loads ten posts at a time. Composer defaults to members only and supports one captioned gallery photo. Reactions, visible liker lists and comments use the production contract. Bookmarks are session-only and My posts filters loaded pages. Flutter analysis, 11 tests, Android debug build, 10 backend social tests and isolated MongoDB integration passed including WebP, audience, counts and cursor checks. Production public feed returned an empty page and the unauthenticated member route returned 401. No production writes. Next verify picker and signed-in cross-client activity on a device. iOS build requires macOS.

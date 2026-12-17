@@ -2,6 +2,8 @@
 
 # Backend
 
+See the [December 17 API additions](CLIENTS.md#member-backend-update-2026-12-17) for two-way chat, profile export, session controls, bookmarks, directory filters, rankings and notifications. Create the new schema indexes before enabling writes in production. The live channel runs on one API instance and uses MongoDB history to recover missed messages.
+
 See [Client integration](CLIENTS.md) for admin, web member, Flutter and WebSocket contracts and the isolated replica-set verification command.
 
 NestJS API scaffold for the Hindu Business Network. Requires Node.js 24.15+ on the 24 line and npm 11. Copy `.env.example` to `.env` for local development; `.env` is ignored by Git.

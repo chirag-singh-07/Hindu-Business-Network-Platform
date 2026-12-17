@@ -9,6 +9,7 @@ import {
   Inject,
   Param,
   Patch,
+  Put,
   Post as HttpPost,
   Query,
   Req,
@@ -65,6 +66,38 @@ export class SocialController {
     @Query() query: FeedQueryDto,
   ) {
     return this.social.getPublicComments(postId, query);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @Get('saved')
+  saved(@Req() r: AuthenticatedRequest, @Query() q: FeedQueryDto) {
+    return this.social.saved(r.user.id, q);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @Get('author/:id')
+  author(
+    @Req() r: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Query() q: FeedQueryDto,
+  ) {
+    return this.social.authorFeed(r.user.id, id, q);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @Put(':postId/save')
+  save(@Req() r: AuthenticatedRequest, @Param('postId') id: string) {
+    return this.social.bookmark(r.user.id, id, true);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, SocialMemberGuard)
+  @Delete(':postId/save')
+  unsave(@Req() r: AuthenticatedRequest, @Param('postId') id: string) {
+    return this.social.bookmark(r.user.id, id, false);
   }
 
   @ApiBearerAuth()

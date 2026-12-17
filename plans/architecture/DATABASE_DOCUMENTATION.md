@@ -1,5 +1,13 @@
 # Database Documentation — MongoDB Logical Model
 
+## Member API storage, 2026-12-17
+
+- `saved_posts` has a unique userId and postId pair, an owner and creation cursor index and a postId cleanup index. Published posts are joined on read.
+- `notification_preferences` has one record per owner and a monotonic seenThrough ObjectId. Current inbox entries come from connections, reviews and messages.
+- `device_tokens` uses unique tokens, an owner index and a TTL index on expiresAt. Tokens are excluded from normal reads. Protect this collection and backups as private data.
+- `deletion_requests` stores one pending request and reason per owner. Cancellation removes it. The admin deletion transaction clears these four types of member data, including bookmarks on the deleted member's posts.
+- Run the production index preparation script before rollout. Existing users use default preferences and empty lists without backfill.
+
 ## 2026-12-14 - Post photos and feed refresh
 
 Posts may contain immutable image dimensions. The WebP file uses the post ObjectId as its basename. Approved single-server policy (2026-12-14). Mount persistent private storage at uploads/post-images under the backend working directory. Never expose this directory as static content. Sharp validates and re-encodes still images without metadata at up to 1920 pixels per side. Publish immediately with member reporting and staff review. Deletion revokes access and removes the file after the database write. Monitor cleanup failures and reconcile orphaned files after crashes.

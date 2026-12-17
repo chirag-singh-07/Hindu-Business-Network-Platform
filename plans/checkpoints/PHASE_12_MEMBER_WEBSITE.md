@@ -1,5 +1,9 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-17 - Shared API
+
+The shared API adds live chat, alerts, session and account controls and bookmarks. Existing browser transport is preserved. Website adoption remains open. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-14 - Member form validation
 
 - [x] Add member field examples and validation with accessible error feedback.

@@ -118,6 +118,43 @@ export class MembersService {
       throw new NotFoundException('Member profile not found');
   }
 
+  async exportProfile(userId: string) {
+    const [account, profile, business] = await Promise.all([
+      this.users
+        .findOne({
+          _id: this.toObjectId(userId),
+          role: UserRole.Member,
+          status: UserStatus.Active,
+        })
+        .select(
+          'email createdAt +firstName +lastName +phone +addressLine1 +city +state +postalCode +countryCode +termsAcceptedAt +termsVersion',
+        )
+        .lean(),
+      this.getOwnMemberProfile(userId),
+      this.getOwnBusinessProfile(userId),
+    ]);
+    if (!account) throw new NotFoundException('Account unavailable');
+    return {
+      exportedAt: new Date(),
+      account: {
+        email: account.email,
+        firstName: account.firstName,
+        lastName: account.lastName,
+        phone: account.phone,
+        addressLine1: account.addressLine1,
+        city: account.city,
+        state: account.state,
+        countryCode: account.countryCode,
+        postalCode: account.postalCode,
+        termsVersion: account.termsVersion,
+        termsAcceptedAt: account.termsAcceptedAt,
+        createdAt: account.createdAt,
+      },
+      profile,
+      business: business ? { ...business, logoFileName: undefined } : null,
+    };
+  }
+
   async getOwnMemberProfile(userId: string): Promise<MemberProfileSelf | null> {
     const profile = await this.memberProfiles
       .findOne({ userId: this.toObjectId(userId) })
@@ -153,7 +190,7 @@ export class MembersService {
       .findOneAndUpdate(
         { userId: this.toObjectId(userId) },
         { $set: update },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       )
       .select('+fullName +phone +addressLine1 +postalCode');
     if (!profile) throw new NotFoundException('Create a member profile first');
@@ -304,7 +341,7 @@ export class MembersService {
       .findOneAndUpdate(
         { userId: this.toObjectId(userId) },
         { $set: { ...input } },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       )
       .select('+contactEmail +contactPhone +gstin');
     if (!profile)

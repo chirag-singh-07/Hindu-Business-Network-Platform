@@ -20,6 +20,7 @@ describe('SocialService cursor handling', () => {
     comments as never,
     reactions as never,
     {} as never,
+    {} as never,
   );
 
   beforeEach(() => {
@@ -130,7 +131,7 @@ describe('SocialService cursor handling', () => {
         status: PostStatus.Published,
       },
       { $set: { content: 'Updated text' } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
   });
 

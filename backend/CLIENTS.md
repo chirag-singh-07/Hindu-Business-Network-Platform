@@ -36,7 +36,45 @@ Collections below use newest IDs first, `?limit=20&before=<nextCursor>` with a m
 | POST /reports | kind (message, post, comment or review), targetId and reason. Only the recipient may report a direct message and only the subject may report a review. |
 | GET or POST /ads/drafts, PUT or DELETE /ads/drafts/:id | Owner-only drafts with title, copy and HTTPS url. No submission, billing or delivery. |
 
-Chat requires the caller's current premium `chat.send` entitlement for inbox, send, history and receipts. Disabled or blocked relationships cannot exchange messages. Client-supplied plan data has no effect. Connect a WebSocket to `/api/v1/live` over WSS. Within five seconds send one text frame containing `Bearer <member access token>`. After `ready`, listen for version 1 `notifications.changed` hints and fetch fresh REST state. Reconcile after reconnect and after sending. The server checks sessions and notification summaries every ten seconds. This is a receive-only notification channel. It has no message previews, typing indicators, offline push, or guaranteed event delivery.
+Chat requires the caller's current premium `chat.send` entitlement for inbox, send, history and receipts. Disabled or blocked relationships cannot exchange messages. Client-supplied plan data has no effect.
+
+## Member backend update, 2026-12-17
+
+These additions use the existing bearer token transport for Flutter and the member website. New UI controls require client integration. The server never accepts an owner ID or entitlement from a request body.
+
+| Route relative to /api/v1 | Contract |
+| --- | --- |
+| GET /auth/sessions | Up to 50 active sessions, newest first, with id, current, expiresAt and a more flag. Rotation changes the session ID. |
+| DELETE /auth/sessions/:id | Revoke one of your other sessions or use others for all except this one. Use logout for this session. |
+| GET /members/me/export | Private JSON download of registration, terms acceptance and own profile and business fields. Excludes credentials, sessions, files and message history. |
+| GET /members/me/stats | Own published post count, visible follower and following counts, and premium badge while the subscription qualifies. |
+| GET, PUT, DELETE /members/me/deletion-request | Read, submit or replace a request with reason (1–500 characters), or cancel it. The response includes pending. This does not immediately delete an account. Super admins use GET /admin/deletion-requests with before and limit and the existing audited member deletion action. |
+| GET /directory/suggestions | Same projection and paging as directory. Excludes current follows and accepted or pending connections. Both directory routes accept exact city and state filters only with directory.advanced_filters and only for visible locations. |
+| GET /posts/author/:id | Use me or a visible member ID. Returns total plus a feed page. Use limit and cursor. |
+| PUT or DELETE /posts/:postId/save | Save a published post privately or remove the bookmark. Repeated requests are safe. Member feeds and details include saved. |
+| GET /posts/saved | Newest saves first with limit and cursor, excluding removed posts. |
+| GET /rankings | period=all or month (current UTC month) and limit 1–50. Order by peer average, then count, then ID. Requires at least three retained peer reviews. Staff reviews, inactive accounts, blocked participants and hidden subjects are excluded. This is a provisional rating list, without points or awards. |
+| GET or PUT /notifications/preferences | Replace all five booleans. messages, connections, reviews default to true. typing and presence default to false. |
+| GET /notifications/inbox | Current pending requests, retained reviews and latest unread incoming message per eligible thread. Uses before and limit. Returns id, kind, createdAt and seen without previews. |
+| PUT /notifications/seen/:id | Advance the caller's seen marker through an inbox item. Message receipts stay independent. |
+| GET or PUT /notifications/devices | Register or renew a token (20–2048 non-space characters) and platform (android, ios or web). Registration expires after 90 days. List returns IDs, platforms and expiration only. |
+| DELETE /notifications/devices/:id | Unregister an owned device before sign-out. External push delivery is unconfigured. |
+
+### Chat and reconnect
+
+The WebSocket URL is /api/v1/live. Use WSS in production. Send a text frame containing Bearer followed by a space and the member access token within five seconds. Wait for ready. Existing notifications.changed listeners still work. All commands use version 1 and a unique requestId of 1–64 letters, digits, underscores or hyphens. Wait for the matching acknowledgement before sending another command. Example frames follow.
+
+```json
+{"version":1,"requestId":"j1","type":"join","peer":"650000000000000000000001"}
+{"version":1,"requestId":"t1","type":"typing","active":true}
+{"version":1,"requestId":"s1","type":"send","clientId":"bd5235bf-8c13-4a78-b457-5394eacf44d8","text":"Hello"}
+{"version":1,"requestId":"r1","type":"receipt","id":"650000000000000000000002","state":"read"}
+{"version":1,"requestId":"l1","type":"leave"}
+```
+
+Join one accepted connection per socket. The server rechecks sessions, roles, blocks, connection and chat.send access. Replies are joined, ack, sent, receipt, left or error with an HTTP-style status. Use the same clientId UUID and text on retries, including retries over HTTP. A receipt accepts delivered or read for a message received from the joined peer. Limit socket sends to 30 per member per minute and 40 frames per socket per ten seconds.
+
+Joined peers receive message.created, message.delivered and message.read hints with peer and message ID. Fetch message content via REST. Mutual opt-in enables typing and presence with an active boolean. Presence indicates an open conversation on this server. Clear stale typing locally after inactivity. Live events are best effort on one server. On reconnect or a missed hint, fetch GET /conversations/:peer/messages?after=<lastMessageId> for newer messages in ascending ID order. Follow nextCursor with after until null. Use before for older messages in descending order. Refresh recent history for changes to existing receipts or moderation. Never mix after and before.
 
 Use cursor instead of before for posts, comments and likes. The member site requests ten posts per feed page. GET /posts/feed and GET /posts/:id include likes, comments and the current member's liked state. Member posts and comments include authorName only when a peer's profile is visible. GET /posts/:id/likes is member-only and uses limit and cursor. It returns items with userId and displayName plus nextCursor. Hidden, blocked and inactive profiles are omitted. Totals can exceed the number of listed profiles. GET /posts/public/:id adds aggregate likes and comments only, without viewer state or profile names.
 

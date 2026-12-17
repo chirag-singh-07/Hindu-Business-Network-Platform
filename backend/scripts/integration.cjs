@@ -468,6 +468,7 @@ async function check() {
       },
       { $set: { status: 'cancelled' } },
     );
+    await require('./member-integration.cjs')({call,app,a,b,c,owner,admin,browser,publicPost,sent,path,db});
     const report = (
       await call(
         'post',

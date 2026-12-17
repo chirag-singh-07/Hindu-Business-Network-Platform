@@ -22,6 +22,7 @@ import type {
 import { PostComment } from './schemas/post-comment.schema';
 import { PostReaction } from './schemas/post-reaction.schema';
 import { Post, PostStatus, PostVisibility } from './schemas/post.schema';
+import type { SavedPost } from './schemas/saved-post.schema';
 
 import { savePhoto, removePhoto, readPhoto, type Photo } from './post-image';
 
@@ -61,6 +62,7 @@ export class SocialService {
     private readonly reactions: Model<PostReaction>,
     @InjectModel(MemberProfile.name)
     private readonly profiles: Model<MemberProfile>,
+    @InjectModel('SavedPost') private readonly bookmarks: Model<SavedPost>,
   ) {}
 
   async createPost(
@@ -241,13 +243,91 @@ export class SocialService {
     return { ...feed, items: await this.engagement(feed.items, viewer) };
   }
 
+  async authorFeed(viewer: string, author: string, q: FeedQueryDto) {
+    const me = this.toObjectId(viewer);
+    const authorId = author === 'me' ? me : this.toObjectId(author);
+    if (!me.equals(authorId)) {
+      const visible = await this.profiles.aggregate([
+        { $match: { userId: authorId } },
+        ...this.visibleProfiles(me),
+        { $limit: 1 },
+      ]);
+      if (!visible.length) throw new NotFoundException('Member unavailable');
+    }
+    const filter = {
+      authorId,
+      status: PostStatus.Published,
+      staffAuthored: { $ne: true },
+    };
+    const [feed, total] = await Promise.all([
+      this.getPostPage(filter, q),
+      this.posts.countDocuments(filter),
+    ]);
+    return { ...feed, total, items: await this.engagement(feed.items, viewer) };
+  }
+
+  async bookmark(viewer: string, id: string, saved: boolean) {
+    const key = {
+      userId: this.toObjectId(viewer),
+      postId: this.toObjectId(id),
+    };
+    if (saved) {
+      await this.requirePublishedPost(key.postId);
+      await this.bookmarks.updateOne(
+        key,
+        { $setOnInsert: key },
+        { upsert: true },
+      );
+    } else await this.bookmarks.deleteOne(key);
+    return { saved };
+  }
+
+  async saved(viewer: string, q: FeedQueryDto) {
+    const cursor = this.parseCursor(q.cursor);
+    const limit = q.limit ?? 20;
+    const rows = await this.bookmarks.aggregate<{
+      _id: Types.ObjectId;
+      createdAt: Date;
+      post: Post;
+    }>([
+      {
+        $match: {
+          userId: this.toObjectId(viewer),
+          ...(cursor
+            ? {
+                $or: [
+                  { createdAt: { $lt: cursor.createdAt } },
+                  { createdAt: cursor.createdAt, _id: { $lt: cursor.id } },
+                ],
+              }
+            : {}),
+        },
+      },
+      { $sort: { createdAt: -1, _id: -1 } },
+      {
+        $lookup: {
+          from: this.posts.collection.name,
+          localField: 'postId',
+          foreignField: '_id',
+          pipeline: [{ $match: { status: PostStatus.Published } }],
+          as: 'post',
+        },
+      },
+      { $unwind: '$post' },
+      { $limit: limit + 1 },
+    ]);
+    const feed = this.makePage(rows, limit, (r) => this.toPostView(r.post));
+    return { ...feed, items: await this.engagement(feed.items, viewer) };
+  }
+
   private async engagement(items: PostView[], viewer?: string) {
     const ids = items.map((p) => this.toObjectId(p.id));
     const match = { postId: { $in: ids } };
     type Stats = { _id: Types.ObjectId; count: number };
     const me = viewer ? this.toObjectId(viewer) : null;
-    const [names, likes, replies] = await Promise.all([
+    const [names, saved, likes, replies] = await Promise.all([
       me ? this.bylines(items, me) : new Map<string, string>(),
+      me ? this.bookmarks.distinct('postId', { ...match, userId: me }) : [],
       this.reactions.aggregate<Stats & { liked: number }>([
         { $match: match },
         {
@@ -268,7 +348,11 @@ export class SocialService {
       return {
         ...p,
         ...(me
-          ? { authorName: names.get(p.authorId), liked: !!reaction?.liked }
+          ? {
+              authorName: names.get(p.authorId),
+              liked: !!reaction?.liked,
+              saved: saved.some((id) => id.equals(p.id)),
+            }
           : {}),
         likes: reaction?.count ?? 0,
         comments: replies.find((c) => String(c._id) === p.id)?.count ?? 0,
@@ -307,7 +391,7 @@ export class SocialService {
         status: PostStatus.Published,
       },
       { $set: { ...input } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     if (!post) throw new NotFoundException('Post not found');
     return this.toPostView(post);
@@ -328,6 +412,7 @@ export class SocialService {
     if (result.matchedCount === 0)
       throw new NotFoundException('Post not found');
     await removePhoto(this.toObjectId(postId));
+    await this.bookmarks.deleteMany({ postId: this.toObjectId(postId) });
     return { deleted: true };
   }
 
@@ -381,7 +466,7 @@ export class SocialService {
         status: PostStatus.Published,
       },
       { $set: { ...input } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     if (!comment) throw new NotFoundException('Comment not found');
     return this.toCommentView(comment);

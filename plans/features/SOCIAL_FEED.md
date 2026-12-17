@@ -1,5 +1,7 @@
 # Phase 04 — Social Feed
 
+Members can save or unsave published posts and read a private saved feed. Author pages include totals and require self or a currently active, visible, unblocked profile. Public responses omit bookmark state. See the [client contract](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-14 - Post photos and feed refresh
 
 The member composer accepts one optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels with a text caption. Photos load near the viewport on the feed and post pages. Foreground refresh for the feed, open post details, likes and replies now runs every 30 minutes. Manual refresh and ten-post scrolling are immediate.

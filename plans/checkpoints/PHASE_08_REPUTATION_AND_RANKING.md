@@ -1,5 +1,9 @@
 # Phase 08 — REPUTATION AND RANKING
 
+## 2026-12-17 - Shared API
+
+The preliminary monthly and all-time lists use retained peer ratings with a three-review minimum. Owner stats include the current premium badge. Scoring and other award criteria remain undecided. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-14 backend progress
 Implemented one review per accepted peer, withdrawal, visibility-filtered averages and subject reports. Ranking, ledger, badges and appeal rules remain open. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress. **Depends on:** prior phases and relevant product/legal decisions.

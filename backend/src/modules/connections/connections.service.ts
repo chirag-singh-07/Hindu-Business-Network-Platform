@@ -94,7 +94,7 @@ export class ConnectionsService {
             respondedAt: null,
           },
         },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       );
       if (!reopened) throw new ConflictException("Connection state changed");
       return this.toView(reopened, requester);
@@ -188,7 +188,7 @@ export class ConnectionsService {
         requestedById: { $ne: member },
       },
       { $set: { status: ConnectionStatus.Accepted, respondedAt: new Date() } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     if (connection) return this.toView(connection, member);
     throw new NotFoundException("Incoming connection request not found");
@@ -204,7 +204,7 @@ export class ConnectionsService {
         requestedById: { $ne: member },
       },
       { $set: { status: ConnectionStatus.Rejected, respondedAt: new Date() } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     if (connection) return this.toView(connection, member);
     throw new NotFoundException("Incoming connection request not found");
@@ -220,7 +220,7 @@ export class ConnectionsService {
         status: ConnectionStatus.Pending,
       },
       { $set: { status: ConnectionStatus.Withdrawn, respondedAt: new Date() } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     if (connection) return this.toView(connection, member);
     throw new NotFoundException("Outgoing connection request not found");
@@ -235,7 +235,7 @@ export class ConnectionsService {
         status: ConnectionStatus.Accepted,
       },
       { $set: { status: ConnectionStatus.Removed, respondedAt: new Date() } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     if (connection) return this.toView(connection, member);
     throw new NotFoundException("Connection not found");

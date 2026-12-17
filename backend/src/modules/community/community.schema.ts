@@ -81,7 +81,41 @@ export const draftSchema = new Schema(
 );
 draftSchema.index({ owner: 1, _id: -1 });
 export type Draft = InferSchemaType<typeof draftSchema>;
+const preferenceSchema = new Schema(
+  {
+    seenThrough: Schema.Types.ObjectId,
+    owner: { ...id, unique: true },
+    messages: { type: Boolean, default: true },
+    connections: { type: Boolean, default: true },
+    reviews: { type: Boolean, default: true },
+    typing: { type: Boolean, default: false },
+    presence: { type: Boolean, default: false },
+  },
+  { ...options, collection: 'notification_preferences' },
+);
+export type Preferences = InferSchemaType<typeof preferenceSchema>;
+const deletionSchema = new Schema(
+  {
+    owner: { ...id, unique: true },
+    reason: { ...body, maxlength: 500 },
+  },
+  { ...options, collection: 'deletion_requests' },
+);
+export type Deletion = InferSchemaType<typeof deletionSchema>;
+const deviceSchema = new Schema(
+  {
+    owner: { type: Schema.Types.ObjectId, required: true, index: true },
+    platform: { ...body, enum: ['android', 'ios', 'web'] },
+    token: { ...body, unique: true, select: false, maxlength: 2048 },
+    expiresAt: { type: Date, required: true, expires: 0 },
+  },
+  { ...options, collection: 'device_tokens' },
+);
+export type Device = InferSchemaType<typeof deviceSchema>;
 export const models = [
+  { name: 'DeviceToken', schema: deviceSchema },
+  { name: 'NotificationPreferences', schema: preferenceSchema },
+  { name: 'DeletionRequest', schema: deletionSchema },
   { name: 'MemberFollow', schema: followSchema },
   { name: 'DirectMessage', schema: messageSchema },
   { name: 'MemberBlock', schema: blockSchema },

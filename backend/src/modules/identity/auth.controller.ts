@@ -1,6 +1,8 @@
 import {
   Body,
   Controller,
+  Delete,
+  Param,
   ForbiddenException,
   Get,
   HttpCode,
@@ -29,7 +31,9 @@ import {
   VerifyEmailDto,
 } from './dto/auth.dto';
 
-type AuthenticatedRequest = Request & { user: { id: string; role: string } };
+type AuthenticatedRequest = Request & {
+  user: { id: string; role: string; sessionId: string };
+};
 type AuthRequest = Request & {
   headers: Request['headers'] & { 'x-csrf-token'?: string };
 };
@@ -113,7 +117,12 @@ export class AuthController {
     const result = await this.auth.verifyEmail(body);
     if (!this.isBrowser(request)) return result;
     this.setBrowserSession(response, result.refreshToken, 'member');
-    return { accessToken: result.accessToken, tokenType: result.tokenType, expiresIn: result.expiresIn, user: result.user };
+    return {
+      accessToken: result.accessToken,
+      tokenType: result.tokenType,
+      expiresIn: result.expiresIn,
+      user: result.user,
+    };
   }
 
   @Post('verify-email/resend')
@@ -157,10 +166,14 @@ export class AuthController {
     @Req() request: AuthRequest,
     @Res({ passthrough: true }) response: Response,
   ) {
-    if (!this.isBrowser(request)) return this.auth.refresh(body?.refreshToken ?? '', 'member');
+    if (!this.isBrowser(request))
+      return this.auth.refresh(body?.refreshToken ?? '', 'member');
     const scope = this.browserScope(request);
     this.assertCsrf(request, scope);
-    const refreshToken = this.readCookie(request, browserCookies[scope].refresh);
+    const refreshToken = this.readCookie(
+      request,
+      browserCookies[scope].refresh,
+    );
     const result = await this.auth.refresh(refreshToken ?? '', scope);
     this.setBrowserSession(response, result.refreshToken, scope);
     const safeResult = {
@@ -183,7 +196,10 @@ export class AuthController {
     if (!this.isBrowser(request)) return this.auth.logout(body?.refreshToken);
     const scope = this.browserScope(request);
     this.assertCsrf(request, scope);
-    const refreshToken = this.readCookie(request, browserCookies[scope].refresh);
+    const refreshToken = this.readCookie(
+      request,
+      browserCookies[scope].refresh,
+    );
     this.clearBrowserSession(response, scope);
     return this.auth.logout(refreshToken);
   }
@@ -221,6 +237,20 @@ export class AuthController {
     return this.auth.changePassword(request.user.id, body);
   }
 
+  @Get('sessions')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  sessions(@Req() r: AuthenticatedRequest) {
+    return this.auth.activeSessions(r.user.id, r.user.sessionId);
+  }
+
+  @Delete('sessions/:id')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth()
+  revokeOther(@Req() r: AuthenticatedRequest, @Param('id') id: string) {
+    return this.auth.revokeOther(r.user.id, r.user.sessionId, id);
+  }
+
   @Get('me')
   @UseGuards(AuthGuard)
   @ApiBearerAuth()
@@ -237,7 +267,11 @@ export class AuthController {
     return request.headers['x-session-scope'] === 'member' ? 'member' : 'admin';
   }
 
-  private setBrowserSession(response: Response, refreshToken: string, scope: BrowserScope): void {
+  private setBrowserSession(
+    response: Response,
+    refreshToken: string,
+    scope: BrowserScope,
+  ): void {
     const csrfToken = randomBytes(32).toString('base64url');
     const maxAge = this.auth.refreshCookieMaxAgeSeconds();
     const secure = this.auth.isProduction() ? '; Secure' : '';

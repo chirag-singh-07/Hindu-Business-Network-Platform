@@ -447,6 +447,42 @@ export class AuthService {
     return { message: 'Password updated. Sign in again.' };
   }
 
+  async activeSessions(userId: string, current: string) {
+    const rows = await this.sessions
+      .find({ userId, revokedAt: null, expiresAt: { $gt: new Date() } })
+      .sort({ _id: -1 })
+      .limit(51)
+      .select('_id expiresAt')
+      .lean();
+    return {
+      items: rows
+        .slice(0, 50)
+        .map((s) => ({
+          id: String(s._id),
+          current: String(s._id) === current,
+          expiresAt: s.expiresAt,
+        })),
+      more: rows.length > 50,
+    };
+  }
+
+  async revokeOther(userId: string, current: string, id: string) {
+    if (id === 'others') {
+      await this.sessions.updateMany(
+        { userId, _id: { $ne: new Types.ObjectId(current) }, revokedAt: null },
+        { $set: { revokedAt: new Date() } },
+      );
+    } else {
+      if (!Types.ObjectId.isValid(id) || id.toLowerCase() === current)
+        throw new BadRequestException('Choose another session');
+      await this.sessions.updateOne(
+        { _id: id, userId, revokedAt: null },
+        { $set: { revokedAt: new Date() } },
+      );
+    }
+    return { revoked: true };
+  }
+
   async getCurrentUser(
     userId: string,
   ): Promise<{ id: string; email: string; role: UserRole }> {

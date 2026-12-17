@@ -8,6 +8,7 @@ import { IdentityModule } from '../identity/identity.module';
 import { SocialController } from './social.controller';
 import { SocialMemberGuard } from './social-member.guard';
 import { SocialService } from './social.service';
+import { savedPostSchema } from './schemas/saved-post.schema';
 import { PostComment, PostCommentSchema } from './schemas/post-comment.schema';
 import {
   PostReaction,
@@ -19,6 +20,7 @@ import { Post, PostSchema } from './schemas/post.schema';
   imports: [
     IdentityModule,
     MongooseModule.forFeature([
+      { name: 'SavedPost', schema: savedPostSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: Post.name, schema: PostSchema },
       { name: PostComment.name, schema: PostCommentSchema },

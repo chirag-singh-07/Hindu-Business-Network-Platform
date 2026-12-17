@@ -444,6 +444,21 @@ export class AdminService {
           { session },
         );
         await this.drafts.deleteMany({ owner: targetId }, { session });
+        for (const name of [
+          'notification_preferences',
+          'deletion_requests',
+          'device_tokens',
+        ]) {
+          await this.connection
+            .collection(name)
+            .deleteMany({ owner: targetId }, { session });
+        }
+        await this.connection
+          .collection('saved_posts')
+          .deleteMany(
+            { $or: [{ userId: targetId }, { postId: { $in: postIds } }] },
+            { session },
+          );
         await this.reports.deleteMany({ reporter: targetId }, { session });
         await this.auditLogs.create(
           [

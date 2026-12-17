@@ -1,5 +1,12 @@
 # Current Status and AI Handoff
 
+## 2026-12-17 - Shared member backend
+
+- Extended authenticated direct chat with live commands, receipt hints, reconnect catch-up and opt-in presence and typing. Added notification preferences, inbox, seen state and expiring device registration.
+- Added private bookmarks, author feeds, owner counts, discovery suggestions, premium location filters, peer rating lists, session controls, private profile export and reviewed deletion requests.
+- Backend typecheck, ESLint, Nest build, all 35 Jest tests and isolated MongoDB HTTP and WebSocket integration passed. See [client contracts](../backend/CLIENTS.md#member-backend-update-2026-12-17).
+- Next connect new controls in both clients. The live channel assumes one API instance. External push, cross-server fan-out, calibrated points and awards, verification decisions and ad billing/delivery remain open. Membership purchasing is deferred. No production rollout, real mail, load, browser or device tests.
+
 ## 2026-12-17 - Mobile profiles and account settings
 
 Profile includes framed, device-local photos, post and follow counts, Posts and About. Settings now hosts account and membership controls, deletion request drafts and sign-out. Dart analysis, 47 tests and 6 simulated UI previews passed. Android debug build 11 was signed, installed and cold launched on the connected Vivo. The session restored to Home and the new Profile tab showed setup, counts and Posts and About controls. No account data or messages changed. Physical photo selection, live deletion request handoff and native iOS remain unverified.

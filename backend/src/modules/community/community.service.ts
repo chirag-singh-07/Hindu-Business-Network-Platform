@@ -7,7 +7,10 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
-import type { Model } from 'mongoose';
+import { Post, PostStatus } from '../social/schemas/post.schema';
+import type { Device } from './community.schema';
+import type { DeviceDto, RankingDto } from './community.dto';
+import type { Model, PipelineStage } from 'mongoose';
 import {
   Connection,
   ConnectionStatus,
@@ -18,9 +21,20 @@ import {
   MemberProfileVisibility,
 } from '../members/schemas/member-profile.schema';
 import { MembershipService } from '../membership/membership.service';
-import type { Block, Follow, Draft, Message, Review } from './community.schema';
+import type {
+  Block,
+  Follow,
+  Draft,
+  Message,
+  Review,
+  Preferences,
+  Deletion,
+} from './community.schema';
+import { EventEmitter } from 'node:events';
 import type {
   MessageDto,
+  PreferencesDto,
+  HistoryDto,
   PageDto,
   SearchDto,
   DraftDto,
@@ -69,7 +83,10 @@ function draftView(d: Draft & { _id: Types.ObjectId }) {
 }
 @Injectable()
 export class CommunityService {
+  readonly changes = new EventEmitter();
   constructor(
+    @InjectModel('DeviceToken') private readonly tokens: Model<Device>,
+    @InjectModel(Post.name) private readonly posts: Model<Post>,
     @InjectModel(Connection.name)
     private readonly connections: Model<Connection>,
     @InjectModel(User.name) private readonly users: Model<User>,
@@ -80,6 +97,9 @@ export class CommunityService {
     @InjectModel('DirectMessage') private readonly messages: Model<Message>,
     @InjectModel('PeerReview') private readonly reviews: Model<Review>,
     @InjectModel('AdDraft') private readonly drafts: Model<Draft>,
+    @InjectModel('NotificationPreferences')
+    private readonly preferences: Model<Preferences>,
+    @InjectModel('DeletionRequest') private readonly deletions: Model<Deletion>,
     @Inject(MembershipService) private readonly membership: MembershipService,
   ) {}
   private async hidden(me: Types.ObjectId) {
@@ -89,8 +109,35 @@ export class CommunityService {
       .lean();
     return blocks.map((b) => (b.owner.equals(me) ? b.peer : b.owner));
   }
-  async directory(user: string, q: SearchDto) {
+  async directory(user: string, q: SearchDto, suggestions = false) {
     const me = oid(user);
+    const filters = q.city || q.state;
+    if (filters)
+      await this.membership.requireEntitlement(
+        user,
+        'directory.advanced_filters',
+      );
+    const excluded = [me, ...(await this.hidden(me))];
+    if (suggestions) {
+      const [following, links] = await Promise.all([
+        this.follows.distinct('peer', { owner: me }),
+        this.connections
+          .find({
+            status: {
+              $in: [ConnectionStatus.Accepted, ConnectionStatus.Pending],
+            },
+            $or: [{ memberAId: me }, { memberBId: me }],
+          })
+          .select('memberAId memberBId')
+          .lean(),
+      ]);
+      excluded.push(
+        ...following,
+        ...links.map((l) =>
+          l.memberAId.equals(me) ? l.memberBId : l.memberAId,
+        ),
+      );
+    }
     const term = q.q?.trim().replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, '\\$&');
     const rows = await this.profiles.aggregate<{
       _id: Types.ObjectId;
@@ -102,7 +149,10 @@ export class CommunityService {
         $match: {
           ...older(q),
           visibility: MemberProfileVisibility.Members,
-          userId: { $nin: [me, ...(await this.hidden(me))] },
+          userId: { $nin: excluded },
+          ...(filters ? { locationVisibility: 'members' } : {}),
+          ...(q.city ? { city: q.city.trim() } : {}),
+          ...(q.state ? { state: q.state.trim() } : {}),
           ...(term ? { displayName: new RegExp(term, 'i') } : {}),
         },
       },
@@ -152,14 +202,12 @@ export class CommunityService {
     await this.follows.updateOne(key, { $setOnInsert: key }, { upsert: true });
     return { following: true };
   }
-  async followList(user: string, q: PageDto, incoming: boolean) {
-    const me = oid(user);
-    const rows = await this.follows.aggregate<{
-      _id: Types.ObjectId;
-      userId: Types.ObjectId;
-      displayName: string;
-      headline: string;
-    }>([
+  private async followPipeline(
+    me: Types.ObjectId,
+    q: PageDto,
+    incoming: boolean,
+  ): Promise<PipelineStage[]> {
+    return [
       { $match: { ...older(q), ...(incoming ? { peer: me } : { owner: me }) } },
       { $sort: { _id: -1 } },
       { $set: { userId: incoming ? '$owner' : '$peer' } },
@@ -190,6 +238,17 @@ export class CommunityService {
         },
       },
       { $unwind: '$profile' },
+    ];
+  }
+  async followList(user: string, q: PageDto, incoming: boolean) {
+    const me = oid(user);
+    const rows = await this.follows.aggregate<{
+      _id: Types.ObjectId;
+      userId: Types.ObjectId;
+      displayName: string;
+      headline: string;
+    }>([
+      ...(await this.followPipeline(me, q, incoming)),
       { $limit: q.limit + 1 },
       {
         $project: {
@@ -292,7 +351,7 @@ export class CommunityService {
       .limit(q.limit + 1);
     return page(rows, q.limit, (r) => ({ userId: String(r.peer) }));
   }
-  private async pair(user: string, peer: string, chat = true) {
+  async pair(user: string, peer: string, chat = true) {
     const me = oid(user),
       other = oid(peer);
     if (me.equals(other))
@@ -325,7 +384,7 @@ export class CommunityService {
   async send(user: string, peer: string, input: MessageDto) {
     const { me: sender, other: recipient } = await this.pair(user, peer);
     const key = { sender, clientId: input.clientId.toLowerCase() };
-    const message = await this.messages.findOneAndUpdate(
+    const result = await this.messages.findOneAndUpdate(
       key,
       {
         $setOnInsert: {
@@ -340,9 +399,11 @@ export class CommunityService {
         upsert: true,
         returnDocument: 'after',
         timestamps: false,
+        includeResultMetadata: true,
         setDefaultsOnInsert: true,
       },
     );
+    const message = result.value;
     if (
       !message ||
       !message.recipient.equals(recipient) ||
@@ -350,42 +411,64 @@ export class CommunityService {
       message.removedAt
     )
       throw new ConflictException('Message ID already used');
+    if (result.lastErrorObject?.upserted)
+      this.changes.emit('change', {
+        type: 'message.created',
+        user,
+        peer: String(recipient),
+        id: String(message._id),
+      });
     return messageView(message);
   }
-  async history(user: string, peer: string, q: PageDto) {
+  async history(user: string, peer: string, q: HistoryDto) {
+    if (q.before && q.after) throw new BadRequestException('Choose one cursor');
     const { me, other } = await this.pair(user, peer);
     const rows = await this.messages
       .find({
-        ...older(q),
+        ...(q.after ? { _id: { $gt: oid(q.after) } } : older(q)),
         $or: [
           { sender: me, recipient: other },
           { sender: other, recipient: me },
         ],
       })
-      .sort({ _id: -1 })
+      .sort({ _id: q.after ? 1 : -1 })
       .limit(q.limit + 1);
     return page(rows, q.limit, messageView);
   }
-  async receipt(user: string, id: string, state: string) {
+  async receipt(user: string, id: string, state: string, peer?: string) {
     if (!['delivered', 'read'].includes(state))
       throw new BadRequestException('Invalid receipt');
-    const key = { _id: oid(id), recipient: oid(user), removedAt: null };
+    const key = {
+      _id: oid(id),
+      recipient: oid(user),
+      removedAt: null,
+      ...(peer ? { sender: oid(peer) } : {}),
+    };
     const message = await this.messages.findOne(key).select('sender');
     if (!message) throw new NotFoundException();
     await this.pair(user, String(message.sender));
     const now = new Date();
-    await this.messages.updateOne(
+    const delivery = await this.messages.updateOne(
       { ...key, deliveredAt: null },
       { $set: { deliveredAt: now } },
     );
-    if (state === 'read')
-      await this.messages.updateOne(
-        { ...key, readAt: null },
-        { $set: { readAt: now } },
-      );
+    const changed =
+      state === 'read'
+        ? await this.messages.updateOne(
+            { ...key, readAt: null },
+            { $set: { readAt: now } },
+          )
+        : delivery;
+    if (changed.modifiedCount)
+      this.changes.emit('change', {
+        type: 'message.' + state,
+        user,
+        peer: String(message.sender),
+        id,
+      });
     return { state };
   }
-  async inbox(user: string, q: PageDto) {
+  async inbox(user: string, q: PageDto, unreadOnly = false) {
     const me = oid(user);
     await this.membership.requireEntitlement(user, 'chat.send');
     const rows = await this.messages.aggregate<{
@@ -394,7 +477,14 @@ export class CommunityService {
       unread: number;
       createdAt: Date;
     }>([
-      { $match: { removedAt: null, $or: [{ recipient: me }, { sender: me }] } },
+      {
+        $match: {
+          removedAt: null,
+          ...(unreadOnly
+            ? { recipient: me, readAt: null }
+            : { $or: [{ recipient: me }, { sender: me }] }),
+        },
+      },
       { $sort: { _id: -1 } },
       {
         $group: {
@@ -475,22 +565,276 @@ export class CommunityService {
       updatedAt: r.createdAt,
     }));
   }
+  async stats(user: string) {
+    const me = oid(user);
+    const count = async (incoming: boolean) => {
+      const result = await this.follows.aggregate<{ n: number }>([
+        ...(await this.followPipeline(me, { limit: 1 }, incoming)),
+        { $count: 'n' },
+      ]);
+      return result[0]?.n ?? 0;
+    };
+    const [followers, following, posts, membership] = await Promise.all([
+      count(true),
+      count(false),
+      this.posts.countDocuments({ authorId: me, status: PostStatus.Published }),
+      this.membership.getCurrentMembership(user),
+    ]);
+    return {
+      followers,
+      following,
+      posts,
+      badges: membership.tier === 'premium' ? ['premium'] : [],
+    };
+  }
+  async rankings(user: string, q: RankingDto) {
+    const excluded = await this.hidden(oid(user));
+    const now = new Date();
+    const start = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+    );
+    const active = (field: string): PipelineStage[] => [
+      {
+        $lookup: {
+          from: 'users',
+          localField: field,
+          foreignField: '_id',
+          pipeline: [
+            { $match: { role: UserRole.Member, status: UserStatus.Active } },
+            { $project: { _id: 1 } },
+          ],
+          as: 'active',
+        },
+      },
+      { $match: { 'active.0': { $exists: true } } },
+    ];
+    const items = await this.reviews.aggregate<{
+      userId: string;
+      displayName: string;
+      count: number;
+      average: number;
+    }>([
+      {
+        $match: {
+          author: { $nin: excluded },
+          subject: { $nin: excluded },
+          removedAt: null,
+          staffAuthored: { $ne: true },
+          ...(q.period === 'month' ? { createdAt: { $gte: start } } : {}),
+        },
+      },
+      ...active('author'),
+      {
+        $group: {
+          _id: '$subject',
+          average: { $avg: '$rating' },
+          count: { $sum: 1 },
+        },
+      },
+      { $match: { count: { $gte: 3 } } },
+      ...active('_id'),
+      {
+        $lookup: {
+          from: this.profiles.collection.name,
+          localField: '_id',
+          foreignField: 'userId',
+          pipeline: [
+            { $match: { visibility: MemberProfileVisibility.Members } },
+            { $project: { displayName: 1 } },
+          ],
+          as: 'profile',
+        },
+      },
+      { $unwind: '$profile' },
+      { $sort: { average: -1, count: -1, _id: 1 } },
+      { $limit: q.limit },
+      {
+        $project: {
+          _id: 0,
+          userId: { $toString: '$_id' },
+          displayName: '$profile.displayName',
+          average: 1,
+          count: 1,
+        },
+      },
+    ]);
+    return { period: q.period, minimumReviews: 3, items };
+  }
+  async devices(user: string) {
+    const rows = await this.tokens
+      .find({ owner: oid(user), expiresAt: { $gt: new Date() } })
+      .sort({ updatedAt: -1 })
+      .limit(50);
+    return {
+      items: rows.map((r) => ({
+        id: String(r._id),
+        platform: r.platform,
+        expiresAt: r.expiresAt,
+      })),
+    };
+  }
+  async registerDevice(user: string, d: DeviceDto) {
+    const owner = oid(user);
+    const expiresAt = new Date(Date.now() + 90 * 86400000);
+    try {
+      const row = await this.tokens.findOneAndUpdate(
+        { owner, token: d.token },
+        { $set: { platform: d.platform, expiresAt } },
+        { upsert: true, returnDocument: 'after' },
+      );
+      return { id: String(row._id), platform: row.platform, expiresAt };
+    } catch (error) {
+      if ((error as { code?: number }).code === 11000)
+        throw new ConflictException('Device unavailable');
+      throw error;
+    }
+  }
+  async unregister(user: string, id: string) {
+    await this.tokens.deleteOne({ _id: oid(id), owner: oid(user) });
+    return { removed: true };
+  }
+  async alerts(user: string, q: PageDto) {
+    const me = oid(user);
+    const [prefs, hidden] = await Promise.all([
+      this.preferences.findOne({ owner: me }).lean(),
+      this.hidden(me),
+    ]);
+    const [requests, reviews, chat] = await Promise.all([
+      prefs?.connections === false
+        ? []
+        : this.connections
+            .find({
+              ...older(q),
+              status: ConnectionStatus.Pending,
+              requestedById: { $nin: [me, ...hidden] },
+              $or: [{ memberAId: me }, { memberBId: me }],
+            })
+            .select('_id requestedAt')
+            .sort({ _id: -1 })
+            .limit(q.limit + 1),
+      prefs?.reviews === false
+        ? []
+        : this.reviews
+            .find({
+              ...older(q),
+              subject: me,
+              removedAt: null,
+              author: { $nin: hidden },
+            })
+            .select('_id createdAt')
+            .sort({ _id: -1 })
+            .limit(q.limit + 1),
+      prefs?.messages !== false &&
+      (await this.membership.hasEntitlement(user, 'chat.send'))
+        ? this.inbox(user, { ...q, limit: q.limit + 1 }, true)
+        : null,
+    ]);
+    const entries = [
+      ...requests.map((r) => ({
+        _id: r._id,
+        kind: 'connection',
+        createdAt: r.requestedAt,
+      })),
+      ...reviews.map((r) => ({
+        _id: r._id,
+        kind: 'review',
+        createdAt: r.createdAt,
+      })),
+      ...(chat?.items ?? []).map((r) => ({
+        _id: oid(r.lastMessageId),
+        kind: 'message',
+        createdAt: r.updatedAt,
+      })),
+    ].sort((a, b) => String(b._id).localeCompare(String(a._id)));
+    return page(entries, q.limit, (r) => ({
+      id: String(r._id),
+      kind: r.kind,
+      createdAt: r.createdAt,
+      seen: !!prefs?.seenThrough && String(r._id) <= String(prefs.seenThrough),
+    }));
+  }
+  async seen(user: string, id: string) {
+    const through = oid(id);
+    if (through.getTimestamp().getTime() > Date.now())
+      throw new BadRequestException('Invalid notification');
+    await this.preferences.updateOne(
+      { owner: oid(user) },
+      { $max: { seenThrough: through } },
+      { upsert: true },
+    );
+    return { seenThrough: String(through) };
+  }
+  async settings(
+    user: string,
+    input?: PreferencesDto,
+  ): Promise<PreferencesDto> {
+    const owner = oid(user);
+    const prefs = input
+      ? await this.preferences.findOneAndUpdate(
+          { owner },
+          { $set: input },
+          { upsert: true, returnDocument: 'after' },
+        )
+      : await this.preferences.findOne({ owner }).lean();
+    return {
+      messages: prefs?.messages ?? true,
+      connections: prefs?.connections ?? true,
+      reviews: prefs?.reviews ?? true,
+      typing: prefs?.typing ?? false,
+      presence: prefs?.presence ?? false,
+    };
+  }
+  async deletion(user: string, reason?: string) {
+    const owner = oid(user);
+    const row = reason
+      ? await this.deletions.findOneAndUpdate(
+          { owner },
+          { $set: { reason: reason.trim() } },
+          { upsert: true, returnDocument: 'after' },
+        )
+      : await this.deletions.findOne({ owner });
+    return { pending: !!row, requestedAt: row?.createdAt ?? null };
+  }
+  async cancelDeletion(user: string) {
+    await this.deletions.deleteOne({ owner: oid(user) });
+    return { pending: false };
+  }
+  async deletionQueue(q: PageDto) {
+    const rows = await this.deletions
+      .find(older(q))
+      .sort({ _id: -1 })
+      .limit(q.limit + 1);
+    return page(rows, q.limit, (r) => ({
+      userId: String(r.owner),
+      reason: r.reason,
+      requestedAt: r.createdAt,
+    }));
+  }
   async notifications(user: string) {
     const me = oid(user);
+    const prefs = await this.settings(user);
     const [requests, reviews, chat] = await Promise.all([
-      this.connections.countDocuments({
-        status: ConnectionStatus.Pending,
-        requestedById: { $ne: me },
-        $or: [{ memberAId: me }, { memberBId: me }],
-      }),
-      this.reviews.countDocuments({
-        subject: me,
-        removedAt: null,
-        author: { $nin: await this.hidden(me) },
-      }),
-      this.membership
-        .hasEntitlement(user, 'chat.send')
-        .then((enabled) => (enabled ? this.inbox(user, { limit: 50 }) : null)),
+      prefs.connections
+        ? this.connections.countDocuments({
+            status: ConnectionStatus.Pending,
+            requestedById: { $ne: me },
+            $or: [{ memberAId: me }, { memberBId: me }],
+          })
+        : 0,
+      prefs.reviews
+        ? this.reviews.countDocuments({
+            subject: me,
+            removedAt: null,
+            author: { $nin: await this.hidden(me) },
+          })
+        : 0,
+      prefs.messages
+        ? this.membership
+            .hasEntitlement(user, 'chat.send')
+            .then((enabled) =>
+              enabled ? this.inbox(user, { limit: 50 }) : null,
+            )
+        : null,
     ]);
     return {
       pendingRequests: requests,

@@ -1,5 +1,9 @@
 # Phase 14 — TESTING AND SECURITY
 
+## 2026-12-17 - Shared API
+
+Backend typecheck, ESLint, Nest build, all 35 Jest tests and isolated replica-set HTTP and WebSocket integration passed. Two sockets exercised presence, typing, retries, delivery, read and block enforcement. Synthetic data only. No production, device or load checks. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 2026-12-14 verification: backend typecheck, ESLint, Nest build, all 35 unit tests and the isolated replica-set HTTP/WebSocket integration run passed. Admin typecheck, lint and Webpack production build passed. Local preview returned 200 for the panel, API health and OpenAPI document and 401 for an anonymous overview request. Email delivery was simulated. No real account deletion, signed-in browser review, phone test or production rollout was performed.
 
 ## 2026-12-14 backend progress

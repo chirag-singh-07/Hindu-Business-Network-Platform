@@ -1,5 +1,9 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-17 - Shared API
+
+The shared backend supports saved and authored feeds, counts, deletion requests, live chat commands and device registration. Flutter controls and device validation remain separate. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-17 - Mobile profiles and account settings
 
 Added Posts and About, a device-only photo picker, follower lists, skeleton states, animated tabs, Settings navigation and bottom sign-out. Delete account prepares an email draft or clipboard text. Members must supply the verified recipient and send it themselves. No member deletion endpoint or configured support address exists. Dart analysis, 47 tests and 6 simulated UI previews passed. Android debug build 11 was signed, installed and cold launched on the connected Vivo. The session restored to Home and the new Profile tab showed setup, counts and Posts and About controls. No account data or messages changed. Physical photo selection, live deletion request handoff and native iOS remain unverified.

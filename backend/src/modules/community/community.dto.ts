@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsIn,
   IsInt,
   IsMongoId,
@@ -25,6 +26,40 @@ export class PageDto {
 }
 export class SearchDto extends PageDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(80) q?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(80)
+  city?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(80)
+  state?: string;
+}
+export class PreferencesDto {
+  @ApiProperty() @IsBoolean() messages!: boolean;
+  @ApiProperty() @IsBoolean() connections!: boolean;
+  @ApiProperty() @IsBoolean() reviews!: boolean;
+  @ApiProperty() @IsBoolean() typing!: boolean;
+  @ApiProperty() @IsBoolean() presence!: boolean;
+}
+export class DeletionRequestDto {
+  @ApiProperty() @IsString() @Matches(/\S/) @MaxLength(500) reason!: string;
+}
+export class HistoryDto extends PageDto {
+  @ApiPropertyOptional() @IsOptional() @IsMongoId() after?: string;
+}
+export class DeviceDto {
+  @ApiProperty() @IsIn(['android', 'ios', 'web']) platform!: string;
+  @ApiProperty() @IsString() @Matches(/^\S{20,2048}$/) token!: string;
+}
+export class RankingDto {
+  @ApiPropertyOptional() @IsIn(['month', 'all']) period = 'all';
+  @ApiPropertyOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50) limit =
+    20;
 }
 export class MessageDto {
   @ApiProperty() @IsUUID() clientId!: string;

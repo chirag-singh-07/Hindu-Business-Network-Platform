@@ -1,5 +1,9 @@
 # Phase 05 — CONNECTIONS
 
+## 2026-12-17 - Shared API
+
+Discovery suggestions exclude existing follows and open relationships. Advanced city and state filters check the entitlement and public-to-members location setting. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
+
 ## 2026-12-14 - Following and directory
 
 Member-only following, followers and relationship summaries are connected to Explore. Integration checks cover duplicate follows, private targets, blocking and visibility. See backend/CLIENTS.md for the API contract.

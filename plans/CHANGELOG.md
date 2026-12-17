@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 - Shared member backend
+
+- Extended authenticated direct chat with live commands, receipt hints, reconnect catch-up and opt-in presence and typing. Added notification preferences, inbox, seen state and expiring device registration.
+- Added private bookmarks, author feeds, owner counts, discovery suggestions, premium location filters, peer rating lists, session controls, private profile export and reviewed deletion requests.
+- Backend typecheck, ESLint, Nest build, all 35 Jest tests and isolated MongoDB HTTP and WebSocket integration passed. See [client contracts](../backend/CLIENTS.md#member-backend-update-2026-12-17).
+- Next connect new controls in both clients. The live channel assumes one API instance. External push, cross-server fan-out, calibrated points and awards, verification decisions and ad billing/delivery remain open. Membership purchasing is deferred. No production rollout, real mail, load, browser or device tests.
+
 ## 2026-12-17 - Mobile profiles and account settings
 
 Added a sliding bottom-tab highlight, directional page transitions and light/dark skeleton states that respect reduced motion. Profile photos use a per-account thumbnail in secure storage. Members can open peer pages from Find and follow lists. Added notification and membership summaries and an account deletion reason and review flow.
