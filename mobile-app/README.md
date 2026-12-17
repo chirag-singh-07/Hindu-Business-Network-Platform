@@ -1,6 +1,6 @@
 # HBN Members
 
-Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member search, posts, photos, likes and comments use live member data. Posting, commenting and reacting change real records. Bookmarks last for this session. My posts filters the loaded pages. Use Load more to search older pages. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Tap Account in the top right to open My profile, check the signed-in email or sign out.
+Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member search, posts, photos, likes and comments use live member data. Posting, commenting and reacting change real records. Bookmarks last for this session. My posts filters the loaded pages. Use Load more to search older pages. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Tap Profile in the bottom bar to check your signed-in email or sign out. The gear at the top opens Settings, where you can find Saved and My posts.
 
 ## Onboarding and registration
 
@@ -8,9 +8,15 @@ Swipe the welcome illustration or tap Explore HBN, then Next. The introduction f
 
 ## My profile
 
-Open Account, then create or edit your profile and business separately. Pull down to reload both. Saving writes to the live account. The visibility switches control member access. A private personal profile hides the business too. Location and business contact sharing start off. A visible business lists its city, state and country regardless of contact sharing.
+Open Profile, then create or edit your profile and business separately. Pull down to reload both. Saving writes to the live account. The visibility switches control member access. A private personal profile hides the business too. Location and business contact sharing start off. A visible business lists its city, state and country regardless of contact sharing.
 
 New businesses require a still JPEG, PNG or WebP logo up to 5 MiB and 25 megapixels. The API accepts a logo on creation only. Staff control verification. Account email and personal registration phone and street address are outside these editors.
+
+## Chats
+
+Use Chats to view conversations, filter unread chats and search names and recent message previews in loaded results. Use the compose icon to select an accepted connection. HBN checks Premium messaging access on the server. The app sends real text messages of up to 2,000 characters. A retry with the same draft reuses the message ID. Opening a conversation marks visible incoming messages as read. Viewing inbox previews leaves receipts unchanged.
+
+Pull down to refresh the inbox. The first page also refreshes every 30 seconds while visible without a search. Threads check for new messages every 12 seconds while visible near the latest messages. Use the refresh icon for an immediate check. Older pages load on demand. Push notifications, presence and typing indicators are outside this implementation.
 
 ## Required AI coding skills
 
@@ -44,7 +50,7 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 
 ## Structure
 
-- lib/main.dart opens My profile. lib/profile contains the personal and business forms, self-service requests and sign-out confirmation. The plus button opens the post composer, which defaults to members only.
+- lib/main.dart hosts Home, Find, New post, Chats and Profile. lib/settings.dart provides shortcuts and activity screens. lib/profile contains the personal and business forms, self-service requests and sign-out confirmation. The plus button opens the post composer, which defaults to members only.
 - lib/core/theme/app_theme.dart defines HbnTheme and HbnPrimaryButton. All screens follow system brightness. Button press feedback, tab animations and reaction transitions respect reduced motion. lib/core/member_widgets.dart provides grouped surfaces and shared list states. Cupertino icons are bundled with the app. lib/auth/auth_layout.dart provides the shared keyboard-aware layout, brand, progress and session states. lib/auth/gate.dart handles the existing account flow, including OTP autofill and the resend timer.
 - lib/network.dart manages paginated feed state. Pull down to refresh or scroll for the next ten posts. The home tab checks every 30 minutes when visible at the top.
 - lib/feed and lib/directory contain the feature views. The composer defaults to members only. One optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels can accompany a required caption. For a device check use an approved test account and verify the new post, photo, reaction and comment after refreshing on the member website.
@@ -52,4 +58,4 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 
 - lib/auth/gate.dart manages onboarding, account forms, loading and retry. lib/auth/session.dart uses the mobile token contract in ../backend/CLIENTS.md. The refresh token and onboarding flag use flutter_secure_storage. Access tokens stay in memory. Cold starts rotate the refresh token, and the account and membership endpoints are checked on startup and resume. A rejected session requires a new login. An offline sign-out clears local access but cannot guarantee server revocation.
 
-Use a dedicated test account for device checks. Sign in, force-stop the app, reopen and confirm the email in Account. Repeat offline and retry after reconnecting. Sign out, relaunch and confirm the login screen. Automated tests use in-memory storage and a simulated API.
+Use a dedicated test account for device checks. Sign in, force-stop the app, reopen and confirm the email in Profile. Repeat offline and retry after reconnecting. Sign out, relaunch and confirm the login screen. Automated tests use in-memory storage and a simulated API.

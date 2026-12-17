@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-17 - Mobile messaging and navigation
+
+The Flutter app now has Chats and Profile in the bottom bar. Settings opens Saved, My posts, Profile & privacy, Chats and Find members. Dart analysis and 40 tests passed. Android build 10 was signature-verified, installed and launched on Vivo. On the signed-in build 9, both live profile reads returned empty and required-field checks worked. No member data was saved. Profile edits and message sends were tested using mocks. Native iOS verification remains open.
+
 ## 2026-12-17 - Flutter profiles and email verification
 
 The Flutter Account icon opens My profile. It loads both self-service records, supports creation and partial edits, and keeps sign-out behind confirmation. The email verification screen now has one code field. Dart analysis, 33 tests, four simulated previews and the Android debug build passed. Build 9 launched on the connected Vivo at sign-in. Both production profile GETs rejected anonymous access with 401. Profile saves were tested with mock HTTP only. Authenticated device reads and native iOS checks remain pending.

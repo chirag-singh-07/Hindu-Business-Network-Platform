@@ -1,5 +1,9 @@
 # Phase 07 — REALTIME CHAT
 
+## 2026-12-17 - Mobile messaging and navigation
+
+Flutter uses the existing REST inbox, connections, peer display names, history, text sends and read receipts. An active foreground thread marks visible incoming messages read. Inbox previews leave them unread. The first inbox page refreshes every 30 seconds and a thread near the latest messages checks every 12 seconds. Search filters loaded data. Retries reuse the UUID for unchanged drafts. Mock tests cover restrictions, keyboard layout, paging, search, receipt visibility and retry. Live messaging between premium connections and native iOS testing remain pending. No test messages were sent to members.
+
 ## 2026-12-14 backend progress
 Implemented direct message history, deduplicated sends, receipts, unread counts, summaries and authenticated WebSocket hints. Offline push, preferences, typing and presence remain open. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress. **Depends on:** prior phases and relevant product/legal decisions.

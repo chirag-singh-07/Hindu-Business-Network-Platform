@@ -178,6 +178,7 @@ void main() {
 
   Future<void> tap(WidgetTester t, Finder f) async {
     await t.ensureVisible(f);
+    await t.pumpAndSettle();
     await t.tap(f);
     await t.pumpAndSettle();
   }
@@ -201,6 +202,7 @@ void main() {
     await tap(t, find.byTooltip('Unlike'));
     expect(writes.last.method, 'DELETE');
     await tap(t, find.byTooltip('Bookmark').first);
+    await tap(t, find.byTooltip('Settings'));
     await tap(t, find.text('Saved'));
     await tap(t, find.byTooltip('Remove bookmark'));
     expect(find.textContaining('Bookmark a post'), findsOneWidget);
@@ -222,6 +224,7 @@ void main() {
     expect(writes.last.url.path, '/api/v1/posts/3/comments');
     await t.pageBack();
     await t.pumpAndSettle();
+    await tap(t, find.byTooltip('Settings'));
     await tap(t, find.text('My posts'));
     expect(find.text('1 comment'), findsOneWidget);
   });
@@ -229,7 +232,10 @@ void main() {
     'Post audience can change without publishing and account can be dismissed',
     (t) async {
       await start(t);
-      await tap(t, find.byTooltip('Account'));
+      expect(find.text('Saved'), findsNothing);
+      expect(find.text('My posts'), findsNothing);
+      expect(find.text('Chats'), findsOneWidget);
+      await tap(t, find.text('Profile'));
       await t.dragUntilVisible(
         find.text('Sign out'),
         find.byType(ListView),
@@ -238,8 +244,7 @@ void main() {
       expect(find.text('demo@example.com'), findsOneWidget);
       await tap(t, find.text('Sign out'));
       await tap(t, find.text('Cancel'));
-      await t.pageBack();
-      await t.pumpAndSettle();
+      await tap(t, find.text('Home'));
       await tap(t, find.byTooltip('New post'));
       await tap(t, find.text('Public'));
       expect(
@@ -289,7 +294,13 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await start(t);
     expect(Theme.of(t.element(find.byType(Home))).brightness, Brightness.dark);
-    await tap(t, find.bySemanticsLabel('Saved'));
+    await tap(t, find.byTooltip('Settings'));
+    await t.dragUntilVisible(
+      find.text('Saved'),
+      find.byType(ListView),
+      const Offset(0, -120),
+    );
+    await tap(t, find.text('Saved'));
     expect(find.text('Saved posts'), findsOneWidget);
     await t.dragUntilVisible(
       find.textContaining('Bookmark a post'),
@@ -298,6 +309,8 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.textContaining('Bookmark a post'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
     await tap(t, find.byTooltip('New post'));
     await t.enterText(find.byType(TextField), 'Large text preview');
     await t.pumpAndSettle();

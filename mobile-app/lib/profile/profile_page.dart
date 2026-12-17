@@ -97,7 +97,6 @@ class _MyProfileState extends State<MyProfile> {
       ),
     );
     if (confirmed == true && mounted) {
-      Navigator.pop(context);
       widget.logout();
     }
   }
@@ -401,62 +400,49 @@ class _MyProfileState extends State<MyProfile> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final gutter = HbnTheme.gutter(MediaQuery.sizeOf(context).width);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My profile'),
-        leading: BackButton(color: theme.colorScheme.primary),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: RefreshIndicator.adaptive(
-              onRefresh: refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 32),
-                children: [
-                  section(member, personal),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Business details',
-                    style: theme.textTheme.titleLarge!.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.45,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  section(business, company),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Account',
-                    style: theme.textTheme.titleLarge!.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.45,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  GroupSurface(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-                    child: Column(
-                      children: [
-                        _info(CupertinoIcons.envelope, widget.email),
-                        const Divider(height: 20),
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: theme.colorScheme.error,
-                          ),
-                          onPressed: signOut,
-                          child: const Text('Sign out'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+    return RefreshIndicator.adaptive(
+      onRefresh: refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 32),
+        children: [
+          section(member, personal),
+          const SizedBox(height: 24),
+          Text(
+            'Business details',
+            style: theme.textTheme.titleLarge!.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.45,
             ),
           ),
-        ),
+          const SizedBox(height: 12),
+          section(business, company),
+          const SizedBox(height: 24),
+          Text(
+            'Account',
+            style: theme.textTheme.titleLarge!.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.45,
+            ),
+          ),
+          const SizedBox(height: 12),
+          GroupSurface(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+            child: Column(
+              children: [
+                _info(CupertinoIcons.envelope, widget.email),
+                const Divider(height: 20),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.error,
+                  ),
+                  onPressed: signOut,
+                  child: const Text('Sign out'),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

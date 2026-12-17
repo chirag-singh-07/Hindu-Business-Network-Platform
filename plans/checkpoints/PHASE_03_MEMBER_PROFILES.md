@@ -1,5 +1,9 @@
 # Phase 03 — MEMBER PROFILES
 
+## 2026-12-17 - Mobile messaging and navigation
+
+Signed-in GET checks on a Vivo returned empty personal and business profiles. Both setup forms opened. Blank submission showed the full name and business logo validation messages. No test records were created. Existing-record editing and saving were tested against mock HTTP. Live verification of POST and PATCH requires approved profile data and a real business logo.
+
 ## 2026-12-17 - Flutter profiles and email verification
 
 The Flutter client reads, creates and updates the signed-in member via /members/me/profile and /members/me/business-profile. Business creation sends multipart data with a logo and may also create the personal profile from registration data. Changes use JSON PATCH with a client allowlist. Verification stays staff-controlled. Location and contact sharing default to private. No server or schema changes.

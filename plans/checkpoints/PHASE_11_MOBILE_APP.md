@@ -1,5 +1,9 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-17 - Mobile messaging and navigation
+
+The profile now lives in a tab with sign-out confirmation. The gear opens Settings and links to existing activity screens. Messaging uses the live session and the server decides access. Dart analysis and 40 tests passed. Android build 10 was signature-verified, installed and launched on Vivo. On the signed-in build 9, both live profile reads returned empty and required-field checks worked. No member data was saved. Profile edits and message sends were tested using mocks. Native iOS verification remains open.
+
 ## 2026-12-17 - Flutter profiles and email verification
 
 Flutter uses the production member endpoints through the existing authenticated session. Profile forms validate before sending changed fields. New business setup requires a logo. Editing a business cannot replace it. Verification takes a six-digit code and reuses the supplied address. Dart analysis, 33 tests, four simulated previews and the Android debug build passed. Build 9 launched on the connected Vivo at sign-in. Both production profile GETs rejected anonymous access with 401. Profile saves were tested with mock HTTP only. Authenticated device reads and native iOS checks remain pending.

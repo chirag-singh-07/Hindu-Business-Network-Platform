@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'core/theme/app_theme.dart';
 import 'network.dart';
+import 'chat/inbox.dart';
+import 'settings.dart';
 import 'profile/profile_api.dart';
 import 'profile/profile_page.dart';
 import 'feed/composer.dart';
@@ -98,17 +100,35 @@ class _HomeState extends State<Home> {
     }
   }
 
-  void account() {
-    Navigator.push(
+  Future<void> settings() async {
+    final choice = await Navigator.push<Destination>(
       context,
-      CupertinoPageRoute<void>(
-        builder: (_) => MyProfile(
-          api: ProfileApi(widget.api.session, widget.api.client),
-          email: widget.email,
-          logout: widget.logout,
-        ),
-      ),
+      CupertinoPageRoute(builder: (_) => const SettingsPage()),
     );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case Destination.profile:
+        select(3);
+      case Destination.chats:
+        select(2);
+      case Destination.find:
+        select(1);
+      case Destination.saved:
+      case Destination.posts:
+        await Navigator.push<void>(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => LibraryPage(
+              model: model,
+              saved: choice == Destination.saved,
+              create: () {
+                Navigator.pop(context);
+                create();
+              },
+            ),
+          ),
+        );
+    }
   }
 
   @override
@@ -148,7 +168,7 @@ class _HomeState extends State<Home> {
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(
-                            'HBN',
+                            tab == 3 ? 'My profile' : 'HBN',
                             style: theme.textTheme.titleLarge!.copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: -.7,
@@ -156,11 +176,11 @@ class _HomeState extends State<Home> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Account',
-                          onPressed: account,
+                          tooltip: 'Settings',
+                          onPressed: settings,
                           icon: Icon(
-                            CupertinoIcons.person_crop_circle,
-                            size: 30,
+                            CupertinoIcons.gear_alt,
+                            size: 27,
                             color: colors.primary,
                           ),
                         ),
@@ -182,9 +202,19 @@ class _HomeState extends State<Home> {
                           child: child,
                         ),
                       ),
-                      child: tab == 1
-                          ? Directory(model.api)
-                          : Feed(model, tab, scroll, create),
+                      child: switch (tab) {
+                        1 => Directory(model.api),
+                        2 => Inbox(model.api),
+                        3 => MyProfile(
+                          api: ProfileApi(
+                            widget.api.session,
+                            widget.api.client,
+                          ),
+                          email: widget.email,
+                          logout: widget.logout,
+                        ),
+                        _ => Feed(model, 0, scroll, create),
+                      },
                     ),
                   ),
                 ),
@@ -316,15 +346,15 @@ class _Tabs extends StatelessWidget {
                 ),
                 link(
                   2,
-                  CupertinoIcons.bookmark,
-                  CupertinoIcons.bookmark_fill,
-                  'Saved',
+                  CupertinoIcons.chat_bubble_2,
+                  CupertinoIcons.chat_bubble_2_fill,
+                  'Chats',
                 ),
                 link(
                   3,
-                  CupertinoIcons.doc_text,
-                  CupertinoIcons.doc_text_fill,
-                  'My posts',
+                  CupertinoIcons.person,
+                  CupertinoIcons.person_fill,
+                  'Profile',
                 ),
               ],
             ),

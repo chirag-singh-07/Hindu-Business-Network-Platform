@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 - Mobile messaging and navigation
+
+Moved Saved and My posts into Settings. Added a Profile tab and a direct message inbox with search, unread filtering, accepted connection picker, paginated history, text replies and read receipts. The membership and messaging APIs are unchanged.
+
 ## 2026-12-17 - Flutter profiles and email verification
 
 Added mobile personal and business profiles, create-time logo upload, privacy controls, independent retry states and a Save action above the keyboard. Email verification uses the previous address, with Change email available. Password recovery also carries the address forward. The backend contracts are unchanged.
