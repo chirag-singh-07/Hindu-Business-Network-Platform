@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18 - Admin access APIs
+
+Backend typecheck, lint, build, 38 unit tests and isolated integration passed.
+
+Added capabilities, super-admin staff directory, member detail, session listing, transactional suspension/restoration and session revocation. Account transitions require a reason, protect super admins, preserve pending registration checks and invalidate existing sessions. See backend/ADMIN_API.md for the full route inventory. Staff provisioning remains the existing bootstrap process. Client wiring and production rollout are pending.
+
 ## 2026-12-17 - Member policies
 
 Implemented capped v1 scoring and compensating balance changes, earned badges, super-admin profile review and the free sponsored pilot. Explicit MongoDB ObjectId types fix profile lookup and audit reference casting. Added decision history, account cleanup and concurrency tests. Backend typecheck, lint, Nest build, 38 unit tests, isolated replica-set HTTP and WebSocket integration and disposable admin bootstrap/list passed. No live database, rollout, client UI, device or load checks.

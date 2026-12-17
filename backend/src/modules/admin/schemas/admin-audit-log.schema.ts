@@ -3,6 +3,9 @@ import { Schema as MongoSchema } from 'mongoose';
 import type { Types } from 'mongoose';
 
 export enum AdminAuditAction {
+  AccountSuspended = 'account.suspended',
+  AccountRestored = 'account.restored',
+  SessionsRevoked = 'account.sessions_revoked',
   ProfileApproved = 'business.approved',
   ProfileRejected = 'business.rejected',
   ProfileRevoked = 'business.revoked',

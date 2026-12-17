@@ -12,6 +12,19 @@ module.exports = async function policies({
   privateMember,
 }) {
   const member = await account('applicant');
+  await call('get','admin/staff',admin.token,null,403,browser);
+  await call('get','admin/staff',owner.token,null,403);
+  await call('get','admin/staff',owner.token,null,200,browser);
+  await call('get','admin/members/'+member.id,owner.token,null,200,browser);
+  await call('patch','admin/accounts/'+owner.id+'/status',owner.token,{status:'suspended',reason:'test'},409,browser);
+  await call('patch','admin/accounts/'+member.id+'/status',owner.token,{status:'suspended',reason:'test'},200,browser);
+  await call('get','auth/me',member.token,null,401);
+  await call('patch','admin/accounts/'+member.id+'/status',owner.token,{status:'active',reason:'test'},200,browser);
+  await call('get','auth/me',member.token,null,401);
+  const fixture = await account('policy-applicant');
+  member.id=fixture.id;
+  member.token=fixture.token;
+  await call('get','admin/accounts/'+member.id+'/sessions',owner.token,null,200,browser);
   const viewer = await account('viewer');
   const api = async (
     method,

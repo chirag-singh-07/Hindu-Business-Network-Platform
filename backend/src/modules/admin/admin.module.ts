@@ -1,4 +1,6 @@
 import { ManagementController } from './management.controller';
+import { AccessController } from './access.controller';
+import { AccessService } from './access.service';
 import { ManagementService } from './management.service';
 import { MembershipModule } from '../membership/membership.module';
 import { InsightsService } from './insights.service';
@@ -62,7 +64,7 @@ import { SuperAdminGuard } from './super-admin.guard';
       { name: AdminAuditLog.name, schema: AdminAuditLogSchema },
     ]),
   ],
-  controllers: [AdminController, ManagementController],
-  providers: [ManagementService, InsightsService, AdminService, SuperAdminGuard],
+  controllers: [AdminController, ManagementController, AccessController],
+  providers: [ManagementService, InsightsService, AdminService, SuperAdminGuard, AccessService],
 })
 export class AdminModule {}

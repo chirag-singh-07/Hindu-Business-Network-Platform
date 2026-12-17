@@ -40,6 +40,19 @@ type AdminRequest = Request & {
 @Controller('admin')
 @UseGuards(AuthGuard, AdminRoleGuard)
 export class AdminController {
+  @Get('capabilities')
+  capabilities(@Req() request: AdminRequest) {
+    this.assertBrowser(request);
+    const elevated = request.user.role === 'super_admin';
+    return {
+      role: request.user.role,
+      readAnalytics: true, readDirectories: true,
+      manageAccounts: elevated, manageContent: elevated,
+      reviewBusinesses: elevated, moderateCampaigns: elevated,
+      reviewReports: elevated, readAudit: elevated,
+      manageBilling: false, manageSuperAdmins: false,
+    };
+  }
   constructor(
     @Inject(AdminService) private readonly admin: AdminService,
     @Inject(InsightsService) private readonly insights: InsightsService,

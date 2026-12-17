@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## 2026-12-18 - Admin access APIs
+
+Added capabilities, super-admin staff directory, member detail, session listing, transactional suspension/restoration and session revocation. Account transitions require a reason, protect super admins, preserve pending registration checks and invalidate existing sessions. See backend/ADMIN_API.md for the full route inventory. Staff provisioning remains the existing bootstrap process. Client wiring and production rollout are pending.
+
 ## 2026-12-17 - Member policy APIs
 
 See [client contracts and data changes](../../backend/CLIENTS.md#member-policies-and-apis) for /members/me/reputation, /members/me/verification, /ads/campaigns, /ads/serve, /ads/deliveries/:id/events, /admin/verifications and /admin/ads/campaigns. Super-admin decisions require a browser session, reason and current submission ID or revision. The original business tracker remains read-only. Only the dedicated review API changes verification decisions.

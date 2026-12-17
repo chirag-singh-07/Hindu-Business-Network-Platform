@@ -1,5 +1,11 @@
 # Phase 10 — ADMIN DASHBOARD
 
+## 2026-12-18 - Admin access APIs
+
+Backend typecheck, lint, build, 38 unit tests and isolated integration passed. UI controls have not been connected.
+
+Added capabilities, super-admin staff directory, member detail, session listing, transactional suspension/restoration and session revocation. Account transitions require a reason, protect super admins, preserve pending registration checks and invalidate existing sessions. See backend/ADMIN_API.md for the full route inventory. Staff provisioning remains the existing bootstrap process. Client wiring and production rollout are pending.
+
 ## 2026-12-17 - Member policies
 
 Added browser-only super-admin review queues and audited decisions for business verification and pilot ads. Member deletion cleans up award and delivery data and removes private reasons. Admin UI integration remains open. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).

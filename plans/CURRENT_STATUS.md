@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-18 - Admin access APIs
+
+Validation passed with backend typecheck, lint, Nest build, 38 unit tests and isolated integration tests including suspension, restoration, role restrictions and session invalidation. No production accounts were modified.
+
+Added capabilities, super-admin staff directory, member detail, session listing, transactional suspension/restoration and session revocation. Account transitions require a reason, protect super admins, preserve pending registration checks and invalidate existing sessions. See backend/ADMIN_API.md for the full route inventory. Staff provisioning remains the existing bootstrap process. Client wiring and production rollout are pending.
+
 ## 2026-12-17 - Member policies
 
 Implemented versioned owner points, earned badges and rating badges. The owner approved profile-only verification and free sponsored delivery. Super admins can now decide and revoke profile reviews and moderate scheduled campaign snapshots. See [policy contracts](../backend/CLIENTS.md#member-policies-and-apis).
