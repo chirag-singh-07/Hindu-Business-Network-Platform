@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-17 - Mobile navigation and interaction design
+
+The Flutter member app now uses HBN light and dark themes throughout. The signed-in screens use Cupertino icons, a rounded tab bar, an account action sheet and a sliding audience selector. The feed, directory, saved and personal posts, composer, comments and likes use consistent spacing and states. No API, storage or session contract changes.
+
+Flutter analysis was clean and all 26 tests passed with simulated accounts. Verified the debug APK signature, updated the connected Vivo to build 8 without clearing storage, and confirmed that Android displayed the app in the foreground. Live writes and iOS were not tested.
+
 ## 2026-12-14 - Mobile authentication screens
 
 The owner requested all remaining mobile auth screens together and waived individual screen approvals for this work. Onboarding, sign-in, registration, OTP, recovery, reset, session loading and retry now share the HBN light and dark theme. The sign-in footer ends at Create account. Use Create account > I have a verification code to resume verification. Pending device check when USB is available.

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'auth_layout.dart';
 
@@ -54,7 +55,7 @@ class SignIn extends StatelessWidget {
             tooltip: 'View introduction',
             onPressed: busy ? null : onIntroduction,
             color: colors.primary,
-            icon: const Icon(Icons.help_outline_rounded),
+            icon: const Icon(CupertinoIcons.question_circle),
           ),
         ),
         SizedBox(height: compact ? 12 : 24),
@@ -63,7 +64,7 @@ class SignIn extends StatelessWidget {
             radius: 24,
             backgroundColor: colors.primaryContainer,
             foregroundColor: colors.primary,
-            child: const Icon(Icons.lock_outline_rounded),
+            child: const Icon(CupertinoIcons.lock),
           ),
           const SizedBox(height: 16),
         ],

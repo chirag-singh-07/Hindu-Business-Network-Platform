@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
+import 'core/theme/app_theme.dart';
 import 'network.dart';
 import 'feed/composer.dart';
 import 'feed/social.dart';
@@ -15,22 +17,8 @@ class HbnApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'HBN Members',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: saffron,
-        primary: saffron,
-        surface: Colors.white,
-      ),
-      scaffoldBackgroundColor: Colors.white,
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xfff7f5f2),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-      ),
-    ),
+    theme: HbnTheme.light,
+    darkTheme: HbnTheme.dark,
     home: AuthGate(
       home: (email, logout, session) =>
           Home(email: email, logout: logout, api: Social(session)),
@@ -97,7 +85,8 @@ class _HomeState extends State<Home> {
   Future<void> create() async {
     final result = await Navigator.push(
       context,
-      MaterialPageRoute<Map<String, dynamic>>(
+      CupertinoPageRoute<Map<String, dynamic>>(
+        fullscreenDialog: true,
         builder: (_) => Composer(model.api),
       ),
     );
@@ -107,110 +96,246 @@ class _HomeState extends State<Home> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    Widget link(int i, IconData icon, String label) => Expanded(
-      child: TextButton(
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          foregroundColor: tab == i ? saffron : Colors.black54,
-        ),
-        onPressed: () => select(i),
-        child: Semantics(
-          selected: tab == i,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon),
-              Text(label, style: const TextStyle(fontSize: 12)),
-            ],
+  Future<void> account() async {
+    final signOut = await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('Hindu Business Network'),
+        message: Text(widget.email),
+        actions: [
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out'),
           ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
         ),
       ),
     );
+    if (signOut == true && mounted) widget.logout();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final width = MediaQuery.sizeOf(context).width;
+    final gutter = HbnTheme.gutter(width);
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 16,
-        title: Row(
-          children: [
-            ClipOval(
-              child: Image.asset(
-                'assets/hbn.jpg',
-                width: 36,
-                height: 36,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'HBN',
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                letterSpacing: -1,
-                fontSize: 26,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(widget.email),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      widget.logout();
-                    },
-                    child: const Text('Sign out'),
-                  ),
-                ],
-                content: const Text('Signed in to Hindu Business Network.'),
-              ),
-            ),
-            icon: const Icon(Icons.info_outline, size: 16),
-            label: const Text('Account'),
-          ),
-        ],
-      ),
       body: SafeArea(
+        bottom: keyboard,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
-            child: ListenableBuilder(
-              listenable: model,
-              builder: (_, _) => tab == 1
-                  ? Directory(model.api)
-                  : Feed(model, tab, scroll, create),
+            child: Column(
+              children: [
+                if (!keyboard)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: gutter,
+                      right: gutter - 6,
+                      top: 4,
+                    ),
+                    child: Row(
+                      children: [
+                        ClipOval(
+                          child: Image.asset(
+                            'assets/hbn.jpg',
+                            width: 34,
+                            height: 34,
+                            fit: BoxFit.cover,
+                            excludeFromSemantics: true,
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            'HBN',
+                            style: theme.textTheme.titleLarge!.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.7,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Account',
+                          onPressed: account,
+                          icon: Icon(
+                            CupertinoIcons.person_crop_circle,
+                            size: 30,
+                            color: colors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: model,
+                    builder: (_, _) => TweenAnimationBuilder<double>(
+                      key: ValueKey(tab),
+                      duration: reduced ? Duration.zero : HbnTheme.step,
+                      curve: Curves.easeOutCubic,
+                      tween: Tween(begin: 0, end: 1),
+                      builder: (_, value, child) => Transform.translate(
+                        offset: Offset(0, (1 - value) * 10),
+                        child: Opacity(
+                          opacity: .65 + value * .35,
+                          child: child,
+                        ),
+                      ),
+                      child: tab == 1
+                          ? Directory(model.api)
+                          : Feed(model, tab, scroll, create),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: Color(0xffeeeae7))),
-          ),
-          child: Row(
-            children: [
-              link(0, Icons.home_rounded, 'Home'),
-              link(1, Icons.search, 'Find'),
-              Transform.translate(
-                offset: const Offset(0, -8),
-                child: FloatingActionButton(
-                  tooltip: 'New post',
-                  shape: const CircleBorder(),
-                  backgroundColor: saffron,
-                  foregroundColor: Colors.white,
-                  onPressed: create,
-                  child: const Icon(Icons.add),
-                ),
+      bottomNavigationBar: keyboard
+          ? null
+          : _Tabs(index: tab, onSelect: select, onCreate: create),
+    );
+  }
+}
+
+class _Tabs extends StatelessWidget {
+  const _Tabs({
+    required this.index,
+    required this.onSelect,
+    required this.onCreate,
+  });
+  final int index;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : HbnTheme.step;
+    final compact = MediaQuery.sizeOf(context).width < 370;
+    final largeText = MediaQuery.textScalerOf(context).scale(12) > 17;
+    Widget link(int i, IconData icon, IconData selectedIcon, String label) {
+      final active = i == index;
+      final color = active ? colors.primary : colors.onSurfaceVariant;
+      return Expanded(
+        child: Semantics(
+          selected: active,
+          child: AnimatedContainer(
+            duration: duration,
+            curve: Curves.easeOut,
+            decoration: ShapeDecoration(
+              shape: const StadiumBorder(),
+              color: active ? colors.primaryContainer : colors.surface,
+            ),
+            child: TextButton(
+              onPressed: () => onSelect(i),
+              style: TextButton.styleFrom(
+                foregroundColor: color,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                minimumSize: const Size(48, 52),
+                shape: const StadiumBorder(),
               ),
-              link(2, Icons.bookmark_outline, 'Saved'),
-              link(3, Icons.person_outline, 'My posts'),
-            ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    active ? selectedIcon : icon,
+                    size: 22,
+                    color: color,
+                    semanticLabel: largeText ? label : null,
+                  ),
+                  if (!largeText) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: compact ? 10 : 11,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        letterSpacing: -.25,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return SafeArea(
+      top: false,
+      minimum: EdgeInsets.fromLTRB(compact ? 8 : 16, 6, compact ? 8 : 16, 10),
+      child: Align(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 540),
+          child: Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(36),
+              border: Border.all(
+                color: colors.outline.withValues(alpha: .17),
+                width: .7,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.shadow.withValues(alpha: .09),
+                  blurRadius: 22,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                link(
+                  0,
+                  CupertinoIcons.house,
+                  CupertinoIcons.house_fill,
+                  'Home',
+                ),
+                link(1, CupertinoIcons.search, CupertinoIcons.search, 'Find'),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
+                  child: IconButton.filled(
+                    tooltip: 'New post',
+                    style: IconButton.styleFrom(
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
+                      minimumSize: const Size.square(48),
+                    ),
+                    onPressed: onCreate,
+                    icon: const Icon(CupertinoIcons.plus, size: 26),
+                  ),
+                ),
+                link(
+                  2,
+                  CupertinoIcons.bookmark,
+                  CupertinoIcons.bookmark_fill,
+                  'Saved',
+                ),
+                link(
+                  3,
+                  CupertinoIcons.doc_text,
+                  CupertinoIcons.doc_text_fill,
+                  'My posts',
+                ),
+              ],
+            ),
           ),
         ),
       ),

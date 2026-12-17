@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 abstract final class HbnTheme {
@@ -58,15 +59,53 @@ abstract final class HbnTheme {
       fontWeight: FontWeight.w600,
       height: 1.25,
     );
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-    );
+    const shape = StadiumBorder();
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: color, width: width),
         );
+    // Build only the pressed layer so focus, hit testing and semantics stay native.
+    Widget feedback(
+      BuildContext context,
+      Set<WidgetState> states,
+      Widget? child,
+    ) {
+      if (MediaQuery.disableAnimationsOf(context)) return child!;
+      final pressed = states.contains(WidgetState.pressed);
+      return AnimatedScale(
+        scale: pressed ? .94 : 1,
+        duration: Duration(milliseconds: pressed ? 85 : 210),
+        curve: pressed ? Curves.easeOut : Curves.easeOutBack,
+        child: child,
+      );
+    }
+
     return base.copyWith(
+      splashFactory: NoSplash.splashFactory,
+      dividerColor: colors.outline.withValues(alpha: .2),
+      dividerTheme: DividerThemeData(
+        color: colors.outline.withValues(alpha: .2),
+        thickness: .65,
+      ),
+      appBarTheme: AppBarThemeData(
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: canvas,
+        foregroundColor: colors.onSurface,
+        titleTextStyle: text.titleMedium!.copyWith(
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -.35,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size.square(48),
+          splashFactory: NoSplash.splashFactory,
+        ).copyWith(foregroundBuilder: feedback),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surface,
@@ -91,14 +130,15 @@ abstract final class HbnTheme {
           shape: shape,
           textStyle: action,
           animationDuration: press,
+          foregroundBuilder: feedback,
         ),
       ),
       textTheme: text.copyWith(
         headlineLarge: text.headlineLarge!.copyWith(
           fontSize: 32,
           height: 1.12,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -1,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -1.1,
         ),
         bodyLarge: text.bodyLarge!.copyWith(
           fontSize: 16,
@@ -119,6 +159,7 @@ abstract final class HbnTheme {
           textStyle: action,
           shape: shape,
           animationDuration: press,
+          foregroundBuilder: feedback,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -128,6 +169,7 @@ abstract final class HbnTheme {
           textStyle: action,
           shape: shape,
           animationDuration: press,
+          foregroundBuilder: feedback,
         ),
       ),
     );
@@ -174,7 +216,7 @@ class HbnPrimaryButton extends StatelessWidget {
             )
           else
             Icon(
-              busy ? Icons.hourglass_empty : Icons.arrow_forward_rounded,
+              busy ? CupertinoIcons.hourglass : CupertinoIcons.arrow_right,
               size: 20,
             ),
         ],

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -95,7 +96,9 @@ class AuthMessage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Icon(
-              isError ? Icons.error_outline : Icons.info_outline,
+              isError
+                  ? CupertinoIcons.exclamationmark_circle
+                  : CupertinoIcons.info_circle,
               size: 20,
               color: color,
             ),
@@ -135,7 +138,7 @@ class RegistrationProgress extends StatelessWidget {
             IconButton(
               tooltip: 'Previous step',
               onPressed: onBack,
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const Icon(CupertinoIcons.chevron_left),
             ),
             Expanded(
               child: Text(
@@ -235,7 +238,7 @@ class SessionStatus extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           if (reduced)
-            Icon(Icons.hourglass_empty, color: colors.primary)
+            Icon(CupertinoIcons.hourglass, color: colors.primary)
           else
             Center(
               child: SizedBox(

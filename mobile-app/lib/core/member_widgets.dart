@@ -1,0 +1,130 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+class GroupSurface extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  const GroupSurface({
+    super.key,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: colors.outline.withValues(alpha: .12),
+          width: .7,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: .035),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+class MemberStatus extends StatelessWidget {
+  final String title;
+  final String? detail;
+  final IconData icon;
+  final VoidCallback? retry;
+  const MemberStatus(
+    this.title, {
+    super.key,
+    required this.icon,
+    this.detail,
+    this.retry,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: colors.primaryContainer,
+              foregroundColor: colors.primary,
+              child: Icon(icon, size: 26),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium!.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (detail != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                detail!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge,
+              ),
+            ],
+            if (retry != null)
+              TextButton(onPressed: retry, child: const Text('Retry')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class MemberLoading extends StatelessWidget {
+  const MemberLoading({super.key});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Center(
+      child: Semantics(
+        label: 'Loading',
+        child: CupertinoActivityIndicator(
+          animating: !MediaQuery.disableAnimationsOf(context),
+        ),
+      ),
+    ),
+  );
+}
+
+class ToggleGlyph extends StatelessWidget {
+  final bool selected;
+  final IconData icon, filled;
+  const ToggleGlyph({
+    super.key,
+    required this.selected,
+    required this.icon,
+    required this.filled,
+  });
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220),
+    switchInCurve: Curves.easeOutBack,
+    transitionBuilder: (child, anim) =>
+        ScaleTransition(scale: anim, child: child),
+    child: Icon(
+      selected ? filled : icon,
+      key: ValueKey(selected),
+      color: selected
+          ? Theme.of(context).colorScheme.primary
+          : Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
+  );
+}

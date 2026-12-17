@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 - Mobile navigation and interaction design
+
+Updated the Flutter UI with iPhone-style navigation, typography, pill buttons, press feedback and animated reactions. Added cupertino_icons 1.0.8, grouped surfaces and accessible loading, empty and retry states. Member search supports clearing the query. The account sheet keeps sign-out separate from cancellation.
+
+Flutter analysis was clean and all 26 tests passed with simulated accounts. Verified the debug APK signature, updated the connected Vivo to build 8 without clearing storage, and confirmed that Android displayed the app in the foreground. Live writes and iOS were not tested.
+
 ## 2026-12-14 - Mobile authentication screens
 
 Removed the Verify email footer button and added a way to resume verification under the email field on registration step one. Updated all four registration steps, forgot password, reset, OTP, loading and retry with themed fields, actions and keyboard-aware scrolling. Existing login, storage, API and password validation rules remain intact.

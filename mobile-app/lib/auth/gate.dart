@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -317,8 +318,8 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
                       }),
                 icon: Icon(
                   visible.contains(name)
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+                      ? CupertinoIcons.eye_slash
+                      : CupertinoIcons.eye,
                 ),
               )
             : null,
@@ -401,18 +402,18 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
     'code': '000000',
   };
   static const icons = {
-    'firstName': Icons.person_outline_rounded,
-    'lastName': Icons.person_outline_rounded,
-    'email': Icons.mail_outline_rounded,
-    'phone': Icons.phone_outlined,
-    'countryCode': Icons.public,
-    'postalCode': Icons.pin_drop_outlined,
-    'addressLine1': Icons.home_outlined,
+    'firstName': CupertinoIcons.person,
+    'lastName': CupertinoIcons.person,
+    'email': CupertinoIcons.envelope,
+    'phone': CupertinoIcons.phone,
+    'countryCode': CupertinoIcons.globe,
+    'postalCode': CupertinoIcons.map_pin,
+    'addressLine1': CupertinoIcons.house,
     'city': Icons.location_city_rounded,
-    'state': Icons.map_outlined,
-    'password': Icons.lock_outline_rounded,
-    'confirm': Icons.lock_outline_rounded,
-    'code': Icons.tag_rounded,
+    'state': CupertinoIcons.map,
+    'password': CupertinoIcons.lock,
+    'confirm': CupertinoIcons.lock,
+    'code': CupertinoIcons.number,
   };
   void changeStep(int next) {
     FocusScope.of(context).unfocus();
@@ -532,11 +533,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
               radius: 24,
               backgroundColor: colors.primaryContainer,
               foregroundColor: colors.primary,
-              child: Icon(
-                verify
-                    ? Icons.mark_email_read_outlined
-                    : Icons.mail_outline_rounded,
-              ),
+              child: const Icon(CupertinoIcons.envelope),
             ),
           ),
           const SizedBox(height: 16),

@@ -1,4 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../core/member_widgets.dart';
+import '../core/theme/app_theme.dart';
+import '../auth/auth_layout.dart';
 import '../auth/session.dart';
 import '../network.dart';
 
@@ -83,89 +87,177 @@ class _ThreadState extends State<Thread> {
   @override
   Widget build(BuildContext context) {
     final likes = widget.likes;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final gutter = HbnTheme.gutter(MediaQuery.sizeOf(context).width);
+    final canSend =
+        !loading &&
+        !sending &&
+        reply.text.trim().isNotEmpty &&
+        reply.text.trim().length <= 2000;
     return Scaffold(
-      appBar: AppBar(title: Text(likes ? 'Liked by' : 'Comments')),
+      appBar: AppBar(
+        leading: BackButton(color: colors.primary),
+        title: Text(likes ? 'Liked by' : 'Comments'),
+      ),
       body: SafeArea(
-        child: Column(
-          children: [
-            if (likes)
-              const Padding(
-                padding: EdgeInsets.all(12),
-                child: Text('Only profiles visible to you are listed.'),
-              ),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: load,
-                child: ListView.builder(
-                  controller: scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: rows.length + 1,
-                  itemBuilder: (context, i) {
-                    if (i == rows.length) {
-                      if (loading) return const LinearProgressIndicator();
-                      if (error != null) {
-                        return TextButton(
-                          onPressed: () => load(more: cursor != null),
-                          child: Text('$error Retry'),
-                        );
-                      }
-                      if (cursor != null) {
-                        return TextButton(
-                          onPressed: () => load(more: true),
-                          child: const Text('Load more'),
-                        );
-                      }
-                      if (rows.isEmpty) {
-                        return Center(
-                          child: Text(
-                            likes
-                                ? 'No visible likes yet.'
-                                : 'Start the conversation.',
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Column(
+              children: [
+                Expanded(
+                  child: RefreshIndicator.adaptive(
+                    onRefresh: load,
+                    child: ListView.builder(
+                      controller: scroll,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 16),
+                      itemCount: rows.length + 2,
+                      itemBuilder: (context, i) {
+                        if (i == 0) {
+                          return likes
+                              ? const Padding(
+                                  padding: EdgeInsets.only(bottom: 16),
+                                  child: AuthMessage(
+                                    'Only profiles visible to you are listed.',
+                                  ),
+                                )
+                              : const SizedBox.shrink();
+                        }
+                        if (i > rows.length) {
+                          if (loading) return const MemberLoading();
+                          if (error != null) {
+                            return MemberStatus(
+                              'Couldn’t load ${likes ? 'likes' : 'comments'}',
+                              icon: CupertinoIcons.exclamationmark_circle,
+                              detail: error,
+                              retry: () => load(more: cursor != null),
+                            );
+                          }
+                          if (cursor != null) {
+                            return TextButton(
+                              onPressed: () => load(more: true),
+                              child: const Text('Load more'),
+                            );
+                          }
+                          if (rows.isEmpty) {
+                            return MemberStatus(
+                              likes
+                                  ? 'No visible likes yet.'
+                                  : 'Start the conversation.',
+                              icon: likes
+                                  ? CupertinoIcons.heart
+                                  : CupertinoIcons.chat_bubble,
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        }
+                        final row = rows[i - 1],
+                            name = widget.model.api.byline(row);
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Avatar(name),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: GroupSurface(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        style: theme.textTheme.titleSmall!
+                                            .copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      if (!likes) ...[
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          row['content'],
+                                          style: theme.textTheme.bodyLarge!
+                                              .copyWith(
+                                                color: colors.onSurface,
+                                              ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         );
-                      }
-                      return const SizedBox.shrink();
-                    }
-                    final row = rows[i], name = widget.model.api.byline(row);
-                    return ListTile(
-                      leading: Avatar(name),
-                      title: Text(name),
-                      subtitle: likes ? null : Text(row['content']),
-                    );
-                  },
-                ),
-              ),
-            ),
-            if (sendError != null) Text(sendError!),
-            if (!likes)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: TextField(
-                  controller: reply,
-                  readOnly: sending,
-                  maxLength: 2000,
-                  maxLines: 4,
-                  minLines: 1,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: 'Write a comment',
-                    suffixIcon: IconButton(
-                      tooltip: 'Send comment',
-                      onPressed:
-                          loading ||
-                              sending ||
-                              reply.text.trim().isEmpty ||
-                              reply.text.trim().length > 2000
-                          ? null
-                          : send,
-                      icon: sending
-                          ? const CircularProgressIndicator()
-                          : const Icon(Icons.send_rounded),
+                      },
                     ),
                   ),
                 ),
-              ),
-          ],
+                if (!likes)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, 6, gutter, 8),
+                    child: Column(
+                      children: [
+                        if (sendError != null)
+                          AuthMessage(sendError!, isError: true),
+                        TextField(
+                          controller: reply,
+                          readOnly: sending,
+                          maxLength: 2000,
+                          maxLines: MediaQuery.viewInsetsOf(context).bottom > 0
+                              ? 2
+                              : 4,
+                          minLines: 1,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                            hintText: 'Write a comment',
+                            counterText: reply.text.length < 1800 ? '' : null,
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide(
+                                color: colors.outline.withValues(alpha: .5),
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide(
+                                color: colors.primary,
+                                width: 1.5,
+                              ),
+                            ),
+                            suffixIcon: IconButton(
+                              tooltip: 'Send comment',
+                              color: colors.primary,
+                              onPressed: canSend ? send : null,
+                              icon: sending
+                                  ? CupertinoActivityIndicator(
+                                      animating:
+                                          !MediaQuery.disableAnimationsOf(
+                                            context,
+                                          ),
+                                    )
+                                  : const Icon(
+                                      CupertinoIcons.arrow_up_circle_fill,
+                                      size: 30,
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

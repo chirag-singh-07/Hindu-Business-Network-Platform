@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
 import 'package:members/main.dart';
+import 'package:members/core/theme/app_theme.dart';
 import 'package:members/auth/session.dart';
 import 'package:members/network.dart';
 import 'package:members/feed/social.dart';
@@ -164,6 +165,8 @@ void main() {
   Future<void> start(WidgetTester t) async {
     await t.pumpWidget(
       MaterialApp(
+        theme: HbnTheme.light,
+        darkTheme: HbnTheme.dark,
         home: Home(email: 'demo@example.com', logout: () {}, api: api),
       ),
     );
@@ -218,5 +221,102 @@ void main() {
     await t.pumpAndSettle();
     await tap(t, find.text('My posts'));
     expect(find.text('1 comment'), findsOneWidget);
+  });
+  testWidgets(
+    'Post audience can change without publishing and account can be dismissed',
+    (t) async {
+      await start(t);
+      await tap(t, find.byTooltip('Account'));
+      expect(find.text('demo@example.com'), findsOneWidget);
+      await tap(t, find.text('Cancel'));
+      await tap(t, find.byTooltip('New post'));
+      await tap(t, find.text('Public'));
+      expect(
+        find.text('Anyone with the link can see this post.'),
+        findsOneWidget,
+      );
+      await tap(t, find.byTooltip('Close'));
+      expect(writes, isEmpty);
+      await tap(t, find.text('0 likes').first);
+      expect(find.text('No visible likes yet.'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+    },
+  );
+
+  testWidgets('Search survives the keyboard and clear restores results', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await start(t);
+    await tap(t, find.text('Find'));
+    await t.enterText(find.byType(TextField), 'none');
+    t.view.viewInsets = const FakeViewPadding(bottom: 210);
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pumpAndSettle();
+    expect(find.text('none'), findsOneWidget);
+    await tap(t, find.byTooltip('Clear search'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pumpAndSettle();
+    t.view.resetViewInsets();
+    await t.pumpAndSettle();
+    expect(find.text('Studio'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Dark feed, saved state and composer support large type', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await start(t);
+    expect(Theme.of(t.element(find.byType(Home))).brightness, Brightness.dark);
+    await tap(t, find.bySemanticsLabel('Saved'));
+    expect(find.text('Saved posts'), findsOneWidget);
+    await t.dragUntilVisible(
+      find.textContaining('Bookmark a post'),
+      find.byType(ListView),
+      const Offset(0, -140),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('Bookmark a post'), findsOneWidget);
+    await tap(t, find.byTooltip('New post'));
+    await t.enterText(find.byType(TextField), 'Large text preview');
+    await t.pumpAndSettle();
+    expect(find.text('Post'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Button feedback follows reduced motion', (t) async {
+    for (final reduced in [false, true]) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: HbnTheme.light,
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: Scaffold(
+              body: HbnPrimaryButton(label: 'Continue', onPressed: () {}),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final button = find.byType(FilledButton);
+      final pointer = await t.startGesture(t.getCenter(button));
+      await t.pump(const Duration(milliseconds: 120));
+      final scales = t.widgetList<AnimatedScale>(
+        find.descendant(of: button, matching: find.byType(AnimatedScale)),
+      );
+      expect(scales.any((s) => s.scale < 1), !reduced);
+      await pointer.up();
+      await t.pumpAndSettle();
+    }
   });
 }

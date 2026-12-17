@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
+import '../core/theme/app_theme.dart';
+import '../core/member_widgets.dart';
+
 import 'package:flutter/material.dart';
 import '../network.dart';
 import '../auth/session.dart';
@@ -26,6 +30,7 @@ class _DirectoryState extends State<Directory> {
 
   @override
   void dispose() {
+    search.dispose();
     timer?.cancel();
     super.dispose();
   }
@@ -53,48 +58,122 @@ class _DirectoryState extends State<Directory> {
     }
   }
 
+  final search = TextEditingController();
+  void updateQuery(String value) {
+    timer?.cancel();
+    rev++;
+    setState(() {
+      rows.clear();
+      cursor = null;
+      query = value.trim();
+      loading = true;
+      error = null;
+    });
+    timer = Timer(const Duration(milliseconds: 400), load);
+  }
+
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
-      Text('Find members', style: Theme.of(context).textTheme.headlineSmall),
-      const SizedBox(height: 12),
-      TextField(
-        maxLength: 80,
-        decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.search),
-          hintText: 'Search by display name',
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final gutter = HbnTheme.gutter(MediaQuery.sizeOf(context).width);
+    final colors = theme.colorScheme;
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 20),
+      children: [
+        Semantics(
+          header: true,
+          child: Text('Find members', style: theme.textTheme.headlineLarge),
         ),
-        onChanged: (v) {
-          timer?.cancel();
-          rev++;
-          setState(() {
-            rows.clear();
-            cursor = null;
-            query = v.trim();
-            loading = true;
-            error = null;
-          });
-          timer = Timer(const Duration(milliseconds: 400), load);
-        },
-      ),
-      for (final m in rows)
-        ListTile(
-          leading: Avatar(m['displayName']),
-          title: Text(m['displayName']),
-          subtitle: m['headline'] == null ? null : Text(m['headline']),
+        const SizedBox(height: 16),
+        TextField(
+          controller: search,
+          maxLength: 80,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            counterText: '',
+            border: InputBorder.none,
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide.none,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            prefixIcon: const Icon(CupertinoIcons.search, size: 20),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 13,
+            ),
+            hintText: 'Search by display name',
+            suffixIcon: search.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(
+                      CupertinoIcons.xmark_circle_fill,
+                      size: 19,
+                    ),
+                    onPressed: () {
+                      search.clear();
+                      updateQuery('');
+                    },
+                  ),
+          ),
+          onChanged: updateQuery,
         ),
-      if (loading)
-        const LinearProgressIndicator()
-      else if (error != null)
-        TextButton(onPressed: () => load(), child: Text('$error Retry'))
-      else if (rows.isEmpty)
-        const Text('No matching members.')
-      else if (cursor != null)
-        TextButton(
-          onPressed: () => load(more: true),
-          child: const Text('Load more'),
-        ),
-    ],
-  );
+        const SizedBox(height: 20),
+        if (rows.isNotEmpty)
+          GroupSurface(
+            child: Column(
+              children: [
+                for (final (i, m) in rows.indexed) ...[
+                  if (i > 0) const Divider(height: 1, indent: 74),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 5,
+                    ),
+                    leading: Avatar(m['displayName']),
+                    title: Text(
+                      m['displayName'],
+                      style: theme.textTheme.titleMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: m['headline'] == null
+                        ? null
+                        : Text(
+                            m['headline'],
+                            style: theme.textTheme.bodyMedium!.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        if (loading)
+          const MemberLoading()
+        else if (error != null)
+          MemberStatus(
+            'Couldn’t load members',
+            icon: CupertinoIcons.exclamationmark_circle,
+            detail: error,
+            retry: () => load(),
+          )
+        else if (rows.isEmpty)
+          MemberStatus(
+            'No matching members.',
+            icon: CupertinoIcons.person_2,
+            detail: query.isEmpty
+                ? null
+                : 'Try a shorter name or clear the search.',
+          )
+        else if (cursor != null)
+          TextButton(
+            onPressed: () => load(more: true),
+            child: const Text('Load more'),
+          ),
+      ],
+    );
+  }
 }

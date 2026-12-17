@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'feed/social.dart';
 import 'auth/session.dart';
 
-const saffron = Color(0xffc44609);
-
 String failure(Object e) =>
     e is Problem ? e.message : 'Unable to load this update. Please try again.';
 
@@ -106,12 +104,28 @@ class Avatar extends StatelessWidget {
   final String name;
   const Avatar(this.name, {super.key});
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-    backgroundColor: const Color(0xffffebdc),
-    foregroundColor: saffron,
-    child: Text(
-      name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-      style: const TextStyle(fontWeight: FontWeight.bold),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final initials = words
+        .take(2)
+        .map((w) => w.characters.first)
+        .join()
+        .toUpperCase();
+    return CircleAvatar(
+      radius: 21,
+      backgroundColor: colors.primaryContainer,
+      foregroundColor: colors.primary,
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            initials.isEmpty ? '?' : initials,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          ),
+        ),
+      ),
+    );
+  }
 }

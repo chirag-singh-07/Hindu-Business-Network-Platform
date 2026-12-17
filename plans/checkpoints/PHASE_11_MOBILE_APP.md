@@ -1,5 +1,11 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-17 - Mobile navigation and interaction design
+
+The app-wide UI update retains HBN colors, onboarding artwork, existing auth and feed requests, ten-post pagination and 30-minute refresh. Widget checks cover reduced motion, large text, the account sheet, audience changes, member search and keyboard handling. Local previews use simulated data. Native iOS validation requires macOS and remains pending.
+
+Flutter analysis was clean and all 26 tests passed with simulated accounts. Verified the debug APK signature, updated the connected Vivo to build 8 without clearing storage, and confirmed that Android displayed the app in the foreground. Live writes and iOS were not tested.
+
 ## 2026-12-14 - Mobile authentication screens
 
 Completed the grouped auth UI as authorized. Registration retains three controls per step, including consent on the final step. Signup still opens verification. Tested the existing-code shortcut, paste and resend cooldown, offline session retry, and enlarged text in dark portrait and landscape layouts. Reviewed ten local Flutter screen renders. A physical device check remains pending.
