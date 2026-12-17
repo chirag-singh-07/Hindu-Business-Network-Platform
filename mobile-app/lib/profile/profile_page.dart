@@ -8,16 +8,45 @@ import '../auth/session.dart';
 import 'profile_api.dart';
 import 'profile_editor.dart';
 
+import '../feed/feed.dart';
+import 'people_page.dart';
+import 'profile_photo.dart';
+
+void openMember(BuildContext context, Timeline model, String userId) {
+  Navigator.push(
+    context,
+    CupertinoPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: const Text('Member profile')),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 620),
+              child: MyProfile(
+                api: ProfileApi(model.api.session, model.api.client),
+                model: model,
+                peer: userId,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class MyProfile extends StatefulWidget {
   const MyProfile({
     super.key,
     required this.api,
-    required this.email,
-    required this.logout,
+    required this.model,
+    this.photo,
+    this.peer,
   });
   final ProfileApi api;
-  final String email;
-  final VoidCallback logout;
+  final Timeline model;
+  final ProfilePhoto? photo;
+  final String? peer;
   @override
   State<MyProfile> createState() => _MyProfileState();
 }
@@ -27,7 +56,13 @@ class _MyProfileState extends State<MyProfile> {
   final records = <ProfileKind, Json?>{};
   final errors = <ProfileKind, String>{};
   final loading = <ProfileKind>{};
-
+  bool get mine => widget.peer == null;
+  String get owner => widget.peer ?? widget.api.session.userId;
+  final posts = <String, Json>{};
+  final totals = <String, int>{};
+  final cursors = <String, String?>{};
+  final pending = <String>{}, failed = <String>{};
+  bool about = false;
   @override
   void initState() {
     super.initState();
@@ -35,19 +70,86 @@ class _MyProfileState extends State<MyProfile> {
   }
 
   Future<void> refresh() async {
-    await Future.wait(ProfileKind.values.map(load));
+    await Future.wait([
+      load(member),
+      load(business),
+      loadPage('posts'),
+      if (mine) ...[loadPage('followers'), loadPage('following')],
+    ]);
+  }
+
+  Future<void> loadPage(String key, {bool more = false}) async {
+    if (!pending.add(key)) return;
+    setState(() => failed.remove(key));
+    final isPosts = key == 'posts';
+    String? cursor = more ? cursors[key] : null;
+    var total = more ? totals[key] ?? 0 : 0;
+    final batch = <String, Json>{};
+    try {
+      // Only the signed-in feed and private follower lists are supported by the live API.
+      // Bound each pass and let the member explicitly load another batch.
+      for (var i = 0; i < 3 && mounted; i++) {
+        final query = Uri(
+          queryParameters: {
+            'limit': '50',
+            (isPosts ? 'cursor' : 'before'): ?cursor,
+          },
+        ).query;
+        final page = await widget.api.session.get(
+          "${isPosts ? 'posts/feed' : key}?$query",
+        );
+        if (!mounted) return;
+        final items = (page['items'] as List).cast<Json>();
+        if (isPosts) {
+          for (final row in items.where(
+            (r) => r['authorId'] == owner && r['staffAuthored'] != true,
+          )) {
+            batch[row['id']] = row;
+          }
+        } else {
+          total += items.length;
+        }
+        final next = page['nextCursor'] as String?;
+        if (next != null && next == cursor) throw const Problem('Invalid page');
+        cursor = next;
+        if (cursor == null) break;
+      }
+      if (!mounted) return;
+      if (isPosts) {
+        if (!more) posts.clear();
+        posts.addAll(batch);
+        total = posts.length;
+      }
+      cursors[key] = cursor;
+      totals[key] = total;
+    } catch (_) {
+      failed.add(key);
+    } finally {
+      if (mounted) setState(() => pending.remove(key));
+    }
   }
 
   Future<void> load(ProfileKind kind) async {
-    if (loading.contains(kind)) return;
-    setState(() {
-      loading.add(kind);
-      errors.remove(kind);
-    });
+    if (!loading.add(kind)) return;
+    setState(() => errors.remove(kind));
     try {
-      records[kind] = await widget.api.read(kind);
+      if (mine) {
+        records[kind] = await widget.api.read(kind);
+      } else {
+        final data = await widget.api.session.get(
+          'members/${Uri.encodeComponent(owner)}/${kind.path}',
+        );
+        if (data['userId'] != owner) {
+          throw const Problem('Profile unavailable.');
+        }
+        records[kind] = data;
+      }
     } catch (e) {
-      errors[kind] = failure(e);
+      if (!mine && e is Problem && e.status == 404) {
+        records[kind] = null;
+      } else {
+        errors[kind] = failure(e);
+      }
     } finally {
       if (mounted) setState(() => loading.remove(kind));
     }
@@ -76,31 +178,6 @@ class _MyProfileState extends State<MyProfile> {
     if (kind == business && records[member] == null) await load(member);
   }
 
-  Future<void> signOut() async {
-    final confirmed = await showCupertinoModalPopup<bool>(
-      context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('Sign out of HBN?'),
-        message: Text(widget.email),
-        actions: [
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign out'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-      ),
-    );
-    if (confirmed == true && mounted) {
-      widget.logout();
-    }
-  }
-
   Widget section(ProfileKind kind, Widget Function(Json?) content) {
     if (errors.containsKey(kind)) {
       return GroupSurface(
@@ -115,7 +192,9 @@ class _MyProfileState extends State<MyProfile> {
       );
     }
     if (loading.contains(kind) || !records.containsKey(kind)) {
-      return const GroupSurface(child: MemberLoading());
+      return Skeleton(
+        kind == member ? LoadingShape.profile : LoadingShape.details,
+      );
     }
     return content(records[kind]);
   }
@@ -125,138 +204,207 @@ class _MyProfileState extends State<MyProfile> {
       .where((s) => s.isNotEmpty)
       .join(', ');
 
+  Widget stat(String key, String label) {
+    final theme = Theme.of(context);
+    final value = totals[key];
+    final more = cursors[key] != null;
+    final caption = failed.contains(key)
+        ? 'Retry'
+        : value == null
+        ? '…'
+        : '$value${more ? '+' : ''}';
+    return Expanded(
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        onPressed: () {
+          if (failed.contains(key)) {
+            loadPage(key, more: more);
+            return;
+          }
+          if (key == 'posts') {
+            setState(() => about = false);
+            return;
+          }
+          Navigator.push(
+            context,
+            CupertinoPageRoute<void>(
+              builder: (_) =>
+                  PeoplePage(widget.model, followers: key == 'followers'),
+            ),
+          );
+        },
+        child: Column(
+          children: [
+            Text(
+              caption,
+              style: theme.textTheme.titleLarge!.copyWith(
+                fontWeight: FontWeight.w800,
+                color: failed.contains(key) ? theme.colorScheme.primary : null,
+              ),
+            ),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget personal(Json? data) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final c = theme.colorScheme;
     final name =
-        data?['displayName'] as String? ?? data?['fullName'] as String? ?? '';
-    final initials = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((s) => s.isNotEmpty)
-        .take(2)
-        .map((s) => s.characters.first)
-        .join()
-        .toUpperCase();
-    final headline = data?['headline'] as String? ?? '';
-    final city = location(data);
-    final bio = data?['bio'] as String? ?? '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+        data?['displayName'] ?? data?['fullName'] ?? 'Set up your profile';
+    final headline = data?['headline'] ?? '';
+    final bio = data?['bio'] ?? '';
+    final large =
+        MediaQuery.textScalerOf(context).scale(14) > 15 ||
+        MediaQuery.sizeOf(context).width < 380;
+    final counts = Row(
       children: [
-        Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: colors.primary.withValues(alpha: .4),
-                width: 1.5,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: CircleAvatar(
-                radius: 42,
-                backgroundColor: colors.primaryContainer,
-                foregroundColor: colors.primary,
-                child: initials.isEmpty
-                    ? const Icon(CupertinoIcons.person_fill, size: 38)
-                    : Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: FittedBox(
-                          child: Text(
-                            initials,
-                            style: const TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Semantics(
-          header: true,
-          child: Text(
-            name.isEmpty ? 'Set up your profile' : name,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall!.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -.65,
-            ),
-          ),
-        ),
-        if (headline.isNotEmpty || data == null) ...[
-          const SizedBox(height: 4),
-          Text(
-            data == null ? 'Introduce yourself to the network.' : headline,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge,
-          ),
-        ],
-        if (city.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(
-            city,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium!.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Center(
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(150, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
-            icon: const Icon(CupertinoIcons.pencil, size: 20),
-            label: Text(data == null ? 'Create profile' : 'Edit profile'),
-            onPressed: () => edit(member),
-          ),
-        ),
-        if (data != null) ...[
-          const SizedBox(height: 24),
-          GroupSurface(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'About',
-                  style: theme.textTheme.titleMedium!.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  bio.isEmpty
-                      ? 'Add a short introduction in Edit profile.'
-                      : bio,
-                  style: theme.textTheme.bodyLarge!.copyWith(
-                    color: bio.isEmpty
-                        ? colors.onSurfaceVariant
-                        : colors.onSurface,
-                  ),
-                ),
-                const Divider(height: 28),
-                _info(
-                  data['visibility'] == 'members'
-                      ? CupertinoIcons.person_2
-                      : CupertinoIcons.lock,
-                  data['visibility'] == 'members'
-                      ? 'Visible to members'
-                      : 'Private profile',
-                ),
-              ],
-            ),
-          ),
+        stat('posts', 'Posts'),
+        if (mine) ...[
+          stat('followers', 'Followers'),
+          stat('following', 'Following'),
         ],
       ],
+    );
+    final picture = mine
+        ? Semantics(
+            button: true,
+            label: 'Change profile photo',
+            child: GestureDetector(
+              onTap: () => widget.photo?.change(context),
+              child: Stack(
+                children: [
+                  FramedPhoto(widget.photo, size: 84),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c.primary,
+                        border: Border.all(color: c.surface, width: 2),
+                      ),
+                      child: Icon(
+                        CupertinoIcons.camera_fill,
+                        color: c.onPrimary,
+                        size: 15,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        : FramedPhoto(null, size: 84);
+    return GroupSurface(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (large) ...[
+            Center(child: picture),
+            const SizedBox(height: 10),
+            counts,
+          ] else
+            Row(
+              children: [
+                picture,
+                const SizedBox(width: 8),
+                Expanded(child: counts),
+              ],
+            ),
+          const SizedBox(height: 14),
+          Semantics(
+            header: true,
+            child: Text(
+              name,
+              style: theme.textTheme.titleLarge!.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.45,
+              ),
+            ),
+          ),
+          if (headline.isNotEmpty)
+            Text(
+              headline,
+              style: theme.textTheme.bodyMedium!.copyWith(
+                color: c.onSurfaceVariant,
+              ),
+            ),
+          if (bio.isNotEmpty || data == null) ...[
+            const SizedBox(height: 8),
+            Text(
+              data == null ? 'Introduce yourself to the network.' : bio,
+              style: theme.textTheme.bodyLarge,
+              maxLines: about ? null : 4,
+              overflow: about ? null : TextOverflow.ellipsis,
+            ),
+          ],
+          if (mine) ...[
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: () => edit(member),
+              icon: const Icon(CupertinoIcons.pencil, size: 19),
+              label: Text(data == null ? 'Create profile' : 'Edit profile'),
+            ),
+          ],
+          if (cursors.values.any((v) => v != null))
+            TextButton(
+              onPressed: pending.isNotEmpty
+                  ? null
+                  : () => Future.wait([
+                      for (final e in cursors.entries)
+                        if (e.value != null) loadPage(e.key, more: true),
+                    ]),
+              child: const Text('Load more to finish counts'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget details(Json data) {
+    final place = location(data);
+    return GroupSurface(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (mine &&
+              (data['fullName'] ?? '') != '' &&
+              data['fullName'] != data['displayName'])
+            _info(CupertinoIcons.person, data['fullName']),
+          if (place.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: _info(CupertinoIcons.location, place),
+            ),
+          if (mine) ...[
+            const Divider(height: 24),
+            _info(
+              CupertinoIcons.lock,
+              data['visibility'] == 'members'
+                  ? 'Profile visible to members'
+                  : 'Private profile',
+            ),
+            const SizedBox(height: 8),
+            _info(
+              CupertinoIcons.location,
+              data['locationVisibility'] == 'members'
+                  ? 'Location sharing enabled'
+                  : 'Location is private',
+            ),
+          ] else if (place.isEmpty)
+            _info(CupertinoIcons.person, data['displayName']),
+        ],
+      ),
     );
   }
 
@@ -368,29 +516,33 @@ class _MyProfileState extends State<MyProfile> {
                 'Verification · $status',
               ),
             ],
-            const SizedBox(height: 12),
-            _info(
-              CupertinoIcons.lock,
-              data['visibility'] != 'members' ||
-                      records[member]?['visibility'] == 'private'
-                  ? 'Private business'
-                  : data['contactVisibility'] == 'members'
-                  ? 'Contact sharing enabled'
-                  : 'Contact details are private',
+            if (mine) ...[
+              const SizedBox(height: 12),
+              _info(
+                CupertinoIcons.lock,
+                data['visibility'] != 'members' ||
+                        records[member]?['visibility'] == 'private'
+                    ? 'Private business'
+                    : data['contactVisibility'] == 'members'
+                    ? 'Contact sharing enabled'
+                    : 'Contact details are private',
+              ),
+            ],
+          ],
+          if (mine) ...[
+            const Divider(height: 20),
+            TextButton.icon(
+              onPressed: () => edit(business),
+              icon: Icon(
+                data == null ? CupertinoIcons.plus : CupertinoIcons.pencil,
+                size: 20,
+              ),
+              label: Text(
+                data == null ? 'Add business' : 'Edit business details',
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
-          const Divider(height: 20),
-          TextButton.icon(
-            onPressed: () => edit(business),
-            icon: Icon(
-              data == null ? CupertinoIcons.plus : CupertinoIcons.pencil,
-              size: 20,
-            ),
-            label: Text(
-              data == null ? 'Add business' : 'Edit business details',
-              textAlign: TextAlign.center,
-            ),
-          ),
         ],
       ),
     );
@@ -400,49 +552,139 @@ class _MyProfileState extends State<MyProfile> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final gutter = HbnTheme.gutter(MediaQuery.sizeOf(context).width);
+    final rows = posts.values.toList();
+    final unavailable =
+        !mine &&
+        records[member] == null &&
+        !loading.contains(member) &&
+        !errors.containsKey(member);
+    final summary = section(
+      member,
+      (data) => unavailable
+          ? const MemberStatus(
+              'Profile unavailable',
+              icon: CupertinoIcons.lock,
+              detail: 'This member may have changed their privacy settings.',
+            )
+          : personal(data),
+    );
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        summary,
+        if (!unavailable &&
+            (mine ||
+                (records[member] != null &&
+                    errors[member] == null &&
+                    !loading.contains(member)))) ...[
+          const SizedBox(height: 18),
+          CupertinoSlidingSegmentedControl<bool>(
+            groupValue: about,
+            thumbColor: theme.colorScheme.surface,
+            backgroundColor: theme.colorScheme.onSurface.withValues(alpha: .08),
+            onValueChanged: (value) {
+              if (value != null) setState(() => about = value);
+            },
+            children: {
+              for (final e in {false: 'Posts', true: 'About'}.entries)
+                e.key: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    e.value,
+                    style: theme.textTheme.titleSmall!.copyWith(
+                      color: about == e.key
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            },
+          ),
+          const SizedBox(height: 18),
+          if (about) ...[
+            if (records[member] != null && errors[member] == null) ...[
+              Text(
+                'Personal details',
+                style: theme.textTheme.titleLarge!.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              details(records[member]!),
+              const SizedBox(height: 24),
+            ],
+            Text(
+              'Business details',
+              style: theme.textTheme.titleLarge!.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            section(
+              business,
+              (data) => data == null && !mine
+                  ? const MemberStatus(
+                      'No shared business details',
+                      icon: CupertinoIcons.briefcase,
+                    )
+                  : company(data),
+            ),
+          ],
+        ],
+      ],
+    );
+    final showPosts =
+        !about &&
+        (mine ||
+            (records[member] != null &&
+                errors[member] == null &&
+                !loading.contains(member)));
     return RefreshIndicator.adaptive(
       onRefresh: refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 32),
-        children: [
-          section(member, personal),
-          const SizedBox(height: 24),
-          Text(
-            'Business details',
-            style: theme.textTheme.titleLarge!.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.45,
-            ),
-          ),
-          const SizedBox(height: 12),
-          section(business, company),
-          const SizedBox(height: 24),
-          Text(
-            'Account',
-            style: theme.textTheme.titleLarge!.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.45,
-            ),
-          ),
-          const SizedBox(height: 12),
-          GroupSurface(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-            child: Column(
-              children: [
-                _info(CupertinoIcons.envelope, widget.email),
-                const Divider(height: 20),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error,
-                  ),
-                  onPressed: signOut,
-                  child: const Text('Sign out'),
-                ),
-              ],
-            ),
-          ),
-        ],
+      child: ListenableBuilder(
+        listenable: widget.model,
+        builder: (_, _) => ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 32),
+          itemCount: showPosts ? rows.length + 2 : 1,
+          itemBuilder: (_, i) {
+            if (i == 0) return header;
+            if (i <= rows.length) {
+              final row = rows[i - 1];
+              return PostCard(
+                widget.model,
+                row,
+                photo: widget.photo,
+                key: ValueKey(row['id']),
+              );
+            }
+            if (pending.contains('posts')) {
+              return const Skeleton(LoadingShape.post);
+            }
+            if (failed.contains('posts')) {
+              return MemberStatus(
+                'Couldn’t load posts',
+                icon: CupertinoIcons.wifi_slash,
+                retry: () => loadPage('posts', more: cursors['posts'] != null),
+              );
+            }
+            if (cursors['posts'] != null) {
+              return TextButton(
+                onPressed: () => loadPage('posts', more: true),
+                child: const Text('Load older posts'),
+              );
+            }
+            if (rows.isEmpty) {
+              return MemberStatus(
+                'No posts yet',
+                icon: CupertinoIcons.square_grid_2x2,
+                detail: mine ? 'Tap + to share your first update.' : null,
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }

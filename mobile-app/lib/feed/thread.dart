@@ -128,7 +128,13 @@ class _ThreadState extends State<Thread> {
                               : const SizedBox.shrink();
                         }
                         if (i > rows.length) {
-                          if (loading) return const MemberLoading();
+                          if (loading) {
+                            return Skeleton(
+                              likes
+                                  ? LoadingShape.people
+                                  : LoadingShape.bubbles,
+                            );
+                          }
                           if (error != null) {
                             return MemberStatus(
                               'Couldn’t load ${likes ? 'likes' : 'comments'}',

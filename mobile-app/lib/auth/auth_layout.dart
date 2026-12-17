@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/member_widgets.dart';
 
 /// One keyboard-aware viewport for the account forms and session states.
 class AuthLayout extends StatelessWidget {
@@ -240,16 +241,7 @@ class SessionStatus extends StatelessWidget {
           if (reduced)
             Icon(CupertinoIcons.hourglass, color: colors.primary)
           else
-            Center(
-              child: SizedBox(
-                width: 160,
-                child: LinearProgressIndicator(
-                  minHeight: 5,
-                  backgroundColor: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
+            const Center(child: Skeleton(LoadingShape.session)),
         ] else ...[
           AuthMessage(error!, isError: true),
           const SizedBox(height: 28),

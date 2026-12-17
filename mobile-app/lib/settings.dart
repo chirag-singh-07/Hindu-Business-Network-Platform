@@ -4,6 +4,9 @@ import 'core/member_widgets.dart';
 import 'core/theme/app_theme.dart';
 import 'feed/feed.dart';
 import 'network.dart';
+import 'profile/account_info.dart';
+import 'profile/people_page.dart';
+import 'profile/delete_request.dart';
 
 enum Destination {
   profile('Profile & privacy', CupertinoIcons.person_crop_circle),
@@ -18,11 +21,67 @@ enum Destination {
 }
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({
+    required this.model,
+    required this.email,
+    required this.logout,
+    super.key,
+  });
+  final Timeline model;
+  final String email;
+  final VoidCallback logout;
+  Future<void> signOut(BuildContext context) async {
+    final confirmed = await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Sign out of HBN?'),
+        message: Text(email),
+        actions: [
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      Navigator.pop(context);
+      logout();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    Widget extra(
+      String label,
+      IconData icon,
+      Widget page, {
+      bool danger = false,
+    }) => ListTile(
+      leading: Icon(icon, color: danger ? colors.error : colors.primary),
+      title: Text(
+        label,
+        style: theme.textTheme.bodyLarge!.copyWith(
+          color: danger ? colors.error : colors.onSurface,
+        ),
+      ),
+      trailing: Icon(
+        CupertinoIcons.chevron_right,
+        size: 16,
+        color: colors.onSurfaceVariant,
+      ),
+      onTap: () => Navigator.push(
+        context,
+        CupertinoPageRoute<void>(builder: (_) => page),
+      ),
+    );
     Widget group(String label, List<Destination> items) => Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -92,6 +151,65 @@ class SettingsPage extends StatelessWidget {
                 group('Account', [Destination.profile]),
                 group('Your activity', [Destination.saved, Destination.posts]),
                 group('Network', [Destination.chats, Destination.find]),
+                GroupSurface(
+                  child: Column(
+                    children: [
+                      extra(
+                        'Followers',
+                        CupertinoIcons.person_2,
+                        PeoplePage(model, followers: true),
+                      ),
+                      extra(
+                        'Following',
+                        CupertinoIcons.person_add,
+                        PeoplePage(model, followers: false),
+                      ),
+                      extra(
+                        'Notifications',
+                        CupertinoIcons.bell,
+                        AccountInfo(model.api.session, membership: false),
+                      ),
+                      extra(
+                        'Membership',
+                        CupertinoIcons.star,
+                        AccountInfo(model.api.session, membership: true),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Account management',
+                  style: theme.textTheme.titleMedium!.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                GroupSurface(
+                  child: extra(
+                    'Delete account',
+                    CupertinoIcons.trash,
+                    const DeleteRequest(),
+                    danger: true,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  email,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => signOut(context),
+                  icon: const Icon(CupertinoIcons.square_arrow_right),
+                  label: const Text('Sign out'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colors.error,
+                    minimumSize: const Size(48, 52),
+                  ),
+                ),
+                const SizedBox(height: 16),
               ],
             ),
           ),

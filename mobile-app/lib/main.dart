@@ -7,6 +7,7 @@ import 'chat/inbox.dart';
 import 'settings.dart';
 import 'profile/profile_api.dart';
 import 'profile/profile_page.dart';
+import 'profile/profile_photo.dart';
 import 'feed/composer.dart';
 import 'feed/social.dart';
 import 'auth/gate.dart';
@@ -48,6 +49,9 @@ class _HomeState extends State<Home> {
   late final model = Timeline(widget.api);
   final scroll = ScrollController();
   int tab = 0;
+  int direction = 1;
+  late final photo = ProfilePhoto(widget.api.session.vault, widget.api.me)
+    ..restore();
   late final Timer timer;
   @override
   void initState() {
@@ -75,6 +79,7 @@ class _HomeState extends State<Home> {
   @override
   void dispose() {
     timer.cancel();
+    photo.dispose();
     scroll.dispose();
     model.dispose();
     super.dispose();
@@ -83,7 +88,12 @@ class _HomeState extends State<Home> {
   void select(int i) {
     FocusScope.of(context).unfocus();
     if (scroll.hasClients) scroll.jumpTo(0);
-    setState(() => tab = i);
+    if (i != tab) {
+      setState(() {
+        direction = i > tab ? 1 : -1;
+        tab = i;
+      });
+    }
   }
 
   Future<void> create() async {
@@ -103,7 +113,13 @@ class _HomeState extends State<Home> {
   Future<void> settings() async {
     final choice = await Navigator.push<Destination>(
       context,
-      CupertinoPageRoute(builder: (_) => const SettingsPage()),
+      CupertinoPageRoute(
+        builder: (_) => SettingsPage(
+          model: model,
+          email: widget.email,
+          logout: widget.logout,
+        ),
+      ),
     );
     if (!mounted || choice == null) return;
     switch (choice) {
@@ -196,24 +212,24 @@ class _HomeState extends State<Home> {
                       curve: Curves.easeOutCubic,
                       tween: Tween(begin: 0, end: 1),
                       builder: (_, value, child) => Transform.translate(
-                        offset: Offset(0, (1 - value) * 10),
+                        offset: Offset(direction * (1 - value) * 28, 0),
                         child: Opacity(
-                          opacity: .65 + value * .35,
+                          opacity: .32 + value * .68,
                           child: child,
                         ),
                       ),
                       child: switch (tab) {
-                        1 => Directory(model.api),
+                        1 => Directory(model),
                         2 => Inbox(model.api),
                         3 => MyProfile(
+                          model: model,
+                          photo: photo,
                           api: ProfileApi(
                             widget.api.session,
                             widget.api.client,
                           ),
-                          email: widget.email,
-                          logout: widget.logout,
                         ),
-                        _ => Feed(model, 0, scroll, create),
+                        _ => Feed(model, 0, scroll, create, photo: photo),
                       },
                     ),
                   ),
@@ -225,13 +241,15 @@ class _HomeState extends State<Home> {
       ),
       bottomNavigationBar: keyboard
           ? null
-          : _Tabs(index: tab, onSelect: select, onCreate: create),
+          : _Tabs(photo: photo, index: tab, onSelect: select, onCreate: create),
     );
   }
 }
 
 class _Tabs extends StatelessWidget {
+  final ProfilePhoto photo;
   const _Tabs({
+    required this.photo,
     required this.index,
     required this.onSelect,
     required this.onCreate,
@@ -254,44 +272,47 @@ class _Tabs extends StatelessWidget {
       return Expanded(
         child: Semantics(
           selected: active,
-          child: AnimatedContainer(
-            duration: duration,
-            curve: Curves.easeOut,
-            decoration: ShapeDecoration(
+          child: TextButton(
+            onPressed: () => onSelect(i),
+            style: TextButton.styleFrom(
+              foregroundColor: color,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              minimumSize: const Size(48, 52),
               shape: const StadiumBorder(),
-              color: active ? colors.primaryContainer : colors.surface,
             ),
-            child: TextButton(
-              onPressed: () => onSelect(i),
-              style: TextButton.styleFrom(
-                foregroundColor: color,
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                minimumSize: const Size(48, 52),
-                shape: const StadiumBorder(),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    active ? selectedIcon : icon,
-                    size: 22,
-                    color: color,
-                    semanticLabel: largeText ? label : null,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  label: largeText ? label : null,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: active ? 1.0 : 0.0),
+                    duration: duration,
+                    curve: Curves.easeOutBack,
+                    builder: (_, v, child) =>
+                        Transform.scale(scale: 1 + v * .1, child: child),
+                    child: i == 3
+                        ? FramedPhoto(photo, size: 24, active: active)
+                        : Icon(
+                            active ? selectedIcon : icon,
+                            size: 22,
+                            color: color,
+                          ),
                   ),
-                  if (!largeText) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: compact ? 10 : 11,
-                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                        letterSpacing: -.25,
-                      ),
+                ),
+                if (!largeText) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: compact ? 10 : 11,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                      letterSpacing: -.25,
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -322,41 +343,78 @@ class _Tabs extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
-              children: [
-                link(
-                  0,
-                  CupertinoIcons.house,
-                  CupertinoIcons.house_fill,
-                  'Home',
-                ),
-                link(1, CupertinoIcons.search, CupertinoIcons.search, 'Find'),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
-                  child: IconButton.filled(
-                    tooltip: 'New post',
-                    style: IconButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      minimumSize: const Size.square(48),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final gap = compact ? 56.0 : 64.0;
+                final w = (box.maxWidth - gap) / 4;
+                return Stack(
+                  children: [
+                    Positioned.fill(
+                      child: AnimatedAlign(
+                        duration: duration,
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment(
+                          -1 +
+                              2 *
+                                  (index * w + (index > 1 ? gap : 0)) /
+                                  (box.maxWidth - w),
+                          0,
+                        ),
+                        child: Container(
+                          width: w,
+                          decoration: ShapeDecoration(
+                            shape: const StadiumBorder(),
+                            color: colors.primaryContainer,
+                          ),
+                        ),
+                      ),
                     ),
-                    onPressed: onCreate,
-                    icon: const Icon(CupertinoIcons.plus, size: 26),
-                  ),
-                ),
-                link(
-                  2,
-                  CupertinoIcons.chat_bubble_2,
-                  CupertinoIcons.chat_bubble_2_fill,
-                  'Chats',
-                ),
-                link(
-                  3,
-                  CupertinoIcons.person,
-                  CupertinoIcons.person_fill,
-                  'Profile',
-                ),
-              ],
+                    Row(
+                      children: [
+                        link(
+                          0,
+                          CupertinoIcons.house,
+                          CupertinoIcons.house_fill,
+                          'Home',
+                        ),
+                        link(
+                          1,
+                          CupertinoIcons.search,
+                          CupertinoIcons.search,
+                          'Find',
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 4 : 8,
+                          ),
+                          child: IconButton.filled(
+                            tooltip: 'New post',
+                            style: IconButton.styleFrom(
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                              minimumSize: const Size.square(48),
+                            ),
+                            onPressed: onCreate,
+                            icon: const Icon(CupertinoIcons.plus, size: 26),
+                          ),
+                        ),
+                        link(
+                          2,
+                          CupertinoIcons.chat_bubble_2,
+                          CupertinoIcons.chat_bubble_2_fill,
+                          'Chats',
+                        ),
+                        link(
+                          3,
+                          CupertinoIcons.person,
+                          CupertinoIcons.person_fill,
+                          'Profile',
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),

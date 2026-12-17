@@ -9,6 +9,7 @@ import 'package:members/core/theme/app_theme.dart';
 import 'package:members/feed/social.dart';
 import 'package:members/profile/profile_api.dart';
 import 'package:members/profile/profile_page.dart';
+import 'package:members/network.dart';
 import 'auth_test.dart' show Server, Memory;
 
 const person = <String, dynamic>{
@@ -42,6 +43,14 @@ const company = <String, dynamic>{
   'productsAndServices': ['Fabric', 'Cushions'],
 };
 
+class ProfileServer extends Server {
+  @override
+  Future<Json> call(String path, {Json? body, String? bearer}) async {
+    if (path.contains('?')) return {'items': []};
+    return super.call(path, body: body, bearer: bearer);
+  }
+}
+
 void main() {
   late Server server;
   late Session session;
@@ -49,7 +58,7 @@ void main() {
   late List<http.Request> requests;
   late Json? profile, business;
   setUp(() async {
-    server = Server();
+    server = ProfileServer();
     session = Session(server, Memory())..userId = 'self';
     await session.login('login', {});
     requests = [];
@@ -87,9 +96,15 @@ void main() {
       MaterialApp(
         theme: HbnTheme.light,
         darkTheme: HbnTheme.dark,
-        home: MyProfile(api: api, email: 'member@example.com', logout: () {}),
+        home: Scaffold(
+          body: MyProfile(api: api, model: Timeline(Social(session))),
+        ),
       ),
     );
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('About'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('About'));
     await t.pumpAndSettle();
   }
 

@@ -358,7 +358,7 @@ class _InboxState extends State<Inbox> {
           retry: () => load(more: cursor != null),
         );
       }
-      if (busy && rows.isEmpty) return const MemberLoading();
+      if (busy && rows.isEmpty) return const Skeleton(LoadingShape.people);
       return Column(
         children: [
           if (visible.isEmpty && !busy)

@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-17 - Mobile profiles and account settings
+
+Profile includes framed, device-local photos, post and follow counts, Posts and About. Settings now hosts account and membership controls, deletion request drafts and sign-out. Dart analysis, 47 tests and 6 simulated UI previews passed. Android debug build 11 was signed, installed and cold launched on the connected Vivo. The session restored to Home and the new Profile tab showed setup, counts and Posts and About controls. No account data or messages changed. Physical photo selection, live deletion request handoff and native iOS remain unverified.
+
 ## 2026-12-17 - Mobile messaging and navigation
 
 The Flutter app now has Chats and Profile in the bottom bar. Settings opens Saved, My posts, Profile & privacy, Chats and Find members. Dart analysis and 40 tests passed. Android build 10 was signature-verified, installed and launched on Vivo. On the signed-in build 9, both live profile reads returned empty and required-field checks worked. No member data was saved. Profile edits and message sends were tested using mocks. Native iOS verification remains open.

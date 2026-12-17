@@ -363,7 +363,9 @@ class _ConversationState extends State<Conversation> {
                           builder: (itemContext) => bubble(itemContext, i),
                         );
                       }
-                      if (loading && !loaded) return const MemberLoading();
+                      if (loading && !loaded) {
+                        return const Skeleton(LoadingShape.bubbles);
+                      }
                       if (error != null) {
                         return MemberStatus(
                           error!,

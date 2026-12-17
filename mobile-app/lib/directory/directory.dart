@@ -6,11 +6,11 @@ import '../core/member_widgets.dart';
 import 'package:flutter/material.dart';
 import '../network.dart';
 import '../auth/session.dart';
-import '../feed/social.dart';
+import '../profile/profile_page.dart';
 
 class Directory extends StatefulWidget {
-  final Social api;
-  const Directory(this.api, {super.key});
+  final Timeline model;
+  const Directory(this.model, {super.key});
   @override
   State<Directory> createState() => _DirectoryState();
 }
@@ -42,7 +42,7 @@ class _DirectoryState extends State<Directory> {
       error = null;
     });
     try {
-      final page = await widget.api.page(
+      final page = await widget.model.api.page(
         'directory',
         query: query,
         cursor: more ? cursor : null,
@@ -127,6 +127,9 @@ class _DirectoryState extends State<Directory> {
                 for (final (i, m) in rows.indexed) ...[
                   if (i > 0) const Divider(height: 1, indent: 74),
                   ListTile(
+                    onTap: m['userId'] == null
+                        ? null
+                        : () => openMember(context, widget.model, m['userId']),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 5,
@@ -152,7 +155,7 @@ class _DirectoryState extends State<Directory> {
             ),
           ),
         if (loading)
-          const MemberLoading()
+          const Skeleton(LoadingShape.people)
         else if (error != null)
           MemberStatus(
             'Couldn’t load members',

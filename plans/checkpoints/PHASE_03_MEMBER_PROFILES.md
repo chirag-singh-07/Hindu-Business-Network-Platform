@@ -1,5 +1,9 @@
 # Phase 03 — MEMBER PROFILES
 
+## 2026-12-17 - Mobile profiles and account settings
+
+Mobile displays peer projections from protected profile routes and hides owner controls. Only the owner sees follower and following counts. Posts are filtered from the member feed. Each batch reads up to three pages of 50 per collection and marks partial counts with +. No server schema changes. A synced avatar needs approved private storage, and efficient author totals will require dedicated server reads.
+
 ## 2026-12-17 - Mobile messaging and navigation
 
 Signed-in GET checks on a Vivo returned empty personal and business profiles. Both setup forms opened. Blank submission showed the full name and business logo validation messages. No test records were created. Existing-record editing and saving were tested against mock HTTP. Live verification of POST and PATCH requires approved profile data and a real business logo.

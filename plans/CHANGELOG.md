@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 - Mobile profiles and account settings
+
+Added a sliding bottom-tab highlight, directional page transitions and light/dark skeleton states that respect reduced motion. Profile photos use a per-account thumbnail in secure storage. Members can open peer pages from Find and follow lists. Added notification and membership summaries and an account deletion reason and review flow.
+
 ## 2026-12-17 - Mobile messaging and navigation
 
 Moved Saved and My posts into Settings. Added a Profile tab and a direct message inbox with search, unread filtering, accepted connection picker, paginated history, text replies and read receipts. The membership and messaging APIs are unchanged.

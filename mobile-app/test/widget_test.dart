@@ -26,6 +26,7 @@ class Backend extends Server {
   final requests = <String>[];
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
+    if (path.startsWith('follow')) return {'items': []};
     if (path.startsWith('posts/') || path.startsWith('directory')) {
       requests.add(path);
       expect(bearer, 'access$count');
@@ -236,6 +237,8 @@ void main() {
       expect(find.text('My posts'), findsNothing);
       expect(find.text('Chats'), findsOneWidget);
       await tap(t, find.text('Profile'));
+      expect(find.text('About'), findsOneWidget);
+      await tap(t, find.byTooltip('Settings'));
       await t.dragUntilVisible(
         find.text('Sign out'),
         find.byType(ListView),
@@ -244,6 +247,8 @@ void main() {
       expect(find.text('demo@example.com'), findsOneWidget);
       await tap(t, find.text('Sign out'));
       await tap(t, find.text('Cancel'));
+      await t.pageBack();
+      await t.pumpAndSettle();
       await tap(t, find.text('Home'));
       await tap(t, find.byTooltip('New post'));
       await tap(t, find.text('Public'));

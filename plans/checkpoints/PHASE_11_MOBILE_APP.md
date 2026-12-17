@@ -1,5 +1,9 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-17 - Mobile profiles and account settings
+
+Added Posts and About, a device-only photo picker, follower lists, skeleton states, animated tabs, Settings navigation and bottom sign-out. Delete account prepares an email draft or clipboard text. Members must supply the verified recipient and send it themselves. No member deletion endpoint or configured support address exists. Dart analysis, 47 tests and 6 simulated UI previews passed. Android debug build 11 was signed, installed and cold launched on the connected Vivo. The session restored to Home and the new Profile tab showed setup, counts and Posts and About controls. No account data or messages changed. Physical photo selection, live deletion request handoff and native iOS remain unverified.
+
 ## 2026-12-17 - Mobile messaging and navigation
 
 The profile now lives in a tab with sign-out confirmation. The gear opens Settings and links to existing activity screens. Messaging uses the live session and the server decides access. Dart analysis and 40 tests passed. Android build 10 was signature-verified, installed and launched on Vivo. On the signed-in build 9, both live profile reads returned empty and required-field checks worked. No member data was saved. Profile edits and message sends were tested using mocks. Native iOS verification remains open.

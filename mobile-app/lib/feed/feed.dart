@@ -6,14 +6,23 @@ import '../core/member_widgets.dart';
 import 'package:flutter/material.dart';
 import '../auth/session.dart';
 import '../network.dart';
+import '../profile/profile_photo.dart';
 import 'thread.dart';
 
 class Feed extends StatelessWidget {
   final Timeline model;
+  final ProfilePhoto? photo;
   final int tab;
   final ScrollController scroll;
   final VoidCallback create;
-  const Feed(this.model, this.tab, this.scroll, this.create, {super.key});
+  const Feed(
+    this.model,
+    this.tab,
+    this.scroll,
+    this.create, {
+    super.key,
+    this.photo,
+  });
   @override
   Widget build(BuildContext context) {
     final rows = tab == 2
@@ -91,8 +100,13 @@ class Feed extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (model.loading && !saved && !model.append)
-                    const MemberLoading(),
+                  if (model.loading &&
+                      !saved &&
+                      !model.append &&
+                      rows.isEmpty) ...[
+                    const SizedBox(height: 16),
+                    const Skeleton(LoadingShape.post),
+                  ],
                 ],
               ),
             );
@@ -107,7 +121,7 @@ class Feed extends StatelessWidget {
               );
             }
             if (model.loading && model.append && !saved) {
-              return const MemberLoading();
+              return const Skeleton(LoadingShape.post);
             }
             return Column(
               children: [
@@ -136,7 +150,7 @@ class Feed extends StatelessWidget {
             );
           }
           final post = rows[i - 1];
-          return PostCard(model, post, key: ValueKey(post['id']));
+          return PostCard(model, post, photo: photo, key: ValueKey(post['id']));
         },
       ),
     );
@@ -146,7 +160,8 @@ class Feed extends StatelessWidget {
 class PostCard extends StatelessWidget {
   final Timeline model;
   final Json post;
-  const PostCard(this.model, this.post, {super.key});
+  final ProfilePhoto? photo;
+  const PostCard(this.model, this.post, {super.key, this.photo});
   @override
   Widget build(BuildContext context) {
     final id = post['id'] as String;
@@ -170,7 +185,10 @@ class PostCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Avatar(name),
+                if (photo != null && post['authorId'] == model.api.me)
+                  FramedPhoto(photo, size: 42)
+                else
+                  Avatar(name),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -306,7 +324,7 @@ class _PhotoViewState extends State<PhotoView> {
             builder: (context, state) {
               if (state.hasError) return retry();
               if (!state.hasData) {
-                return const MemberLoading();
+                return const Skeleton(LoadingShape.photo);
               }
               return Image.memory(
                 state.data!,

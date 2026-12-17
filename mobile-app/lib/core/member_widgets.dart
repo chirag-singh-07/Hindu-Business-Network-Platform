@@ -128,3 +128,138 @@ class ToggleGlyph extends StatelessWidget {
     ),
   );
 }
+
+enum LoadingShape { people, post, profile, bubbles, photo, details, session }
+
+class Skeleton extends StatefulWidget {
+  const Skeleton(this.shape, {super.key});
+  final LoadingShape shape;
+  @override
+  State<Skeleton> createState() => _SkeletonState();
+}
+
+class _SkeletonState extends State<Skeleton>
+    with SingleTickerProviderStateMixin {
+  late final pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 920),
+    lowerBound: .48,
+    upperBound: 1,
+  );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      pulse.stop();
+      pulse.value = 1;
+    } else if (!pulse.isAnimating) {
+      pulse.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    Widget bar(double width, {double height = 12}) => FractionallySizedBox(
+      widthFactor: width,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: c.onSurface.withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
+    Widget person({bool large = false}) => Row(
+      children: [
+        CircleAvatar(
+          radius: large ? 40 : 23,
+          backgroundColor: c.onSurface.withValues(alpha: .11),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              bar(.55, height: 16),
+              const SizedBox(height: 10),
+              bar(.86),
+            ],
+          ),
+        ),
+      ],
+    );
+    Widget lines() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        bar(.98),
+        const SizedBox(height: 10),
+        bar(.76),
+        const SizedBox(height: 10),
+        bar(.53),
+      ],
+    );
+    final content = switch (widget.shape) {
+      LoadingShape.photo => ColoredBox(
+        color: c.onSurface.withValues(alpha: .1),
+        child: const SizedBox.expand(),
+      ),
+      LoadingShape.session => bar(.5, height: 7),
+      LoadingShape.bubbles => Column(
+        children: [
+          for (var i = 0; i < 5; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Align(
+                alignment: i.isEven
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
+                child: bar(i.isEven ? .62 : .45, height: i == 2 ? 72 : 40),
+              ),
+            ),
+        ],
+      ),
+      LoadingShape.people => Column(
+        children: [
+          for (var i = 0; i < 4; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: person(),
+            ),
+        ],
+      ),
+      _ => GroupSurface(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            person(large: widget.shape == LoadingShape.profile),
+            const SizedBox(height: 20),
+            lines(),
+            if (widget.shape == LoadingShape.post) ...[
+              const SizedBox(height: 18),
+              bar(1, height: 160),
+            ],
+            const SizedBox(height: 18),
+            bar(.48, height: 24),
+          ],
+        ),
+      ),
+    };
+    return Semantics(
+      label: 'Loading',
+      liveRegion: true,
+      child: ExcludeSemantics(
+        child: RepaintBoundary(
+          child: FadeTransition(opacity: pulse, child: content),
+        ),
+      ),
+    );
+  }
+}
