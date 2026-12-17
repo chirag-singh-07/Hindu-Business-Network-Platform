@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 - Flutter profiles and email verification
+
+Added mobile personal and business profiles, create-time logo upload, privacy controls, independent retry states and a Save action above the keyboard. Email verification uses the previous address, with Change email available. Password recovery also carries the address forward. The backend contracts are unchanged.
+
 ## 2026-12-17 - Mobile navigation and interaction design
 
 Updated the Flutter UI with iPhone-style navigation, typography, pill buttons, press feedback and animated reactions. Added cupertino_icons 1.0.8, grouped surfaces and accessible loading, empty and retry states. Member search supports clearing the query. The account sheet keeps sign-out separate from cancellation.

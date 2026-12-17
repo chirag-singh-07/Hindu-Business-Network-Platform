@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-17 - Flutter profiles and email verification
+
+The Flutter Account icon opens My profile. It loads both self-service records, supports creation and partial edits, and keeps sign-out behind confirmation. The email verification screen now has one code field. Dart analysis, 33 tests, four simulated previews and the Android debug build passed. Build 9 launched on the connected Vivo at sign-in. Both production profile GETs rejected anonymous access with 401. Profile saves were tested with mock HTTP only. Authenticated device reads and native iOS checks remain pending.
+
 ## 2026-12-17 - Mobile navigation and interaction design
 
 The Flutter member app now uses HBN light and dark themes throughout. The signed-in screens use Cupertino icons, a rounded tab bar, an account action sheet and a sliding audience selector. The feed, directory, saved and personal posts, composer, comments and likes use consistent spacing and states. No API, storage or session contract changes.

@@ -162,6 +162,14 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
     });
   }
 
+  void useCode(StepId target) {
+    if (!validEmail(val('email'))) {
+      setState(() => error = 'Enter the email address that received the code.');
+      return;
+    }
+    go(target);
+  }
+
   void submit({bool resend = false}) {
     if (resend) {
       if (!validEmail(val('email'))) {
@@ -256,6 +264,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
     final pass = name == 'password' || name == 'confirm', code = name == 'code';
     final done = last || (page == StepId.login && pass);
     final input = TextFormField(
+      textAlign: code ? TextAlign.center : TextAlign.start,
       textInputAction: done ? TextInputAction.done : TextInputAction.next,
       onFieldSubmitted: page == StepId.login && pass && !busy
           ? (_) => submit()
@@ -305,7 +314,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
       decoration: InputDecoration(
         hintText: hint,
         errorMaxLines: 6,
-        prefixIcon: Icon(icons[name], size: 20),
+        prefixIcon: code ? null : Icon(icons[name], size: 20),
         suffixIcon: pass
             ? IconButton(
                 tooltip: visible.contains(name)
@@ -497,8 +506,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
     final fieldNames = signup
         ? groups[step]
         : [
-            'email',
-            if (reset || verify) 'code',
+            if (page == StepId.forgot) 'email' else 'code',
             if (reset) ...['password', 'confirm'],
           ];
     final titles = {
@@ -543,8 +551,22 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
           child: Text(title, style: theme.textTheme.headlineLarge),
         ),
         const SizedBox(height: 8),
-        Text(subtitle, style: theme.textTheme.bodyLarge),
-        if (notice.isNotEmpty) ...[
+        Text(
+          verify && notice.isNotEmpty ? notice : subtitle,
+          style: theme.textTheme.bodyLarge,
+        ),
+        if (verify || reset) ...[
+          const SizedBox(height: 6),
+          Text(val('email'), style: theme.textTheme.titleSmall),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: link(
+              'Change email',
+              () => go(verify ? StepId.register : StepId.forgot),
+            ),
+          ),
+        ],
+        if (notice.isNotEmpty && !verify) ...[
           const SizedBox(height: 12),
           AuthMessage(notice),
         ],
@@ -568,7 +590,10 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
         if (signup && step == 0)
           Align(
             alignment: Alignment.centerLeft,
-            child: link('I have a verification code', () => go(StepId.verify)),
+            child: link(
+              'I have a verification code',
+              () => useCode(StepId.verify),
+            ),
           ),
         if (signup && step == groups.length - 1) ...[
           const SizedBox(height: 12),
@@ -610,7 +635,7 @@ class _GateState extends State<AuthGate> with WidgetsBindingObserver {
           primary,
           const SizedBox(height: 8),
           if (page == StepId.forgot)
-            link('I have a reset code', () => go(StepId.reset))
+            link('I have a reset code', () => useCode(StepId.reset))
           else
             TextButton(
               onPressed: seconds > 0 || busy

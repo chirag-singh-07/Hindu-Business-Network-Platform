@@ -1,10 +1,16 @@
 # HBN Members
 
-Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member search, posts, photos, likes and comments use live member data. Posting, commenting and reacting change real records. Bookmarks last for this session. My posts filters the loaded pages. Use Load more to search older pages. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Open Account to see the signed-in email or sign out.
+Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member search, posts, photos, likes and comments use live member data. Posting, commenting and reacting change real records. Bookmarks last for this session. My posts filters the loaded pages. Use Load more to search older pages. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Tap Account in the top right to open My profile, check the signed-in email or sign out.
 
 ## Onboarding and registration
 
-Swipe the welcome illustration or tap Explore HBN, then Next. The introduction follows system brightness, reduced motion and text size. Wider landscape layouts place the controls beside the artwork. Use the question mark on sign-in to replay the introduction. Registration collects name and email, phone and postal details, street and region, then password, confirmation and consent. Previous step preserves entries until you leave registration. The app submits once after the final step and then requests the email code. To resume verification, open Create account and choose I have a verification code below the email field. Use Forgot password? for a reset code or to enter a code you already have.
+Swipe the welcome illustration or tap Explore HBN, then Next. The introduction follows system brightness, reduced motion and text size. Wider landscape layouts place the controls beside the artwork. Use the question mark on sign-in to replay the introduction. Registration collects name and email, phone and postal details, street and region, then password, confirmation and consent. Previous step preserves entries until you leave registration. The app submits once after the final step and then requests the email code. Email verification takes one six-digit code. The previous screen supplies the email. Use Change email to correct it. To resume verification, enter the original address in Create account and choose I have a verification code. For password recovery, enter your address in Forgot password? and request a code or choose I have a reset code.
+
+## My profile
+
+Open Account, then create or edit your profile and business separately. Pull down to reload both. Saving writes to the live account. The visibility switches control member access. A private personal profile hides the business too. Location and business contact sharing start off. A visible business lists its city, state and country regardless of contact sharing.
+
+New businesses require a still JPEG, PNG or WebP logo up to 5 MiB and 25 megapixels. The API accepts a logo on creation only. Staff control verification. Account email and personal registration phone and street address are outside these editors.
 
 ## Required AI coding skills
 
@@ -38,7 +44,7 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 
 ## Structure
 
-- lib/main.dart owns member navigation and the account action sheet. Tap the profile icon to view account details or sign out. The plus button opens the post composer, which defaults to members only.
+- lib/main.dart opens My profile. lib/profile contains the personal and business forms, self-service requests and sign-out confirmation. The plus button opens the post composer, which defaults to members only.
 - lib/core/theme/app_theme.dart defines HbnTheme and HbnPrimaryButton. All screens follow system brightness. Button press feedback, tab animations and reaction transitions respect reduced motion. lib/core/member_widgets.dart provides grouped surfaces and shared list states. Cupertino icons are bundled with the app. lib/auth/auth_layout.dart provides the shared keyboard-aware layout, brand, progress and session states. lib/auth/gate.dart handles the existing account flow, including OTP autofill and the resend timer.
 - lib/network.dart manages paginated feed state. Pull down to refresh or scroll for the next ten posts. The home tab checks every 30 minutes when visible at the top.
 - lib/feed and lib/directory contain the feature views. The composer defaults to members only. One optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels can accompany a required caption. For a device check use an approved test account and verify the new post, photo, reaction and comment after refreshing on the member website.

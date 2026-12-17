@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'core/theme/app_theme.dart';
 import 'network.dart';
+import 'profile/profile_api.dart';
+import 'profile/profile_page.dart';
 import 'feed/composer.dart';
 import 'feed/social.dart';
 import 'auth/gate.dart';
@@ -96,27 +98,17 @@ class _HomeState extends State<Home> {
     }
   }
 
-  Future<void> account() async {
-    final signOut = await showCupertinoModalPopup<bool>(
-      context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('Hindu Business Network'),
-        message: Text(widget.email),
-        actions: [
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign out'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+  void account() {
+    Navigator.push(
+      context,
+      CupertinoPageRoute<void>(
+        builder: (_) => MyProfile(
+          api: ProfileApi(widget.api.session, widget.api.client),
+          email: widget.email,
+          logout: widget.logout,
         ),
       ),
     );
-    if (signOut == true && mounted) widget.logout();
   }
 
   @override

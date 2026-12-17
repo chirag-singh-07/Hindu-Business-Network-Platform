@@ -1,5 +1,9 @@
 # Phase 03 — MEMBER PROFILES
 
+## 2026-12-17 - Flutter profiles and email verification
+
+The Flutter client reads, creates and updates the signed-in member via /members/me/profile and /members/me/business-profile. Business creation sends multipart data with a logo and may also create the personal profile from registration data. Changes use JSON PATCH with a client allowlist. Verification stays staff-controlled. Location and contact sharing default to private. No server or schema changes.
+
 ## 2026-12-14 backend progress
 Optional country codes may be empty. Blocked peers cannot read each other’s profile or business data. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress (backend profile slice implemented; verification pending). **Depends on:** Phase 02 member auth.

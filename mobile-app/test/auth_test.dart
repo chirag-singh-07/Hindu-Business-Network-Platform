@@ -25,6 +25,13 @@ class Server extends Api {
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
     paths.add(path);
+    if ([
+      'auth/verify-email',
+      'auth/verify-email/resend',
+      'auth/password/reset',
+    ].contains(path)) {
+      expect(body?['email'], 'demo@example.com');
+    }
     if (offline) throw const Problem('Offline');
     if (path == 'auth/refresh' || path == 'auth/logout') {
       if (valid == null || body?['refreshToken'] != valid) {
@@ -207,7 +214,14 @@ void main() {
       expect(find.text('Verify email'), findsNothing);
       await tap(t, find.text('Create account'));
       await tap(t, find.text('I have a verification code'));
+      expect(
+        find.text('Enter the email address that received the code.'),
+        findsOneWidget,
+      );
       await fill(t, 'email', 'demo@example.com');
+      await tap(t, find.text('I have a verification code'));
+      expect(find.byType(TextFormField), findsOneWidget);
+      expect(find.byKey(const ValueKey('email')), findsNothing);
       await tap(t, find.text('Resend code'));
       expect(api.paths, ['auth/verify-email/resend']);
       expect(find.text('Resend in 45s'), findsOneWidget);
@@ -252,6 +266,7 @@ void main() {
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       await start(t);
       await tap(t, find.text('Forgot password?'));
+      await fill(t, 'email', 'demo@example.com');
       await tap(t, find.text('I have a reset code'));
       expect(find.text('Reset code'), findsOneWidget);
       expect(
@@ -310,6 +325,8 @@ void main() {
     await tap(t, find.byType(Checkbox));
     await tap(t, find.byType(FilledButton));
     expect(api.paths, contains('auth/register'));
+    expect(find.byType(TextFormField), findsOneWidget);
+    expect(find.byKey(const ValueKey('email')), findsNothing);
     await fill(t, 'code', '012345');
     await tap(t, find.text('Verify and sign in'));
     expect(api.paths, contains('auth/verify-email'));
@@ -324,6 +341,7 @@ void main() {
     await tap(t, find.text('Forgot password?'));
     await fill(t, 'email', 'demo@example.com');
     await tap(t, find.text('Send reset code'));
+    expect(find.byKey(const ValueKey('email')), findsNothing);
     await fill(t, 'code', '012345');
     await fill(t, 'password', 'SamplePassword1!');
     await fill(t, 'confirm', 'SamplePassword2!');

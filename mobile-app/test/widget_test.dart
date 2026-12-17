@@ -69,10 +69,13 @@ void main() {
     api = Social(
       session,
       client: () => MockClient((request) async {
-        writes.add(request);
         final path = request.url.path;
         expect(request.headers['Authorization'], 'Bearer access1');
         expect(request.headers['X-Client-Type'], 'mobile');
+        if (path.startsWith('/api/v1/members/me/')) {
+          return http.Response('', 200);
+        }
+        writes.add(request);
         if (path.endsWith('/image')) return http.Response.bytes([1, 2], 200);
         if (path.endsWith('/reaction')) {
           return http.Response(
@@ -227,8 +230,16 @@ void main() {
     (t) async {
       await start(t);
       await tap(t, find.byTooltip('Account'));
+      await t.dragUntilVisible(
+        find.text('Sign out'),
+        find.byType(ListView),
+        const Offset(0, -180),
+      );
       expect(find.text('demo@example.com'), findsOneWidget);
+      await tap(t, find.text('Sign out'));
       await tap(t, find.text('Cancel'));
+      await t.pageBack();
+      await t.pumpAndSettle();
       await tap(t, find.byTooltip('New post'));
       await tap(t, find.text('Public'));
       expect(
