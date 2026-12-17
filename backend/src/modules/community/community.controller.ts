@@ -21,6 +21,18 @@ import { MembersRoleGuard } from '../members/members-role.guard';
 import { SuperAdminGuard } from '../admin/super-admin.guard';
 import { CommunityService } from './community.service';
 import { ModerationService } from './moderation.service';
+import { PilotService } from './pilot.service';
+import { ReputationService } from './reputation.service';
+import { VerificationService } from './verification.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import {
+  CampaignDto,
+  CampaignListDto,
+  CampaignDecisionDto,
+  DeliveryEventDto,
+  VerificationListDto,
+  VerificationDecisionDto,
+} from './policy.dto';
 // Nest requires class metadata for the global validation pipe.
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import {
@@ -46,6 +58,10 @@ export class CommunityController {
   constructor(
     @Inject(CommunityService) private readonly api: CommunityService,
     @Inject(ModerationService) private readonly moderation: ModerationService,
+    @Inject(PilotService) private readonly pilot: PilotService,
+    @Inject(ReputationService) private readonly reputation: ReputationService,
+    @Inject(VerificationService)
+    private readonly verification: VerificationService,
   ) {}
   @Get('directory') directory(@Req() r: Session, @Query() q: SearchDto) {
     return this.api.directory(r.user.id, q);
@@ -159,8 +175,56 @@ export class CommunityController {
   @Get('rankings') rankings(@Req() r: Session, @Query() q: RankingDto) {
     return this.api.rankings(r.user.id, q);
   }
-  @Get('members/me/stats') stats(@Req() r: Session) {
-    return this.api.stats(r.user.id);
+  @Get('members/me/stats') async stats(@Req() r: Session) {
+    const [stats, current] = await Promise.all([
+      this.api.stats(r.user.id),
+      this.reputation.current(r.user.id),
+    ]);
+    return {
+      ...stats,
+      points: current.total,
+      badges: [...stats.badges, ...current.badges],
+    };
+  }
+  @Get('members/me/reputation') reputationHistory(
+    @Req() r: Session,
+    @Query() q: PageDto,
+  ) {
+    return this.reputation.history(r.user.id, q);
+  }
+  @Get('members/me/verification') verificationStatus(@Req() r: Session) {
+    return this.verification.status(r.user.id);
+  }
+  @Post('members/me/verification') submitProfile(@Req() r: Session) {
+    return this.verification.submit(r.user.id);
+  }
+  @Post('ads/campaigns') submitCampaign(
+    @Req() r: Session,
+    @Body() input: CampaignDto,
+  ) {
+    return this.pilot.submit(r.user.id, input);
+  }
+  @Get('ads/campaigns') campaigns(
+    @Req() r: Session,
+    @Query() q: CampaignListDto,
+  ) {
+    return this.pilot.list(q, r.user.id);
+  }
+  @Post('ads/campaigns/:id/cancel') cancel(
+    @Req() r: Session,
+    @Param('id') id: string,
+  ) {
+    return this.pilot.cancel(r.user.id, id);
+  }
+  @Post('ads/serve') serve(@Req() r: Session) {
+    return this.pilot.serve(r.user.id);
+  }
+  @Post('ads/deliveries/:id/events') record(
+    @Req() r: Session,
+    @Param('id') id: string,
+    @Body() input: DeliveryEventDto,
+  ) {
+    return this.pilot.record(r.user.id, id, input);
   }
   @Get('notifications') notifications(@Req() r: Session) {
     return this.api.notifications(r.user.id);
@@ -172,7 +236,7 @@ export class CommunityController {
   ) {
     return this.api.review(r.user.id, subject, input);
   }
-  @Get('reviews/:subject') reputation(
+  @Get('reviews/:subject') reviewsFor(
     @Req() r: Session,
     @Param('subject') subject: string,
     @Query() q: PageDto,
@@ -215,11 +279,42 @@ export class ModerationController {
   constructor(
     @Inject(CommunityService) private readonly community: CommunityService,
     @Inject(ModerationService) private readonly api: ModerationService,
+    @Inject(PilotService) private readonly pilot: PilotService,
+    @Inject(VerificationService)
+    private readonly verification: VerificationService,
   ) {}
   private actor(r: Session) {
     if (r.headers['x-client-type'] !== 'browser')
       throw new ForbiddenException('Browser client required');
     return r.user.id;
+  }
+  @Get('verifications') verifications(
+    @Req() r: Session,
+    @Query() q: VerificationListDto,
+  ) {
+    this.actor(r);
+    return this.verification.queue(q);
+  }
+  @Patch('verifications/:id') verify(
+    @Req() r: Session,
+    @Param('id') id: string,
+    @Body() input: VerificationDecisionDto,
+  ) {
+    return this.verification.decide(this.actor(r), id, input);
+  }
+  @Get('ads/campaigns') campaigns(
+    @Req() r: Session,
+    @Query() q: CampaignListDto,
+  ) {
+    this.actor(r);
+    return this.pilot.list(q);
+  }
+  @Patch('ads/campaigns/:id') decideCampaign(
+    @Req() r: Session,
+    @Param('id') id: string,
+    @Body() input: CampaignDecisionDto,
+  ) {
+    return this.pilot.decide(this.actor(r), id, input);
   }
   @Get('deletion-requests') deletionRequests(
     @Req() r: Session,

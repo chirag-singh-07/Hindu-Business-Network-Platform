@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { Schema as MongoSchema } from 'mongoose';
+import type { Types } from 'mongoose';
 
 export enum MemberProfileVisibility {
   Members = 'members',
@@ -16,7 +17,12 @@ export class MemberProfile {
   createdAt!: Date;
   updatedAt!: Date;
 
-  @Prop({ type: Types.ObjectId, required: true, unique: true, immutable: true })
+  @Prop({
+    type: MongoSchema.Types.ObjectId,
+    required: true,
+    unique: true,
+    immutable: true,
+  })
   userId!: Types.ObjectId;
 
   @Prop({ required: true, trim: true, maxlength: 100, select: false })

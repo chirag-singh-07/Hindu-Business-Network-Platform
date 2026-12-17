@@ -1,5 +1,9 @@
 # Phase 10 — ADMIN DASHBOARD
 
+## 2026-12-17 - Member policies
+
+Added browser-only super-admin review queues and audited decisions for business verification and pilot ads. Member deletion cleans up award and delivery data and removes private reasons. Admin UI integration remains open. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).
+
 ## 2026-12-17 - Shared API
 
 A browser-only super-admin queue lists pending account deletion requests. The audited removal transaction also clears new preference, device, request and bookmark records. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).

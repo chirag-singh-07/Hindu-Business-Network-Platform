@@ -20,7 +20,10 @@ import type {
   CreateMemberProfileDto,
   UpdateMemberProfileDto,
 } from './dto/member-profile.dto';
-import { BusinessProfile } from './schemas/business-profile.schema';
+import {
+  BusinessProfile,
+  BusinessVerificationStatus,
+} from './schemas/business-profile.schema';
 import {
   MemberProfile,
   MemberProfileVisibility,
@@ -337,15 +340,49 @@ export class MembersService {
     userId: string,
     input: UpdateBusinessProfileDto,
   ): Promise<BusinessProfileSelf> {
+    const current = await this.businessProfiles
+      .findOne({ userId: this.toObjectId(userId) })
+      .select('+contactEmail +contactPhone +gstin');
+    if (!current)
+      throw new NotFoundException('Create a business profile first');
+    const changes = Object.entries(input).filter(
+      ([, value]) => value !== undefined,
+    );
+    current.set(Object.fromEntries(changes));
+    const modified = changes.filter(([key]) => current.isModified(key));
+    if (!modified.length) return this.toBusinessProfileSelf(current);
+    const material = modified.some(
+      ([key]) => !['visibility', 'contactVisibility'].includes(key),
+    );
+    const reset =
+      material &&
+      current.verificationStatus !== BusinessVerificationStatus.NotSubmitted;
     const profile = await this.businessProfiles
       .findOneAndUpdate(
-        { userId: this.toObjectId(userId) },
-        { $set: { ...input } },
+        {
+          _id: current._id,
+          updatedAt: current.updatedAt,
+          reviewId: current.reviewId ?? null,
+          verificationStatus: current.verificationStatus,
+        },
+        {
+          $set: {
+            ...Object.fromEntries(modified),
+            ...(reset
+              ? { verificationStatus: BusinessVerificationStatus.NotSubmitted }
+              : {}),
+          },
+          ...(reset
+            ? { $unset: { reviewId: 1, reviewReason: 1, reviewSubmittedAt: 1 } }
+            : {}),
+        },
         { returnDocument: 'after', runValidators: true },
       )
       .select('+contactEmail +contactPhone +gstin');
     if (!profile)
-      throw new NotFoundException('Create a business profile first');
+      throw new ConflictException(
+        'Business profile changed. Refresh and retry.',
+      );
     return this.toBusinessProfileSelf(profile);
   }
 

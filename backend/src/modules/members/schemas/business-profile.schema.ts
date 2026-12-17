@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { Schema as MongoSchema } from 'mongoose';
+import type { Types } from 'mongoose';
 import {
   MemberProfileVisibility,
   ProfileFieldVisibility,
@@ -32,7 +33,12 @@ export class BusinessProfile {
   createdAt!: Date;
   updatedAt!: Date;
 
-  @Prop({ type: Types.ObjectId, required: true, unique: true, immutable: true })
+  @Prop({
+    type: MongoSchema.Types.ObjectId,
+    required: true,
+    unique: true,
+    immutable: true,
+  })
   userId!: Types.ObjectId;
 
   @Prop({ required: true, trim: true, maxlength: 160 })
@@ -128,7 +134,18 @@ export class BusinessProfile {
     default: BusinessVerificationStatus.NotSubmitted,
   })
   verificationStatus!: BusinessVerificationStatus;
+
+  @Prop({ type: MongoSchema.Types.ObjectId })
+  reviewId?: Types.ObjectId;
+
+  @Prop({ type: Date })
+  reviewSubmittedAt?: Date;
+
+  @Prop({ type: String, maxlength: 500, select: false })
+  reviewReason?: string;
 }
 
 export const BusinessProfileSchema =
   SchemaFactory.createForClass(BusinessProfile);
+BusinessProfileSchema.index({ reviewId: 1 }, { unique: true, sparse: true });
+BusinessProfileSchema.index({ verificationStatus: 1, _id: -1 });

@@ -855,6 +855,9 @@ async function check() {
     console.log('Image validation, WebP, audience and cleanup passed');
     assert.equal(await db.model('AdDraft').countDocuments(), 0);
     assert.equal(await db.model('DirectMessage').countDocuments(), 0);
+    await require('./policy-integration.cjs')({
+      call, db, account, owner, admin, browser, b, privateMember,
+    });
     console.log(
       'Reviews, drafts, blocks, transactional deletion and audit passed',
     );

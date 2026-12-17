@@ -444,7 +444,20 @@ export class AdminService {
           { session },
         );
         await this.drafts.deleteMany({ owner: targetId }, { session });
+        await this.connection
+          .collection('pilot_deliveries')
+          .deleteMany(
+            { $or: [{ owner: targetId }, { viewer: targetId }] },
+            { session },
+          );
+        await this.auditLogs.updateMany(
+          { subjectId: targetId },
+          { $unset: { reason: 1, subjectId: 1 } },
+          { session },
+        );
         for (const name of [
+          'pilot_campaigns',
+          'reputation_ledger',
           'notification_preferences',
           'deletion_requests',
           'device_tokens',

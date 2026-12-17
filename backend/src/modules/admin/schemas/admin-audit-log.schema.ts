@@ -1,7 +1,15 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { Schema as MongoSchema } from 'mongoose';
+import type { Types } from 'mongoose';
 
 export enum AdminAuditAction {
+  ProfileApproved = 'business.approved',
+  ProfileRejected = 'business.rejected',
+  ProfileRevoked = 'business.revoked',
+  CampaignApproved = 'campaign.approved',
+  CampaignRejected = 'campaign.rejected',
+  CampaignPaused = 'campaign.paused',
+  CampaignResumed = 'campaign.resumed',
   MemberAdded = 'member.added',
   PostAdded = 'post.added',
   PostDeleted = 'post.deleted',
@@ -20,10 +28,16 @@ export enum AdminAuditAction {
 
 @Schema({ timestamps: true, collection: 'admin_audit_logs', versionKey: false })
 export class AdminAuditLog {
-  @Prop({ type: Types.ObjectId, required: true, immutable: true })
+  @Prop({ type: MongoSchema.Types.ObjectId, select: false })
+  subjectId?: Types.ObjectId;
+
+  @Prop({ type: String, maxlength: 500, select: false })
+  reason?: string;
+
+  @Prop({ type: MongoSchema.Types.ObjectId, required: true, immutable: true })
   actorId!: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, required: true, immutable: true })
+  @Prop({ type: MongoSchema.Types.ObjectId, required: true, immutable: true })
   targetId!: Types.ObjectId;
 
   @Prop({ required: true, enum: AdminAuditAction, immutable: true })

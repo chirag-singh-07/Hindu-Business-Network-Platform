@@ -1,5 +1,9 @@
 # Phase 08 — REPUTATION AND RANKING
 
+## 2026-12-17 - Member policies
+
+Added v1 points reconciliation on owner reads, signed balance deltas, component breakdowns, a 350-point ceiling and earned badges. The leaderboard calculates rating badges over the visible period. Paid membership has no scoring weight. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).
+
 ## 2026-12-17 - Shared API
 
 The preliminary monthly and all-time lists use retained peer ratings with a three-review minimum. Owner stats include the current premium badge. Scoring and other award criteria remain undecided. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).

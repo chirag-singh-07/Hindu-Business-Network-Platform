@@ -5,10 +5,10 @@
 | Eligibility | Hindu business network identity; eligibility policy not defined | Clarify inclusive member criteria and moderation rules |
 | Billing | Gateway, currency, tax, renewal, grace and cancellation undefined | Choose provider and commercial policy; qualified tax/legal review |
 | Indian privacy/legal | Requirements depend on operating model and may change | Qualified legal review; consent, retention, deletion and grievance process before production |
-| Verification | Evidence, vendor, expiry and appeals undefined | Define fraud prevention and reviewer scope |
+| Verification | Profile-only review approved 2026-12-17. Super admins decide and can revoke. Material edits reset the badge. | No documents or identity certification. Resubmit after rejection. |
 | Chat | History access after membership expiry undefined | Decide continuity and retention policy |
-| Ads | Pricing, inventory, targeting, disclosure, refund and attribution undefined | Define policies and event measurement before ads launch |
-| Reputation | Example weights uncalibrated and gameable | Pilot methodology, appeals, bias/abuse controls |
+| Ads | Free sponsored pilot approved 2026-12-17 with super-admin approval and daily caps | Paid delivery, pricing, billing and independent traffic measurement deferred |
+| Reputation | [v1 rules](../backend/CLIENTS.md#points-and-badges) with a 350-point cap and reversible balances | Assess collusion, fairness and calibration before broader awards |
 | Hosting | Region, provider and recovery targets unknown | Decide residency, backups, incident and RTO/RPO |
 | Brand | Raster logo only; palette approximate | Obtain vector/source and validate accessible colors/fonts |
 | Analytics | No event taxonomy or consent design | Choose privacy-preserving approach and definitions |

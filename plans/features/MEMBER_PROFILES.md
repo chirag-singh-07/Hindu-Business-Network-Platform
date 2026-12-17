@@ -1,5 +1,9 @@
 # Phase 03 — Member and Business Profiles
 
+## Approved review policy, 2026-12-17
+
+The [profile-only review API](../../backend/CLIENTS.md#business-profile-review) supersedes the original review deferral. Super admins review existing business details and the supplied website. No document storage or legal identity check. Decisions are private to the applicant and reviewers apart from the existing peer status field. Edits invalidate the current review except for visibility preferences. Rejected and revoked applicants can resubmit.
+
 ## Scope
 
 The first Phase 03 slice establishes server-owned member and business profile records for authenticated, active members. All routes require a member-role access token. Profile ownership always comes from the access-token subject; clients cannot choose or change `userId`.

@@ -23,6 +23,14 @@ import {
 } from '../admin/schemas/admin-audit-log.schema';
 import { SuperAdminGuard } from '../admin/super-admin.guard';
 import { models } from './community.schema';
+import { policyModels } from './policy.schema';
+import { PilotService } from './pilot.service';
+import { ReputationService } from './reputation.service';
+import { VerificationService } from './verification.service';
+import {
+  BusinessProfile,
+  BusinessProfileSchema,
+} from '../members/schemas/business-profile.schema';
 import {
   CommunityController,
   ModerationController,
@@ -35,6 +43,8 @@ import { ModerationService } from './moderation.service';
     MembershipModule,
     MongooseModule.forFeature([
       ...models,
+      ...policyModels,
+      { name: BusinessProfile.name, schema: BusinessProfileSchema },
       { name: Connection.name, schema: ConnectionSchema },
       { name: User.name, schema: UserSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },
@@ -45,6 +55,9 @@ import { ModerationService } from './moderation.service';
   ],
   controllers: [CommunityController, ModerationController],
   providers: [
+    PilotService,
+    ReputationService,
+    VerificationService,
     CommunityService,
     ModerationService,
     MembersRoleGuard,

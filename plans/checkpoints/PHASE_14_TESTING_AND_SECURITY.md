@@ -1,5 +1,9 @@
 # Phase 14 — TESTING AND SECURITY
 
+## 2026-12-17 - Member policies
+
+Backend typecheck, lint, Nest build, 38 unit tests, isolated replica-set HTTP and WebSocket integration and disposable admin bootstrap/list passed. No live database, rollout, client UI, device or load checks. Added concurrent score and placement tests, stale approvals, rejection, resubmission, revocation, visibility, moderation, event ownership, replay and deletion coverage. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).
+
 ## 2026-12-17 - Shared API
 
 Backend typecheck, ESLint, Nest build, all 35 Jest tests and isolated replica-set HTTP and WebSocket integration passed. Two sockets exercised presence, typing, retries, delivery, read and block enforcement. Synthetic data only. No production, device or load checks. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).

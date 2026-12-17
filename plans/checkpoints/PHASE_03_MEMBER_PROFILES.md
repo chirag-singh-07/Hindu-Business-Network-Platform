@@ -1,5 +1,9 @@
 # Phase 03 — MEMBER PROFILES
 
+## 2026-12-17 - Member policies
+
+Profile-only review uses the submitted business fields, per-submission ID, private reason and audited decision. Material edits invalidate pending or approved submissions. No new uploads. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).
+
 ## 2026-12-17 - Shared API
 
 Added private registration and profile export, own stats and a cancellable account deletion request. The export excludes credentials and message history. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).

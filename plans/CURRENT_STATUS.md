@@ -1,5 +1,13 @@
 # Current Status and AI Handoff
 
+## 2026-12-17 - Member policies
+
+Implemented versioned owner points, earned badges and rating badges. The owner approved profile-only verification and free sponsored delivery. Super admins can now decide and revoke profile reviews and moderate scheduled campaign snapshots. See [policy contracts](../backend/CLIENTS.md#member-policies-and-apis).
+
+Backend typecheck, lint, Nest build, 38 unit tests, isolated replica-set HTTP and WebSocket integration and disposable admin bootstrap/list passed. No live database, rollout, client UI, device or load checks.
+
+Next connect the member, mobile and admin clients. Before rollout inspect legacy profile ID types and deploy indexes on a transaction-capable database. Monitor rating abuse and ad traffic. Document verification, ad billing, membership purchases and external push remain deferred.
+
 ## 2026-12-17 - Shared member backend
 
 - Extended authenticated direct chat with live commands, receipt hints, reconnect catch-up and opt-in presence and typing. Added notification preferences, inbox, seen state and expiring device registration.

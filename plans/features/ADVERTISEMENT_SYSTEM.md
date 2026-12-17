@@ -1,5 +1,9 @@
 # Advertisement System
 
+## Free pilot approved 2026-12-17
+
+Use the [sponsored pilot API](../../backend/CLIENTS.md#free-sponsored-placements). Only authenticated members can request a sponsored slot. Super admins review immutable text and HTTPS links. The cap is three placements per viewer per UTC day, one per advertiser. No purchases, media, behavioral targeting or paid inventory. The following paid design is deferred and cannot activate through pilot endpoints.
+
 ## State machine
 Draft → Submitted → Under Review → Approved or Rejected (reason required) → Scheduled → Active → Paused/Completed/Cancelled. Activation requires approved creative, eligible schedule and verified payment. Every transition is authorized, audited and idempotent. Creative edits after approval return to review; resubmission creates a revision.
 

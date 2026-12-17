@@ -1,5 +1,9 @@
 # Phase 09 — ADVERTISEMENTS
 
+## 2026-12-17 - Member policies
+
+The owner approved a free pilot. Implemented immutable text campaigns, staff decisions, time windows, owner cancellation, sponsored labels, three viewer slots per UTC day, one per advertiser and deduplicated event counts. Paid inventory remains deferred. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).
+
 ## 2026-12-14 backend progress
 Owner-scoped HTTPS destination draft creation, editing, list and deletion implemented. Provider, commercial terms and delivery policy remain open. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress. **Depends on:** prior phases and relevant product/legal decisions.

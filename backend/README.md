@@ -2,6 +2,8 @@
 
 # Backend
 
+The [member policy contracts](CLIENTS.md#member-policies-and-apis) cover score reconciliation, business profile review and the free sponsored pilot. These workflows require a transaction-capable MongoDB deployment and the model indexes from scripts/production-indexes.cjs before traffic. Check for legacy string IDs in profile collections before rollout. The schemas now explicitly cast profile and audit references to MongoDB ObjectIds. Run npm run test:integration for isolated coverage.
+
 See the [December 17 API additions](CLIENTS.md#member-backend-update-2026-12-17) for two-way chat, profile export, session controls, bookmarks, directory filters, rankings and notifications. Create the new schema indexes before enabling writes in production. The live channel runs on one API instance and uses MongoDB history to recover missed messages.
 
 See [Client integration](CLIENTS.md) for admin, web member, Flutter and WebSocket contracts and the isolated replica-set verification command.

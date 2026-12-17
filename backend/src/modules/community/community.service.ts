@@ -31,6 +31,7 @@ import type {
   Deletion,
 } from './community.schema';
 import { EventEmitter } from 'node:events';
+import { ratingBadges } from './reputation';
 import type {
   MessageDto,
   PreferencesDto,
@@ -658,7 +659,11 @@ export class CommunityService {
         },
       },
     ]);
-    return { period: q.period, minimumReviews: 3, items };
+    return {
+      period: q.period,
+      minimumReviews: 3,
+      items: items.map((item) => ({ ...item, badges: ratingBadges(item) })),
+    };
   }
   async devices(user: string) {
     const rows = await this.tokens

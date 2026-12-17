@@ -1,5 +1,31 @@
 # Connecting the HBN clients
 
+## Member policies and APIs
+
+All routes below use the /api/v1 prefix. Use the member bearer for self-service and the super-admin bearer with X-Client-Type browser for /admin routes. Paginated reads accept limit (1–50, default 20) and before (previous nextCursor). POST returns 201, GET and PATCH return 200. Refresh the relevant queue on a 409 stale decision.
+
+### Points and badges
+
+- GET /members/me/stats adds points and badges. GET /members/me/reputation returns current, rules, items and nextCursor. Items contain revision, version, profile, verification, reviews, total, signed delta and createdAt. The first entry records the starting balance. On either read the API reconciles live facts transactionally and appends only changed component balances to reputation_ledger. Changes between reads are combined. A unique owner/revision index prevents duplicate credits.
+- Version 1 awards 50 for a display name, headline and bio together, 100 for a currently approved business submission and 20 per retained 4–5 star review from another active member, up to ten reviews. Maximum 350. The existing one-review-per-pair index applies. Staff and removed reviews are excluded. Blocking a critic cannot erase a rating from the owner's score. Points have no cash value, purchase effect or entitlement.
+- Badges include profile_complete, business_profile_reviewed, trusted (at least three reviews averaging 4 or more) and top_rated (at least five averaging 4.5 or more). Stats also includes premium only during effective entitlement. GET /rankings adds the two rating badges calculated from the visible reviews in the selected period. Existing average/count sorting and privacy filters remain. Personal point history stays private.
+
+### Business profile review
+
+- POST /members/me/verification submits the current profile, initially or after rejection. GET /members/me/verification returns status, submittedAt and reason. No evidence or uploads. Only the applicant and super admins receive the current reason.
+- GET /admin/verifications?status=pending|verified|rejected defaults to pending. Use the returned reviewId for PATCH /admin/verifications/:reviewId with action approve or reject for pending submissions, or revoke for a verified one. Include a nonblank applicant-facing reason up to 500 characters. Revocation returns the profile to rejected. Each resubmission creates a fresh reviewId.
+- Check that the business name, type, offerings and description agree with the website when supplied. Reject misleading or contradictory claims and explain what to correct. Treat websites as untrusted text. Never include personal data in reasons. Display the badge as “Business profile reviewed”. It gives no assurance about legal identity, tax registration or transaction quality.
+- Any actual change to business details except visibility preferences invalidates pending and decided reviews. The business_profiles record stores the current review ID, submission time and private reason. Each staff decision writes a private reason and action to admin_audit_logs in the same transaction. The general audit endpoint omits reasons and subject IDs.
+
+### Free sponsored placements
+
+- POST /ads/campaigns takes draftId, clientId (stable UUID per submission), startsAt and endsAt (UTC ISO timestamps ending in Z). Start within 30 days, allowing five minutes of clock skew, and run at most seven days. Only one open campaign per advertiser. Editing a draft leaves the submitted creative unchanged. Cancel and submit a new revision with a new UUID to change it.
+- GET /ads/campaigns lists own campaigns with aggregate served, impressions and clicks. POST /ads/campaigns/:id/cancel ends an open campaign. GET /admin/ads/campaigns lists all campaigns. Both lists accept status pending, approved (scheduled or active) or paused to restrict to unexpired campaigns.
+- PATCH /admin/ads/campaigns/:id requires revision from the list, action approve, reject, pause or resume, and a nonblank advertiser-facing reason up to 500 characters. Review the exact title, copy and HTTPS destination. Reject deceptive claims, impersonation, unsafe redirects, illegal offers or requests for sensitive data. Pause if the site changes. Staff decisions are audited. Approval applies only to the free pilot. No payment, audience targeting or chargeable inventory.
+- POST /ads/serve once per available feed placement. An empty result is { "ad": null }. Otherwise show ad.label (“Sponsored”) with title, copy and url until expiresAt. Open the link only on deliberate taps. The API selects the least-served eligible campaign, excluding self, blocked relationships and inactive advertisers. A returned placement consumes one of three slots per viewer per UTC day, at most one per advertiser.
+- POST /ads/deliveries/:deliveryId/events with event impression once visible, then click on a tap. Receipts belong to the viewer, expire for tracking after 30 minutes or campaign end, and accept each event once. Duplicate acknowledgements return recorded=false. Counts reflect client reports, not independently validated traffic. The API rechecks campaign eligibility. pilot_deliveries rows expire by TTL after 48 hours. pilot_campaigns retains aggregate counters. Neither advertiser nor staff lists expose viewers.
+- Account deletion clears owned campaigns, receipts for either party and the member ledger, and removes linked subject IDs and reasons from retained staff logs. Apply model indexes before traffic on a transaction-capable MongoDB deployment.
+
 ## 2026-12-14 - Post photos and feed refresh
 
 POST /posts accepts the original JSON or multipart/form-data with content, visibility and optional image. Responses include image dimensions (width and height) when attached. GET /posts/:postId/image requires member authentication. GET /posts/public/:postId/image serves only published public posts. Both return WebP with private, no-store caching.
@@ -47,13 +73,13 @@ These additions use the existing bearer token transport for Flutter and the memb
 | GET /auth/sessions | Up to 50 active sessions, newest first, with id, current, expiresAt and a more flag. Rotation changes the session ID. |
 | DELETE /auth/sessions/:id | Revoke one of your other sessions or use others for all except this one. Use logout for this session. |
 | GET /members/me/export | Private JSON download of registration, terms acceptance and own profile and business fields. Excludes credentials, sessions, files and message history. |
-| GET /members/me/stats | Own published post count, visible follower and following counts, and premium badge while the subscription qualifies. |
+| GET /members/me/stats | Own published post count, visible follower and following counts, points, earned badges and premium badge while the subscription qualifies. |
 | GET, PUT, DELETE /members/me/deletion-request | Read, submit or replace a request with reason (1–500 characters), or cancel it. The response includes pending. This does not immediately delete an account. Super admins use GET /admin/deletion-requests with before and limit and the existing audited member deletion action. |
 | GET /directory/suggestions | Same projection and paging as directory. Excludes current follows and accepted or pending connections. Both directory routes accept exact city and state filters only with directory.advanced_filters and only for visible locations. |
 | GET /posts/author/:id | Use me or a visible member ID. Returns total plus a feed page. Use limit and cursor. |
 | PUT or DELETE /posts/:postId/save | Save a published post privately or remove the bookmark. Repeated requests are safe. Member feeds and details include saved. |
 | GET /posts/saved | Newest saves first with limit and cursor, excluding removed posts. |
-| GET /rankings | period=all or month (current UTC month) and limit 1–50. Order by peer average, then count, then ID. Requires at least three retained peer reviews. Staff reviews, inactive accounts, blocked participants and hidden subjects are excluded. This is a provisional rating list, without points or awards. |
+| GET /rankings | period=all or month (current UTC month) and limit 1–50. Order by peer average, then count, then ID. Requires at least three retained peer reviews. Staff reviews, inactive accounts, blocked participants and hidden subjects are excluded. Includes rating badges for this period. |
 | GET or PUT /notifications/preferences | Replace all five booleans. messages, connections, reviews default to true. typing and presence default to false. |
 | GET /notifications/inbox | Current pending requests, retained reviews and latest unread incoming message per eligible thread. Uses before and limit. Returns id, kind, createdAt and seen without previews. |
 | PUT /notifications/seen/:id | Advance the caller's seen marker through an inbox item. Message receipts stay independent. |
@@ -82,7 +108,7 @@ Use cursor instead of before for posts, comments and likes. The member site requ
 
 Admin and super-admin browsers can read `GET /admin/overview?days=7|30|90` and `GET /admin/members?page=1&limit=10&q=&status=all`. The alternate `GET /admin/members/cursor` supports search, status, cursor and limit (10–100). Both omit deleted accounts.
 
-Staff can query GET /admin/businesses with q (up to 100 characters, literal business name or industry), status (all, pending, verified, rejected, not_submitted) and before (the previous nextCursor). The response includes items (up to 15, newest IDs first), nextCursor and counts for each status across the search. Items contain id, name, type, category, industry, status, createdAt and updatedAt. The verification tracker reads this same projection. No document or verification mutation endpoint is exposed. The overview includes businessStats.pending. Numbered member search also matches profile display names.
+Staff can query GET /admin/businesses with q (up to 100 characters, literal business name or industry), status (all, pending, verified, rejected, not_submitted) and before (the previous nextCursor). The response includes items (up to 15, newest IDs first), nextCursor and counts for each status across the search. Items contain id, name, type, category, industry, status, createdAt and updatedAt. The verification tracker reads this same projection. Profile-only decisions use the separate super-admin /admin/verifications API. The overview includes businessStats.pending. Numbered member search also matches profile display names.
 
 Only a super admin can call `DELETE /admin/members/:memberId`. It revokes access and clears account credentials and personal fields, removes profiles, connections, blocks, drafts, submitted reports, associated reviews and conversations, and redacts authored posts and comments including replies on removed posts. Active subscription snapshots are cancelled. The database retains an anonymized account, history and an audit entry. File cleanup for previously stored private logos and backup retention still need an operational policy.
 

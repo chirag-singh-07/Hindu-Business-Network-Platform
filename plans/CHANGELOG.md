@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 - Member policies
+
+Implemented capped v1 scoring and compensating balance changes, earned badges, super-admin profile review and the free sponsored pilot. Explicit MongoDB ObjectId types fix profile lookup and audit reference casting. Added decision history, account cleanup and concurrency tests. Backend typecheck, lint, Nest build, 38 unit tests, isolated replica-set HTTP and WebSocket integration and disposable admin bootstrap/list passed. No live database, rollout, client UI, device or load checks.
+
 ## 2026-12-17 - Shared member backend
 
 - Extended authenticated direct chat with live commands, receipt hints, reconnect catch-up and opt-in presence and typing. Added notification preferences, inbox, seen state and expiring device registration.

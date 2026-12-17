@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## 2026-12-17 - Member policy APIs
+
+See [client contracts and data changes](../../backend/CLIENTS.md#member-policies-and-apis) for /members/me/reputation, /members/me/verification, /ads/campaigns, /ads/serve, /ads/deliveries/:id/events, /admin/verifications and /admin/ads/campaigns. Super-admin decisions require a browser session, reason and current submission ID or revision. The original business tracker remains read-only. Only the dedicated review API changes verification decisions.
+
 ## 2026-12-14 - Post photos and feed refresh
 
 POST /posts accepts the original JSON or multipart/form-data with content, visibility and optional image. Responses include image dimensions (width and height) when attached. GET /posts/:postId/image requires member authentication. GET /posts/public/:postId/image serves only published public posts. Both return WebP with private, no-store caching.
@@ -32,7 +36,7 @@ Implemented auth routes: `POST /auth/register`, `/auth/verify-email`, `/auth/ver
 
 Admin auth routes: `POST /auth/admin/login` checks active `admin`/`super_admin` credentials and creates a browser session directly; `GET /auth/admin/csrf` refreshes the CSRF token; `GET /auth/admin/me` requires a valid admin or super-admin access token (`AuthGuard` + `AdminRoleGuard`). Admin authentication endpoints require `X-Client-Type: browser` and use the HttpOnly refresh cookie and CSRF validation on refresh/logout.
 
-Staff can query GET /admin/businesses with q (up to 100 characters, literal business name or industry), status (all, pending, verified, rejected, not_submitted) and before (the previous nextCursor). The response includes items (up to 15, newest IDs first), nextCursor and counts for each status across the search. Items contain id, name, type, category, industry, status, createdAt and updatedAt. The verification tracker reads this same projection. No document or verification mutation endpoint is exposed. The overview includes businessStats.pending. Numbered member search also matches profile display names.
+Staff can query GET /admin/businesses with q (up to 100 characters, literal business name or industry), status (all, pending, verified, rejected, not_submitted) and before (the previous nextCursor). The response includes items (up to 15, newest IDs first), nextCursor and counts for each status across the search. Items contain id, name, type, category, industry, status, createdAt and updatedAt. The verification tracker reads this same projection. Profile-only decisions use the separate super-admin /admin/verifications API. The overview includes businessStats.pending. Numbered member search also matches profile display names.
 
 Admin member directory: `GET /admin/members?page=1&limit=10&status=all|active|pending_verification|suspended&q=` requires an admin or super-admin bearer token and `X-Client-Type: browser`. Page and limit are bounded (limit max 50); search is regex-escaped and capped at 254 characters. The response contains a masked account email, registration name/status/join date, business name/verification state, and status totals. Phone, street/postal address, credentials/session data, GSTIN and business contact details are excluded. This is read-only; access or role changes require a separately approved audited permission flow.
 
@@ -42,7 +46,7 @@ Phase 04 initial social routes: public `GET /posts/public`, `GET /posts/public/:
 Phase 05 initial connection routes (member bearer token required): `POST /connections/requests`, `GET /connections/requests?direction=incoming|outgoing`, `POST /connections/:connectionId/accept`, `POST /connections/:connectionId/reject`, `DELETE /connections/:connectionId/request`, `GET /connections`, and `DELETE /connections/:connectionId`. Request ownership is token-derived and list pages use bounded opaque cursors; malformed or non-canonical cursors return `400`. Connection responses contain IDs/state/timestamps only; profile data is read through the existing visibility-filtered member routes. See `../features/CONNECTIONS.md` and `ADR-003-CONNECTIONS-LIFECYCLE.md`.
 Phase 06 initial membership routes: public `GET /membership/plans` lists the Free baseline and active configured plans; member-only `GET /membership/me` returns the token owner's effective tier and premium entitlements. No purchase or subscription mutation route is implemented. See `../features/MEMBERSHIP.md` and `ADR-004-MEMBERSHIP-ENTITLEMENTS.md`.
 
-Open work includes provider and commercial terms for billing and paid ads, verification storage and permissions, calibrated rankings and badges, push delivery, Flutter/device and browser acceptance checks, production index rollout, retention, load testing and hosting.
+Open work includes provider and commercial terms for billing and paid ads, document verification, points calibration, push delivery, Flutter/device and browser acceptance checks, production index rollout, retention, load testing and hosting.
 
 Enforce role, ownership, state, visibility, connection, entitlement and account status server-side. Use idempotency for financial/campaign/message writes, bounded inputs, allowlisted filters/sorts, rate limits and audit records. Use projections to avoid reading/serializing unnecessary PII. Responses omit private contacts, GSTIN, hidden profile attributes, message content, provider secrets and moderation data unless policy authorizes access.
 
