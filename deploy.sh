@@ -70,7 +70,14 @@ else
       cd "$release/$app"
       npm ci --include=dev --no-audit --no-fund
       case $app in
-        website) export NEXT_PUBLIC_SITE_URL=https://hindubusinessnetwork.in ;;
+        website)
+          if [[ -s $base/shared/website.env ]]; then
+            cp "$base/shared/website.env" "$release/website/.env.production"
+            chmod 600 "$release/website/.env.production"
+          fi
+          export NEXT_PUBLIC_SITE_URL=https://hindubusinessnetwork.in
+          export NEXT_PUBLIC_MEMBER_SITE_URL=https://members.hindubusinessnetwork.in
+          ;;
         member-website) export NEXT_PUBLIC_API_BASE_URL=https://members.hindubusinessnetwork.in/api/v1 ;;
         admin-panel) export NEXT_PUBLIC_API_BASE_URL=https://admin.hindubusinessnetwork.in/api/v1 ;;
       esac

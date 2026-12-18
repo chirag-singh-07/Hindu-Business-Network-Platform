@@ -2,7 +2,7 @@
 
 # HBN Public Landing Website
 
-The public landing page for Hindu Business Network, built with Next.js App Router, TypeScript, GSAP ScrollTrigger, and a small Animate.css entrance treatment. The page uses the approved HBN logo and its yellow, saffron, vermilion, and blue palette. It describes the planned product without implying that member registration or paid subscriptions are live. The footer links to a legal centre containing pre-launch policy drafts; those routes use `noindex` until finalized.
+The public landing page for Hindu Business Network, built with Next.js App Router, TypeScript, GSAP ScrollTrigger, and a small Animate.css entrance treatment. The page uses the approved HBN logo and its yellow, saffron, vermilion, and blue palette. The homepage points to free member registration and labels later-phase business opportunities clearly. Paid subscriptions are not available. The footer links to a legal centre containing policy drafts; those routes use `noindex` until finalized.
 
 The main navbar links to `/why-hbn`, `/how-it-works`, `/platform`, and `/membership`. These public product-information pages are also listed in the production sitemap. Legal documents are under `/legal` and remain excluded from indexing while marked as drafts.
 
@@ -23,7 +23,7 @@ Open `http://localhost:3000`. Useful commands are `npm run lint`, `npm run typec
 
 ## Configuration
 
-Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production, for example `https://example.com`. This enables canonical metadata, the sitemap, and organization structured data. Do not put secrets in `NEXT_PUBLIC_*` variables; Next.js exposes them to browsers. The landing page does not currently collect user data or call the backend.
+Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production, for example `https://example.com`. This enables canonical metadata, the sitemap, and organization structured data. Set `NEXT_PUBLIC_MEMBER_SITE_URL` to the member site origin for signup links. `NEXT_PUBLIC_HBN_WHATSAPP_NUMBER` accepts HBN's public international phone number using digits only; when it is blank or invalid, the floating contact button is hidden. These are public values, not secrets. The homepage does not collect user data or call the backend.
 
 ## Performance and accessibility
 
@@ -34,3 +34,11 @@ The page is server-rendered, uses Next Image for the logo, stays with local syst
 `next.config.ts` sets baseline response headers and a restrictive Content Security Policy suitable for this page's current same-origin assets. Review and adjust policy sources deliberately if analytics, a CDN, remote images, or external embeds are added. Deploy behind HTTPS, set `NEXT_PUBLIC_SITE_URL`, and use the hosting provider's secret management for any future server-only credentials. Keep Next.js and dependencies updated and review advisories before releases.
 
 Account onboarding and the member application are not implemented by this public landing site. The authenticated product will use the NestJS API and MongoDB; mobile clients are planned in Flutter.
+# Public site environment
+
+Copy `.env.example` to `.env.local` for local development. Set
+`NEXT_PUBLIC_HBN_WHATSAPP_NUMBER` to HBN's official phone number in international
+digits only to show the floating WhatsApp contact action; leave it blank to hide
+the action. The production release reads public-site settings from
+`/srv/hbn/shared/website.env`. The member-site URL is set to the production
+members subdomain by the release script.

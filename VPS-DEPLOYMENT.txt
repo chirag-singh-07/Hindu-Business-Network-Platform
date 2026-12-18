@@ -67,6 +67,8 @@ host key. Never embed tokens in the URL.
   umask 077
   git clone --branch main https://github.com/chirag-singh-07/Hindu-Business-Network-Platform.git repo
   mkdir -p releases shared/uploads ~/.config/systemd/user
+  if [[ ! -f shared/website.env ]]; then cp repo/website/.env.example shared/website.env; fi
+  chmod 600 shared/website.env
   cp repo/deploy/backend.env.example shared/backend.env
   chmod 600 shared/backend.env
   openssl rand -hex 48
@@ -76,6 +78,9 @@ Paste the generated value into AUTH_ACCESS_TOKEN_SECRET once. Fill MONGODB_URI,
 RESEND_API_KEY and EMAIL_FROM (a verified email). Keep all other values.
 Use one KEY=value per line without export. Protect the file and keep it
 outside Git. Never replace it during redeploys. The API binds only to loopback.
+Set NEXT_PUBLIC_HBN_WHATSAPP_NUMBER in shared/website.env to HBN's official
+international phone number using digits only. Leave it empty to hide the public
+WhatsApp contact button. The release script sets the member-site URL at build time.
 The browser apps proxy /api/v1 on their own hosts for host-only cookies and
 CSRF. External clients can use the api domain. Nginx forwards /api/v1/live
 for WebSocket upgrades. Do not point the member bundle at a sibling domain.

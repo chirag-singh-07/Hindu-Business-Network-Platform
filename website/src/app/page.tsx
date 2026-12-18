@@ -1,6 +1,21 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+
+export const metadata: Metadata = {
+  title: 'Connect. Collaborate. Grow. Across India.',
+  description:
+    'Create a free HBN business profile and discover a growing network for business leads, business exchange, and member savings.',
+};
+
+const memberSiteUrl =
+  process.env.NEXT_PUBLIC_MEMBER_SITE_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://members.hindubusinessnetwork.in'
+    : 'http://localhost:3005');
+const registerUrl = new URL('/register', memberSiteUrl).toString();
+const whatsAppNumber = (process.env.NEXT_PUBLIC_HBN_WHATSAPP_NUMBER || '').replace(/\D/g, '');
 
 const pillars = [
   {
@@ -67,23 +82,27 @@ const faqs = [
   },
   {
     question: 'Who is the network for?',
-    answer: 'The platform is designed for entrepreneurs, professionals, traders, manufacturers, service providers, and organizations. Membership and community policies will be published before onboarding opens.',
+    answer: 'HBN is for entrepreneurs, professionals, traders, manufacturers, service providers, and organizations looking to build trusted business relationships.',
   },
   {
-    question: 'Can I create an account today?',
-    answer: 'Member onboarding is still in development. This page shares the product direction; account registration and member features are not live yet.',
+    question: 'Can I create a free account today?',
+    answer: 'Yes. Create a free member account, verify your email, and complete your business profile to join the network.',
   },
   {
     question: 'Will there be a free membership?',
-    answer: 'The product plan includes free and premium memberships. Final plans, pricing, and availability will be shared before members can subscribe.',
+    answer: 'Free registration and business profile setup are available. Paid membership is not open yet; its price and features will be published before it launches.',
   },
   {
     question: 'Will my personal contact information be public?',
-    answer: 'The product is being designed around member-controlled visibility. Final profile fields, privacy controls, and contact rules will be published before onboarding opens.',
+    answer: 'Your account email, home address, and GSTIN are not shown on peer profiles. Business contact details are visible to members only when you choose that setting. Public business listings are not open yet.',
   },
   {
     question: 'Can I advertise my business through HBN?',
     answer: 'Advertising is part of the product plan. Campaign formats, review standards, pricing, and availability will be documented before that feature launches.',
+  },
+  {
+    question: 'Are business leads and exchange available now?',
+    answer: 'Buy requirements, sell offers, supplier requirements, and member savings are planned for a later phase. Posting and responses are not open yet.',
   },
 ];
 
@@ -117,16 +136,16 @@ export default function HomePage() {
             </p>
             <p className="hindi-line hero-enter hero-enter-2" lang="hi">विश्वास से विकास</p>
             <h1 id="hero-title" className="hero-title hero-enter hero-enter-3">
-              Business grows<br /><em>stronger</em><br />together.
+              Connect.<br />Collaborate.<br /><em>Grow.</em><br />Across India.
             </h1>
             <p className="hero-intro hero-enter hero-enter-4">
-              A trusted place for Hindu entrepreneurs and professionals to find one another, build lasting relationships, and move business forward together.
+              Create your free business profile and meet a network built for Business Leads, Business Exchange, and Member Savings. Leads, exchange, and savings are planned for a later phase.
             </p>
             <div className="hero-actions hero-enter hero-enter-5">
-              <a className="button button-dark" href="#why-hbn">Discover the network <ArrowMark /></a>
-              <a className="text-link" href="#our-belief">What we believe <span aria-hidden="true">↓</span></a>
+              <a className="button button-dark" href={registerUrl}>Create Free Business Profile <ArrowMark /></a>
+              <a className="button button-light hero-opportunities-button" href="#business-opportunities">Explore Business Opportunities <ArrowMark /></a>
             </div>
-            <p className="hero-note hero-enter hero-enter-6"><span className="hero-note-mark" aria-hidden="true">✳</span> Rooted in community. Made for meaningful business.</p>
+            <p className="hero-note hero-enter hero-enter-6"><span className="hero-note-mark" aria-hidden="true">✳</span> Free registration and business profiles are available now.</p>
           </div>
 
           <div className="hero-art" aria-label="Hindu Business Network emblem and brand motifs">
@@ -216,7 +235,7 @@ export default function HomePage() {
               <li><span className="journey-number">02</span><div><h3>Find your people</h3><p>Explore businesses and professionals by category and location.</p></div><span className="journey-arrow" aria-hidden="true">→</span></li>
               <li><span className="journey-number">03</span><div><h3>Grow the relationship</h3><p>Start with a relevant introduction and let trust grow over time.</p></div><span className="journey-arrow" aria-hidden="true">✳</span></li>
             </ol>
-            <p className="planned-note"><span aria-hidden="true">✳</span> Member features are in development. This website is an introduction to the vision.</p>
+            <p className="planned-note"><span aria-hidden="true">✳</span> Free registration and business profile setup are available. Public business listings and opportunity posts are still being prepared.</p>
           </div>
         </section>
 
@@ -225,6 +244,19 @@ export default function HomePage() {
             <p className="eyebrow">A network built around your work</p>
             <h2 id="discover-title">Make it easier to<br /><em>be found, and to find.</em></h2>
             <p>We’re bringing the practical pieces of business discovery together in one place, with community and privacy in mind.</p>
+          </div>
+          <div className="opportunity-preview" id="business-opportunities" data-reveal>
+            <div>
+              <p className="eyebrow">Planned for a later phase</p>
+              <h3>More ways to find the right opportunity.</h3>
+              <p>These listings are not open for posting or responses yet. We’ll share them when the tools and member safeguards are ready.</p>
+            </div>
+            <ul aria-label="Planned business opportunities">
+              <li><span>01</span> Buy requirements</li>
+              <li><span>02</span> Sell offers</li>
+              <li><span>03</span> Supplier requirements</li>
+              <li><span>04</span> Member savings</li>
+            </ul>
           </div>
           <div className="experience-grid" data-reveal="stagger">
             {experiences.map((experience) => (
@@ -251,7 +283,7 @@ export default function HomePage() {
                 <li><span>02</span> Thoughtful control over profile visibility</li>
                 <li><span>03</span> Privacy rules designed into the product</li>
               </ul>
-              <p className="privacy-status">The detailed community and privacy policies will be published before member onboarding opens.</p>
+              <p className="privacy-status">Review HBN’s policy drafts and profile visibility choices before joining. Contact information is shared only when a member opts in.</p>
             </div>
           </div>
         </section>
@@ -283,27 +315,32 @@ export default function HomePage() {
           <div className="membership-heading" data-reveal>
             <p className="eyebrow">A network that grows with you</p>
             <h2 id="membership-title">Start open.<br /><em>Go further when you’re ready.</em></h2>
-            <p className="membership-lede">The plan is simple: make useful connections accessible, then offer more tools to members who want to deepen their reach.</p>
+            <p className="membership-lede">Start with a free profile today. Paid membership will be explained clearly before any subscription is offered.</p>
           </div>
           <div className="membership-cards" data-reveal>
             <article className="membership-card free-card">
-              <span className="membership-kicker">A place to begin</span>
+              <span className="membership-kicker">Available now</span>
               <h3>Free membership</h3>
-              <p>Create your business presence, discover the community, and start building professional connections.</p>
+              <p>Create a free account, verify your email, and set up a basic business profile.</p>
+              <ul className="membership-features">
+                <li>Free member account</li>
+                <li>Basic business profile</li>
+                <li>Member network access</li>
+              </ul>
               <div className="membership-rule"></div>
-              <span className="membership-foot">Open doors. Meaningful beginnings.</span>
+              <a className="membership-link" href={registerUrl}>Create your free profile <span aria-hidden="true">↗</span></a>
               <span className="card-stamp" aria-hidden="true">HBN<br /><b>01</b></span>
             </article>
             <article className="membership-card premium-card">
-              <span className="membership-kicker">For the next stage</span>
-              <h3>Premium membership</h3>
-              <p>Planned tools for deeper discovery, richer visibility, and more direct ways to grow your network.</p>
+              <span className="membership-kicker">Not available yet</span>
+              <h3>Paid membership</h3>
+              <p>Pricing and included benefits are still being defined. HBN will publish the full terms before accepting subscriptions.</p>
               <div className="membership-rule"></div>
-              <span className="membership-foot">More reach. On your terms.</span>
+              <span className="membership-foot">No checkout or payment is available today.</span>
               <span className="premium-star" aria-hidden="true">✳</span>
             </article>
           </div>
-          <p className="membership-disclaimer" data-reveal>Plans and exact features will be published before member onboarding opens. No account registration or subscriptions are available yet.</p>
+          <p className="membership-disclaimer" data-reveal>Free profile registration is available. Paid memberships and later-phase opportunity features will be announced when they are ready.</p>
         </section>
 
         <section className="mobile-app-section" id="mobile-app" aria-labelledby="mobile-app-title">
@@ -361,8 +398,8 @@ export default function HomePage() {
             <div className="closing-mark" aria-hidden="true">ॐ</div>
             <p className="eyebrow eyebrow-light">The beginning of something shared</p>
             <h2 id="closing-title">Build your business.<br /><em>Build each other up.</em></h2>
-            <p>Hindu Business Network is taking shape. The next step is a thoughtful community, built one real connection at a time.</p>
-            <a className="button button-light" href="#top">Back to the beginning <span aria-hidden="true">↑</span></a>
+            <p>Build a free business profile and join a network that puts trust before transactions.</p>
+            <a className="button button-light" href={registerUrl}>Create Free Business Profile <ArrowMark /></a>
             <span className="closing-watermark" aria-hidden="true">HBN</span>
           </div>
         </section>
@@ -382,6 +419,19 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+
+      {/^[1-9]\d{7,14}$/.test(whatsAppNumber) ? (
+        <a
+          className="whatsapp-contact"
+          href={`https://wa.me/${whatsAppNumber}?text=${encodeURIComponent('Hello HBN, I would like to learn more about joining the network.')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Contact HBN on WhatsApp"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4Zm-8.5-7a7 7 0 0 0-6 10.6l.2.4-.8 2.7 2.8-.8.4.2A7 7 0 1 0 12 4.8Zm3.9 10.1c-.2-.1-1.3-.7-1.5-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.8.9-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.8-1.1-.7-.6-1.1-1.3-1.2-1.5-.1-.2 0-.4.1-.5l.4-.4.2-.4c.1-.2 0-.3 0-.5l-.7-1.6c-.2-.4-.4-.3-.5-.3h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.1s.9 2.3 1 2.5c.1.2 1.8 2.7 4.3 3.7.6.3 1.1.4 1.5.5.6.2 1.2.1 1.6.1.5-.1 1.3-.5 1.4-1 .2-.5.2-1 .1-1.1-.1-.2-.2-.2-.4-.3Z" /></svg>
+          <span>Chat with HBN</span>
+        </a>
+      ) : null}
 
       <SiteFooter />
     </>

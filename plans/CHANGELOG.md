@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19 - Phase 1 public homepage
+
+Updated the public homepage hero and registration path, corrected old claims that signup was unavailable, and made the current Free versus unavailable Paid membership status explicit. Added a later-phase opportunity preview and an optional WhatsApp contact action that stays hidden until HBN's official number is configured. Added a shared website environment file to the VPS release instructions. Public directory, WhatsApp share links on business pages, and direct referrals remain next. No API/schema changes; no live deployment or production contact number was used.
+
 ## 2026-12-18 - Member website API integration
 
 Connected remaining member account, feed, reputation, notification, verification and free sponsored pilot APIs. Added Saved posts, My posts, Account settings, Your impact, Rankings and Sponsored campaigns pages. Chat now consumes authenticated live events while REST remains authoritative for message history and receipts. Member typecheck, lint and production build passed; all five existing field-rule tests passed. No signed-in browser/API test was run. Membership purchases and external push delivery remain deferred.

@@ -1,5 +1,12 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 - Phase 1 public homepage
+- Updated the public landing page hero to the approved “Connect. Collaborate. Grow. Across India.” direction, with CTAs to free registration and the business-opportunity preview.
+- Replaced stale “registration unavailable” claims with the current email-verified free signup and business profile flow. The free card only claims account, profile, and member-network access; paid membership remains unavailable and has no invented price/features.
+- Clearly labels business leads, exchange, supplier requirements, and savings as later-phase work. Added an optional WhatsApp contact action, hidden unless the official international number is configured.
+- The public business directory and referrals remain next in Phase 1. The existing directory is authenticated and member-oriented; public business listings need owner opt-in and separate contact visibility. No public directory route or referral tracking exists yet.
+- Website and VPS release configuration now support `/srv/hbn/shared/website.env` without exposing credentials. Verify the homepage on phone/desktop and deploy after VPS SSH access is restored.
+
 ## 2026-12-18 - Member website API integration
 
 Connected the member site to the newer member APIs for saved/author posts, reputation and rankings, notification preferences/inbox/device removal, profile-only business review, account sessions/export/deletion requests, free sponsored campaign management and labeled campaign delivery events. Added matching member routes and authenticated WebSocket hints, presence and typing in chat. Membership stays read-only, push delivery is unconfigured, and payment flows remain deferred. Member typecheck, lint, five field-rule tests and the production build pass. Live signed-in API/browser behavior was not tested. See member-website/README.md, plans/checkpoints/PHASE_12_MEMBER_WEBSITE.md, and plans/architecture/API_DOCUMENTATION.md.

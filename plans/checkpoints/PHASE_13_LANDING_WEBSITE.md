@@ -1,20 +1,26 @@
 # Phase 13 — LANDING WEBSITE
-**Status:** Implementation complete; ESLint, TypeScript, production build, and dependency audit pass. Visual browser review is pending because Windows browser URL detection was rejected. **Depends on:** prior phases and relevant product/legal decisions.
+**Status:** Existing landing foundation is implemented; Phase 1 conversion improvements are in progress. Homepage now leads to free registration and labels later-phase opportunities. **Depends on:** prior phases and relevant product/legal decisions.
 
 ## Objective
 Deliver the approved scope for LANDING WEBSITE. See ../ROADMAP.md, product and domain specifications. Do not mark completion until evidence is recorded.
 
 ## Scope and implementation
+- [x] Audit homepage claims against current member auth/profile APIs and preserve the existing HBN editorial theme.
+- [x] Update the hero, free registration CTAs, honest feature status, opportunity preview, and membership summary.
+- [x] Add an optional WhatsApp contact action that remains hidden unless the official business number is configured.
+- [x] Document public-site environment configuration for local and VPS builds.
+- [ ] Build the public opt-in business directory, shareable profile routes, filters, and WhatsApp sharing after the homepage review.
+- [ ] Implement direct referral attribution and dashboard; defer reward grants until paid conversion can be server-verified and terms are set.
 - [x] Confirm phase requirements, owners and dependencies.
 - [x] Design implementation and record material decisions (ADR).
-- [x] Implement approved public informational landing page scope; registration and subscriptions remain unavailable.
+- [x] Implement the public informational landing page and link free-account CTAs to the existing member registration; paid subscriptions remain unavailable.
 - [x] Update affected product/technical documentation; no API/schema changes.
 
 ## Files/modules
-`website/src/app/` (layout, landing page, styles, robots, sitemap), `website/src/components/` (header and motion), `website/public/` (logo and favicon), website package/configuration/README, root README, and current status/changelog documentation.
+`website/src/app/` (layout, landing page, styles, robots, sitemap), `website/src/components/` (header and motion), `website/public/` (logo and favicon), website package/configuration/README, `deploy.sh`, `VPS-DEPLOYMENT.txt`, and current status/changelog documentation.
 
 ## Data and API changes
-Document migrations, backfill/retention implications and endpoint/event changes here before implementation.
+No API/schema changes in the homepage slice. The contact action reads `NEXT_PUBLIC_HBN_WHATSAPP_NUMBER`; an invalid or empty value hides it. `NEXT_PUBLIC_MEMBER_SITE_URL` points the signup CTA to the member app.
 
 ## Verification and completion criteria
 - [ ] Unit/integration/authorization checks for changed behavior.
@@ -24,7 +30,7 @@ Document migrations, backfill/retention implications and endpoint/event changes 
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-ESLint, TypeScript, and production build pass. The website dependency audit reports zero vulnerabilities after upgrading Sharp to 0.35.5. Typography, art scale, and overflow were adjusted against the supplied screenshot, but browser rendering remains unverified because Windows browser URL detection failed. No member onboarding endpoint or subscription flow is implemented.
+The new homepage still needs typecheck, lint, build, and browser/device review. Public business listings, referral tracking, and paid subscriptions are not implemented in this slice. The WhatsApp contact button stays hidden until HBN configures a real public contact number.
 
 ## Next phase dependency
 Record completed gates, outstanding issues and explicit next task. This phase remains incomplete until all applicable criteria are evidenced.
