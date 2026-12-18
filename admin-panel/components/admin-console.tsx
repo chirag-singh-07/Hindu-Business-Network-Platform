@@ -4,6 +4,9 @@ import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 import { Posts, Memberships } from "./admin/community"
 import { Insights } from "./admin/insights"
 import { Businesses } from "./admin/businesses"
+import { Verification, Campaigns } from "./admin/queues"
+import { Staff, DeletionRequests } from "./admin/access"
+import { Results, useData } from "./admin/data"
 import { ContentReview, ActivityLog } from "./admin/operations"
 import {
   InputGroup,
@@ -69,6 +72,9 @@ const sections = [
   { label: "Ad drafts", icon: Megaphone, group: "Services" },
   { label: "Content review", icon: FlagIcon, group: "System" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
+  { label: "Campaigns", icon: Megaphone, group: "System" },
+  { label: "Staff access", icon: ShieldCheckIcon, group: "System" },
+  { label: "Deletion requests", icon: UsersRoundIcon, group: "System" },
 ]
 function subscribe(update: () => void) {
   window.addEventListener("hashchange", update)
@@ -260,6 +266,13 @@ function PageSearch({
 }
 
 export function AdminConsole() {
+  const capabilities = useData<{
+    manageAccounts: boolean
+    reviewBusinesses: boolean
+    moderateCampaigns: boolean
+    reviewReports: boolean
+    readAudit: boolean
+  }>("capabilities")
   const { admin, busy, refreshSession, signOut } = useAdminAuth()
   const hash = useSyncExternalStore(
     subscribe,
@@ -283,7 +296,16 @@ export function AdminConsole() {
   }, [])
   if (!admin) return null
   const items = sections.filter(
-    (i) => i.group !== "System" || admin.role === "super_admin"
+    (i) =>
+      i.group !== "System" ||
+      (admin.role === "super_admin" &&
+        (i.label === "Campaigns"
+          ? capabilities.data?.moderateCampaigns
+          : i.label === "Staff access" || i.label === "Deletion requests"
+            ? capabilities.data?.manageAccounts
+            : i.label === "Activity log"
+              ? capabilities.data?.readAudit
+              : capabilities.data?.reviewReports))
   )
   const current = items.find((i) => href(i.label) === hash) ?? items[0]
   const section = current.label
@@ -495,8 +517,18 @@ export function AdminConsole() {
             </div>
           )}
           <main className="mx-auto w-full max-w-[1440px] px-4 pt-7 pb-12 sm:px-7 sm:pt-9 lg:px-10">
+            {capabilities.error && <Results {...capabilities}>{null}</Results>}
             {section === "Members" ? (
               <AdminMembersPage />
+            ) : section === "Staff access" ? (
+              <Staff />
+            ) : section === "Deletion requests" ? (
+              <DeletionRequests />
+            ) : section === "Campaigns" ? (
+              <Campaigns />
+            ) : section === "Verification" &&
+              capabilities.data?.reviewBusinesses ? (
+              <Verification />
             ) : section === "Verification" || section === "Businesses" ? (
               <Businesses
                 key={section}

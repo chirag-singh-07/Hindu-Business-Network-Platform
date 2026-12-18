@@ -1,6 +1,7 @@
 "use client"
 import { CreateRecord } from "./admin/controls"
 import { Entitlements } from "./admin/community"
+import { MemberAccess } from "./admin/access"
 
 import { useEffect, useState } from "react"
 import {
@@ -403,6 +404,12 @@ export function AdminMembersPage() {
                           Member ID {member.id}
                         </p>
                         <Entitlements member={member} />
+                        {admin?.role === "super_admin" && (
+                          <MemberAccess
+                            id={member.id}
+                            changed={() => setReloadKey((key) => key + 1)}
+                          />
+                        )}
                         {member.status === "active" && (
                           <CreateRecord
                             kind="review"

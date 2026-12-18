@@ -213,6 +213,19 @@ export function ContentReview() {
   )
 }
 const actions = {
+  "account.suspended": { label: "Account suspended", icon: ShieldCheck },
+  "account.restored": { label: "Account restored", icon: ShieldCheck },
+  "account.sessions_revoked": { label: "Sessions revoked", icon: ShieldCheck },
+  "business.approved": { label: "Business approved", icon: ShieldCheck },
+  "business.rejected": { label: "Business rejected", icon: ShieldCheck },
+  "business.revoked": {
+    label: "Business verification revoked",
+    icon: ShieldCheck,
+  },
+  "campaign.approved": { label: "Campaign approved", icon: ShieldCheck },
+  "campaign.rejected": { label: "Campaign rejected", icon: ShieldCheck },
+  "campaign.paused": { label: "Campaign paused", icon: ShieldCheck },
+  "campaign.resumed": { label: "Campaign resumed", icon: ShieldCheck },
   "member.added": { label: "Member added", icon: ShieldCheck },
   "post.added": { label: "Post added", icon: ShieldCheck },
   "post.deleted": { label: "Post deleted", icon: Trash2 },

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18 - Admin panel integration
+
+Connected capabilities, profile review decisions, campaign moderation, staff/session controls, member access controls and deletion requests using the existing theme and authenticated request flow. Isolated browser API tests, typecheck, lint, production build and backend integration passed. See admin-panel/API_INTEGRATION.md for coverage and execution.
+
 ## 2026-12-18 - Admin access APIs
 
 Backend typecheck, lint, build, 38 unit tests and isolated integration passed.
