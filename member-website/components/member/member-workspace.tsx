@@ -1,8 +1,8 @@
-"use client"
-import { Suspense } from "react"
-import { useSearchParams } from "next/navigation"
-import Link from "next/link"
-import Image from "next/image"
+"use client";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import {
   House,
   Compass,
@@ -16,21 +16,42 @@ import {
   LogOut,
   Ticket,
   Newspaper,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { cn } from "@/lib/utils"
-import { signOut } from "@/lib/member-session"
-import { CreatePostForm } from "./create-post-form"
-import { ConnectionsPage, Explore, Followers, Reviews } from "./member-sections"
-import { Feed } from "./feed"
-import { Account, Membership, Drafts } from "./services"
-import { Messages, Notifications } from "./chat"
-import { useMember } from "./session"
-import { Person, useData, useAction, type Profile } from "./shared"
+  Bookmark,
+  ChartNoAxesCombined,
+  Settings,
+  Megaphone,
+  Trophy,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { signOut } from "@/lib/member-session";
+import { CreatePostForm } from "./create-post-form";
+import {
+  ConnectionsPage,
+  Explore,
+  Followers,
+  Reviews,
+  SavedPostList,
+} from "./member-sections";
+import { Feed } from "./feed";
+import { Account, Membership, Drafts } from "./services";
+import { Messages, Notifications } from "./chat";
+import {
+  AccountSettings,
+  MemberPosts,
+  Reputation,
+  Rankings,
+} from "./account-tools";
+import { AdCampaigns } from "./ad-campaigns";
+import { NotificationCenter } from "./notification-center";
+import { useMember } from "./session";
+import { Person, useData, useAction, type Profile } from "./shared";
 
 const links = [
   ["feed", "Home", House],
+  ["posts", "My posts", Newspaper],
+  ["saved", "Saved", Bookmark],
   ["explore", "Explore", Compass],
   ["connections", "Connections", UsersRound],
   ["followers", "Followers", UserRoundPlus],
@@ -39,9 +60,13 @@ const links = [
   ["reviews", "Reviews", Star],
   ["membership", "Membership", Ticket],
   ["ad-drafts", "Ad drafts", Newspaper],
+  ["ad-campaigns", "Campaigns", Megaphone],
+  ["impact", "Your impact", ChartNoAxesCombined],
+  ["rankings", "Rankings", Trophy],
   ["profile", "Profile", UserRound],
-] as const
-type View = (typeof links)[number][0] | "create-post"
+  ["settings", "Settings", Settings],
+] as const;
+type View = (typeof links)[number][0] | "create-post";
 function Navigation({ view }: { view: View }) {
   return (
     <nav
@@ -55,13 +80,13 @@ function Navigation({ view }: { view: View }) {
           aria-current={view === slug ? "page" : undefined}
           ref={(node) => {
             if (node && slug === view && node.parentElement)
-              node.parentElement.scrollLeft = node.offsetLeft - 24
+              node.parentElement.scrollLeft = node.offsetLeft - 24;
           }}
           className={cn(
             "flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors",
             view === slug
               ? "bg-primary text-primary-foreground shadow-sm"
-              : "text-muted-foreground hover:bg-accent hover:text-foreground"
+              : "text-muted-foreground hover:bg-accent hover:text-foreground",
           )}
         >
           <Icon className="size-[18px]" />
@@ -69,26 +94,28 @@ function Navigation({ view }: { view: View }) {
         </Link>
       ))}
     </nav>
-  )
+  );
 }
 function DirectoryPage({ view, me }: { view: View; me: string }) {
-  const params = useSearchParams()
-  const raw = params.get("peer") ?? ""
-  const peer = /^[a-f0-9]{24}$/i.test(raw) ? raw : undefined
-  if (view === "messages") return <Messages me={me} peer={peer} />
+  const params = useSearchParams();
+  const raw = params.get("peer") ?? "";
+  const peer = /^[a-f0-9]{24}$/i.test(raw) ? raw : undefined;
+  if (view === "messages") return <Messages me={me} peer={peer} />;
+  if (view === "posts")
+    return <MemberPosts author={params.get("author") ?? "me"} me={me} />;
   if (view === "connections")
     return (
       <ConnectionsPage
         key={params.toString()}
         initial={params.get("tab") ?? ""}
       />
-    )
-  return <Explore peer={peer} />
+    );
+  return <Explore peer={peer} />;
 }
 export function MemberWorkspace({ view }: { view: View }) {
-  const me = useMember()
-  const profile = useData<Profile | null>("/members/me/profile")
-  const { run, busy } = useAction()
+  const me = useMember();
+  const profile = useData<Profile | null>("/members/me/profile");
+  const { run, busy } = useAction();
   return (
     <div className="min-h-svh bg-muted/40 text-foreground">
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
@@ -148,7 +175,7 @@ export function MemberWorkspace({ view }: { view: View }) {
       <div
         className={cn(
           "mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-3 py-5 sm:px-6 sm:py-8 lg:grid-cols-[220px_minmax(0,1fr)]",
-          view === "feed" && "xl:grid-cols-[220px_minmax(0,1fr)_268px]"
+          view === "feed" && "xl:grid-cols-[220px_minmax(0,1fr)_268px]",
         )}
       >
         <aside className="member-scroll sticky top-24 hidden max-h-[calc(100dvh-7rem)] min-w-0 overflow-y-auto lg:grid lg:gap-4">
@@ -170,13 +197,23 @@ export function MemberWorkspace({ view }: { view: View }) {
           ) : view === "followers" ? (
             <Followers />
           ) : view === "notifications" ? (
-            <Notifications />
+            <NotificationCenter />
           ) : view === "membership" ? (
             <Membership />
           ) : view === "reviews" ? (
             <Reviews subject={me.id} own />
           ) : view === "ad-drafts" ? (
             <Drafts />
+          ) : view === "ad-campaigns" ? (
+            <AdCampaigns />
+          ) : view === "saved" ? (
+            <SavedPostList me={me.id} />
+          ) : view === "impact" ? (
+            <Reputation />
+          ) : view === "rankings" ? (
+            <Rankings />
+          ) : view === "settings" ? (
+            <AccountSettings />
           ) : (
             <Suspense fallback={<p>Loading...</p>}>
               <DirectoryPage view={view} me={me.id} />
@@ -206,5 +243,5 @@ export function MemberWorkspace({ view }: { view: View }) {
         )}
       </div>
     </div>
-  )
+  );
 }

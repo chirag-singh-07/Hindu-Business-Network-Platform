@@ -1,52 +1,53 @@
-"use client"
+"use client";
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpCircle,
   CheckCircle2,
   LoaderCircle,
   PenLine,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Title, Jump, State, api, type Page } from "./shared"
-import { FEED_REFRESH_MS, Story, type Post } from "./story"
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Title, Jump, State, api, type Page } from "./shared";
+import { FEED_REFRESH_MS, Story, type Post } from "./story";
+import { SponsoredPlacement } from "./sponsored-placement";
 
-const firstPage = "/posts/feed?limit=10"
-type Batch = { items: Post[]; nextCursor: string | null; error?: string }
+const firstPage = "/posts/feed?limit=10";
+type Batch = { items: Post[]; nextCursor: string | null; error?: string };
 export function Feed({ me }: { me: string }) {
-  const [version, reset] = useState(0)
+  const [version, reset] = useState(0);
   return (
     <Timeline
       key={version}
       me={me}
       refresh={() => {
-        window.scrollTo(0, 0)
-        reset((v) => v + 1)
+        window.scrollTo(0, 0);
+        reset((v) => v + 1);
       }}
     />
-  )
+  );
 }
 
 function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
-  const [batch, setBatch] = useState<Batch>()
-  const [pending, setPending] = useState(false)
-  const [newer, notify] = useState(false)
-  const sentinel = useRef<HTMLDivElement>(null)
-  const active = useRef<AbortController | null>(null)
-  const edits = useRef(0)
-  const firstId = batch?.items[0]?.id
-  const next = batch?.nextCursor
-  const error = batch?.error
+  const [batch, setBatch] = useState<Batch>();
+  const [pending, setPending] = useState(false);
+  const [newer, notify] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const active = useRef<AbortController | null>(null);
+  const edits = useRef(0);
+  const firstId = batch?.items[0]?.id;
+  const next = batch?.nextCursor;
+  const error = batch?.error;
 
   useEffect(() => {
-    const abort = new AbortController()
-    active.current = abort
+    const abort = new AbortController();
+    active.current = abort;
     api<Page<Post>>(firstPage, "GET", undefined, abort.signal)
       .then((page) => {
-        if (!abort.signal.aborted) setBatch(page)
+        if (!abort.signal.aborted) setBatch(page);
       })
       .catch((e) => {
         if (!abort.signal.aborted)
@@ -54,41 +55,41 @@ function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
             items: [],
             nextCursor: null,
             error: e.message || "Unable to load posts.",
-          })
+          });
       })
       .finally(() => {
-        if (active.current === abort) active.current = null
-      })
+        if (active.current === abort) active.current = null;
+      });
     return () => {
-      abort.abort()
-      active.current?.abort()
-    }
-  }, [])
+      abort.abort();
+      active.current?.abort();
+    };
+  }, []);
 
   function append(cursor: string) {
-    if (active.current) return
-    const abort = new AbortController()
-    active.current = abort
-    setPending(true)
+    if (active.current) return;
+    const abort = new AbortController();
+    active.current = abort;
+    setPending(true);
     api<Page<Post>>(
       firstPage + "&cursor=" + encodeURIComponent(cursor),
       "GET",
       undefined,
-      abort.signal
+      abort.signal,
     )
       .then((page) => {
-        if (abort.signal.aborted) return
+        if (abort.signal.aborted) return;
         setBatch((prev) => {
-          if (!prev || prev.nextCursor !== cursor) return prev
-          const seen = new Set(prev.items.map((p) => p.id))
+          if (!prev || prev.nextCursor !== cursor) return prev;
+          const seen = new Set(prev.items.map((p) => p.id));
           return {
             items: [
               ...prev.items,
               ...page.items.filter((p) => !seen.has(p.id)),
             ],
             nextCursor: page.nextCursor === cursor ? null : page.nextCursor,
-          }
-        })
+          };
+        });
       })
       .catch((e) => {
         if (!abort.signal.aborted)
@@ -97,18 +98,18 @@ function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
               prev && {
                 ...prev,
                 error: e.message || "Unable to load more posts.",
-              }
-          )
+              },
+          );
       })
       .finally(() => {
         if (active.current === abort) {
-          active.current = null
-          if (!abort.signal.aborted) setPending(false)
+          active.current = null;
+          if (!abort.signal.aborted) setPending(false);
         }
-      })
+      });
   }
   useEffect(() => {
-    const element = sentinel.current
+    const element = sentinel.current;
     if (
       !element ||
       !next ||
@@ -116,52 +117,55 @@ function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
       pending ||
       !("IntersectionObserver" in window)
     )
-      return
+      return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) append(next)
+        if (entry.isIntersecting) append(next);
       },
-      { rootMargin: "0px 0px 280px" }
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [next, error, pending])
+      { rootMargin: "0px 0px 280px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [next, error, pending]);
 
   // Check the head without moving the reader or discarding older pages.
-  const ready = !!batch && !error
+  const ready = !!batch && !error;
   useEffect(() => {
-    if (!ready || newer) return
-    const abort = new AbortController()
+    if (!ready || newer) return;
+    const abort = new AbortController();
     async function poll() {
-      if (document.hidden || active.current) return
-      const version = edits.current
+      if (document.hidden || active.current) return;
+      const version = edits.current;
       try {
         const page = await api<Page<Post>>(
           firstPage,
           "GET",
           undefined,
-          abort.signal
-        )
-        if (abort.signal.aborted || version !== edits.current) return
+          abort.signal,
+        );
+        if (abort.signal.aborted || version !== edits.current) return;
         if (page.items[0]?.id !== firstId) {
-          notify(true)
-          return
+          notify(true);
+          return;
         }
         setBatch((prev) => {
-          if (!prev) return prev
-          const fresh = new Map(page.items.map((p) => [p.id, p]))
-          return { ...prev, items: prev.items.map((p) => fresh.get(p.id) ?? p) }
-        })
+          if (!prev) return prev;
+          const fresh = new Map(page.items.map((p) => [p.id, p]));
+          return {
+            ...prev,
+            items: prev.items.map((p) => fresh.get(p.id) ?? p),
+          };
+        });
       } catch {
         /* Retain the current page during a temporary network failure. */
       }
     }
-    const timer = window.setInterval(poll, FEED_REFRESH_MS)
+    const timer = window.setInterval(poll, FEED_REFRESH_MS);
     return () => {
-      abort.abort()
-      window.clearInterval(timer)
-    }
-  }, [ready, newer, firstId])
+      abort.abort();
+      window.clearInterval(timer);
+    };
+  }, [ready, newer, firstId]);
 
   return (
     <>
@@ -196,26 +200,28 @@ function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
             : undefined
         }
       >
-        {batch?.items.map((p) => (
-          <Story
-            key={p.id}
-            post={p}
-            me={me}
-            update={(patch) => {
-              edits.current++
-              setBatch(
-                (prev) =>
-                  prev && {
-                    ...prev,
-                    items: patch
-                      ? prev.items.map((item) =>
-                          item.id === p.id ? { ...item, ...patch } : item
-                        )
-                      : prev.items.filter((item) => item.id !== p.id),
-                  }
-              )
-            }}
-          />
+        {batch?.items.map((p, index) => (
+          <div key={p.id} className="grid gap-5">
+            <Story
+              post={p}
+              me={me}
+              update={(patch) => {
+                edits.current++;
+                setBatch(
+                  (prev) =>
+                    prev && {
+                      ...prev,
+                      items: patch
+                        ? prev.items.map((item) =>
+                            item.id === p.id ? { ...item, ...patch } : item,
+                          )
+                        : prev.items.filter((item) => item.id !== p.id),
+                    },
+                );
+              }}
+            />
+            {index === 1 && <SponsoredPlacement />}
+          </div>
         ))}
       </State>
       {next ? (
@@ -263,5 +269,5 @@ function Timeline({ me, refresh }: { me: string; refresh: () => void }) {
         )
       )}
     </>
-  )
+  );
 }

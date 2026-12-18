@@ -1,6 +1,6 @@
-"use client"
-import { useRef, useState } from "react"
-import Link from "next/link"
+"use client";
+import { useRef, useState } from "react";
+import Link from "next/link";
 import {
   Heart,
   MessageCircle,
@@ -10,12 +10,13 @@ import {
   ChevronDown,
   Copy,
   ExternalLink,
-} from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { useToast } from "@/components/ui/toast-provider"
+  Bookmark,
+} from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast-provider";
 import {
   api,
   Action,
@@ -26,30 +27,31 @@ import {
   useAction,
   useList,
   date,
-} from "./shared"
+} from "./shared";
 
-import { PostPhoto } from "./post-photo"
-export const FEED_REFRESH_MS = 30 * 60 * 1000
+import { PostPhoto } from "./post-photo";
+export const FEED_REFRESH_MS = 30 * 60 * 1000;
 export type Comment = {
-  id: string
-  authorId: string
-  authorName?: string
-  content: string
-  createdAt: string
-  staffAuthored?: boolean
-}
+  id: string;
+  authorId: string;
+  authorName?: string;
+  content: string;
+  createdAt: string;
+  staffAuthored?: boolean;
+};
 export type Post = Comment & {
-  image?: { width: number; height: number }
-  likes: number
-  comments: number
-  liked: boolean
-  visibility: "public" | "members"
-}
-type Change = (patch: Partial<Post> | null) => void
+  image?: { width: number; height: number };
+  likes: number;
+  comments: number;
+  liked: boolean;
+  saved?: boolean;
+  visibility: "public" | "members";
+};
+type Change = (patch: Partial<Post> | null) => void;
 
 function Byline({ item, me }: { item: Comment; me: string }) {
-  const owner = item.authorId === me
-  const info = date(item.createdAt)
+  const owner = item.authorId === me;
+  const info = date(item.createdAt);
   return !owner && item.authorName ? (
     <Link className="min-w-0" href={"/member/explore?peer=" + item.authorId}>
       <Person name={item.authorName} info={info} />
@@ -59,7 +61,7 @@ function Byline({ item, me }: { item: Comment; me: string }) {
       name={owner ? "You" : item.staffAuthored ? "HBN staff" : "HBN member"}
       info={info}
     />
-  )
+  );
 }
 function TextRecord({
   item,
@@ -69,15 +71,15 @@ function TextRecord({
   edited,
   removed,
 }: {
-  item: Comment
-  me: string
-  path: string
-  kind: "post" | "comment"
-  edited: (text: string) => void
-  removed: () => void
+  item: Comment;
+  me: string;
+  path: string;
+  kind: "post" | "comment";
+  edited: (text: string) => void;
+  removed: () => void;
 }) {
-  const [edit, toggle] = useState(false)
-  const [more, options] = useState(false)
+  const [edit, toggle] = useState(false);
+  const [more, options] = useState(false);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3">
       <div className="flex items-center justify-between gap-2">
@@ -123,13 +125,13 @@ function TextRecord({
           ]}
           submit="Save changes"
           save={async (values) => {
-            if (!values.content.trim()) throw Error("Enter some text.")
+            if (!values.content.trim()) throw Error("Enter some text.");
             const result = await api<Comment>(path, "PATCH", {
               content: values.content.trim(),
-            })
-            edited(result.content)
-            toggle(false)
-            options(false)
+            });
+            edited(result.content);
+            toggle(false);
+            options(false);
           }}
         />
       ) : (
@@ -138,7 +140,7 @@ function TextRecord({
         </p>
       )}
     </div>
-  )
+  );
 }
 
 function Replies({
@@ -146,13 +148,13 @@ function Replies({
   me,
   changed,
 }: {
-  id: string
-  me: string
-  changed: (delta: number) => void
+  id: string;
+  me: string;
+  changed: (delta: number) => void;
 }) {
-  const path = "/posts/" + id + "/comments"
-  const r = useList<Comment>(path, "cursor", FEED_REFRESH_MS)
-  const [key, reset] = useState(0)
+  const path = "/posts/" + id + "/comments";
+  const r = useList<Comment>(path, "cursor", FEED_REFRESH_MS);
+  const [key, reset] = useState(0);
   return (
     <div className="grid grid-cols-1 gap-4 border-t pt-4">
       <Editor
@@ -160,11 +162,11 @@ function Replies({
         fields={[["content", "Add a comment", 2000, "textarea"]]}
         submit="Post comment"
         save={async (values) => {
-          if (!values.content.trim()) throw Error("Write a comment.")
-          await api(path, "POST", { content: values.content.trim() })
-          reset((k) => k + 1)
-          r.first()
-          changed(1)
+          if (!values.content.trim()) throw Error("Write a comment.");
+          await api(path, "POST", { content: values.content.trim() });
+          reset((k) => k + 1);
+          r.first();
+          changed(1);
         }}
       />
       <State
@@ -180,8 +182,8 @@ function Replies({
               path={"/posts/comments/" + c.id}
               edited={r.refresh}
               removed={() => {
-                r.refresh()
-                changed(-1)
+                r.refresh();
+                changed(-1);
               }}
             />
           </div>
@@ -189,14 +191,14 @@ function Replies({
       </State>
       {r.pager}
     </div>
-  )
+  );
 }
 function Likes({ id, me }: { id: string; me: string }) {
   const r = useList<{ userId: string; displayName: string }>(
     "/posts/" + id + "/likes",
     "cursor",
-    FEED_REFRESH_MS
-  )
+    FEED_REFRESH_MS,
+  );
   return (
     <section className="grid grid-cols-1 gap-3 border-t pt-4">
       <h3 className="font-semibold">Liked by</h3>
@@ -222,27 +224,27 @@ function Likes({ id, me }: { id: string; me: string }) {
       </State>
       {r.pager}
     </section>
-  )
+  );
 }
 function Share({ post }: { post: Post }) {
-  const { toast } = useToast()
+  const { toast } = useToast();
   const path =
-    (post.visibility === "members" ? "/member" : "") + "/posts/" + post.id
-  const url = new URL(path, window.location.origin).href
-  const [manual, show] = useState(false)
+    (post.visibility === "members" ? "/member" : "") + "/posts/" + post.id;
+  const url = new URL(path, window.location.origin).href;
+  const [manual, show] = useState(false);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url)
-      toast({ title: "Post link copied", variant: "success" })
+      await navigator.clipboard.writeText(url);
+      toast({ title: "Post link copied", variant: "success" });
     } catch {
-      show(true)
+      show(true);
     }
   }
   async function send() {
     try {
-      await navigator.share({ title: "Hindu Business Network", url })
+      await navigator.share({ title: "Hindu Business Network", url });
     } catch (e) {
-      if (!(e instanceof Error && e.name === "AbortError")) show(true)
+      if (!(e instanceof Error && e.name === "AbortError")) show(true);
     }
   }
   return (
@@ -282,7 +284,7 @@ function Share({ post }: { post: Post }) {
         />
       )}
     </div>
-  )
+  );
 }
 
 export function Story({
@@ -291,37 +293,37 @@ export function Story({
   update,
   expanded = false,
 }: {
-  post: Post
-  me: string
-  update: Change
-  expanded?: boolean
+  post: Post;
+  me: string;
+  update: Change;
+  expanded?: boolean;
 }) {
-  const [panel, set] = useState(expanded ? "comments" : "")
-  const { busy, run } = useAction()
-  const path = "/posts/" + post.id
+  const [panel, set] = useState(expanded ? "comments" : "");
+  const { busy, run } = useAction();
+  const path = "/posts/" + post.id;
   function toggle(key: string) {
-    set(panel === key ? "" : key)
+    set(panel === key ? "" : key);
   }
-  const revision = useRef(0)
+  const revision = useRef(0);
   function sync() {
-    if (expanded) return
-    const version = ++revision.current
+    if (expanded) return;
+    const version = ++revision.current;
     void api<Post>(path)
       .then((fresh) => {
-        if (version !== revision.current) return
+        if (version !== revision.current) return;
         update({
           comments: fresh.comments,
           likes: fresh.likes,
           liked: fresh.liked,
-        })
+        });
       })
       .catch(() => {
         /* Keep the acknowledged change if the count refresh fails. */
-      })
+      });
   }
-  const likeLabel = post.likes + " " + (post.likes === 1 ? "like" : "likes")
+  const likeLabel = post.likes + " " + (post.likes === 1 ? "like" : "likes");
   const commentLabel =
-    post.comments + " " + (post.comments === 1 ? "comment" : "comments")
+    post.comments + " " + (post.comments === 1 ? "comment" : "comments");
   return (
     <article
       data-post={post.id}
@@ -376,13 +378,13 @@ export function Story({
                 void run(async () => {
                   const { liked } = await api<{ liked: boolean }>(
                     path + "/reaction",
-                    post.liked ? "DELETE" : "POST"
-                  )
+                    post.liked ? "DELETE" : "POST",
+                  );
                   update({
                     liked,
                     likes: Math.max(0, post.likes + (liked ? 1 : -1)),
-                  })
-                  sync()
+                  });
+                  sync();
                 })
               }
             >
@@ -410,6 +412,25 @@ export function Story({
               <Share2 data-icon="inline-start" />
               Share
             </Button>
+            <Button
+              variant={post.saved ? "secondary" : "ghost"}
+              className="flex-auto gap-1 px-1 has-data-[icon=inline-start]:pl-1"
+              disabled={busy}
+              aria-pressed={!!post.saved}
+              onClick={() =>
+                void run(async () => {
+                  const saved = !post.saved;
+                  await api(path + "/save", saved ? "PUT" : "DELETE");
+                  update({ saved });
+                })
+              }
+            >
+              <Bookmark
+                data-icon="inline-start"
+                fill={post.saved ? "currentColor" : "none"}
+              />
+              {post.saved ? "Saved" : "Save"}
+            </Button>
           </div>
           {panel === "likes" && (
             <Likes key={String(post.liked)} id={post.id} me={me} />
@@ -420,13 +441,13 @@ export function Story({
               id={post.id}
               me={me}
               changed={(delta) => {
-                update({ comments: Math.max(0, post.comments + delta) })
-                sync()
+                update({ comments: Math.max(0, post.comments + delta) });
+                sync();
               }}
             />
           )}
         </CardContent>
       </Card>
     </article>
-  )
+  );
 }

@@ -1,5 +1,24 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-18 - Full member API connection
+
+Connected account, reputation, ranking, notification, saved-post, author-feed, verification, campaign and sponsored-delivery APIs. Added Saved posts, My posts, Account settings, Your impact, Rankings and Sponsored campaigns pages. Notifications expose inbox, preferences and registered-device removal. Chat uses the authenticated WebSocket for message hints, presence and opt-in typing; REST remains the source for history and receipts. See the member website route guide and API contracts.
+
+Membership remains read-only. External push delivery and browser device-token registration are not presented as available without a push provider. Real member API behavior still depends on a reachable API and signed-in account. Record final typecheck, lint, build and member validation test results below.
+
+Verification: member typecheck, ESLint, the existing five field-rule tests and production build pass; Next.js generated 35 routes, including the six new pages. No signed-in browser/API run was performed, so live persistence and WebSocket behavior are not evidenced here.
+
+The implementation notes later in this checkpoint record earlier states; the 2026-12-18 entry above is the current member-client coverage.
+
+### Member API integration
+- [x] Connect own statistics, points/badges and cursor-paginated reputation history.
+- [x] Connect all-time/monthly ratings leaderboard, saved posts and visible author feeds.
+- [x] Connect business profile review status and profile-only submission.
+- [x] Connect notification inbox, seen markers, preferences and removal of existing device registrations.
+- [x] Connect account sessions and revocation, private export and reviewed deletion requests.
+- [x] Connect approved sponsored campaign submission, cancellation, aggregate reporting and labeled feed placement events.
+- [x] Connect authenticated live chat join, message hints, presence and preference-controlled typing, keeping REST history authoritative.
+
 ## 2026-12-17 - Shared API
 
 The shared API adds live chat, alerts, session and account controls and bookmarks. Existing browser transport is preserved. Website adoption remains open. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
@@ -67,7 +86,7 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 - [x] Increase member-site button touch targets and apply consistent hover/pressed motion with reduced-motion support.
 - [x] Hide the public navbar and footer on login, registration, verification, and password-recovery routes.
 - [x] Add `/member/connections` with accepted/incoming/outgoing API lists, privacy-filtered profile names, and existing lifecycle actions.
-- [x] Add `/member/explore`, `/member/notifications`, and `/member/messages` entry pages with explicit states until those backend features exist.
+- [x] Connect Explore, notifications, preferences, messages and live chat to the existing member APIs.
 - [x] Verify member cookie, CSRF and session behavior in Chrome against isolated MongoDB.
 - [ ] Verify email delivery end-to-end after confirming the configured Resend sender domain.
 - [ ] Implement only approved backend, data/API, client and admin scope for this phase.
@@ -75,8 +94,8 @@ Deliver the approved scope for MEMBER WEBSITE. See ../ROADMAP.md, product and do
 
 ## Files/modules
 - `member-website/`: app routes, Tailwind v4/shadcn config, reusable auth/legal/member workspace components, page content, UI components, theme tokens, logo, and README.
-- Sign-in posts to `POST /api/v1/auth/login` with `X-Client-Type: browser` and credentials included. Signup, email verification/resend, password recovery, and reset call their corresponding backend routes. `/member/connections` reads existing relationship routes and resolves member names through the visibility-filtered profile route; account IDs and contact fields are never rendered. Explore, notifications, and messages are unavailable states until their backend capabilities exist. Profile edits and feed reading remain previews.
-- The home-feed sample is illustrative only. The dedicated create-post form publishes text to the existing member API; image posts remain preview-only because storage/moderation policy is pending. Followers show an unavailable state because no follower relationship API exists.
+- Member authentication, profiles, business setup, feed, post media, relationships, reviews, chat, notifications, membership read models, reputation, rankings, account settings and approved pilot ads use the documented APIs. Peer lists resolve names through visibility-filtered profile routes and never show account email or private contacts.
+- The member feed reads and publishes live posts, including approved image formats, and displays server-selected Sponsored pilot placements. The server controls eligibility, entitlements, verification, campaign status and ranking; clients do not infer access from local state.
 
 ## Data and API changes
 Registration calls `POST /api/v1/auth/register` with member details, password and terms acceptance; email verification issues a browser session. Business onboarding sends `multipart/form-data` to `POST /api/v1/members/me/business-profile`; the API creates the member profile from verified signup details and stores its logo privately.

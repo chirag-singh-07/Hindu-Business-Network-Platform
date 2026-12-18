@@ -19,14 +19,19 @@ The member app runs at http://localhost:3005 and uses NEXT_PUBLIC_API_BASE_URL (
 
 | Path | Available actions |
 | --- | --- |
-| /member and /member/create-post | Scroll through automatic ten-post batches. Select the like count to see visible profiles or the comment count to open a discussion. Publish text, like, comment, edit or delete your content, or report content. Attach one JPEG, PNG or WebP up to 5 MiB and 25 megapixels. |
+| /member, /member/create-post, /member/posts, /member/posts/[id] | Scroll the live cursor-paginated feed, publish and manage posts with optional images, comment, react, save, report, and open a member's published posts. Feed placements request approved pilot ads and report an impression only when at least half is visible. |
+| /member/saved | Browse and remove private saved posts. |
 | /member/profile | Save personal and business profiles, change visibility and password, or unblock accounts. New businesses use /member/business-setup. |
 | /member/explore and /member/followers | Search visible profiles, inspect shared business information, follow, unfollow, connect or block. Following is separate from connections. |
 | /member/connections | View accepted connections, manage received and sent requests, and open reviews or messaging. |
-| /member/messages and /member/notifications | Check requests, received reviews and unread conversations. Direct messages require chat access and a current connection. Use Mark as read to send a receipt. Foreground inbox, newest thread and activity counts refresh periodically. |
+| /member/messages and /member/notifications | Read activity inbox alerts, mark them seen, manage message/connection/review preferences, and remove registered devices. Messages use REST history/receipts plus the authenticated live WebSocket for new-message hints, presence and opt-in typing. Direct messages require chat access and an accepted connection. External push delivery is not configured. |
 | /member/reviews | View received reviews and report them. Write or withdraw reviews from a connection's details. |
-| /member/membership | Inspect effective features and the published plan catalog. Billing is outside this release. |
-| /member/ad-drafts | Create, edit and delete private drafts. No ad delivery. |
+| /member/membership | Inspect effective entitlements and the published plan catalog. Purchasing is intentionally deferred. |
+| /member/ad-drafts and /member/ad-campaigns | Create private drafts, submit one draft to the free sponsored pilot, review its status and aggregate delivery counts, or cancel an open campaign. Staff approval is required. |
+| /member/impact and /member/rankings | View private points history, badges, own activity counts, and the monthly or all-time peer rating leaderboard. |
+| /member/settings | Review sessions, end other sessions, download the private account export, and submit or cancel an account deletion request. |
+
+Profile business settings include private verification status, staff feedback and profile-only resubmission. Explore includes suggestions and exact city/state filters only when the API reports the required entitlement.
 
 See [backend client contracts](../backend/CLIENTS.md) for permission and pagination rules.
 

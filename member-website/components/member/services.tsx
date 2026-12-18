@@ -1,15 +1,15 @@
-"use client"
-import { useState } from "react"
-import { useToast } from "@/components/ui/toast-provider"
+"use client";
+import { useState } from "react";
+import { useToast } from "@/components/ui/toast-provider";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   api,
   Action,
@@ -23,13 +23,60 @@ import {
   type Profile,
   type Plan,
   type Spec,
-} from "./shared"
+} from "./shared";
 
-type Business = { businessName: string; verificationStatus: string }
+type Business = { businessName: string; verificationStatus: string };
+type Verification = { status: string; submittedAt?: string; reason?: string };
+function BusinessVerification() {
+  const r = useData<Verification>("/members/me/verification");
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Business profile review</CardTitle>
+        <CardDescription>
+          Request an HBN review of your public business profile. This does not
+          verify legal identity or tax registration.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3">
+        <State {...r}>
+          {r.data && (
+            <>
+              <Badge variant="secondary">
+                {r.data.status.replaceAll("_", " ")}
+              </Badge>
+              {r.data.submittedAt && (
+                <p className="text-sm text-muted-foreground">
+                  Submitted {date(r.data.submittedAt)}
+                </p>
+              )}
+              {r.data.reason && (
+                <p className="rounded-lg bg-accent p-3 text-sm">
+                  Review note: {r.data.reason}
+                </p>
+              )}
+              {["not_submitted", "rejected"].includes(r.data.status) && (
+                <Action
+                  path="/members/me/verification"
+                  method="POST"
+                  after={r.refresh}
+                  confirm="Submit your current business profile for staff review?"
+                  success="Business profile submitted"
+                >
+                  Request profile review
+                </Action>
+              )}
+            </>
+          )}
+        </State>
+      </CardContent>
+    </Card>
+  );
+}
 function BusinessProfile() {
-  const path = "/members/me/business-profile"
-  const r = useData<Business | null>(path)
-  const { toast } = useToast()
+  const path = "/members/me/business-profile";
+  const r = useData<Business | null>(path);
+  const { toast } = useToast();
   return (
     <Card>
       <CardHeader>
@@ -66,11 +113,12 @@ function BusinessProfile() {
                 ]}
                 submit="Save business"
                 save={async (data) => {
-                  await api(path, "PATCH", data)
-                  r.refresh()
-                  toast({ title: "Business updated", variant: "success" })
+                  await api(path, "PATCH", data);
+                  r.refresh();
+                  toast({ title: "Business updated", variant: "success" });
                 }}
               />
+              <BusinessVerification />
             </>
           ) : (
             <Jump href="/member/business-setup">Set up your business</Jump>
@@ -78,10 +126,10 @@ function BusinessProfile() {
         </State>
       </CardContent>
     </Card>
-  )
+  );
 }
 function Blocks() {
-  const r = useList<{ userId: string }>("/blocks")
+  const r = useList<{ userId: string }>("/blocks");
   return (
     <Card>
       <CardHeader>
@@ -112,15 +160,15 @@ function Blocks() {
         {r.pager}
       </CardContent>
     </Card>
-  )
+  );
 }
 export function Account({
   profile,
 }: {
-  profile: ReturnType<typeof useData<Profile | null>>
+  profile: ReturnType<typeof useData<Profile | null>>;
 }) {
-  const { toast } = useToast()
-  const [tab, set] = useState("Personal")
+  const { toast } = useToast();
+  const [tab, set] = useState("Personal");
   return (
     <>
       <Title title="My profile" />
@@ -166,10 +214,10 @@ export function Account({
                   await api(
                     "/members/me/profile",
                     profile.data ? "PATCH" : "POST",
-                    data
-                  )
-                  profile.refresh()
-                  toast({ title: "Profile saved", variant: "success" })
+                    data,
+                  );
+                  profile.refresh();
+                  toast({ title: "Profile saved", variant: "success" });
                 }}
               />
             </State>
@@ -201,12 +249,12 @@ export function Account({
                 submit="Change password"
                 save={async ({ currentPassword, newPassword, confirm }) => {
                   if (newPassword !== confirm)
-                    throw Error("Passwords must match.")
+                    throw Error("Passwords must match.");
                   await api("/auth/password/change", "POST", {
                     currentPassword,
                     newPassword,
-                  })
-                  window.location.replace("/login")
+                  });
+                  window.location.replace("/login");
                 }}
               />
             </CardContent>
@@ -215,32 +263,32 @@ export function Account({
         </>
       )}
     </>
-  )
+  );
 }
 type Catalog = {
-  code: string
-  displayName: string
-  version: number
-  entitlements: string[]
-  priceAmountMinor: number
-  currencyCode: string | null
-  billingInterval: string | null
-}
+  code: string;
+  displayName: string;
+  version: number;
+  entitlements: string[];
+  priceAmountMinor: number;
+  currencyCode: string | null;
+  billingInterval: string | null;
+};
 const features: Record<string, string> = {
   "chat.send": "Direct messages",
   "contact.view.premium": "Premium contact access",
   "directory.advanced_filters": "Advanced directory filters",
-}
+};
 export function Membership() {
-  const r = useData<Plan>("/membership/me")
-  const plans = useData<Catalog[]>("/membership/plans")
+  const r = useData<Plan>("/membership/me");
+  const plans = useData<Catalog[]>("/membership/plans");
   return (
     <>
       <Title
         title="Membership"
         refresh={() => {
-          r.refresh()
-          plans.refresh()
+          r.refresh();
+          plans.refresh();
         }}
       />
       <State {...r}>
@@ -300,25 +348,25 @@ export function Membership() {
         ))}
       </State>
     </>
-  )
+  );
 }
 type Draft = {
-  id: string
-  title: string
-  copy: string
-  url: string
-  updatedAt: string
-}
+  id: string;
+  title: string;
+  copy: string;
+  url: string;
+  updatedAt: string;
+};
 const draftFields: Spec[] = [
   ["title", "Title", 100],
   ["copy", "Advertisement copy", 500, "textarea"],
   ["url", "Destination URL (HTTPS)", 2048, "url"],
-]
+];
 export function Drafts() {
-  const path = "/ads/drafts"
-  const r = useList<Draft>(path)
-  const [edit, set] = useState("")
-  const { toast } = useToast()
+  const path = "/ads/drafts";
+  const r = useList<Draft>(path);
+  const [edit, set] = useState("");
+  const { toast } = useToast();
   function form(d?: Draft) {
     return (
       <Editor
@@ -327,14 +375,14 @@ export function Drafts() {
         fields={draftFields}
         submit="Save draft"
         save={async (data) => {
-          await api(d ? path + "/" + d.id : path, d ? "PUT" : "POST", data)
-          set("")
-          if (d) r.refresh()
-          else r.first()
-          toast({ title: "Draft saved", variant: "success" })
+          await api(d ? path + "/" + d.id : path, d ? "PUT" : "POST", data);
+          set("");
+          if (d) r.refresh();
+          else r.first();
+          toast({ title: "Draft saved", variant: "success" });
         }}
       />
-    )
+    );
   }
   return (
     <>
@@ -397,5 +445,5 @@ export function Drafts() {
       </State>
       {r.pager}
     </>
-  )
+  );
 }

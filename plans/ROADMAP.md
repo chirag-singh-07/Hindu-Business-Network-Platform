@@ -12,7 +12,7 @@
 09 Ad drafts and moderated free sponsored delivery available. Paid delivery deferred.
 10 Admin overview, directories, deletion, verification decisions, pilot moderation, case review, audit, community analytics, public engagement and membership lookup available. Commercial workflows deferred.
 11 Flutter/Dart mobile app integration.
-12 Member website integration — responsive home experience, legal/auth UI preview, and theme foundation in progress; backend auth integration and browser review remain.
+12 Member website integration — member auth and workspace APIs connected, including profiles, posts, discovery, connections, chat, notifications, account controls, reputation, rankings and the free sponsored pilot. Build and external browser/API verification remain.
 13 Public landing website and SEO.
 14 Testing, security, performance and bug fixing.
 15 Production deployment and release.

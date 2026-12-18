@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## 2026-12-18 - Member website client coverage
+
+The member website now consumes the extended member API contract in backend/CLIENTS.md: own stats/reputation, monthly and all-time rankings, saved and author feeds, verification submission/status, notification inbox/preferences/device removal, session revocation, data export, deletion requests, sponsored campaign management and feed placement events. Chat authenticates /live with the member access token for presence, typing and change hints; REST remains the source for message bodies, history, sends and receipts. The client does not expose payment actions or browser push registration without configured providers.
+
 ## 2026-12-18 - Admin access APIs
 
 Added capabilities, super-admin staff directory, member detail, session listing, transactional suspension/restoration and session revocation. Account transitions require a reason, protect super admins, preserve pending registration checks and invalidate existing sessions. See backend/ADMIN_API.md for the full route inventory. Staff provisioning remains the existing bootstrap process. Client wiring and production rollout are pending.

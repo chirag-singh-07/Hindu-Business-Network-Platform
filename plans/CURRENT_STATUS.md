@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-18 - Member website API integration
+
+Connected the member site to the newer member APIs for saved/author posts, reputation and rankings, notification preferences/inbox/device removal, profile-only business review, account sessions/export/deletion requests, free sponsored campaign management and labeled campaign delivery events. Added matching member routes and authenticated WebSocket hints, presence and typing in chat. Membership stays read-only, push delivery is unconfigured, and payment flows remain deferred. Member typecheck, lint, five field-rule tests and the production build pass. Live signed-in API/browser behavior was not tested. See member-website/README.md, plans/checkpoints/PHASE_12_MEMBER_WEBSITE.md, and plans/architecture/API_DOCUMENTATION.md.
+
 ## 2026-12-18 - Admin panel integration
 
 Connected capabilities, profile review decisions, campaign moderation, staff/session controls, member access controls and deletion requests using the existing theme and authenticated request flow. The isolated real-API browser suite passed decisions, session controls, deletion, audit, reload recovery and responsive widths 320, 390, 768 and 1280. Admin typecheck, lint and production build passed. Backend integration passed on isolated MongoDB. No live accounts were modified.
