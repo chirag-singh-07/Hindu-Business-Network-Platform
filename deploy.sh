@@ -71,12 +71,20 @@ else
       npm ci --include=dev --no-audit --no-fund
       case $app in
         website)
+          if [[ -f $base/shared/website.env ]]; then
+            if grep -q '^HBN_API_BASE_URL=' "$base/shared/website.env"; then
+              sed -i 's|^HBN_API_BASE_URL=.*|HBN_API_BASE_URL=https://api.hindubusinessnetwork.in/api/v1|' "$base/shared/website.env"
+            else
+              printf '%s\n' 'HBN_API_BASE_URL=https://api.hindubusinessnetwork.in/api/v1' >> "$base/shared/website.env"
+            fi
+          fi
           if [[ -s $base/shared/website.env ]]; then
             cp "$base/shared/website.env" "$release/website/.env.production"
             chmod 600 "$release/website/.env.production"
           fi
           export NEXT_PUBLIC_SITE_URL=https://hindubusinessnetwork.in
           export NEXT_PUBLIC_MEMBER_SITE_URL=https://members.hindubusinessnetwork.in
+          export HBN_API_BASE_URL=https://api.hindubusinessnetwork.in/api/v1
           ;;
         member-website) export NEXT_PUBLIC_API_BASE_URL=https://members.hindubusinessnetwork.in/api/v1 ;;
         admin-panel) export NEXT_PUBLIC_API_BASE_URL=https://admin.hindubusinessnetwork.in/api/v1 ;;

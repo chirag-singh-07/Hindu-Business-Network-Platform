@@ -1,15 +1,18 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 - Phase 1 public business directory
+- Added unauthenticated cursor-paged business directory/detail/logo APIs and public website routes at `/businesses` and `/businesses/[businessId]`. Filters cover business name, city, state, industry and category; detail pages have shareable URLs and WhatsApp sharing.
+- Responses include only explicitly public business profiles owned by active member accounts. Contact email/phone need a separate public opt-in. Account email, member IDs, street addresses, postal codes and GSTIN are excluded. Logo files remain private and are served only after current public-listing eligibility is rechecked. Reviewed status describes profile content only.
+- Added server-only `HBN_API_BASE_URL` configuration for local and VPS site runtime. Backend and website typecheck, lint, and production builds pass. Automated tests and live database/API checks were not run; no user data was changed. Next: direct referral attribution/dashboard, then Phase 1 mobile/browser checks.
+
 ## 2026-12-19 - Phase 1 business privacy controls
-- Added separate owner choices for business listing audience (`private`, HBN members, public directory) and business contact audience (`private`, HBN members, public visitors). The member website explains that public contact exposure requires a separate opt-in; account email, home address and GSTIN remain hidden.
-- Existing business records are unchanged. No public directory endpoint exists yet, so the public choice does not currently publish a listing.
-- Backend and member website typecheck, lint, and production builds pass. Automated tests and live API writes were not run for this UI/API contract slice. Next: implement the public directory endpoint and page with safe search filters and explicit public projections.
+- Added separate owner choices for business listing audience (`private`, HBN members, public directory) and business contact audience (`private`, HBN members, public visitors). Existing business records are unchanged.
 
 ## 2026-12-19 - Phase 1 public homepage
 - Updated the public landing page hero to the approved “Connect. Collaborate. Grow. Across India.” direction, with CTAs to free registration and the business-opportunity preview.
 - Replaced stale “registration unavailable” claims with the current email-verified free signup and business profile flow. The free card only claims account, profile, and member-network access; paid membership remains unavailable and has no invented price/features.
 - Clearly labels business leads, exchange, supplier requirements, and savings as later-phase work. Added an optional WhatsApp contact action, hidden unless the official international number is configured.
-- The public business directory and referrals remain next in Phase 1. The existing directory is authenticated and member-oriented; public business listings need owner opt-in and separate contact visibility. No public directory route or referral tracking exists yet.
+- The public opt-in business directory and shareable business pages are now implemented. Direct referral tracking remains next in Phase 1.
 - Website and VPS release configuration now support `/srv/hbn/shared/website.env` without exposing credentials. Verify the homepage on phone/desktop and deploy after VPS SSH access is restored.
 
 ## 2026-12-18 - Member website API integration

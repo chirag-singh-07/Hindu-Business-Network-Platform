@@ -8,8 +8,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type { Model } from 'mongoose';
 import { randomUUID } from 'node:crypto';
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { BadRequestException } from '@nestjs/common';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import type {
@@ -96,6 +97,34 @@ type BusinessProfileView = Pick<
   | 'updatedAt'
 > & { contactEmail?: string; contactPhone?: string };
 
+export type PublicBusinessCard = {
+  id: string;
+  businessName: string;
+  businessType: string;
+  industry: string;
+  category: string;
+  description: string;
+  website: string;
+  productsAndServices: string[];
+  city: string;
+  state: string;
+  countryCode: string;
+  logoUrl: string;
+  reviewed: boolean;
+  contactEmail?: string;
+  contactPhone?: string;
+};
+
+export type PublicBusinessFilters = {
+  q?: string;
+  city?: string;
+  state?: string;
+  industry?: string;
+  category?: string;
+  before?: string;
+  limit: number;
+};
+
 @Injectable()
 export class MembersService {
   constructor(
@@ -107,6 +136,156 @@ export class MembersService {
     private readonly users: Model<User>,
     @InjectModel('MemberBlock') private readonly blocks?: Model<Block>,
   ) {}
+
+  async listPublicBusinesses(filters: PublicBusinessFilters) {
+    const match: Record<string, unknown> = {
+      visibility: BusinessProfileVisibility.Public,
+    };
+    if (filters.before)
+      match._id = { $lt: new Types.ObjectId(filters.before) };
+    for (const field of ['city', 'state', 'industry'] as const) {
+      const value = filters[field]?.trim();
+      if (value) match[field] = { $regex: this.escapeRegex(value), $options: 'i' };
+    }
+    if (filters.q?.trim())
+      match.businessName = {
+        $regex: this.escapeRegex(filters.q.trim()),
+        $options: 'i',
+      };
+    if (filters.category?.trim())
+      match.category = {
+        $regex: this.escapeRegex(filters.category.trim()),
+        $options: 'i',
+      };
+
+    const rows = await this.businessProfiles.aggregate<PublicBusinessCard>([
+      { $match: match },
+      { $sort: { _id: -1 } },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'userId',
+          foreignField: '_id',
+          as: 'owner',
+        },
+      },
+      { $unwind: '$owner' },
+      {
+        $match: {
+          'owner.role': UserRole.Member,
+          'owner.status': UserStatus.Active,
+        },
+      },
+      { $limit: filters.limit + 1 },
+      {
+        $project: {
+          _id: 0,
+          id: { $toString: '$_id' },
+          businessName: 1,
+          businessType: 1,
+          industry: 1,
+          category: 1,
+          website: 1,
+          productsAndServices: { $ifNull: ['$productsAndServices', []] },
+          description: { $ifNull: ['$description', ''] },
+          city: 1,
+          state: 1,
+          countryCode: 1,
+          logoUrl: {
+            $concat: ['/api/v1/businesses/', { $toString: '$_id' }, '/logo'],
+          },
+          reviewed: {
+            $eq: ['$verificationStatus', BusinessVerificationStatus.Verified],
+          },
+          contactEmail: {
+            $cond: [
+              { $eq: ['$contactVisibility', 'public'] },
+              '$contactEmail',
+              '$$REMOVE',
+            ],
+          },
+          contactPhone: {
+            $cond: [
+              { $eq: ['$contactVisibility', 'public'] },
+              '$contactPhone',
+              '$$REMOVE',
+            ],
+          },
+        },
+      },
+    ]);
+    const hasMore = rows.length > filters.limit;
+    const items = rows.slice(0, filters.limit);
+    return {
+      items,
+      nextCursor: hasMore ? items.at(-1)?.id ?? null : null,
+    };
+  }
+
+  async getPublicBusiness(businessId: string): Promise<PublicBusinessCard> {
+    if (!Types.ObjectId.isValid(businessId))
+      throw new NotFoundException('Business not found');
+    const profile = await this.businessProfiles
+      .findOne({
+        _id: new Types.ObjectId(businessId),
+        visibility: BusinessProfileVisibility.Public,
+      })
+      .select('+contactEmail +contactPhone');
+    if (!profile) throw new NotFoundException('Business not found');
+    const activeOwner = await this.users.exists({
+      _id: profile.userId,
+      role: UserRole.Member,
+      status: UserStatus.Active,
+    });
+    if (!activeOwner) throw new NotFoundException('Business not found');
+    const view: PublicBusinessCard = {
+      id: profile._id.toString(),
+      businessName: profile.businessName,
+      businessType: profile.businessType,
+      industry: profile.industry,
+      category: profile.category,
+      description: profile.description || '',
+      website: profile.website,
+      productsAndServices: profile.productsAndServices || [],
+      city: profile.city,
+      state: profile.state,
+      countryCode: profile.countryCode,
+      logoUrl: `/api/v1/businesses/${profile._id.toString()}/logo`,
+      reviewed:
+        profile.verificationStatus === BusinessVerificationStatus.Verified,
+    };
+    if (profile.contactVisibility === 'public') {
+      if (profile.contactEmail) view.contactEmail = profile.contactEmail;
+      if (profile.contactPhone) view.contactPhone = profile.contactPhone;
+    }
+    return view;
+  }
+
+  async getPublicBusinessLogo(businessId: string) {
+    const publicProfile = await this.getPublicBusiness(businessId);
+    const profile = await this.businessProfiles
+      .findOne({
+        _id: new Types.ObjectId(publicProfile.id),
+        visibility: BusinessProfileVisibility.Public,
+      })
+      .select('+logoFileName');
+    const fileName = profile?.logoFileName ?? '';
+    if (!/^[a-f0-9-]{36}\.(png|jpg|webp)$/i.test(fileName))
+      throw new NotFoundException('Business logo not found');
+    try {
+      const source = await readFile(
+        join(process.cwd(), 'uploads', 'business-logos', fileName),
+      );
+      const buffer = await sharp(source, { limitInputPixels: 20_000_000 })
+        .rotate()
+        .resize({ width: 1000, height: 1000, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 86 })
+        .toBuffer();
+      return { buffer, mimeType: 'image/webp' };
+    } catch {
+      throw new NotFoundException('Business logo not found');
+    }
+  }
 
   async checkPeer(viewer: string, peer: string) {
     const me = this.toObjectId(viewer),
@@ -489,6 +668,10 @@ export class MembersService {
     if (!Types.ObjectId.isValid(value))
       throw new NotFoundException('Member not found');
     return new Types.ObjectId(value);
+  }
+
+  private escapeRegex(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   private detectImage(

@@ -43,6 +43,18 @@ Use the same Nest API for both websites and Flutter. The default base is `http:/
 - Flutter uses `X-Client-Type: mobile` with member login or verification. Store the returned refresh token in OS secure storage. Submit JSON `{"refreshToken":"…"}` to `POST /auth/refresh` or `POST /auth/logout`. Replace the pair after every rotation. Check `GET /auth/me` and `GET /membership/me` before rendering protected actions. A phone needs a reachable HTTPS API hostname. Localhost on a phone refers to the device itself.
 - For development inspect `GET /docs-json` and `/docs` under the API base. The API contract in `../plans/architecture/API_DOCUMENTATION.md` covers existing profile, feed, and connection endpoints.
 
+## Public business directory
+
+These unauthenticated routes expose only businesses whose owners explicitly selected public listing. They filter out profiles belonging to missing, inactive, or non-member accounts. No account email, member ID, personal address, postal code, GSTIN, or non-public business contact is returned.
+
+| Method and path | Inputs and behavior |
+| --- | --- |
+| GET /businesses | Optional q (business name), city, state, industry, category (each up to 80 characters), before (24-character business ID cursor), and limit (1–50, default 20). Returns newest-first items and nextCursor. Search strings are escaped literal text. |
+| GET /businesses/:businessId | Read one public business profile by its business-profile ID. Returns contact email/phone only when contactVisibility is public. |
+| GET /businesses/:businessId/logo | Serves the image only while the business remains public and its owner account is active. Logos remain outside static uploads. |
+
+The `reviewed` flag only indicates HBN profile-content review; it is not legal identity or tax certification. Business contacts set to `members` remain available only through the authenticated peer profile route, not these public endpoints.
+
 ## Member routes
 
 Business profile privacy controls: `PATCH /members/me/business-profile` accepts `visibility=private|members|public` and `contactVisibility=private|members|public` independently. Only `visibility=public` will qualify a business for the planned public directory; contact details must separately be opted into with `contactVisibility=public`. No anonymous public directory endpoint exists yet. Current peer business reads include contact details for `members` and `public` contact visibility. Account email, personal address, postal code and GSTIN remain excluded from peer projections.

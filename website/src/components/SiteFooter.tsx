@@ -22,6 +22,7 @@ export default function SiteFooter() {
         </Link>
         <p className="footer-note">A more connected business community, built on trust.</p>
         <nav className="footer-nav" aria-label="Main footer navigation">
+          <Link href="/businesses">Business directory</Link>
           <Link href="/why-hbn">Our purpose</Link>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/platform">What’s planned</Link>

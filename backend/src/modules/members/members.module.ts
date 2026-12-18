@@ -2,6 +2,7 @@ import { blockSchema } from '../community/community.schema';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { MembersController } from './members.controller';
+import { PublicBusinessesController } from './public-businesses.controller';
 import { MembersRoleGuard } from './members-role.guard';
 import { MembersService } from './members.service';
 import { IdentityModule } from '../identity/identity.module';
@@ -25,7 +26,7 @@ import {
       { name: User.name, schema: UserSchema },
     ]),
   ],
-  controllers: [MembersController],
+  controllers: [MembersController, PublicBusinessesController],
   providers: [MembersService, MembersRoleGuard],
 })
 export class MembersModule {}

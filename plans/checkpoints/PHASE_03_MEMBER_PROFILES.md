@@ -6,7 +6,14 @@ Profile-only review uses the submitted business fields, per-submission ID, priva
 
 ## 2026-12-19 - Business listing privacy controls
 
-Added owner-controlled business listing audience (`private`, `members`, `public`) and independent contact audience with the same values. The member website business profile editor explains that public directory listing and public contact exposure require separate choices. Existing records are unchanged; the public directory endpoint is still pending. Backend and member website typecheck, lint and production builds pass. No tests or live API writes were run.
+Added owner-controlled business listing audience (`private`, `members`, `public`) and independent contact audience with the same values. The member website business profile editor explains that public directory listing and public contact exposure require separate choices. Existing records are unchanged. Backend and member website typecheck, lint and production builds passed. No tests or live API writes were run.
+
+## 2026-12-19 - Public directory APIs
+
+Added public business search, detail, and logo endpoints. Directory results require `visibility=public` and an active member owner; literal search filters are bounded and escaped; pages use a 24-hex business-profile cursor. The server projects a business-profile ID, public fields, reviewed boolean, and business contacts only when independently opted into public visibility. Logo reads recheck public listing and active owner, strip image metadata through Sharp, and are no-store. Backend typecheck, lint and build pass. No endpoint tests or live database reads/writes were run.
+
+- [x] Add the public directory, detail, and logo API controllers and projections.
+- [x] Add the descending visibility cursor index for public directory paging.
 
 ## 2026-12-17 - Shared API
 
@@ -45,12 +52,13 @@ Deliver the approved scope for MEMBER PROFILES. See ../ROADMAP.md, product and d
 - [x] Run Phase 03 focused service tests, backend typecheck, lint, and production build.
 - [x] Implement restricted business-logo upload for signup onboarding (PNG/JPEG/WebP signature validation, 5 MiB cap, UUID filenames, private ignored local folder, no static exposure).
 - [x] Add separate business and contact visibility values for member-controlled public directory opt-in; keep member profile visibility unchanged.
+- [x] Add anonymous directory search/detail endpoints with literal bounded filters, active-account eligibility, safe response projections, cursor pagination, and public-logo eligibility checks.
 
 ## Files/modules
-`backend/src/modules/members/` (module, controller, service, schemas, DTOs); `backend/src/app.module.ts`; `backend/src/modules/README.md`; `backend/README.md`; `plans/features/MEMBER_PROFILES.md`; `plans/architecture/API_DOCUMENTATION.md`; `plans/architecture/DATABASE_DOCUMENTATION.md`; root README, AGENTS, status, roadmap, changelog, and this checkpoint.
+`backend/src/modules/members/` (module, authenticated and public controllers, service, schemas, DTOs); `backend/src/app.module.ts`; `backend/src/modules/README.md`; `backend/README.md`; `backend/CLIENTS.md`; `plans/features/MEMBER_PROFILES.md`; `plans/architecture/API_DOCUMENTATION.md`; `plans/architecture/DATABASE_DOCUMENTATION.md`; root README, AGENTS, status, roadmap, changelog, and this checkpoint.
 
 ## Data and API changes
-Added `member_profiles` (one per authenticated user; unique immutable owner ID) and `business_profiles` (one per owner; unique immutable owner ID). Both use timestamps. Registration metadata remains in the pending user until authenticated business-profile creation builds the member profile. Business logos are stored at `backend/uploads/business-logos/` under generated filenames and ignored by Git. Routes: `GET/POST/PATCH /members/me/profile`, `GET /members/:userId/profile`, `GET/POST/PATCH /members/me/business-profile`, `GET /members/:userId/business-profile` under `/api/v1`. Business-profile creation is multipart with a required logo. DTOs prevent owner ID, logo path, and verification status from being client-controlled.
+Added `member_profiles` (one per authenticated user; unique immutable owner ID) and `business_profiles` (one per owner; unique immutable owner ID). Both use timestamps. Registration metadata remains in the pending user until authenticated business-profile creation builds the member profile. Business logos are stored at `backend/uploads/business-logos/` under generated filenames and ignored by Git. Routes: `GET/POST/PATCH /members/me/profile`, `GET /members/:userId/profile`, `GET/POST/PATCH /members/me/business-profile`, `GET /members/:userId/business-profile`, public `GET /businesses`, `GET /businesses/:businessId`, and `GET /businesses/:businessId/logo` under `/api/v1`. Business-profile creation is multipart with a required logo. DTOs prevent owner ID, logo path, and verification status from being client-controlled.
 
 ## Verification and completion criteria
 - [x] Backend typecheck, lint and production build pass after onboarding upload support (2026-12-13).
@@ -66,4 +74,4 @@ General uploads, document verification, staff review UI, and the member mobile c
 2026-12-13 onboarding verification: backend `npm run typecheck`, `npm run lint`, and `npm run build` pass.
 
 ## Next phase dependency
-Next: implement the public directory API and listing page using only explicitly public business profiles, bounded search/filter inputs, and separately opted-in contact fields. Preserve private account and home-address fields. General media remains deferred.
+Next: verify public API authorization/privacy behavior with isolated integration data when available, then implement direct referrals. Preserve private account and home-address fields. General media remains deferred.

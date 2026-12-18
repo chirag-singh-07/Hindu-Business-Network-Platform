@@ -13,7 +13,7 @@
 10 Admin overview, directories, deletion, verification decisions, pilot moderation, case review, audit, community analytics, public engagement and membership lookup available. Commercial workflows deferred.
 11 Flutter/Dart mobile app integration.
 12 Member website integration — member auth and workspace APIs connected, including profiles, posts, discovery, connections, chat, notifications, account controls, reputation, rankings and the free sponsored pilot. Build and external browser/API verification remain.
-13 Public landing website and SEO.
+13 Public landing website and SEO — homepage, public business search and shareable profiles are implemented; direct referrals and live/browser release checks remain.
 14 Testing, security, performance and bug fixing.
 15 Production deployment and release.
 

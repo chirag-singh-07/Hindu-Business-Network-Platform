@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const links = [
+  { href: '/businesses', label: 'Business directory' },
   { href: '/why-hbn', label: 'Our purpose' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/platform', label: 'What’s planned' },

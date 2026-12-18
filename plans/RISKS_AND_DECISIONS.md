@@ -5,6 +5,7 @@
 | Eligibility | Hindu business network identity; eligibility policy not defined | Clarify inclusive member criteria and moderation rules |
 | Billing | Gateway, currency, tax, renewal, grace and cancellation undefined | Choose provider and commercial policy; qualified tax/legal review |
 | Indian privacy/legal | Requirements depend on operating model and may change | Qualified legal review; consent, retention, deletion and grievance process before production |
+| Public directory | Public business profiles and contact details require two independent member opt-ins; private uploads remain outside static hosting | Directory API filters inactive owners and projects business fields only. Recheck CDN/log retention and public privacy notices before production launch. |
 | Verification | Profile-only review approved 2026-12-17. Super admins decide and can revoke. Material edits reset the badge. | No documents or identity certification. Resubmit after rejection. |
 | Chat | History access after membership expiry undefined | Decide continuity and retention policy |
 | Ads | Free sponsored pilot approved 2026-12-17 with super-admin approval and daily caps | Paid delivery, pricing, billing and independent traffic measurement deferred |

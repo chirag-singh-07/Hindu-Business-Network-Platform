@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteUrl.replace(/\/$/, '');
   return [
     { url: baseUrl, changeFrequency: 'monthly', priority: 1 },
+    { url: `${baseUrl}/businesses`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${baseUrl}/why-hbn`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/how-it-works`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/platform`, changeFrequency: 'monthly', priority: 0.8 },

@@ -4,7 +4,7 @@
 
 The public landing page for Hindu Business Network, built with Next.js App Router, TypeScript, GSAP ScrollTrigger, and a small Animate.css entrance treatment. The page uses the approved HBN logo and its yellow, saffron, vermilion, and blue palette. The homepage points to free member registration and labels later-phase business opportunities clearly. Paid subscriptions are not available. The footer links to a legal centre containing policy drafts; those routes use `noindex` until finalized.
 
-The main navbar links to `/why-hbn`, `/how-it-works`, `/platform`, and `/membership`. These public product-information pages are also listed in the production sitemap. Legal documents are under `/legal` and remain excluded from indexing while marked as drafts.
+The main navbar links to `/businesses`, `/why-hbn`, `/how-it-works`, `/platform`, and `/membership`. The business directory at `/businesses` and shareable detail pages at `/businesses/:businessId` read only explicitly public listings from the Nest API. Each filter is bounded server-side; public contact details require a separate owner opt-in. Directory and profile pages appear in search indexing, while legal drafts remain excluded.
 
 ## Requirements
 
@@ -19,11 +19,11 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. Useful commands are `npm run lint`, `npm run typecheck`, and `npm run build`; `npm start` serves a production build.
+Open `http://localhost:3001`. The public site uses port 3001 locally so the Nest API can run at its default port 3000 at the same time. Useful commands are `npm run lint`, `npm run typecheck`, and `npm run build`; `npm start` serves a production build locally at port 3001.
 
 ## Configuration
 
-Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production, for example `https://example.com`. This enables canonical metadata, the sitemap, and organization structured data. Set `NEXT_PUBLIC_MEMBER_SITE_URL` to the member site origin for signup links. `NEXT_PUBLIC_HBN_WHATSAPP_NUMBER` accepts HBN's public international phone number using digits only; when it is blank or invalid, the floating contact button is hidden. These are public values, not secrets. The homepage does not collect user data or call the backend.
+Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin in production, for example `https://example.com`. This enables canonical metadata, the sitemap, and organization structured data. Set `NEXT_PUBLIC_MEMBER_SITE_URL` to the member site origin for signup links. `HBN_API_BASE_URL` is a server-only setting used by the public business directory and logo proxy; local development defaults to `http://localhost:3000/api/v1`, and the VPS release sets `https://api.hindubusinessnetwork.in/api/v1` in the shared website environment file for build and runtime. `NEXT_PUBLIC_HBN_WHATSAPP_NUMBER` accepts HBN's public international phone number using digits only; when it is blank or invalid, the floating contact button is hidden. The directory displays only public opt-in profiles, and business contacts appear only with a separate public opt-in.
 
 ## Performance and accessibility
 

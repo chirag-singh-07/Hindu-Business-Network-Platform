@@ -157,3 +157,4 @@ export const BusinessProfileSchema =
   SchemaFactory.createForClass(BusinessProfile);
 BusinessProfileSchema.index({ reviewId: 1 }, { unique: true, sparse: true });
 BusinessProfileSchema.index({ verificationStatus: 1, _id: -1 });
+BusinessProfileSchema.index({ visibility: 1, _id: -1 });
