@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19 - Business listing privacy controls
+
+Added separate business-listing and business-contact audiences with an explicit public option, matching controls and privacy explanation in the member website business profile editor, and updated API/profile/phase handoffs. Existing records remain unchanged; no anonymous directory route exists yet. Backend and member website typecheck, lint and production builds passed. No tests or live writes were run.
+
 ## 2026-12-19 - Phase 1 public homepage
 
 Updated the public homepage hero and registration path, corrected old claims that signup was unavailable, and made the current Free versus unavailable Paid membership status explicit. Added a later-phase opportunity preview and an optional WhatsApp contact action that stays hidden until HBN's official number is configured. Added a shared website environment file to the VPS release instructions. Public directory, WhatsApp share links on business pages, and direct referrals remain next. No API/schema changes; no live deployment or production contact number was used.

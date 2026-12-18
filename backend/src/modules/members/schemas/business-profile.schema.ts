@@ -1,10 +1,18 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Schema as MongoSchema } from 'mongoose';
 import type { Types } from 'mongoose';
-import {
-  MemberProfileVisibility,
-  ProfileFieldVisibility,
-} from './member-profile.schema';
+
+export enum BusinessProfileVisibility {
+  Private = 'private',
+  Members = 'members',
+  Public = 'public',
+}
+
+export enum BusinessContactVisibility {
+  Private = 'private',
+  Members = 'members',
+  Public = 'public',
+}
 
 export enum BusinessType {
   SoleProprietorship = 'sole_proprietorship',
@@ -115,17 +123,17 @@ export class BusinessProfile {
 
   @Prop({
     required: true,
-    enum: MemberProfileVisibility,
-    default: MemberProfileVisibility.Members,
+    enum: BusinessProfileVisibility,
+    default: BusinessProfileVisibility.Members,
   })
-  visibility!: MemberProfileVisibility;
+  visibility!: BusinessProfileVisibility;
 
   @Prop({
     required: true,
-    enum: ProfileFieldVisibility,
-    default: ProfileFieldVisibility.Private,
+    enum: BusinessContactVisibility,
+    default: BusinessContactVisibility.Private,
   })
-  contactVisibility!: ProfileFieldVisibility;
+  contactVisibility!: BusinessContactVisibility;
 
   // This field is intentionally absent from member write DTOs. Verification is staff controlled.
   @Prop({

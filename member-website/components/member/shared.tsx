@@ -347,7 +347,15 @@ export type Spec = [
   label: string,
   max: number,
   type?:
-    "textarea" | "number" | "url" | "email" | "tel" | "visibility" | "password",
+    | "textarea"
+    | "number"
+    | "url"
+    | "email"
+    | "tel"
+    | "visibility"
+    | "businessVisibility"
+    | "contactVisibility"
+    | "password",
   optional?: boolean,
 ];
 export function Editor({
@@ -405,7 +413,9 @@ export function Editor({
                     onFieldChange?.(name, event.target.value)
                   }
                 />
-              ) : type === "visibility" ? (
+              ) : type === "visibility" ||
+                type === "businessVisibility" ||
+                type === "contactVisibility" ? (
                 <CheckedSelect
                   {...props}
                   defaultValue={props.defaultValue || "private"}
@@ -413,6 +423,12 @@ export function Editor({
                 >
                   <option value="private">Private</option>
                   <option value="members">HBN members</option>
+                  {type === "businessVisibility" && (
+                    <option value="public">Public business directory</option>
+                  )}
+                  {type === "contactVisibility" && (
+                    <option value="public">Public visitors</option>
+                  )}
                 </CheckedSelect>
               ) : (
                 <Input

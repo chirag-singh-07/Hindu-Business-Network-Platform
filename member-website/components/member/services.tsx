@@ -81,6 +81,12 @@ function BusinessProfile() {
     <Card>
       <CardHeader>
         <CardTitle>Business profile</CardTitle>
+        <CardDescription>
+          Your business can be listed to HBN members or made public only when
+          you choose. Contact details have their own separate visibility
+          setting. Account email, personal address and GSTIN are never shown on
+          public listings.
+        </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <State {...r}>
@@ -103,12 +109,17 @@ function BusinessProfile() {
                   ["postalCode", "Postal code", 20],
                   ["contactEmail", "Business email", 254, "email"],
                   ["contactPhone", "Business phone", 16, "tel"],
-                  ["visibility", "Show business to", 0, "visibility"],
+                  [
+                    "visibility",
+                    "Business listing audience",
+                    0,
+                    "businessVisibility",
+                  ],
                   [
                     "contactVisibility",
-                    "Show contact details to",
+                    "Business contact details visible to",
                     0,
-                    "visibility",
+                    "contactVisibility",
                   ],
                 ]}
                 submit="Save business"

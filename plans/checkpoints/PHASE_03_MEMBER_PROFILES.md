@@ -4,6 +4,10 @@
 
 Profile-only review uses the submitted business fields, per-submission ID, private reason and audited decision. Material edits invalidate pending or approved submissions. No new uploads. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).
 
+## 2026-12-19 - Business listing privacy controls
+
+Added owner-controlled business listing audience (`private`, `members`, `public`) and independent contact audience with the same values. The member website business profile editor explains that public directory listing and public contact exposure require separate choices. Existing records are unchanged; the public directory endpoint is still pending. Backend and member website typecheck, lint and production builds pass. No tests or live API writes were run.
+
 ## 2026-12-17 - Shared API
 
 Added private registration and profile export, own stats and a cancellable account deletion request. The export excludes credentials and message history. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
@@ -40,6 +44,7 @@ Deliver the approved scope for MEMBER PROFILES. See ../ROADMAP.md, product and d
 - [x] Add focused service tests for inactive-owner hiding and peer response projection.
 - [x] Run Phase 03 focused service tests, backend typecheck, lint, and production build.
 - [x] Implement restricted business-logo upload for signup onboarding (PNG/JPEG/WebP signature validation, 5 MiB cap, UUID filenames, private ignored local folder, no static exposure).
+- [x] Add separate business and contact visibility values for member-controlled public directory opt-in; keep member profile visibility unchanged.
 
 ## Files/modules
 `backend/src/modules/members/` (module, controller, service, schemas, DTOs); `backend/src/app.module.ts`; `backend/src/modules/README.md`; `backend/README.md`; `plans/features/MEMBER_PROFILES.md`; `plans/architecture/API_DOCUMENTATION.md`; `plans/architecture/DATABASE_DOCUMENTATION.md`; root README, AGENTS, status, roadmap, changelog, and this checkpoint.
@@ -61,4 +66,4 @@ General uploads, document verification, staff review UI, and the member mobile c
 2026-12-13 onboarding verification: backend `npm run typecheck`, `npm run lint`, and `npm run build` pass.
 
 ## Next phase dependency
-Next: review logo-upload authorization and local-storage deployment behavior, then resolve business-verification policy and remaining profile privacy edge cases. General media remains deferred.
+Next: implement the public directory API and listing page using only explicitly public business profiles, bounded search/filter inputs, and separately opted-in contact fields. Preserve private account and home-address fields. General media remains deferred.

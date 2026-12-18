@@ -45,6 +45,8 @@ Use the same Nest API for both websites and Flutter. The default base is `http:/
 
 ## Member routes
 
+Business profile privacy controls: `PATCH /members/me/business-profile` accepts `visibility=private|members|public` and `contactVisibility=private|members|public` independently. Only `visibility=public` will qualify a business for the planned public directory; contact details must separately be opted into with `contactVisibility=public`. No anonymous public directory endpoint exists yet. Current peer business reads include contact details for `members` and `public` contact visibility. Account email, personal address, postal code and GSTIN remain excluded from peer projections.
+
 Collections below use newest IDs first, `?limit=20&before=<nextCursor>` with a maximum of 50. Stop when nextCursor is null.
 
 | Method and path | Inputs and behavior |

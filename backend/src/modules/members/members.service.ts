@@ -22,6 +22,7 @@ import type {
 } from './dto/member-profile.dto';
 import {
   BusinessProfile,
+  BusinessProfileVisibility,
   BusinessVerificationStatus,
 } from './schemas/business-profile.schema';
 import {
@@ -404,7 +405,7 @@ export class MembersService {
       !memberProfile ||
       memberProfile.visibility === MemberProfileVisibility.Private ||
       !businessProfile ||
-      businessProfile.visibility === MemberProfileVisibility.Private
+      businessProfile.visibility === BusinessProfileVisibility.Private
     ) {
       throw new NotFoundException('Business profile not found');
     }
@@ -425,7 +426,10 @@ export class MembersService {
       createdAt: businessProfile.createdAt,
       updatedAt: businessProfile.updatedAt,
     };
-    if (businessProfile.contactVisibility === 'members') {
+    if (
+      businessProfile.contactVisibility === 'members' ||
+      businessProfile.contactVisibility === 'public'
+    ) {
       if (businessProfile.contactEmail)
         view.contactEmail = businessProfile.contactEmail;
       if (businessProfile.contactPhone)

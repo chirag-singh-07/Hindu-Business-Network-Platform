@@ -1,5 +1,10 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 - Phase 1 business privacy controls
+- Added separate owner choices for business listing audience (`private`, HBN members, public directory) and business contact audience (`private`, HBN members, public visitors). The member website explains that public contact exposure requires a separate opt-in; account email, home address and GSTIN remain hidden.
+- Existing business records are unchanged. No public directory endpoint exists yet, so the public choice does not currently publish a listing.
+- Backend and member website typecheck, lint, and production builds pass. Automated tests and live API writes were not run for this UI/API contract slice. Next: implement the public directory endpoint and page with safe search filters and explicit public projections.
+
 ## 2026-12-19 - Phase 1 public homepage
 - Updated the public landing page hero to the approved “Connect. Collaborate. Grow. Across India.” direction, with CTAs to free registration and the business-opportunity preview.
 - Replaced stale “registration unavailable” claims with the current email-verified free signup and business profile flow. The free card only claims account, profile, and member-network access; paid membership remains unavailable and has no invented price/features.

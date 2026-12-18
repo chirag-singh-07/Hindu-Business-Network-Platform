@@ -9,6 +9,7 @@ Deliver the approved scope for LANDING WEBSITE. See ../ROADMAP.md, product and d
 - [x] Update the hero, free registration CTAs, honest feature status, opportunity preview, and membership summary.
 - [x] Add an optional WhatsApp contact action that remains hidden unless the official business number is configured.
 - [x] Document public-site environment configuration for local and VPS builds.
+- [x] Add separate member controls for opting a business into public listing and opting business contact details into public display; no listing is public by default through migration.
 - [ ] Build the public opt-in business directory, shareable profile routes, filters, and WhatsApp sharing after the homepage review.
 - [ ] Implement direct referral attribution and dashboard; defer reward grants until paid conversion can be server-verified and terms are set.
 - [x] Confirm phase requirements, owners and dependencies.
@@ -30,7 +31,7 @@ No API/schema changes in the homepage slice. The contact action reads `NEXT_PUBL
 - [ ] CURRENT_STATUS.md, this checkpoint, and CHANGELOG.md updated.
 
 ## Known issues
-The new homepage still needs typecheck, lint, build, and browser/device review. Public business listings, referral tracking, and paid subscriptions are not implemented in this slice. The WhatsApp contact button stays hidden until HBN configures a real public contact number.
+The homepage and opt-in controls have typecheck, lint and build evidence, but browser/device review is pending. Public business listings and referral tracking are not implemented in this slice. The WhatsApp contact button stays hidden until HBN configures a real public contact number.
 
 ## Next phase dependency
 Record completed gates, outstanding issues and explicit next task. This phase remains incomplete until all applicable criteria are evidenced.

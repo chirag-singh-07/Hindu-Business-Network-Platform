@@ -12,11 +12,11 @@ import {
   ArrayMaxSize,
   ArrayUnique,
 } from 'class-validator';
-import { BusinessType } from '../schemas/business-profile.schema';
 import {
-  MemberProfileVisibility,
-  ProfileFieldVisibility,
-} from '../schemas/member-profile.schema';
+  BusinessContactVisibility,
+  BusinessProfileVisibility,
+  BusinessType,
+} from '../schemas/business-profile.schema';
 
 export class CreateBusinessProfileDto {
   @ApiProperty({ maxLength: 160 })
@@ -105,15 +105,15 @@ export class CreateBusinessProfileDto {
   @Matches(/^\d{2}[A-Z0-9]{13}$/i)
   gstin?: string;
 
-  @ApiPropertyOptional({ enum: MemberProfileVisibility })
+  @ApiPropertyOptional({ enum: BusinessProfileVisibility })
   @IsOptional()
-  @IsEnum(MemberProfileVisibility)
-  visibility?: MemberProfileVisibility;
+  @IsEnum(BusinessProfileVisibility)
+  visibility?: BusinessProfileVisibility;
 
-  @ApiPropertyOptional({ enum: ProfileFieldVisibility })
+  @ApiPropertyOptional({ enum: BusinessContactVisibility })
   @IsOptional()
-  @IsEnum(ProfileFieldVisibility)
-  contactVisibility?: ProfileFieldVisibility;
+  @IsEnum(BusinessContactVisibility)
+  contactVisibility?: BusinessContactVisibility;
 }
 
 export class UpdateBusinessProfileDto extends PartialType(
