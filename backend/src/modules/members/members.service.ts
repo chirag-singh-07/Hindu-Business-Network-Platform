@@ -7,7 +7,7 @@ import type { Block } from '../community/community.schema';
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type { Model } from 'mongoose';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -136,6 +136,54 @@ export class MembersService {
     private readonly users: Model<User>,
     @InjectModel('MemberBlock') private readonly blocks?: Model<Block>,
   ) {}
+
+  async getReferralDashboard(userId: string) {
+    const ownerId = this.toObjectId(userId);
+    let owner = await this.users
+      .findOne({
+        _id: ownerId,
+        role: UserRole.Member,
+        status: UserStatus.Active,
+      })
+      .select('+referralCode');
+    if (!owner) throw new NotFoundException('Member account unavailable');
+
+    for (let attempt = 0; !owner.referralCode && attempt < 3; attempt++) {
+      const candidate = randomBytes(10).toString('hex').toUpperCase();
+      try {
+        await this.users.updateOne(
+          { _id: ownerId, referralCode: { $exists: false } },
+          { $set: { referralCode: candidate } },
+        );
+      } catch (error) {
+        if (!this.isDuplicateKey(error)) throw error;
+      }
+      owner = await this.users
+        .findOne({
+          _id: ownerId,
+          role: UserRole.Member,
+          status: UserStatus.Active,
+        })
+        .select('+referralCode');
+      if (!owner) throw new NotFoundException('Member account unavailable');
+    }
+    if (!owner.referralCode)
+      throw new ConflictException('Referral link could not be created');
+
+    const verifiedRegistrations = await this.users.countDocuments({
+      referredBy: ownerId,
+      role: UserRole.Member,
+      status: UserStatus.Active,
+    });
+    return {
+      referralCode: owner.referralCode,
+      verifiedRegistrations,
+      rewards: {
+        available: false,
+        status: 'awaiting_paid_membership' as const,
+      },
+    };
+  }
 
   async listPublicBusinesses(filters: PublicBusinessFilters) {
     const match: Record<string, unknown> = {

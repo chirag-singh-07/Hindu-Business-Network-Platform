@@ -17,6 +17,7 @@ export function AuthField({
   minLength,
   defaultValue,
   pattern,
+  required = true,
 }: {
   id: string
   label: string
@@ -28,6 +29,7 @@ export function AuthField({
   minLength?: number
   defaultValue?: string
   pattern?: string
+  required?: boolean
 }) {
   return (
     <FieldGroup>
@@ -44,7 +46,7 @@ export function AuthField({
           minLength={minLength}
           defaultValue={defaultValue}
           pattern={pattern}
-          required
+          required={required}
         />
         {description ? (
           <FieldDescription>{description}</FieldDescription>

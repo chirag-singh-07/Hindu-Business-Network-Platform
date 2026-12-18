@@ -71,10 +71,22 @@ export class AuthService {
 
   async register(input: RegisterDto): Promise<{ message: string }> {
     const email = this.normalizeEmail(input.email);
+    const referralCode = input.referralCode?.trim().toUpperCase();
+    const referrer = referralCode
+      ? await this.users
+          .findOne({
+            referralCode,
+            role: UserRole.Member,
+            status: UserStatus.Active,
+          })
+          .select('+referralCode')
+      : null;
+    if (referralCode && !referrer)
+      throw new BadRequestException('Referral code is invalid or inactive');
     let user = await this.users
       .findOne({ email })
       .select(
-        '+emailVerificationCodeHash +emailVerificationExpiresAt +passwordHash +firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode +termsAcceptedAt +termsVersion',
+        '+emailVerificationCodeHash +emailVerificationExpiresAt +passwordHash +firstName +lastName +phone +addressLine1 +postalCode +city +state +countryCode +termsAcceptedAt +termsVersion +referredBy',
       );
     if (user && user.status !== UserStatus.PendingVerification) {
       return {
@@ -103,6 +115,8 @@ export class AuthService {
           termsVersion: '2026-12-12',
           role: UserRole.Member,
           status: UserStatus.PendingVerification,
+          referralCode: this.createReferralCode(),
+          ...(referrer ? { referredBy: referrer._id } : {}),
           emailVerificationCodeHash: this.hashCode(code),
           emailVerificationExpiresAt: expiresAt,
           emailVerificationAttempts: 0,
@@ -126,6 +140,7 @@ export class AuthService {
       user.city = input.city.trim();
       user.state = input.state.trim();
       user.countryCode = input.countryCode.toUpperCase();
+      if (referrer && !user.referredBy) user.referredBy = referrer._id;
       user.termsAcceptedAt = new Date();
       user.termsVersion = '2026-12-12';
       user.emailVerificationCodeHash = this.hashCode(code);
@@ -139,6 +154,10 @@ export class AuthService {
       message:
         'If this address can be registered, a verification code will be sent.',
     };
+  }
+
+  private createReferralCode(): string {
+    return randomBytes(10).toString('hex').toUpperCase();
   }
 
   async verifyEmail(

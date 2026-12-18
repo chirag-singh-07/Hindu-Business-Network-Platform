@@ -10,6 +10,7 @@
 | Chat | History access after membership expiry undefined | Decide continuity and retention policy |
 | Ads | Free sponsored pilot approved 2026-12-17 with super-admin approval and daily caps | Paid delivery, pricing, billing and independent traffic measurement deferred |
 | Reputation | [v1 rules](../backend/CLIENTS.md#points-and-badges) with a 350-point cap and reversible balances | Assess collusion, fairness and calibration before broader awards |
+| Referrals | Direct signup attribution and verified registration counts are available | Keep rewards disabled until paid conversion is server-verifiable and reward terms are approved; no multi-level commissions |
 | Hosting | Region, provider and recovery targets unknown | Decide residency, backups, incident and RTO/RPO |
 | Brand | Raster logo only; palette approximate | Obtain vector/source and validate accessible colors/fonts |
 | Analytics | No event taxonomy or consent design | Choose privacy-preserving approach and definitions |

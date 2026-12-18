@@ -276,7 +276,11 @@ export function LoginForm() {
   )
 }
 
-export function RegisterForm() {
+export function RegisterForm({
+  referralCode,
+}: {
+  referralCode?: string;
+}) {
   const router = useRouter()
   const { toast } = useToast()
   const [step, setStep] = useState(1)
@@ -333,7 +337,14 @@ export function RegisterForm() {
       const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...details, password, termsAccepted: true }),
+        body: JSON.stringify({
+          ...details,
+          ...(details.referralCode?.trim()
+            ? { referralCode: details.referralCode.trim() }
+            : {}),
+          password,
+          termsAccepted: true,
+        }),
       })
       const result = await response.json().catch(() => ({}))
       if (!response.ok)
@@ -459,6 +470,17 @@ export function RegisterForm() {
                   maxLength={20}
                   defaultValue={details.postalCode}
                 />
+              <AuthField
+                id="referralCode"
+                label="Member referral code (optional)"
+                placeholder="20-character invitation code"
+                maxLength={20}
+                minLength={20}
+                pattern="[A-Fa-f0-9]{20}"
+                required={false}
+                defaultValue={details.referralCode || referralCode}
+                description="If a member invited you, their code helps HBN track the direct referral."
+              />
               </div>
               <Button type="submit" className="w-full" size="lg">
                 Continue

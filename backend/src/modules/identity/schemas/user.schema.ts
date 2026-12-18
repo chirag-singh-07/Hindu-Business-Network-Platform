@@ -49,6 +49,19 @@ export class User {
   @Prop({ trim: true, uppercase: true, maxlength: 2, select: false })
   countryCode?: string;
 
+  @Prop({
+    trim: true,
+    uppercase: true,
+    minlength: 20,
+    maxlength: 20,
+    match: /^[A-F0-9]{20}$/,
+    select: false,
+  })
+  referralCode?: string;
+
+  @Prop({ type: Types.ObjectId, select: false })
+  referredBy?: Types.ObjectId;
+
   @Prop({ select: false })
   termsAcceptedAt?: Date;
 
@@ -97,3 +110,5 @@ export const UserSchema = SchemaFactory.createForClass(User);
 UserSchema.index({ role: 1 });
 UserSchema.index({role:1,createdAt:-1,_id:-1});
 UserSchema.index({role:1,status:1,createdAt:-1,_id:-1});
+UserSchema.index({ referralCode: 1 }, { unique: true, sparse: true });
+UserSchema.index({ referredBy: 1, role: 1, status: 1 });

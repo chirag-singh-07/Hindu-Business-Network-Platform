@@ -21,6 +21,7 @@ import {
   Settings,
   Megaphone,
   Trophy,
+  Gift,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,6 +46,7 @@ import {
 } from "./account-tools";
 import { AdCampaigns } from "./ad-campaigns";
 import { NotificationCenter } from "./notification-center";
+import { Referrals } from "./referrals";
 import { useMember } from "./session";
 import { Person, useData, useAction, type Profile } from "./shared";
 
@@ -63,6 +65,7 @@ const links = [
   ["ad-campaigns", "Campaigns", Megaphone],
   ["impact", "Your impact", ChartNoAxesCombined],
   ["rankings", "Rankings", Trophy],
+  ["referrals", "Referrals", Gift],
   ["profile", "Profile", UserRound],
   ["settings", "Settings", Settings],
 ] as const;
@@ -212,6 +215,8 @@ export function MemberWorkspace({ view }: { view: View }) {
             <Reputation />
           ) : view === "rankings" ? (
             <Rankings />
+          ) : view === "referrals" ? (
+            <Referrals />
           ) : view === "settings" ? (
             <AccountSettings />
           ) : (

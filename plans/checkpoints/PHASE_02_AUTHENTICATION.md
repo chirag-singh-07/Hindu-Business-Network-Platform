@@ -4,6 +4,10 @@
 
 Added authenticated session listing and revocation of other sessions. No raw tokens are returned. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).
 
+## 2026-12-19 - Referral attribution
+
+Registration accepts an optional direct referral code from an active member and stores attribution on the new/pending account. Only accounts made active through email verification count on the referrer's private dashboard. Invalid/inactive codes are rejected. Backend typecheck, lint and production build passed; automated tests and live email/database behavior were not run.
+
 ## 2026-12-14 backend progress
 Added atomic verification and password reset consumption and scoped mobile refresh to members. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress. **Started:** 2026-12-03. **Depends on:** Phase 01 scaffold; Resend email delivery configuration and live integration tests remain to be verified.

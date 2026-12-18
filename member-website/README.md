@@ -29,11 +29,14 @@ The member app runs at http://localhost:3005 and uses NEXT_PUBLIC_API_BASE_URL (
 | /member/membership | Inspect effective entitlements and the published plan catalog. Purchasing is intentionally deferred. |
 | /member/ad-drafts and /member/ad-campaigns | Create private drafts, submit one draft to the free sponsored pilot, review its status and aggregate delivery counts, or cancel an open campaign. Staff approval is required. |
 | /member/impact and /member/rankings | View private points history, badges, own activity counts, and the monthly or all-time peer rating leaderboard. |
+| /member/referrals | Copy or WhatsApp-share a direct signup link, view verified direct registrations, and see that rewards are unavailable until paid membership/payment verification and terms are ready. |
 | /member/settings | Review sessions, end other sessions, download the private account export, and submit or cancel an account deletion request. |
 
 Profile business settings include private verification status, staff feedback and profile-only resubmission. Explore includes suggestions and exact city/state filters only when the API reports the required entitlement.
 
 See [backend client contracts](../backend/CLIENTS.md) for permission and pagination rules.
+
+Signup links may include `?ref=<member-code>`. Registration carries the code to the backend for direct attribution; invalid or inactive codes are rejected. Referral details and counts are available only to the signed-in member who owns the code. Rewards and multi-level commissions are not active.
 
 The package manifest and lockfile contain the Next.js, React, Tailwind, Base UI and shadcn dependencies. Run `npm ci` for a clean install. In the current checkout, `node_modules` is linked to the existing, version-matched `admin-panel/node_modules` because npm registry access stalled; that local junction is ignored by Git and is not part of the installation instructions.
 

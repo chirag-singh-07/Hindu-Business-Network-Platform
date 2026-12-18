@@ -4,6 +4,10 @@
 
 Connected account, reputation, ranking, notification, saved-post, author-feed, verification, campaign and sponsored-delivery APIs. Added Saved posts, My posts, Account settings, Your impact, Rankings and Sponsored campaigns pages. Notifications expose inbox, preferences and registered-device removal. Chat uses the authenticated WebSocket for message hints, presence and opt-in typing; REST remains the source for history and receipts. See the member website route guide and API contracts.
 
+## 2026-12-19 - Direct referral dashboard
+
+Added `/member/referrals` with private referral code/link, copy and WhatsApp sharing, and aggregate verified-registration count. Registration accepts `?ref=<code>` and submits the optional code in step one. Rewards are clearly deferred pending paid membership/payment verification and approved terms. Member typecheck, lint and production build passed; no live member/browser API check was performed.
+
 Membership remains read-only. External push delivery and browser device-token registration are not presented as available without a push provider. Real member API behavior still depends on a reachable API and signed-in account. Record final typecheck, lint, build and member validation test results below.
 
 Verification: member typecheck, ESLint, the existing five field-rule tests and production build pass; Next.js generated 35 routes, including the six new pages. No signed-in browser/API run was performed, so live persistence and WebSocket behavior are not evidenced here.

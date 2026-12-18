@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEmail,
   IsBoolean,
@@ -65,6 +65,16 @@ export class RegisterDto {
   @MinLength(12)
   @MaxLength(128)
   password!: string;
+
+  @ApiPropertyOptional({
+    minLength: 20,
+    maxLength: 20,
+    description: 'Optional direct inviter code from an existing HBN member.',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-F0-9]{20}$/i)
+  referralCode?: string;
 }
 
 export class VerifyEmailDto {

@@ -1,3 +1,7 @@
+# 2026-12-19 - Direct member referrals
+
+- Added direct referral signup attribution, referral code storage, the member referral dashboard, optional referral-code capture during registration, and private aggregate verified-signup counts. Referral rewards remain deferred pending payment verification and approved terms.
+
 # Changelog
 
 ## 2026-12-19 - Public business directory

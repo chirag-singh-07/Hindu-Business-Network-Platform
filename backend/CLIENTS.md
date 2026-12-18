@@ -1,5 +1,12 @@
 # Connecting the HBN clients
 
+## Direct referrals (2026-12-19)
+
+- `POST /auth/register` accepts optional `referralCode` (20 hexadecimal characters). It must match an active member's code; invalid or inactive codes are rejected. New accounts receive a unique code automatically.
+- `GET /referrals/me` requires an active member bearer token and returns that member's unique referral code, verified direct registration count, and reward status. Existing members receive a code on first dashboard access.
+- Share registration links as `/register?ref=<code>`. The backend records one referrer on an account. Only active member accounts count as verified registrations; responses contain aggregate counts and no referred-user identities or contact data.
+- Attribution is direct only. Rewards remain unavailable until paid membership and successful payment can be verified and terms are approved. No reward grants or multi-level commissions are implemented.
+
 ## Member policies and APIs
 
 All routes below use the /api/v1 prefix. Use the member bearer for self-service and the super-admin bearer with X-Client-Type browser for /admin routes. Paginated reads accept limit (1–50, default 20) and before (previous nextCursor). POST returns 201, GET and PATCH return 200. Refresh the relevant queue on a 409 stale decision.

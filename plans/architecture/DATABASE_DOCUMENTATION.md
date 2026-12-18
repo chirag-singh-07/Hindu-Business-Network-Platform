@@ -8,6 +8,10 @@
 - `deletion_requests` stores one pending request and reason per owner. Cancellation removes it. The admin deletion transaction clears these four types of member data, including bookmarks on the deleted member's posts.
 - Run the production index preparation script before rollout. Existing users use default preferences and empty lists without backfill.
 
+## Direct referrals, 2026-12-19
+
+`users` stores a unique sparse `referralCode` and optional `referredBy` member ObjectId. Both fields are excluded by default from document projections. The referral dashboard selects the code only for its owner and returns an aggregate count of active member accounts. New accounts get a code at registration; older accounts receive one on first dashboard access. The indexes are declared on the user schema and included by the production index preparation script. No referral rewards ledger exists while paid conversion policy and payment verification are deferred.
+
 ## 2026-12-14 - Post photos and feed refresh
 
 Posts may contain immutable image dimensions. The WebP file uses the post ObjectId as its basename. Approved single-server policy (2026-12-14). Mount persistent private storage at uploads/post-images under the backend working directory. Never expose this directory as static content. Sharp validates and re-encodes still images without metadata at up to 1920 pixels per side. Publish immediately with member reporting and staff review. Deletion revokes access and removes the file after the database write. Monitor cleanup failures and reconcile orphaned files after crashes.

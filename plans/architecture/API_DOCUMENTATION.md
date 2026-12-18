@@ -4,6 +4,10 @@
 
 The member website now consumes the extended member API contract in backend/CLIENTS.md: own stats/reputation, monthly and all-time rankings, saved and author feeds, verification submission/status, notification inbox/preferences/device removal, session revocation, data export, deletion requests, sponsored campaign management and feed placement events. Chat authenticates /live with the member access token for presence, typing and change hints; REST remains the source for message bodies, history, sends and receipts. The client does not expose payment actions or browser push registration without configured providers.
 
+## 2026-12-19 - Direct referrals
+
+`POST /auth/register` accepts optional `referralCode` for an active member referrer. `GET /referrals/me` returns the signed-in member's code, active referred-member count and unavailable reward status. See [direct referral rules](../../backend/CLIENTS.md#direct-referrals) for privacy and reward limits.
+
 ## 2026-12-18 - Admin access APIs
 
 Added capabilities, super-admin staff directory, member detail, session listing, transactional suspension/restoration and session revocation. Account transitions require a reason, protect super admins, preserve pending registration checks and invalidate existing sessions. See backend/ADMIN_API.md for the full route inventory. Staff provisioning remains the existing bootstrap process. Client wiring and production rollout are pending.
@@ -40,7 +44,7 @@ Base `/api/v1`; JSON, OpenAPI, stable error code/message/request ID, cursor pagi
 
 Browser `POST /auth/refresh` and `POST /auth/logout` require credentials, `X-Client-Type: browser`, and `X-CSRF-Token`. Members also send `X-Session-Scope: member` to select `hbn_member_refresh` and `hbn_member_csrf`. The admin panel uses the default `hbn_refresh` and `hbn_csrf` pair.
 
-Implemented auth routes: `POST /auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/password/change`; `GET /auth/me`. Registration requires name, email, phone, street address, city/state/country/postal code, a 12–128 character password, and `termsAccepted: true`. Verification creates a session; browser clients receive the refresh credential in the HttpOnly cookie and an access token in JSON. Member `/auth/login` accepts active member accounts only; staff use `/auth/admin/login`. See `../backend/AUTHENTICATION.md` for details.
+Implemented auth routes: `POST /auth/register`, `/auth/verify-email`, `/auth/verify-email/resend`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/password/change`; `GET /auth/me`. Registration requires name, email, phone, street address, city/state/country/postal code, a 12–128 character password, and `termsAccepted: true`; optional `referralCode` attributes signup to an active member. Invalid or inactive referral codes are rejected. Verification creates a session; browser clients receive the refresh credential in the HttpOnly cookie and an access token in JSON. Member `/auth/login` accepts active member accounts only; staff use `/auth/admin/login`. See `../backend/AUTHENTICATION.md` for details.
 
 Admin auth routes: `POST /auth/admin/login` checks active `admin`/`super_admin` credentials and creates a browser session directly; `GET /auth/admin/csrf` refreshes the CSRF token; `GET /auth/admin/me` requires a valid admin or super-admin access token (`AuthGuard` + `AdminRoleGuard`). Admin authentication endpoints require `X-Client-Type: browser` and use the HttpOnly refresh cookie and CSRF validation on refresh/logout.
 

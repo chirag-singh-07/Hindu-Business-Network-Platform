@@ -1,9 +1,14 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 - Phase 1 direct referrals
+- Added direct referral codes and signup attribution for active member referrers. Email-verified active accounts count on the owner's private `/member/referrals` dashboard. The page supports copying and WhatsApp sharing, and registration accepts links with `?ref=`.
+- The API exposes only the current member's code and aggregate count; referral fields are hidden by default. Rewards and multi-level commissions are not active while paid membership/payment verification and reward terms are pending. See `plans/features/REFERRALS.md`.
+- Backend and member website typecheck, lint, and production build passed. No automated tests, live database/API behavior, or browser/device checks were run; no production account was changed. Next: review referral abuse/authorization edge cases and complete Phase 1 browser/deployed API checks.
+
 ## 2026-12-19 - Phase 1 public business directory
 - Added unauthenticated cursor-paged business directory/detail/logo APIs and public website routes at `/businesses` and `/businesses/[businessId]`. Filters cover business name, city, state, industry and category; detail pages have shareable URLs and WhatsApp sharing.
 - Responses include only explicitly public business profiles owned by active member accounts. Contact email/phone need a separate public opt-in. Account email, member IDs, street addresses, postal codes and GSTIN are excluded. Logo files remain private and are served only after current public-listing eligibility is rechecked. Reviewed status describes profile content only.
-- Added server-only `HBN_API_BASE_URL` configuration for local and VPS site runtime. Backend and website typecheck, lint, and production builds pass. Automated tests and live database/API checks were not run; no user data was changed. Next: direct referral attribution/dashboard, then Phase 1 mobile/browser checks.
+- Added server-only `HBN_API_BASE_URL` configuration for local and VPS site runtime. Backend and website typecheck, lint, and production builds passed for the directory slice. Automated tests and live database/API checks were not run; no user data was changed. Next: complete Phase 1 browser/deployed API checks for directory and referrals.
 
 ## 2026-12-19 - Phase 1 business privacy controls
 - Added separate owner choices for business listing audience (`private`, HBN members, public directory) and business contact audience (`private`, HBN members, public visitors). Existing business records are unchanged.
