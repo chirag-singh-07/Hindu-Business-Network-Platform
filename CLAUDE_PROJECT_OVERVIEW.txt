@@ -1,0 +1,37 @@
+HINDU BUSINESS NETWORK (HBN) — PROJECT OVERVIEW FOR CLAUDE
+
+WHAT THE PROJECT IS
+HBN is a business networking platform for Hindu business owners, professionals, traders, manufacturers, service providers, and organizations. Members create profiles, discover businesses and people, share posts, build connections, and use member services. Staff use a separate admin panel. The product has public, member, staff, and mobile app surfaces.
+
+HOW THE SYSTEM WORKS
+All clients communicate with the NestJS REST API under /api/v1. MongoDB is accessed only by the backend through Mongoose; websites and the Flutter app must never connect to MongoDB directly. The backend validates input, authenticates requests, enforces roles, ownership, account state, visibility, and membership entitlements, then returns limited response fields. Browser sessions use secure HttpOnly refresh cookies and CSRF checks; mobile sessions use access/refresh tokens with refresh credentials stored in OS secure storage.
+
+MAIN PROJECT AREAS
+- backend/: NestJS 11 + strict TypeScript API, MongoDB/Mongoose models, authentication, profiles, social features, membership, connections, and other server modules as described by the current source and phase docs. API docs are available at /api/v1/docs outside production.
+- website/: public Next.js site for HBN information, acquisition pages, and legal drafts. It should not claim a feature is available unless the product and API actually support it.
+- member-website/: Next.js member browser app. It uses the shared API, member-scoped browser session flow, and HBN’s white/orange design system.
+- admin-panel/: Next.js staff console. Staff authentication and data access use guarded backend endpoints; admin actions must follow the role, audit, and CSRF requirements.
+- mobile-app/: Flutter/Dart Android and iOS client. It uses the same API as the websites and stores refresh credentials using secure device storage.
+- plans/: product requirements, architecture and data docs, API contracts, decisions/risks, phase checkpoints, current status, and changelog. Use these to understand scope and avoid inventing policy.
+
+CORE DATA AND SECURITY RULES
+- The backend is the source of truth for identity, permissions, profile visibility, membership, and business state.
+- Derive the acting member or staff identity from the authenticated token/session. Never trust a client-supplied owner ID for self-service actions.
+- Keep private account email, personal address, GSTIN, credentials, tokens, moderation details, and private business contacts out of public and peer responses.
+- Use DTO validation, bounded pagination, explicit projections, and indexes for Mongo queries. Keep unbounded records such as posts, comments, messages, and reactions separately paginated.
+- Do not store credentials, API keys, Mongo URLs, or personal data in tracked files. Keep secrets in local ignored environment files or the deployment secret manager. Safe examples belong in .env.example.
+- Do not implement paid membership, rewards, or other commercial behavior unless the current product decisions and server-side payment verification support it.
+
+DEVELOPMENT AND HANDOFF
+Before coding, read AGENTS.md, plans/CURRENT_STATUS.md, plans/CHANGELOG.md, plans/ROADMAP.md, plans/RISKS_AND_DECISIONS.md, plans/architecture/ADR-001-BACKEND-STACK.md, plans/architecture/API_DOCUMENTATION.md, and the relevant phase checkpoint. Also inspect the target app’s README and local instructions. Treat this overview as orientation only; the code and current handoff documents determine what is actually implemented today.
+
+Follow AGENTS.md for stack rules, security, verification, documentation, Git, and delivery. Work on main as directed there, preserve unrelated changes, update current status/changelog/checkpoints and affected API/schema/README docs, run the relevant checks, then commit and push to origin/main when permitted by repository state. Never force-push or include .env files, secrets, generated artifacts, or unrelated user work.
+
+LOCAL DEVELOPMENT
+- Backend: see backend/README.md and backend/.env.example. Typical API URL is http://localhost:3000/api/v1. MongoDB must be reachable; local setup may use Docker Compose if available.
+- Admin panel: http://localhost:3003.
+- Member website: http://localhost:3005.
+- Public website: typically http://localhost:3000 when running separately from the API; check package scripts and deployment config for port/proxy details.
+- Mobile app: follow mobile-app/README.md, install the documented Flutter SDK/dependencies, and use a reachable API host. A phone’s localhost is the phone itself.
+
+Read the active environment configuration and app scripts before assuming ports, service availability, or deployment state. Never print secrets while inspecting environment files.
