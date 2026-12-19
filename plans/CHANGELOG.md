@@ -458,4 +458,3 @@ Added a disposable MongoDB replica-set integration suite with synthetic users, s
 # 2026-12-19 — VPS deployment of commerce and referral release
 
 Deployed `563f16f` to all four HBN services and verified public health, commerce pricing, directory, refund, member login and admin login routes. Added the missing HBN landing runtime API configuration on the VPS so dynamic prices and refund days render correctly. The prior HBN release remains available for rollback. Paid checkout remains disabled pending live gateway setup and verification. Hindi support is deferred by owner request.
-
