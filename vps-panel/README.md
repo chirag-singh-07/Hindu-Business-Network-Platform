@@ -1,6 +1,6 @@
-# HBN VPS Panel — Phase 2
+# HBN VPS Panel — Phases 1–4
 
-A self-hosted administrator dashboard for one Linux VPS. Phases 1 and 2 include first-run administrator enrollment, mandatory TOTP, one-use recovery codes, a live host dashboard, project/process and listening-port inventory, guarded manager controls, UFW and fail2ban views/actions, an audit log, and per-request password step-up.
+A self-hosted administrator dashboard for one Linux VPS. Phases 1–4 include first-run administrator enrollment, mandatory TOTP, one-use recovery codes, a live host dashboard, project/process and listening-port inventory, guarded manager controls, UFW and fail2ban views/actions, a bounded live log viewer, a restricted storage/file manager, cleanup previews, an audit log, and per-request password step-up.
 
 The panel runs as a separate app and does not change the HBN member platform, its database, or its authentication. Its own local SQLite database stores only panel accounts, encrypted TOTP secrets, hashed bootstrap/session/recovery tokens, bounded metrics history, and audit events.
 
@@ -18,8 +18,11 @@ The panel runs as a separate app and does not change the HBN member platform, it
 - The ports view identifies bind address, process/project, and local/private/public exposure. Public listeners outside configured SSH, HTTP, and HTTPS ports are highlighted.
 - The firewall view reports UFW rules and fail2ban jails/banned addresses when readable by the panel account. Add/remove UFW rules and fail2ban unban operations use fixed command argument lists. Destructive changes require a fresh password and TOTP with a one-use, parameter-bound challenge.
 - Project controls are limited to freshly rediscovered PM2 IDs, Docker container IDs, and approved project systemd units. Docker/systemd changes use password-fed sudo; arbitrary shell, custom commands, project file deletion, and Git deployment are not exposed.
+- Phase 3 logs include bounded PM2, Docker, approved project-systemd, Nginx and configured-root file sources; search, severity filtering, pause/resume, auto-scroll, download and a live WebSocket tail. File tail reads are capped at 1 MB.
+- Phase 4 storage includes root usage and largest-file summaries, bounded folder browsing, upload/download, rename/delete, folder creation, empty-folder deletion and a Monaco text editor. Default roots are `/srv,/var/log`; configure with `PANEL_FILE_ROOTS`. Critical system roots, symlinks, traversal and paths outside configured roots are blocked. Uploads are capped at 3 MB, editor files at 512 KB, downloads at 10 MB, and usage scans at depth 3 / 5,000 entries.
+- Storage cleanup previews support old logs, journald retention, APT cache, current-user PM2 logs, dangling Docker images/volumes and old direct `/tmp` files. Destructive cleanup requires password plus TOTP and rechecks targets; deleting Docker volumes permanently removes their data.
 
-The panel does **not** provide arbitrary shell, custom commands, Git deploys, project file deletion, package-manager, Nginx, backup, cron, or terminal operations. UFW and fail2ban status may be unavailable when Linux restricts unprivileged reads; no passwordless sudo rule is added to enable visibility. Installer and production deployment automation remain Phase 6.
+The panel does **not** provide arbitrary shell, custom commands, Git deploys, project file deletion, broad filesystem access, package-manager administration, Nginx configuration editing, backup, cron, or terminal operations. APT cleanup only removes downloaded archives. UFW and fail2ban status may be unavailable when Linux restricts unprivileged reads; no passwordless sudo rule is added to enable visibility. Installer and production deployment automation remain Phase 6.
 
 ## Requirements
 
@@ -108,12 +111,15 @@ The API is served at the same origin under `/api`:
 | `GET /api/projects` | Read-only admin | Bounded detected PM2, Docker, and approved systemd inventory |
 | `GET /api/ports` | Read-only admin | Host listening sockets with exposure warnings |
 | `GET /api/firewall` | Read-only admin | UFW and fail2ban status when readable; configured protected ports |
+| `GET /api/logs/sources`, `/api/logs/tail` | Read-only admin | Bounded discovered log sources and filtered tail |
+| `GET /api/stream/logs?sourceId=…` | Read-only WebSocket | Bounded initial snapshot and live appended lines |
+| `GET /api/storage/*` | Read-only admin | Configured-root file browsing, bounded reads/downloads/usage and cleanup preview |
 | `GET /api/stream/stats` | Read-only admin | Authenticated WebSocket telemetry |
 | `POST /api/actions/challenge` | Admin session + CSRF | Describe an allowlisted action and issue nonce |
-| `POST /api/actions/execute` | Step-up by default | Execute an approved metrics, project, firewall, or fail2ban operation |
+| `POST /api/actions/execute` | Step-up by default | Execute an approved metrics, project, firewall, file manager or cleanup operation |
 
 ## Testing and current limits
 
-`server/test/setup.test.ts` exercises first-run setup, TOTP activation, scope upgrade, invalid tokens, and action nonce binding/replay. `server/test/phase2.test.ts` covers critical-port protection, conservative rule deletion, blocked SSH deny rules, and stale project rejection. Tests do not validate Linux `sudo`, real firewall behavior, an HTTPS proxy, browser behavior, or a live VPS.
+`server/test/setup.test.ts` exercises first-run setup, TOTP activation, scope upgrade, invalid tokens, and action nonce binding/replay. `server/test/phase2.test.ts` covers critical-port protection, conservative rule deletion, blocked SSH deny rules, and stale project rejection. `server/test/file-manager.test.ts` covers traversal, in-root file changes, empty-folder deletion and symlink behavior (symlink test skipped on Windows). Tests do not validate Linux `sudo`, real service logs, filesystem permissions, a live VPS, or an HTTPS proxy.
 
 The interface address is a public IPv4 only when a non-private IPv4 is directly assigned to a host interface; cloud NAT setups show “Not available” instead of calling a third-party IP lookup service. The panel currently has one administrator and one server target. Linux inventory, sudo, UFW/fail2ban privileges, actual process changes, production deployment, and browser/device acceptance remain unverified on the target VPS.

@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 — VPS management panel Phases 3 and 4 implemented
+
+Added the bounded log viewer (PM2, Docker, approved project systemd, Nginx and configured-root files) with search, severity filter, pause/resume, auto-scroll, download and live WebSocket tail. Added configured-root storage usage/largest-file scan, browsing, bounded upload/download, rename/delete, folder create/empty-delete, Monaco text editor and preview-based cleanup. Filesystem paths reject traversal and symlinks; roots default to `/srv,/var/log`, and read/write sizes and scan counts are capped. The panel asks for current VPS password on each mutation; destructive file and cleanup actions also require TOTP. Typecheck and lint pass; 10 tests pass and the symlink test is skipped on Windows. Production build passes; the editor is lazy-loaded, with language workers emitted separately (larger bundles load only when their editor language is used). `npm audit --audit-level=moderate` reports 0 vulnerabilities. Linux runtime verification remains pending. See Phase 16 checkpoint, API contract and panel README.
+
 ## 2026-12-19 — VPS management panel Phase 2 implemented
 
 Owner requested the next VPS panel phase. Phase 2 adds PM2/Docker/project-systemd discovery, listening-port exposure inventory, fixed-argument manager controls, conservative UFW rule controls, and fail2ban unban actions with per-request OS-password verification and TOTP for destructive changes. Responsive client views and safety tests are implemented. Lint, typecheck, 7 tests, build, dependency audit, and diff checks pass. Linux runtime validation remains unverified; UFW/fail2ban read status can be unavailable under the no-passwordless-sudo runtime policy. See `plans/checkpoints/PHASE_16_VPS_PANEL.md`, `plans/architecture/VPS_PANEL_API.md`, and `vps-panel/README.md`.
@@ -10,7 +14,7 @@ Following approval of the standalone VPS-panel architecture, implemented the Pha
 
 `npm run lint`, `npm run typecheck`, `npm test` (3/3), `npm run build`, and `npm audit --audit-level=moderate` (0 vulnerabilities) pass in `vps-panel/`. No Linux sudo, HTTPS/Nginx proxy, production VPS, actual TOTP device, or browser/device acceptance was tested. No install/update scripts are included; those remain Phase 6. See `plans/checkpoints/PHASE_16_VPS_PANEL.md` and `plans/architecture/ADR-005-VPS-MANAGEMENT-PANEL.md`.
 
-**Next for the VPS panel:** review and run Phase 1 using `vps-panel/README.md`; do not start Phase 2 (projects, ports, firewall) until the owner reviews this phase and requests continuation.
+**Next for the VPS panel:** validate Phases 1–4 on the target Linux host, including sudo, discovered log visibility, configured-root permissions and approved storage actions. Then proceed with Phase 5 only after reviewing those operational limits.
 
 ## 2026-12-19 — VPS release 563f16f verified
 

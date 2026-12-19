@@ -4,6 +4,10 @@
 
 # Changelog
 
+## 2026-12-19 — VPS management panel Phases 3 and 4
+
+Added a bounded PM2/Docker/systemd/Nginx/file-log viewer with search, severity filtering, pause/resume, auto-scroll, download and WebSocket tail. Added configured-root storage usage, largest-file summaries, guarded browsing, uploads/downloads, rename/delete, folder creation, Monaco text editing and preview-bound cleanup options. File actions use one-use step-up approvals and password verification; destructive actions require TOTP. Limits cover roots, symlinks, traversal, item counts and file sizes. Typecheck, lint, production build, 10 tests (one Windows-skipped symlink case) and dependency audit (zero vulnerabilities) pass. Linux runtime checks remain pending.
+
 ## 2026-12-19 — VPS management panel Phase 2
 
 Added manager-based project discovery and restricted controls, process/listener inventory with exposure flags, UFW and fail2ban read views, fixed-argument firewall changes and unban action, and responsive projects/ports/firewall screens. Actions revalidate discovered targets, use one-use step-up approvals, request the VPS password per request, and require TOTP for destructive changes. Added Phase 2 safety tests and updated the VPS API/README/checkpoint. Lint, typecheck, 7 tests, production build and npm audit passed; Linux runtime validation remains pending.

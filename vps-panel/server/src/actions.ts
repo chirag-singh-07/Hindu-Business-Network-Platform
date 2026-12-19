@@ -69,7 +69,7 @@ export class ActionService {
 
   describe(action: string, parameters: Record<string, unknown>) {
     if (!Object.hasOwn(actionRegistry, action)) {
-      if (['project.control', 'project.delete', 'firewall.rule.add', 'firewall.rule.delete', 'fail2ban.unban'].includes(action)) return describeOperation(action as OperationAction, parameters);
+      if (['project.control', 'project.delete', 'firewall.rule.add', 'firewall.rule.delete', 'fail2ban.unban', 'file.upload', 'file.edit', 'file.rename', 'file.delete', 'folder.create', 'folder.delete', 'storage.cleanup'].includes(action)) return describeOperation(action as OperationAction, parameters);
       throw new Error('Unknown action');
     }
     const name = action as keyof typeof actionRegistry;

@@ -65,8 +65,8 @@ sequenceDiagram
 ## Phase gates
 
 1. **Auth, step-up framework, live dashboard** — implemented in `vps-panel/`; test and operational checks documented in `plans/checkpoints/PHASE_16_VPS_PANEL.md`.
-2. **Projects, ports, firewall** — owner requested Phase 2 on 2026-12-19; implementation is in progress in `vps-panel/`. Controls use fixed command IDs, discovered targets, one-use action approval and password/TOTP step-up for destructive actions.
-3. **Logs**.
-4. **Storage and file manager**.
+2. **Projects, ports, firewall** — implemented in `vps-panel/`; Linux runtime validation remains pending.
+3. **Logs** — implemented with bounded discovered sources, filtered tails and authenticated live updates; Linux runtime validation remains pending.
+4. **Storage and file manager** — implemented with configured roots, traversal/symlink guards, bounded reads and preview-bound cleanup; Linux runtime validation remains pending.
 5. **Docker, Nginx, cron, alerts, backups, terminal**.
 6. **Installer, deployment and production hardening**.

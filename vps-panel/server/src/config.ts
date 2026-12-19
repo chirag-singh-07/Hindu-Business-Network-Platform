@@ -21,6 +21,7 @@ const schema = z.object({
   TELEGRAM_CHAT_ID: z.string().default(''),
   SSH_PORT: z.coerce.number().int().min(1).max(65535).default(22),
   PANEL_HTTPS_PORT: z.coerce.number().int().min(1).max(65535).default(443),
+  PANEL_FILE_ROOTS: z.string().default('/srv,/var/log'),
 });
 
 const result = schema.safeParse(process.env);
@@ -40,4 +41,5 @@ export const config = {
   actionFailureLimit: 5,
   metricIntervalMs: 10_000,
   metricRetentionDays: 7,
+  fileRoots: result.data.PANEL_FILE_ROOTS.split(',').map((root) => root.trim()).filter(Boolean),
 };

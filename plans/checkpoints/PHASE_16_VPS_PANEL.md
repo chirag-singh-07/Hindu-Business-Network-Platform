@@ -1,6 +1,6 @@
 # Phase 16 — Standalone VPS Management Panel
 
-**Status:** Phase 2 implementation in progress at owner request. **Started:** 2026-12-19.
+**Status:** Phases 1–4 implemented; Linux runtime verification pending. **Started:** 2026-12-19.
 
 This is a separate VPS-control product, not an HBN member-platform authentication/API phase. Its approved architecture and data model are in `plans/architecture/ADR-005-VPS-MANAGEMENT-PANEL.md`; route contract is `plans/architecture/VPS_PANEL_API.md`.
 
@@ -66,3 +66,23 @@ Phase 1 remains implemented; Linux sudo and deployment validation are still outs
 ### Phase 2 verification
 
 Windows development checks passed: `npm run lint`, `npm run typecheck`, `npm test` (7 tests), `npm run build`, `npm audit --audit-level=moderate` (0 vulnerabilities), and `git diff --check`. Linux runtime behavior is not verified: no live sudo/password prompt, PM2/Docker/systemd target, UFW/fail2ban permissions, actual mutation, TLS proxy, or browser/device acceptance was run. Confirm these on the target host before treating the panel as production ready.
+
+## Phase 3 — Logs
+
+- [x] Discover bounded PM2, Docker, approved project systemd, Nginx and configured-root file log sources.
+- [x] Add bounded historical tails, text search, severity filter, pause/resume, auto-scroll and download.
+- [x] Add authenticated live WebSocket tail with source revalidation and bounded polling/output.
+- [x] Keep log access read-only and limited to active administrator sessions.
+- [ ] Validate Linux manager commands, Nginx permissions, service journal access, long-running streams and browser behavior on the target VPS.
+
+## Phase 4 — Storage and file manager
+
+- [x] Show configured-root usage and largest files using depth and entry-count bounds.
+- [x] Browse at most 300 entries per directory; do not follow or display symlinks.
+- [x] Add capped upload/download, rename/delete, folder creation and empty-folder deletion; edit UTF-8 text through Monaco.
+- [x] Require current OS password for every mutation and TOTP for destructive file changes and cleanup.
+- [x] Preview old-log, journald, APT cache, PM2 log, dangling Docker image/volume and old top-level `/tmp` cleanup before execution.
+- [x] Restrict paths to `PANEL_FILE_ROOTS` (default `/srv,/var/log`); reject critical roots, absolute/traversal paths and symlinks.
+- [ ] Validate production filesystem permissions, sudo, real cleanup behavior, browser flows and the target VPS.
+
+Windows checks for Phases 3 and 4: `npm run typecheck`, `npm run lint`, `npm test` (10 passed, one symlink test skipped on Windows), `npm run build`, `npm audit --audit-level=moderate` (0 vulnerabilities), and `git diff --check` passed. Linux and browser acceptance remain outstanding. The editor is lazy-loaded; workers are separate assets, though the editor/language bundles are large. Docker volume cleanup permanently removes volume data; folder deletion is empty-only. Upload, text edit and download limits are 3 MB, 512 KB and 10 MB respectively.

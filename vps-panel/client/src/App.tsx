@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown,
   CircleHelp, CircleUserRound, Cpu, HardDrive, History, LoaderCircle,
@@ -19,12 +19,18 @@ type AuditEvent = { id: string; action: string; target: string; ip_address: stri
 type SetupState = { username: string; secret: string; qrDataUrl: string };
 type ActionChallenge = { nonce: string; expiresAt: number; action: { action: string; title: string; target: string; description: string; destructive: boolean }; parameters: Record<string, unknown> };
 type Range = '1h' | '24h' | '7d';
-type PanelPage = 'overview' | 'projects' | 'ports' | 'firewall' | 'audit';
+type PanelPage = 'overview' | 'projects' | 'ports' | 'firewall' | 'logs' | 'storage' | 'audit';
 type Project = { id: string; kind: 'pm2' | 'systemd' | 'docker'; name: string; status: string; pid: number | null; cpuPercent: number | null; memoryBytes: number | null; uptimeSeconds: number | null; restarts: number | null; workingDirectory: string | null; ports: number[]; image?: string };
 type Listener = { id: string; protocol: string; address: string; port: number; pid: number | null; process: string; exposure: 'local' | 'public' | 'private'; warning: boolean; projectName: string | null };
 type Firewall = { available: boolean; status: 'active' | 'inactive' | 'unknown'; sshPort: number; panelHttpsPort: number; rules: { id: number; fingerprint: string; summary: string; action: string; protected: boolean; deletable: boolean; port: number | null; protocol: string }[]; fail2ban: { available: boolean; jails: { name: string; bannedIps: string[] }[] }; message?: string; sampledAt: number };
+type LogSource = { id: string; name: string; kind: 'pm2' | 'systemd' | 'docker' | 'nginx' | 'file'; project?: string };
+type StorageRoot = { id: string; name: string; path: string; available: boolean };
+type StorageEntry = { name: string; path: string; kind: 'file' | 'directory'; size: number | null; modifiedAt: number; extension: string };
+type StorageUsage = { roots: { id: string; name: string; bytes: number; files: number; folders: number; truncated: boolean }[]; largestFiles: { rootId: string; path: string; size: number }[]; sampledAt: number };
+type CleanupPreview = { cards: { kind: string; title: string; available: boolean; count: number; bytes: number | null; targets: string[]; note: string }[]; candidates: { id: string; path: string; size: number; modifiedAt: number }[]; sampledAt: number };
 
 class ApiError extends Error { constructor(message: string, readonly status: number) { super(message); } }
+const MonacoEditor = lazy(() => import('./MonacoEditor.js'));
 
 async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = (options.method ?? 'GET').toUpperCase();
@@ -60,6 +66,25 @@ export default function App() {
   const [projectWarnings, setProjectWarnings] = useState<string[]>([]);
   const [ports, setPorts] = useState<Listener[]>([]);
   const [firewall, setFirewall] = useState<Firewall | null>(null);
+  const [logSources, setLogSources] = useState<LogSource[]>([]);
+  const [selectedLog, setSelectedLog] = useState('');
+  const [logLines, setLogLines] = useState<string[]>([]);
+  const [logSearch, setLogSearch] = useState('');
+  const [logLevel, setLogLevel] = useState('all');
+  const [logPaused, setLogPaused] = useState(false);
+  const [autoScroll, setAutoScroll] = useState(true);
+  const logPaneRef = useRef<HTMLDivElement>(null);
+  const logPausedRef = useRef(false);
+  const [storageRoots, setStorageRoots] = useState<StorageRoot[]>([]);
+  const [storageRootId, setStorageRootId] = useState('');
+  const [storagePath, setStoragePath] = useState('');
+  const [storageEntries, setStorageEntries] = useState<StorageEntry[]>([]);
+  const [storageUsage, setStorageUsage] = useState<StorageUsage | null>(null);
+  const [cleanupPreview, setCleanupPreview] = useState<CleanupPreview | null>(null);
+  const [storageEntryLoading, setStorageEntryLoading] = useState(false);
+  const [selectedFile, setSelectedFile] = useState('');
+  const [fileContent, setFileContent] = useState('');
+  const [fileNameInput, setFileNameInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
@@ -123,6 +148,77 @@ export default function App() {
       const result = await api<{ ports: Listener[] }>('/api/ports'); setPorts(result.ports);
     } else if (page === 'firewall') setFirewall(await api<Firewall>('/api/firewall'));
   }, [page]);
+
+  const loadStorageDirectory = useCallback(async (rootId: string, path: string) => {
+    const result = await api<{ rootId: string; path: string; entries: StorageEntry[] }>('/api/storage/list?' + new URLSearchParams({ rootId, path }));
+    setStorageRootId(rootId); setStoragePath(path); setStorageEntries(result.entries);
+  }, []);
+
+  const loadStorageUsage = useCallback(async () => {
+    const [usage, cleanup] = await Promise.all([api<StorageUsage>('/api/storage/usage'), api<CleanupPreview>('/api/storage/cleanup')]);
+    setStorageUsage(usage); setCleanupPreview(cleanup);
+  }, []);
+
+  useEffect(() => {
+    if (screen !== 'app' || page !== 'logs') return;
+    let canceled = false;
+    void api<{ sources: LogSource[] }>('/api/logs/sources').then((result) => {
+      if (canceled) return;
+      setLogSources(result.sources);
+      setSelectedLog((current) => result.sources.some((source) => source.id === current) ? current : result.sources[0]?.id ?? '');
+    }).catch((reason: unknown) => setError(errorMessage(reason)));
+    return () => { canceled = true; };
+  }, [screen, page]);
+
+  useEffect(() => {
+    logPausedRef.current = logPaused;
+  }, [logPaused]);
+
+  useEffect(() => {
+    if (screen !== 'app' || page !== 'logs' || !selectedLog) return;
+    let canceled = false;
+    let retry: number | undefined;
+    let socket: WebSocket | undefined;
+    const connect = () => {
+      if (canceled || document.hidden) return;
+      const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      socket = new WebSocket(`${scheme}//${location.host}/api/stream/logs?${new URLSearchParams({ source: selectedLog, lines: '200' })}`);
+      socket.onmessage = (event) => {
+        try {
+          const message = JSON.parse(String(event.data)) as { type: string; lines?: string[]; message?: string };
+          if (message.type === 'warning' && message.message) { setError(message.message); return; }
+          if (logPausedRef.current) return;
+          if (message.type === 'snapshot' || message.type === 'reset') setLogLines(message.lines ?? []);
+          if (message.type === 'append' && message.lines?.length) setLogLines((current) => [...current, ...message.lines!].slice(-1000));
+        } catch { /* Ignore malformed log frames. */ }
+      };
+      socket.onclose = () => { if (!canceled && !document.hidden) retry = window.setTimeout(connect, 2500); };
+      socket.onerror = () => socket?.close();
+    };
+    connect();
+    const visibility = () => { if (document.hidden) socket?.close(); else if (!socket || socket.readyState > WebSocket.OPEN) connect(); };
+    document.addEventListener('visibilitychange', visibility);
+    return () => { canceled = true; if (retry) clearTimeout(retry); socket?.close(); document.removeEventListener('visibilitychange', visibility); };
+  }, [screen, page, selectedLog]);
+
+  useEffect(() => {
+    if (autoScroll && !logPaused && logPaneRef.current) logPaneRef.current.scrollTop = logPaneRef.current.scrollHeight;
+  }, [logLines, autoScroll, logPaused]);
+
+  useEffect(() => {
+    if (screen !== 'app' || page !== 'storage') return;
+    let canceled = false;
+    setStorageEntryLoading(true);
+    void Promise.all([api<{ roots: StorageRoot[] }>('/api/storage/roots'), api<StorageUsage>('/api/storage/usage'), api<CleanupPreview>('/api/storage/cleanup')]).then(async ([rootResult, usage, cleanup]) => {
+      if (canceled) return;
+      setStorageRoots(rootResult.roots); setStorageUsage(usage); setCleanupPreview(cleanup);
+      const current = rootResult.roots.find((root) => root.id === storageRootId && root.available) ?? rootResult.roots.find((root) => root.available);
+      if (current) await loadStorageDirectory(current.id, storageRootId === current.id ? storagePath : '');
+      else setStorageEntries([]);
+    }).catch((reason: unknown) => { if (!canceled) setError(errorMessage(reason)); })
+      .finally(() => { if (!canceled) setStorageEntryLoading(false); });
+    return () => { canceled = true; };
+  }, [screen, page, loadStorageDirectory]);
 
   useEffect(() => {
     if (screen !== 'app' || !['projects', 'ports', 'firewall'].includes(page)) return;
@@ -233,6 +329,10 @@ export default function App() {
       }) });
       setToast(result.message); setModal(null); setActionPassword(''); setActionTotp('');
       if (modal.action.action === 'metrics.refresh') await loadDashboard();
+      else if (page === 'storage') {
+        if (modal.action.action === 'file.delete' || modal.action.action === 'folder.delete' || modal.action.action === 'file.rename') { setSelectedFile(''); setFileContent(''); }
+        await Promise.all([loadStorageDirectory(storageRootId, storagePath), loadStorageUsage()]);
+      }
       else await loadInventory();
     } catch (reason) {
       setError(errorMessage(reason));
@@ -266,10 +366,10 @@ export default function App() {
         <NavButton page={page} id="projects" label="Projects & processes" icon={<Server size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
         <NavButton page={page} id="ports" label="Ports" icon={<Network size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
         <NavButton page={page} id="firewall" label="Firewall" icon={<ShieldCheck size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="logs" label="Logs" icon={<Activity size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="storage" label="Storage & files" icon={<HardDrive size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
         <NavButton page={page} id="audit" label="Audit log" icon={<History size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
       </nav>
-      <div className="nav-label nav-label-spaced">COMING IN NEXT PHASES</div>
-      <div className="nav-disabled"><span>Logs & storage</span><small>03–04</small></div>
       <div className="sidebar-spacer" />
       <div className="sidebar-security"><ShieldCheck size={16} /><div><strong>Protected session</strong><span>Action checks are always on</span></div></div>
       <button className="profile-button" onClick={() => void signOut()}><span className="avatar"><CircleUserRound size={19} /></span><span className="profile-name"><strong>{user?.username ?? 'Administrator'}</strong><small>Administrator</small></span><LogOut size={17} /><span className="sr-only">Sign out</span></button>
@@ -285,6 +385,8 @@ export default function App() {
       {page === 'projects' && <ProjectsPage projects={projects} warnings={projectWarnings} loading={inventoryLoading} onRefresh={() => void loadInventory()} onAction={(action, parameters) => void requestAction(action, parameters)} />}
       {page === 'ports' && <PortsPage ports={ports} loading={inventoryLoading} onRefresh={() => void loadInventory()} />}
       {page === 'firewall' && <FirewallPage firewall={firewall} loading={inventoryLoading} onRefresh={() => void loadInventory()} onAction={(action, parameters) => void requestAction(action, parameters)} />}
+      {page === 'logs' && <LogsPage sources={logSources} selected={selectedLog} onSelect={(id) => { setSelectedLog(id); setLogLines([]); }} lines={logLines} search={logSearch} setSearch={setLogSearch} level={logLevel} setLevel={setLogLevel} paused={logPaused} onPause={() => setLogPaused(true)} onResume={async () => { setLogPaused(false); if (selectedLog) { try { const result = await api<{ lines: string[] }>('/api/logs/tail?' + new URLSearchParams({ source: selectedLog, lines: '200' })); setLogLines(result.lines); } catch (reason) { setError(errorMessage(reason)); } } }} autoScroll={autoScroll} setAutoScroll={setAutoScroll} paneRef={logPaneRef} onRefresh={async () => { if (selectedLog) { const result = await api<{ lines: string[] }>('/api/logs/tail?' + new URLSearchParams({ source: selectedLog, lines: '200' })); setLogLines(result.lines); } }} />}
+      {page === 'storage' && <StoragePage roots={storageRoots} rootId={storageRootId} path={storagePath} entries={storageEntries} usage={storageUsage} cleanup={cleanupPreview} loading={storageEntryLoading} selectedFile={selectedFile} fileContent={fileContent} setFileContent={setFileContent} nameInput={fileNameInput} setNameInput={setFileNameInput} onRoot={async (id) => { setSelectedFile(''); setFileContent(''); await loadStorageDirectory(id, ''); }} onNavigate={async (path) => { setSelectedFile(''); setFileContent(''); await loadStorageDirectory(storageRootId, path); }} onOpenFile={async (path) => { try { const query = new URLSearchParams({ rootId: storageRootId, path }); const result = await api<{ content: string }>(`/api/storage/read?${query}`); setSelectedFile(path); setFileContent(result.content); } catch (reason) { setError(errorMessage(reason)); } }} onAction={(action, parameters) => void requestAction(action, parameters)} onRefresh={async () => { try { await Promise.all([loadStorageDirectory(storageRootId, storagePath), loadStorageUsage()]); } catch (reason) { setError(errorMessage(reason)); } }} />}
       {page === 'audit' && <AuditPage events={auditEvents} />}
     </main>
     {modal && <ActionModal challenge={modal} password={actionPassword} setPassword={setActionPassword} totp={actionTotp} setTotp={setActionTotp} busy={actionBusy} error={error} onClose={() => { setModal(null); setActionPassword(''); setActionTotp(''); setError(''); }} onSubmit={executeAction} />}
@@ -421,7 +523,53 @@ function NavButton({ page, id, label, icon, onSelect, close }: { page: PanelPage
   return <button type="button" className={`nav-link ${page === id ? 'active' : ''}`} onClick={() => { onSelect(id); close(); }}>{icon}<span>{label}</span></button>;
 }
 
-function pageTitle(page: PanelPage): string { return ({ overview: 'Overview', projects: 'Projects & processes', ports: 'Ports', firewall: 'Firewall', audit: 'Audit log' })[page]; }
+function pageTitle(page: PanelPage): string { return ({ overview: 'Overview', projects: 'Projects & processes', ports: 'Ports', firewall: 'Firewall', logs: 'Live logs', storage: 'Storage & files', audit: 'Audit log' })[page]; }
+
+function LogsPage({ sources, selected, onSelect, lines, search, setSearch, level, setLevel, paused, onPause, onResume, autoScroll, setAutoScroll, paneRef, onRefresh }: { sources: LogSource[]; selected: string; onSelect: (id: string) => void; lines: string[]; search: string; setSearch: (value: string) => void; level: string; setLevel: (value: string) => void; paused: boolean; onPause: () => void; onResume: () => void; autoScroll: boolean; setAutoScroll: (value: boolean) => void; paneRef: React.RefObject<HTMLDivElement | null>; onRefresh: () => Promise<void> }) {
+  const filtered = lines.filter((line) => (!search || line.toLowerCase().includes(search.toLowerCase())) && matchesLevel(line, level));
+  const download = () => { const blob = new Blob([filtered.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `hbn-${selected.replace(/[^a-z0-9-]/gi, '-')}-logs.txt`; anchor.click(); URL.revokeObjectURL(url); };
+  return <div className="content-wrap"><div className="page-heading"><div><div className="eyebrow">LIVE JOURNAL</div><h1>Logs</h1><p>Tail the latest bounded log lines and follow new events without loading full files.</p></div><div className="heading-actions"><span className="timestamp-note">{filtered.length} visible lines</span><button className="secondary-button" onClick={() => void onRefresh()}><RefreshCw size={14} />Refresh</button></div></div>
+    <section className="log-workspace"><aside className="panel-card log-sources"><div className="card-heading"><div><div className="card-kicker">AVAILABLE SOURCES</div><h2>Choose a stream</h2></div></div>{sources.length ? sources.map((source) => <button className={`log-source ${selected === source.id ? 'selected' : ''}`} key={source.id} onClick={() => onSelect(source.id)}><span className="log-source-kind">{source.kind}</span><strong>{source.name}</strong></button>) : <div className="empty-state">No readable log sources were detected. Check allowed roots and service-account permissions.</div>}</aside>
+      <section className="panel-card log-console"><div className="log-toolbar"><input aria-label="Search log lines" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search visible lines…" /><select aria-label="Filter log severity" value={level} onChange={(event) => setLevel(event.target.value)}><option value="all">All levels</option><option value="error">Errors</option><option value="warning">Warnings</option><option value="info">Info</option><option value="debug">Debug</option></select><button className="secondary-button" onClick={() => paused ? onResume() : onPause()}>{paused ? 'Resume' : 'Pause'}</button><button className={`secondary-button ${autoScroll ? 'selected' : ''}`} onClick={() => setAutoScroll(!autoScroll)}>Auto-scroll {autoScroll ? 'on' : 'off'}</button><button className="secondary-button" onClick={download}><ArrowDownToLine size={14} />Download</button></div><div className="log-output" ref={paneRef} role="log" aria-live="polite" aria-label="Live log output">{filtered.length ? filtered.map((line, index) => <div className={`log-line log-${lineLevel(line)}`} key={`${index}-${line.slice(0, 50)}`}><time>{timestampFromLine(line)}</time><span>{line}</span></div>) : <div className="empty-state">{selected ? 'Waiting for log output…' : 'Choose a source to begin.'}</div>}</div><p className="inventory-footnote">Only the latest 200 lines are kept in this view. Source reads are capped; pause stops display updates and the stream reconnects when the page is visible.</p></section></section>
+  </div>;
+}
+
+function StoragePage({ roots, rootId, path, entries, usage, cleanup, loading, selectedFile, fileContent, setFileContent, nameInput, setNameInput, onRoot, onNavigate, onOpenFile, onAction, onRefresh }: { roots: StorageRoot[]; rootId: string; path: string; entries: StorageEntry[]; usage: StorageUsage | null; cleanup: CleanupPreview | null; loading: boolean; selectedFile: string; fileContent: string; setFileContent: (value: string) => void; nameInput: string; setNameInput: (value: string) => void; onRoot: (id: string) => void; onNavigate: (path: string) => void; onOpenFile: (path: string) => void; onAction: (action: string, parameters: Record<string, unknown>) => void; onRefresh: () => void }) {
+  const [renaming, setRenaming] = useState(false);
+  const [renameTarget, setRenameTarget] = useState('');
+  const selectedRoot = roots.find((root) => root.id === rootId);
+  const breadcrumbs = path ? path.split('/') : [];
+  const parentPath = breadcrumbs.slice(0, -1).join('/');
+  const actionBase = { rootId };
+  const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]; event.target.value = '';
+    if (!file || file.size > 3 * 1024 * 1024) return;
+    const contentBase64 = await arrayBufferToBase64(await file.arrayBuffer());
+    onAction('file.upload', { ...actionBase, path: path ? `${path}/${file.name}` : file.name, contentBase64 });
+  };
+  const submitName = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); if (!nameInput.trim()) return;
+    onAction('folder.create', { ...actionBase, path: path ? `${path}/${nameInput.trim()}` : nameInput.trim() }); setNameInput('');
+  };
+  const save = async () => onAction('file.edit', { ...actionBase, path: selectedFile, contentBase64: await arrayBufferToBase64(new TextEncoder().encode(fileContent).buffer) });
+  const submitRename = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); if (!nameInput.trim()) return;
+    onAction('file.rename', { ...actionBase, path: renameTarget, newPath: path ? `${path}/${nameInput.trim()}` : nameInput.trim() }); setRenaming(false); setNameInput(''); setRenameTarget('');
+  };
+  const downloadUrl = selectedFile ? `/api/storage/download?${new URLSearchParams({ rootId, path: selectedFile })}` : '';
+  return <div className="content-wrap"><div className="page-heading"><div><div className="eyebrow">DISK & FILES</div><h1>Storage</h1><p>Browse only the configured file roots. File changes always ask for your VPS password.</p></div><button className="secondary-button" onClick={onRefresh} disabled={loading}><RefreshCw size={14} className={loading ? 'spin' : ''} />Refresh storage</button></div>
+    <section className="storage-summary">{usage?.roots.map((item) => { const max = Math.max(1, ...usage.roots.map((root) => root.bytes)); return <article className="panel-card storage-root-summary" key={item.id}><div className="card-heading"><div><div className="card-kicker">ALLOWED ROOT</div><h2>{item.name}</h2></div><span className="storage-size">{bytes(item.bytes)}</span></div><div className="resource-track"><span style={{ width: `${Math.max(1, item.bytes / max * 100)}%` }} /></div><small>{item.files.toLocaleString()} files · {item.folders.toLocaleString()} folders{item.truncated ? ' · scan capped' : ''}</small></article>; })}</section>
+    <section className="storage-layout"><div className="panel-card file-browser"><div className="card-heading"><div><div className="card-kicker">FILE BROWSER</div><h2>{selectedRoot?.path ?? 'Configured roots'}</h2></div><select aria-label="Allowed file root" value={rootId} onChange={(event) => void onRoot(event.target.value)}>{roots.map((root) => <option value={root.id} key={root.id} disabled={!root.available}>{root.name}{root.available ? '' : ' · unavailable'}</option>)}</select></div><div className="file-breadcrumbs"><button onClick={() => void onNavigate('')}>{selectedRoot?.name ?? 'Root'}</button>{breadcrumbs.map((part, index) => <span key={`${part}-${index}`}><span>/</span><button onClick={() => void onNavigate(breadcrumbs.slice(0, index + 1).join('/'))}>{part}</button></span>)}</div><div className="file-toolbar"><form onSubmit={submitName}><input value={nameInput} onChange={(event) => setNameInput(event.target.value)} placeholder="New folder name" maxLength={128} /><button className="secondary-button" type="submit" disabled={!nameInput.trim()}>Create folder</button></form><label className="secondary-button upload-control"><ArrowUpFromLine size={14} />Upload file<input type="file" onChange={(event) => void upload(event)} /></label></div><div className="file-list-head"><span>NAME</span><span>SIZE</span><span>MODIFIED</span><span>ACTIONS</span></div><div className="file-list">{path && <button className="file-row file-parent" onClick={() => void onNavigate(parentPath)}><span>↰ ..</span><span>—</span><span>Parent folder</span><span /></button>}{entries.map((entry) => <div className={`file-row ${selectedFile === entry.path ? 'file-selected' : ''}`} key={entry.path}><button className="file-name" onClick={() => entry.kind === 'directory' ? void onNavigate(entry.path) : onOpenFile(entry.path)}><span className="file-icon">{entry.kind === 'directory' ? '▰' : '▤'}</span><span>{entry.name}</span></button><span>{entry.size === null ? '—' : bytes(entry.size)}</span><span>{new Date(entry.modifiedAt).toLocaleDateString()}</span><span className="file-actions">{entry.kind === 'file' && <a href={`/api/storage/download?${new URLSearchParams({ rootId, path: entry.path })}`} download aria-label={`Download ${entry.name}`}><ArrowDownToLine size={14} /></a>}<button aria-label={`Rename ${entry.name}`} onClick={() => { setRenaming(true); setRenameTarget(entry.path); setNameInput(entry.name); if (entry.kind === 'file') onOpenFile(entry.path); }}><ChevronDown size={14} /></button><button aria-label={`Delete ${entry.name}`} onClick={() => onAction(entry.kind === 'file' ? 'file.delete' : 'folder.delete', { ...actionBase, path: entry.path })}><X size={14} /></button></span></div>)}{!entries.length && <div className="empty-state">{loading ? 'Reading allowed folder…' : 'This folder is empty or unavailable.'}</div>}</div>{renaming && <form className="rename-form" onSubmit={submitRename}><Field label="New name"><input value={nameInput} onChange={(event) => setNameInput(event.target.value)} required autoFocus /></Field><button className="primary-button" type="submit">Rename</button><button className="secondary-button" type="button" onClick={() => { setRenaming(false); setRenameTarget(''); }}>Cancel</button></form>}</div>
+      <aside className="storage-aside"><section className="panel-card file-editor"><div className="card-heading"><div><div className="card-kicker">TEXT EDITOR</div><h2>{selectedFile || 'Select a text file'}</h2></div></div>{selectedFile ? <><div className="editor-note">Text files up to 512 KB. Edits are previewed here and saved only after password confirmation.</div><Suspense fallback={<div className="empty-state">Loading code editor…</div>}><MonacoEditor height="380px" language={languageForFile(selectedFile)} theme={document.documentElement.dataset.theme === 'light' ? 'vs' : 'vs-dark'} value={fileContent} onChange={(value) => setFileContent(value ?? '')} options={{ automaticLayout: true, minimap: { enabled: false }, wordWrap: 'on', scrollBeyondLastLine: false, fontSize: 12, tabSize: 2 }} /></Suspense><div className="editor-actions"><a className="secondary-button" href={downloadUrl} download>Download</a><button className="primary-button" onClick={() => void save()}>Save changes</button></div></> : <div className="empty-state">Select a file to preview and edit text.</div>}</section><section className="panel-card largest-files"><div className="card-heading"><div><div className="card-kicker">LARGEST FILES</div><h2>Space to review</h2></div></div>{usage?.largestFiles.length ? usage.largestFiles.map((file) => <div className="largest-file-row" key={`${file.rootId}:${file.path}`}><span title={file.path}>{file.path}</span><strong>{bytes(file.size)}</strong></div>) : <div className="empty-state">No files found in available roots.</div>}<p className="inventory-footnote">Folder sizes cover a bounded scan of the configured roots; they are not a full disk capacity report.</p></section></aside></section>
+    <section className="cleanup-section"><div className="card-heading"><div><div className="eyebrow">REVIEW BEFORE CLEANUP</div><h2>Free storage carefully</h2></div><span className="card-note">Every cleanup needs your password and authenticator</span></div><div className="cleanup-grid">{cleanup?.cards.map((card) => <article className="panel-card cleanup-card" key={card.kind}><div className="card-heading"><div><div className="card-kicker">{card.kind.replaceAll('-', ' ').toUpperCase()}</div><h3>{card.title}</h3></div><strong>{card.bytes === null ? `${card.count} item${card.count === 1 ? '' : 's'}` : bytes(card.bytes)}</strong></div><p>{card.note}</p>{card.kind === 'old-logs' && cleanup.candidates.length > 0 && <div className="cleanup-candidates">{cleanup.candidates.slice(0, 3).map((candidate) => <span key={candidate.id} title={candidate.path}>{candidate.path}</span>)}{cleanup.candidates.length > 3 && <small>and {cleanup.candidates.length - 3} more</small>}</div>}<div className="cleanup-footer"><span>{card.available ? `${card.count} preview target${card.count === 1 ? '' : 's'}` : 'Unavailable on this host'}</span><button className="danger-button" disabled={!card.available || card.count === 0} onClick={() => onAction('storage.cleanup', { kind: card.kind, targets: card.targets })}>Review & clean</button></div></article>)}</div><p className="inventory-footnote">Previews are rechecked before execution. Docker volume cleanup permanently removes stored volume data. The /tmp cleanup targets only top-level regular files older than seven days.</p></section>
+  </div>;
+}
+
+function matchesLevel(line: string, level: string): boolean { if (level === 'all') return true; const lower = line.toLowerCase(); if (level === 'error') return /\b(error|fatal|critical|panic|failed)\b/.test(lower); if (level === 'warning') return /\b(warn|warning)\b/.test(lower); if (level === 'debug') return /\b(debug|trace)\b/.test(lower); return /\b(info|notice)\b/.test(lower); }
+function lineLevel(line: string): string { const lower = line.toLowerCase(); return /\b(error|fatal|critical|panic|failed)\b/.test(lower) ? 'error' : /\b(warn|warning)\b/.test(lower) ? 'warning' : /\b(debug|trace)\b/.test(lower) ? 'debug' : 'info'; }
+function timestampFromLine(line: string): string { const value = line.match(/^\[?((?:\d{4}-\d\d-\d\d[T ]?)?\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?)\]?/)?.[1]; return value ?? ''; }
+function languageForFile(path: string): string { const extension = path.split('.').pop()?.toLowerCase(); return ({ js: 'javascript', cjs: 'javascript', mjs: 'javascript', ts: 'typescript', tsx: 'typescript', jsx: 'javascript', json: 'json', md: 'markdown', yml: 'yaml', yaml: 'yaml', html: 'html', css: 'css', scss: 'scss', sh: 'shell', conf: 'ini', ini: 'ini', xml: 'xml', sql: 'sql' } as Record<string, string>)[extension ?? ''] ?? 'plaintext'; }
+async function arrayBufferToBase64(buffer: ArrayBuffer): Promise<string> { const bytes = new Uint8Array(buffer); let binary = ''; const chunk = 0x8000; for (let index = 0; index < bytes.length; index += chunk) binary += String.fromCharCode(...bytes.subarray(index, index + chunk)); return btoa(binary); }
 
 function ProjectsPage({ projects, warnings, loading, onRefresh, onAction }: { projects: Project[]; warnings: string[]; loading: boolean; onRefresh: () => void; onAction: (action: string, params: Record<string, unknown>) => void }) {
   return <div className="content-wrap"><div className="page-heading"><div><div className="eyebrow">PROCESS INVENTORY</div><h1>Projects & processes</h1><p>Detected PM2 apps, Docker containers and approved project systemd units.</p></div><button className="secondary-button" onClick={onRefresh} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} />{loading ? 'Scanning…' : 'Refresh inventory'}</button></div>

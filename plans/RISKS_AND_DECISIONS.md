@@ -15,7 +15,7 @@
 | Brand | Raster logo only; palette approximate | Obtain vector/source and validate accessible colors/fonts |
 | Analytics | No event taxonomy or consent design | Choose privacy-preserving approach and definitions |
 | Operations | No support/moderation staffing defined | Define escalation, response and incident ownership |
-| VPS panel operations | Standalone single-host app, SQLite, Phase 1 auth/dashboard plus Phase 2 project/port/firewall controls. Linux actions and privileges have not been validated on the target VPS. | Phase 2 limits actions to fixed command IDs and freshly discovered targets; critical ports are protected and destructive changes need password + TOTP. UFW/fail2ban read status may be inaccessible without a separately reviewed read-only policy. Verify real sudo, managers, firewall, Nginx/TLS, backup and resource use on the target host before production. |
+| VPS panel operations | Standalone single-host app, SQLite, Phases 1–4 dashboard, manager/firewall actions, bounded logs, and configured-root file access/cleanup. Linux actions and privileges have not been validated on the target VPS. | Filesystem access stays within `PANEL_FILE_ROOTS` (default `/srv,/var/log`) with traversal/symlink checks and bounded operations. Destructive mutations/cleanup require password + TOTP. Docker-volume cleanup permanently removes data; cleanup is constrained to preview targets. Verify actual `sudo`, managers, log access, roots/permissions, firewall, proxy/TLS and resource use on target before production. |
 
 Record resolved architecture decisions as dated ADRs. These are product questions, not legal advice.
 ## Commerce decision, 2026-12-19

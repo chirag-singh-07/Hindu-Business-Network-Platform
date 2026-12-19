@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 
-export type ManagedCommand = 'systemctl' | 'docker' | 'ufw' | 'fail2ban' | 'pm2';
+export type ManagedCommand = 'systemctl' | 'docker' | 'ufw' | 'fail2ban' | 'pm2' | 'journalctl' | 'apt-get' | 'du' | 'find';
 export type CommandResult = { code: number; stdout: string; stderr: string };
 
 const commands: Record<ManagedCommand, string> = {
@@ -9,6 +9,10 @@ const commands: Record<ManagedCommand, string> = {
   ufw: '/usr/sbin/ufw',
   fail2ban: '/usr/bin/fail2ban-client',
   pm2: 'pm2',
+  journalctl: '/usr/bin/journalctl',
+  'apt-get': '/usr/bin/apt-get',
+  du: '/usr/bin/du',
+  find: '/usr/bin/find',
 };
 const safePath = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 

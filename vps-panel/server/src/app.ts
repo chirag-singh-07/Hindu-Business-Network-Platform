@@ -15,6 +15,8 @@ import { audit, db } from './database.js';
 import { MetricsService, metrics as defaultMetrics, type MetricsSample } from './metrics.js';
 import { InventoryService } from './inventory.js';
 import { OperationsService } from './operations.js';
+import { FileManagerService } from './file-manager.js';
+import { LogService } from './logs.js';
 import {
   createActionNonce,
   decryptTotpSecret,
@@ -113,12 +115,14 @@ function failAuth(key: string): void {
 }
 function clearAuthFailures(key: string): void { db.prepare('DELETE FROM auth_failures WHERE subject_hash = ?').run(key); }
 
-export type AppOptions = { metrics?: MetricsService; inventory?: InventoryService; operations?: OperationsService; verifyOsPassword?: (password: string) => Promise<boolean>; startMetrics?: boolean };
+export type AppOptions = { metrics?: MetricsService; inventory?: InventoryService; operations?: OperationsService; files?: FileManagerService; logs?: LogService; verifyOsPassword?: (password: string) => Promise<boolean>; startMetrics?: boolean };
 
 export async function buildApp(options: AppOptions = {}): Promise<FastifyInstance> {
   const metricsService = options.metrics ?? defaultMetrics;
   const inventory = options.inventory ?? new InventoryService();
-  const operations = options.operations ?? new OperationsService(inventory);
+  const files = options.files ?? new FileManagerService();
+  const operations = options.operations ?? new OperationsService(inventory, undefined, undefined, files);
+  const logService = options.logs ?? new LogService(inventory, files);
   const actions = new ActionService(metricsService, options.verifyOsPassword, operations);
   const app = Fastify({
     logger: {
@@ -137,6 +141,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   await app.register(helmet, {
     contentSecurityPolicy: { directives: {
       defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"],
+      workerSrc: ["'self'"],
       imgSrc: ["'self'", 'data:'], connectSrc: ["'self'", 'ws:', 'wss:'], frameAncestors: ["'none'"],
       objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"],
     } },
@@ -333,7 +338,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
     return { range, samples: metricsService.history(range) };
   });
 
-  app.post('/api/actions/challenge', { config: { security: 'session-write' } }, async (request) => {
+  app.post('/api/actions/challenge', { bodyLimit: 4_500_000, config: { security: 'session-write' } }, async (request) => {
     const session = request.panelSession!;
     assertScope(session, 'admin');
     const body = z.object({ action: z.string(), parameters: z.record(z.string(), z.unknown()).default({}) }).strict().safeParse(request.body);
@@ -341,7 +346,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
     return actions.challenge(session.userId, body.data.action, body.data.parameters);
   });
 
-  app.post('/api/actions/execute', async (request) => {
+  app.post('/api/actions/execute', { bodyLimit: 4_500_000 }, async (request) => {
     if (!request.approvedAction) throw new ActionError('Action approval was not completed.', 403);
     return request.approvedAction.result;
   });
@@ -355,6 +360,61 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   app.get('/api/projects', { config: { security: 'read-only' } }, async () => inventory.projects());
   app.get('/api/ports', { config: { security: 'read-only' } }, async () => inventory.ports());
   app.get('/api/firewall', { config: { security: 'read-only' } }, async () => inventory.firewall());
+
+  app.get('/api/logs/sources', { config: { security: 'read-only' } }, async () => logService.sources());
+  app.get<{ Querystring: { source?: string; lines?: string; search?: string } }>('/api/logs/tail', { config: { security: 'read-only' } }, async (request) => {
+    const query = z.object({ source: z.string().min(1).max(2048), lines: z.coerce.number().int().min(1).max(1000).default(200), search: z.string().max(200).default('') }).strict().parse(request.query);
+    return logService.tail(query.source, query.lines, query.search);
+  });
+  app.get<{ Querystring: { rootId?: string; path?: string } }>('/api/storage/roots', { config: { security: 'read-only' } }, async () => ({ roots: await files.listRoots() }));
+  app.get<{ Querystring: { rootId?: string; path?: string } }>('/api/storage/list', { config: { security: 'read-only' } }, async (request) => {
+    const query = z.object({ rootId: z.string().regex(/^root-\d+$/), path: z.string().max(4096).default('') }).strict().parse(request.query);
+    return files.listDirectory(query.rootId, query.path);
+  });
+  app.get<{ Querystring: { rootId?: string; path?: string } }>('/api/storage/read', { config: { security: 'read-only' } }, async (request) => {
+    const query = z.object({ rootId: z.string().regex(/^root-\d+$/), path: z.string().min(1).max(4096) }).strict().parse(request.query);
+    return files.readText(query.rootId, query.path);
+  });
+  app.get<{ Querystring: { rootId?: string; path?: string } }>('/api/storage/download', { config: { security: 'read-only' } }, async (request, reply) => {
+    const query = z.object({ rootId: z.string().regex(/^root-\d+$/), path: z.string().min(1).max(4096) }).strict().parse(request.query);
+    const file = await files.download(query.rootId, query.path);
+    const safeName = encodeURIComponent(file.name).replace(/[!'()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+    return reply.type('application/octet-stream').header('Content-Disposition', `attachment; filename*=UTF-8''${safeName}`).send(file.content);
+  });
+  app.get('/api/storage/usage', { config: { security: 'read-only' } }, async () => files.usage());
+  app.get('/api/storage/cleanup', { config: { security: 'read-only' } }, async () => operations.cleanupOptions());
+
+  app.get<{ Querystring: { source?: string; lines?: string } }>('/api/stream/logs', { websocket: true, config: { security: 'read-only' } }, async (socket, request) => {
+    const query = z.object({ source: z.string().min(1).max(2048), lines: z.coerce.number().int().min(1).max(500).default(200) }).safeParse(request.query);
+    if (!query.success) { socket.close(1008, 'Invalid log source.'); return; }
+    let stopped = false;
+    let polling = false;
+    let last: string[] = [];
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const close = () => { stopped = true; if (timer) clearInterval(timer); };
+    socket.once('close', close);
+    socket.once('error', close);
+    const initial = await logService.tail(query.data.source, query.data.lines).catch(() => null);
+    if (!initial) { socket.close(1008, 'Log source is unavailable.'); return; }
+    if (stopped || socket.readyState !== 1) return;
+    last = initial.lines;
+    socket.send(JSON.stringify({ type: 'snapshot', ...initial }));
+    timer = setInterval(() => {
+      if (polling || stopped || socket.readyState !== 1) return;
+      polling = true;
+      void logService.tail(query.data.source, query.data.lines).then((current) => {
+        if (stopped || socket.readyState !== 1) return;
+        let overlap = Math.min(last.length, current.lines.length);
+        while (overlap > 0 && !last.slice(-overlap).every((line, index) => line === current.lines[index])) overlap--;
+        if (overlap) {
+          const appended = current.lines.slice(overlap);
+          if (appended.length) socket.send(JSON.stringify({ type: 'append', source: current.source, lines: appended, sampledAt: current.sampledAt }));
+        } else if (current.lines.join('\n') !== last.join('\n')) socket.send(JSON.stringify({ type: 'reset', ...current }));
+        last = current.lines;
+      }).catch(() => { if (!stopped && socket.readyState === 1) socket.send(JSON.stringify({ type: 'warning', message: 'Log source temporarily unavailable.' })); })
+        .finally(() => { polling = false; });
+    }, 2_000);
+  });
 
   app.get('/api/stream/stats', { websocket: true, config: { security: 'read-only' } }, (socket) => {
     const latest = metricsService.latest();
