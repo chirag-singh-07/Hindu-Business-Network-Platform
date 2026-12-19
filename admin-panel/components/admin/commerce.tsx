@@ -1,0 +1,89 @@
+"use client"
+import { useState, type FormEvent } from "react"
+import { useAdminAuth } from "@/components/admin-auth-provider"
+import { Heading, Results, useData, useRequest, usePages, type Page } from "./data"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import { Field, FieldGroup, FieldLabel, FieldDescription } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
+import { Spinner } from "@/components/ui/spinner"
+
+type Settings = {
+  revision: number; monthlyAmountMinor: number; annualDiscountPercent: number;
+  taxPercent: number; refundDays: number; whatsappNumber: string;
+  checkoutEnabled: boolean; checkoutAvailable: boolean;
+}
+type Payment = {
+  id: string; userId: string; interval: string; totalMinor: number;
+  status: string; receiptNumber: string | null; refundReason: string | null;
+}
+const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value / 100)
+
+function SettingsForm({ initial, saved }: { initial: Settings; saved: () => void }) {
+  const request = useRequest()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setBusy(true); setError("")
+    try {
+      await request("commerce/settings", undefined, {
+        revision: initial.revision,
+        monthlyAmountMinor: Math.round(Number(form.get("monthly")) * 100),
+        annualDiscountPercent: Number(form.get("discount")),
+        taxPercent: Number(form.get("tax")),
+        refundDays: Number(form.get("refund")),
+        whatsappNumber: String(form.get("whatsapp")).trim(),
+        checkoutEnabled: form.get("enabled") === "on",
+      })
+      saved()
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save settings.") }
+    finally { setBusy(false) }
+  }
+  return <form onSubmit={submit}>
+    <FieldGroup>
+      {error && <Alert variant="destructive"><AlertTitle>Settings were not saved</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+      <Field><FieldLabel htmlFor="monthly">Monthly price before tax (₹)</FieldLabel><Input id="monthly" name="monthly" type="number" min="1" max="100000" step="0.01" required defaultValue={initial.monthlyAmountMinor / 100} disabled={busy} /></Field>
+      <Field><FieldLabel htmlFor="discount">Annual discount (%)</FieldLabel><Input id="discount" name="discount" type="number" min="0" max="90" step="1" required defaultValue={initial.annualDiscountPercent} disabled={busy} /><FieldDescription>Applied to 12 months before tax.</FieldDescription></Field>
+      <Field><FieldLabel htmlFor="tax">Tax (%)</FieldLabel><Input id="tax" name="tax" type="number" min="0" max="50" step="1" required defaultValue={initial.taxPercent} disabled={busy} /></Field>
+      <Field><FieldLabel htmlFor="refund">Refund request window (days)</FieldLabel><Input id="refund" name="refund" type="number" min="0" max="180" step="1" required defaultValue={initial.refundDays} disabled={busy} /><FieldDescription>New prices and terms apply to new orders. Existing payments retain their original terms.</FieldDescription></Field>
+      <Field><FieldLabel htmlFor="whatsapp">Official WhatsApp number</FieldLabel><Input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" maxLength={15} pattern="[1-9][0-9]{7,14}" placeholder="Country code and number, without +" defaultValue={initial.whatsappNumber} disabled={busy} /><FieldDescription>Leave empty to hide public WhatsApp contact buttons.</FieldDescription></Field>
+      <Field><div className="flex items-center gap-3"><input id="enabled" name="enabled" type="checkbox" className="size-5 accent-primary" defaultChecked={initial.checkoutEnabled} disabled={busy} /><FieldLabel htmlFor="enabled">Enable paid checkout</FieldLabel></div></Field>
+      <FieldDescription>Server credentials must be configured before enabling checkout. Never enter payment secrets here.</FieldDescription>
+      <Button disabled={busy} type="submit">{busy && <Spinner data-icon="inline-start" />}Save settings</Button>
+    </FieldGroup>
+  </form>
+}
+export function Commerce() {
+  const { admin } = useAdminAuth()
+  return admin?.role === "super_admin" ? <CommerceContent /> : <Alert><AlertTitle>Super admin access required</AlertTitle><AlertDescription>Only super admins can change prices or review payments.</AlertDescription></Alert>
+}
+function CommerceContent() {
+  const result = useData<Settings>("commerce/settings")
+  const payments = usePages<Page<Payment>>("commerce/payments")
+  const request = useRequest()
+  const [refundBusy, setRefundBusy] = useState<string | null>(null)
+  const [refundError, setRefundError] = useState("")
+  async function processRefund(id: string) {
+    if (!window.confirm("Process this member's refund through the payment provider?")) return
+    setRefundBusy(id); setRefundError("")
+    try {
+      await request(`commerce/payments/${id}/refund`, undefined, {}, "POST")
+      payments.refresh()
+    } catch (e) { setRefundError(e instanceof Error ? e.message : "Could not confirm refund status.") }
+    finally { setRefundBusy(null) }
+  }
+  return <div className="flex flex-col gap-6">
+    <Heading title="Billing & contact" subtitle="Manage membership prices, refund terms and public WhatsApp contact." {...result} />
+    <Results {...result}>{result.data && <Card><CardHeader><CardTitle>Commercial settings</CardTitle><CardDescription>Changes are versioned and recorded. Checkout is {result.data.checkoutAvailable ? "available" : "disabled"}.</CardDescription></CardHeader><CardContent><SettingsForm key={result.data.revision} initial={result.data} saved={result.refresh} /></CardContent></Card>}</Results>
+    <Card><CardHeader><CardTitle>Payments and refund requests</CardTitle><CardDescription>Confirmed provider payments only. A requested refund is not a completed refund.</CardDescription></CardHeader><CardContent className="flex flex-col gap-4">
+      {refundError && <Alert variant="destructive"><AlertTitle>Refund needs attention</AlertTitle><AlertDescription>{refundError}</AlertDescription></Alert>}
+      <Results {...payments} empty={payments.data?.items.length === 0 ? "No payments yet" : undefined}>
+        {payments.data?.items.map(payment => <Card key={payment.id}><CardHeader><CardTitle className="break-all">{payment.receiptNumber ?? payment.id}</CardTitle><CardDescription className="break-all">Member {payment.userId}</CardDescription></CardHeader><CardContent className="flex flex-col gap-2"><Badge variant="secondary" className="w-fit">{payment.status}</Badge><p>{money(payment.totalMinor)} · {payment.interval}</p>{payment.refundReason && <p className="break-words">Refund reason: {payment.refundReason}</p>}{["refund_requested", "refunding"].includes(payment.status) && <Button variant="outline" className="w-fit" disabled={refundBusy !== null} onClick={() => void processRefund(payment.id)}>{refundBusy === payment.id && <Spinner data-icon="inline-start" />}{payment.status === "refunding" ? "Check refund status" : "Process refund"}</Button>}</CardContent></Card>)}
+      </Results>{payments.pager}
+    </CardContent></Card>
+  </div>
+}

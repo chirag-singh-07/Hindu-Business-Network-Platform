@@ -1,4 +1,5 @@
 "use client"
+import { Commerce } from "./admin/commerce"
 import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 
 import { Posts, Memberships } from "./admin/community"
@@ -69,6 +70,7 @@ const sections = [
   { label: "Posts", icon: Newspaper, group: "Community" },
   { label: "Reviews", icon: Star, group: "Community" },
   { label: "Memberships", icon: KeyRound, group: "Services" },
+  { label: "Billing & contact", icon: KeyRound, group: "Services" },
   { label: "Ad drafts", icon: Megaphone, group: "Services" },
   { label: "Content review", icon: FlagIcon, group: "System" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
@@ -540,6 +542,8 @@ export function AdminConsole() {
               <Posts />
             ) : section === "Reviews" ? (
               <Insights key={section} kind="reviews" />
+            ) : section === "Billing & contact" ? (
+              <Commerce />
             ) : section === "Memberships" ? (
               <Memberships />
             ) : section === "Ad drafts" ? (

@@ -450,3 +450,8 @@ Added a disposable MongoDB replica-set integration suite with synthetic users, s
 - Audited empty application directories and inspected HBN logo.
 - Created initial product, architecture, database/API, feature, client/admin, UI prompt, AI skills, roadmap and checkpoint documents.
 - No app source code, dependencies or configuration changed.
+# 2026-12-19 — Commerce and mobile Phase 1 connections (in progress)
+
+- Added approved monthly and annual pricing math, server-side catalog, Razorpay provider boundary, admin commercial settings, checkout and payment status reconciliation, refund requests and processing. Checkout remains disabled by default and requires configured credentials.
+- Connected member billing, admin pricing/refund controls, landing price summary and Flutter membership prices. Added mobile direct referrals and fixed public business audience editing.
+- Added a draft refund policy page. Production payment, refund, receipt and device validation remain open; see CURRENT_STATUS and Phase 06.

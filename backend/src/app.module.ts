@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CommerceModule } from './modules/commerce/commerce.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -27,6 +28,7 @@ import { AdminMembersModule } from './modules/admin-members/admin-members.module
       }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    CommerceModule,
     HealthModule,
     IdentityModule,
     MembersModule,

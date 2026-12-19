@@ -1,5 +1,9 @@
 # Membership and Entitlements — Initial Backend Slice
 
+## Commerce contract added 2026-12-19
+
+The approved default price is ₹500 per month before 18% tax, with 20% off a 12-month annual purchase. The public `/api/v1/commerce/catalog` returns current pricing in INR minor units, refund days, and checkout availability. Admin `GET/PATCH /admin/commerce/settings` is super-admin/browser only, with an optimistic revision and audit snapshot. Existing orders retain their original price, tax and refund terms. Member `POST /commerce/checkout`, `GET /commerce/payments`, `POST /commerce/payments/:id/sync`, and `POST /commerce/payments/:id/refund` are owner-only. Admin `GET /admin/commerce/payments` and `POST /admin/commerce/payments/:id/refund` manage requests. Premium activation requires server-side captured payment verification. Checkout defaults disabled and live payment/refund validation remains open.
+
 ## Scope
 
 Phase 06 starts with the plan catalog and a server-side effective-membership read path. It does not process purchases or create subscriptions. `GET /api/v1/membership/plans` lists a fixed Free baseline plus active configured plans (at most 50); `GET /api/v1/membership/me` requires an active member bearer token and returns effective tier, current subscription status, plan snapshot code/version, premium entitlements, and period end.

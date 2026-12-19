@@ -1,5 +1,9 @@
 # Connecting the HBN clients
 
+## Commerce (2026-12-19, not yet live-payment verified)
+
+Public `GET /api/v1/commerce/catalog` supplies prices in minor INR units, tax, refund days, WhatsApp contact and `checkoutAvailable`. Member bearer routes `POST /commerce/checkout`, `GET /commerce/payments`, `POST /commerce/payments/:id/sync`, and `POST /commerce/payments/:id/refund` are token owner scoped. Super-admin browser routes `GET/PATCH /admin/commerce/settings`, `GET /admin/commerce/payments`, and `POST /admin/commerce/payments/:id/refund` require `X-Client-Type: browser`. Configure `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` on the backend server, then enable checkout in admin. The current downloaded receipt is a payment record rather than a finalized tax invoice. Confirm the legal operator, support and invoice details before enabling production checkout.
+
 ## Direct referrals (2026-12-19)
 
 - `POST /auth/register` accepts optional `referralCode` (20 hexadecimal characters). It must match an active member's code; invalid or inactive codes are rejected. New accounts receive a unique code automatically.

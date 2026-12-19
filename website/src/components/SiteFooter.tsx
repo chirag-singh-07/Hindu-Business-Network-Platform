@@ -5,6 +5,7 @@ const legalLinks = [
   { href: '/legal', label: 'Legal centre' },
   { href: '/privacy-policy', label: 'Privacy' },
   { href: '/terms-of-service', label: 'Terms' },
+  { href: '/refund-policy', label: 'Refund policy' },
   { href: '/community-guidelines', label: 'Community guidelines' },
   { href: '/advertising-policy', label: 'Advertising policy' },
   { href: '/cookie-policy', label: 'Cookies' },

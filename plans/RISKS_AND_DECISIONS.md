@@ -17,3 +17,6 @@
 | Operations | No support/moderation staffing defined | Define escalation, response and incident ownership |
 
 Record resolved architecture decisions as dated ADRs. These are product questions, not legal advice.
+## Commerce decision, 2026-12-19
+
+Approved default terms are ₹500/month before tax, 20% annual discount, 18% tax at checkout and a seven-day refund request window. Razorpay is the first payment provider, with a replaceable provider boundary. A super admin may change future prices, refund days and official WhatsApp number. Referral rewards have no approved amount or eligibility terms and remain disabled. GA4 and Meta Pixel IDs are unavailable, so tracking stays off. Paid checkout is disabled by default. Legal operator identity, billing support details, final tax invoice format and live Razorpay credentials/testing remain release risks.

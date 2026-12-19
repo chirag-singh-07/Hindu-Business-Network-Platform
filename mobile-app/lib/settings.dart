@@ -5,6 +5,7 @@ import 'core/theme/app_theme.dart';
 import 'feed/feed.dart';
 import 'network.dart';
 import 'profile/account_info.dart';
+import 'profile/referrals_page.dart';
 import 'profile/people_page.dart';
 import 'profile/delete_request.dart';
 
@@ -168,6 +169,11 @@ class SettingsPage extends StatelessWidget {
                         'Notifications',
                         CupertinoIcons.bell,
                         AccountInfo(model.api.session, membership: false),
+                      ),
+                      extra(
+                        'Invite businesses',
+                        CupertinoIcons.gift,
+                        ReferralsPage(model.api.session),
                       ),
                       extra(
                         'Membership',

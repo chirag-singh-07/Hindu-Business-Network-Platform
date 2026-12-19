@@ -15,7 +15,6 @@ const memberSiteUrl =
     ? 'https://members.hindubusinessnetwork.in'
     : 'http://localhost:3005');
 const registerUrl = new URL('/register', memberSiteUrl).toString();
-const whatsAppNumber = (process.env.NEXT_PUBLIC_HBN_WHATSAPP_NUMBER || '').replace(/\D/g, '');
 
 const pillars = [
   {
@@ -90,11 +89,11 @@ const faqs = [
   },
   {
     question: 'Will there be a free membership?',
-    answer: 'Free registration and business profile setup are available. Paid membership is not open yet; its price and features will be published before it launches.',
+    answer: 'Free registration and business profile setup are available. Current paid prices and tax are shown below. Checkout opens after HBN completes payment setup.',
   },
   {
     question: 'Will my personal contact information be public?',
-    answer: 'Your account email, home address, and GSTIN are not shown on peer profiles. Business contact details are visible to members only when you choose that setting. Public business listings are not open yet.',
+    answer: 'Your account email, home address, and GSTIN are not shown on peer profiles. You can choose whether to list your business publicly and separately choose who sees its business contact details.',
   },
   {
     question: 'Can I advertise my business through HBN?',
@@ -110,7 +109,13 @@ function ArrowMark() {
   return <span className="arrow-mark" aria-hidden="true">↗</span>;
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const commerce = await fetch(`${process.env.HBN_API_BASE_URL || 'http://localhost:3000/api/v1'}/commerce/catalog`, { cache: 'no-store' })
+    .then((response) => response.ok ? response.json() as Promise<{ checkoutAvailable: boolean; whatsappNumber: string; taxPercent: number; annualDiscountPercent: number; plans: { interval: string; subtotalMinor: number; totalMinor: number }[] }> : null)
+    .catch(() => null);
+  const whatsAppNumber = commerce?.whatsappNumber || '';
+  const monthly = commerce?.plans.find((plan) => plan.interval === 'monthly');
+  const annual = commerce?.plans.find((plan) => plan.interval === 'annual');
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   const organization = {
     '@context': 'https://schema.org',
@@ -334,9 +339,9 @@ export default function HomePage() {
             <article className="membership-card premium-card">
               <span className="membership-kicker">Not available yet</span>
               <h3>Paid membership</h3>
-              <p>Pricing and included benefits are still being defined. HBN will publish the full terms before accepting subscriptions.</p>
+              <p>{monthly && annual ? `₹${(monthly.subtotalMinor / 100).toLocaleString('en-IN')}/month or ₹${(annual.subtotalMinor / 100).toLocaleString('en-IN')}/year before ${commerce!.taxPercent}% tax. Save ${commerce!.annualDiscountPercent}% annually.` : 'Pricing is temporarily unavailable. Please check again shortly.'}</p>
               <div className="membership-rule"></div>
-              <span className="membership-foot">No checkout or payment is available today.</span>
+              <span className="membership-foot">{commerce?.checkoutAvailable ? 'Secure checkout is available to signed-in members.' : 'Checkout is not available yet.'}</span>
               <span className="premium-star" aria-hidden="true">✳</span>
             </article>
           </div>

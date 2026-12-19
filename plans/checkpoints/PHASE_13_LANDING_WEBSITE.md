@@ -41,3 +41,6 @@ Directory, profile and referral pages need responsive/browser review and live AP
 
 ## Next phase dependency
 Complete browser/device and deployed API checks for the directory and referral flows before marking Phase 1 complete. Referral rewards remain deferred until a successful paid conversion can be verified and terms are approved.
+## 2026-12-19 commerce copy
+
+Homepage paid plan prices and official WhatsApp contact now come from the backend commerce catalog at request time. A draft refund policy page was added and old public listing copy was corrected. Marketing claims for leads, exchange, savings and paid benefits remain limited to available features. The landing production build passed before the final legal notice edit; rerun for final evidence.

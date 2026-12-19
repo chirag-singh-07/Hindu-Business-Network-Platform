@@ -46,6 +46,10 @@ class _ProfileEditorState extends State<ProfileEditor> {
       business ? 'contactVisibility' : 'locationVisibility';
   late bool listed = creating || widget.initial?['visibility'] == 'members';
   late bool shared = widget.initial?[sharingKey] == 'members';
+  late String businessAudience =
+      widget.initial?['visibility'] as String? ?? 'members';
+  late String contactAudience =
+      widget.initial?['contactVisibility'] as String? ?? 'private';
   late String? type = widget.initial?['businessType'];
   Photo? logo;
   bool picking = false, saving = false;
@@ -136,9 +140,14 @@ class _ProfileEditorState extends State<ProfileEditor> {
     if (business && type != widget.initial?['businessType']) {
       patch['businessType'] = type;
     }
-    for (final item in {'visibility': listed, sharingKey: shared}.entries) {
-      final visibility = item.value ? 'members' : 'private';
-      if (visibility != widget.initial?[item.key]) patch[item.key] = visibility;
+    final audiences = business
+        ? {'visibility': businessAudience, 'contactVisibility': contactAudience}
+        : {
+            'visibility': listed ? 'members' : 'private',
+            sharingKey: shared ? 'members' : 'private',
+          };
+    for (final item in audiences.entries) {
+      if (item.value != widget.initial?[item.key]) patch[item.key] = item.value;
     }
     if (patch.isEmpty) {
       Navigator.pop(context);
@@ -310,6 +319,23 @@ class _ProfileEditorState extends State<ProfileEditor> {
       ),
     ],
   );
+
+  Widget audience(String label, String value, ValueChanged<String> change) =>
+      DropdownButtonFormField<String>(
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: const [
+          DropdownMenuItem(value: 'private', child: Text('Only me')),
+          DropdownMenuItem(value: 'members', child: Text('HBN members')),
+          DropdownMenuItem(value: 'public', child: Text('Everyone (public)')),
+        ],
+        onChanged: busy
+            ? null
+            : (v) {
+                if (v != null) change(v);
+              },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -546,27 +572,37 @@ class _ProfileEditorState extends State<ProfileEditor> {
                           padding: const EdgeInsets.all(16),
                           child: Column(
                             children: [
-                              toggle(
-                                business
-                                    ? 'Show business to members'
-                                    : 'Show profile to members',
-                                listed,
-                                (v) => setState(() => listed = v),
-                              ),
-                              const Divider(height: 24),
-                              toggle(
-                                business
-                                    ? 'Share contact details'
-                                    : 'Share location',
-                                shared,
-                                (v) => setState(() => shared = v),
-                              ),
+                              if (business) ...[
+                                audience(
+                                  'Business listing',
+                                  businessAudience,
+                                  (v) => setState(() => businessAudience = v),
+                                ),
+                                const SizedBox(height: 20),
+                                audience(
+                                  'Business contact details',
+                                  contactAudience,
+                                  (v) => setState(() => contactAudience = v),
+                                ),
+                              ] else ...[
+                                toggle(
+                                  'Show profile to members',
+                                  listed,
+                                  (v) => setState(() => listed = v),
+                                ),
+                                const Divider(height: 24),
+                                toggle(
+                                  'Share location',
+                                  shared,
+                                  (v) => setState(() => shared = v),
+                                ),
+                              ],
                             ],
                           ),
                         ),
                         Text(
                           business
-                              ? 'Both profiles must be visible for members to see your business. Share contact details to include your business email and phone. Your GSTIN and street address stay private.'
+                              ? 'Public listings can appear on the website and in shared links without sign-in. Contact details have their own audience and are only visible where the listing is visible. Your account email, GSTIN and street address stay private.'
                               : 'A private profile also hides your business. Share location to include your city, state and country. Members see your display name.',
                           style: theme.textTheme.bodyMedium!.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,

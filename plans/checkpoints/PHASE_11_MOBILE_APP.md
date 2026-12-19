@@ -1,5 +1,9 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-19 referrals, privacy and membership
+
+Added the member's direct referral dashboard with copy and WhatsApp sharing, skeleton and retry states. The business editor now preserves public listing and independent public contact visibility. Membership reads the shared commerce catalog for monthly and annual totals. Referral rewards and mobile in-app checkout remain unavailable. Dart analysis and all 51 tests passed after the membership display change. Android debug build passed before that final display change; rebuild it before a device release.
+
 ## 2026-12-17 - Shared API
 
 The shared backend supports saved and authored feeds, counts, deletion requests, live chat commands and device registration. Flutter controls and device validation remain separate. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).

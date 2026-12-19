@@ -57,6 +57,9 @@ const environmentSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(1).max(10).default(5),
   ),
+  PAYMENT_PROVIDER: z.enum(['disabled', 'razorpay']).default('disabled'),
+  RAZORPAY_KEY_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  RAZORPAY_KEY_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   EMAIL_FROM: z.preprocess(emptyToUndefined, emailFromSchema.optional()),
 });

@@ -13,6 +13,7 @@ class AccountInfo extends StatefulWidget {
 
 class _AccountInfoState extends State<AccountInfo> {
   Json? data;
+  Json? catalog;
   bool error = false;
   @override
   void initState() {
@@ -23,12 +24,15 @@ class _AccountInfoState extends State<AccountInfo> {
   Future<void> load() async {
     setState(() {
       data = null;
+      catalog = null;
       error = false;
     });
     try {
       data = await widget.session.get(
         widget.membership ? 'membership/me' : 'notifications',
       );
+      if (widget.membership)
+        catalog = await widget.session.get('commerce/catalog');
     } catch (_) {
       error = true;
     } finally {
@@ -123,6 +127,35 @@ class _AccountInfoState extends State<AccountInfo> {
                               ],
                       ),
                     ),
+                  if (widget.membership && catalog != null) ...[
+                    const SizedBox(height: 18),
+                    GroupSurface(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Paid membership',
+                            style: theme.textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 8),
+                          for (final plan in catalog!['plans'] as List)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                '${plan['interval']}: ₹${(plan['subtotalMinor'] as num) / 100} before tax · ₹${(plan['totalMinor'] as num) / 100} total',
+                              ),
+                            ),
+                          const SizedBox(height: 12),
+                          Text(
+                            catalog!['checkoutAvailable'] == true
+                                ? 'Open the member website for secure checkout.'
+                                : 'Paid checkout is not available yet.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

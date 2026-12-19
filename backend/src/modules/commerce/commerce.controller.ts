@@ -1,0 +1,61 @@
+import { Body, Controller, ForbiddenException, Get, Inject, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
+import { AuthGuard } from '../identity/auth.guard';
+import { AdminRoleGuard } from '../identity/admin-role.guard';
+import { SuperAdminGuard } from '../admin/super-admin.guard';
+import { MembershipRoleGuard } from '../membership/membership-role.guard';
+import { CommerceService } from './commerce.service';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import { CheckoutDto, CommerceSettingsDto, RefundDto } from './commerce.dto';
+type MemberRequest = Request & { user: { id: string } };
+
+@Controller('commerce')
+export class CommerceController {
+  constructor(@Inject(CommerceService) private readonly commerce: CommerceService) {}
+  @Get('catalog') catalog() { return this.commerce.catalog(); }
+  @Post('checkout')
+  @UseGuards(AuthGuard, MembershipRoleGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  checkout(@Req() req: MemberRequest, @Body() dto: CheckoutDto) {
+    return this.commerce.checkout(req.user.id, dto);
+  }
+  @Get('payments')
+  @UseGuards(AuthGuard, MembershipRoleGuard)
+  payments(@Req() req: MemberRequest, @Query('before') before?: string) {
+    return this.commerce.list(req.user.id, before);
+  }
+  @Post('payments/:id/sync')
+  @UseGuards(AuthGuard, MembershipRoleGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  sync(@Req() req: MemberRequest, @Param('id') id: string) {
+    return this.commerce.synchronize(req.user.id, id);
+  }
+  @Post('payments/:id/refund')
+  @UseGuards(AuthGuard, MembershipRoleGuard)
+  refund(@Req() req: MemberRequest, @Param('id') id: string, @Body() dto: RefundDto) {
+    return this.commerce.requestRefund(req.user.id, id, dto);
+  }
+}
+
+@Controller('admin/commerce')
+@UseGuards(AuthGuard, AdminRoleGuard, SuperAdminGuard)
+export class CommerceAdminController {
+  constructor(@Inject(CommerceService) private readonly commerce: CommerceService) {}
+  private actor(req: MemberRequest) {
+    if (req.get('X-Client-Type') !== 'browser') throw new ForbiddenException('Browser access required');
+    return req.user.id;
+  }
+  @Get('settings') settings(@Req() req: MemberRequest) {
+    this.actor(req); return this.commerce.catalog();
+  }
+  @Patch('settings') update(@Req() req: MemberRequest, @Body() dto: CommerceSettingsDto) {
+    return this.commerce.updateConfig(this.actor(req), dto);
+  }
+  @Post('payments/:id/refund') refund(@Req() req: MemberRequest, @Param('id') id: string) {
+    return this.commerce.processRefund(this.actor(req), id);
+  }
+  @Get('payments') payments(@Req() req: MemberRequest, @Query('before') before?: string) {
+    this.actor(req); return this.commerce.adminPayments(before);
+  }
+}

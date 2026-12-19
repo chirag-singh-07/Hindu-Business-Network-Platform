@@ -102,3 +102,6 @@ Member deletion is limited to super admins and audited. Suspension, role changes
 
 ## Next phase dependency
 Next: run live browser verification of `admin-panel` against `backend`, provision additional client/developer `super_admin` accounts via `npm run admin:bootstrap` as needed, then build admin permissions, audit logging, and operational modules after Phase 03+ domain models arrive.
+## 2026-12-19 commerce controls
+
+Super-admin Billing & contact page edits the monthly price, annual discount, tax, refund days and official WhatsApp number through the versioned backend settings API. It lists payments and can process or recheck member refund requests. The backend audits the setting revision and records the refund actor on the payment order. Browser runtime review and live payment/refund verification remain open.

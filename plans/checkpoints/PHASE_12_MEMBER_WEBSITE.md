@@ -138,3 +138,6 @@ Registration calls `POST /api/v1/auth/register` with member details, password an
 
 ## Next phase dependency
 Next: verify Resend sender-domain ownership and live email delivery, review secure browser session transport against reachable MongoDB, then continue protected profile/member routes. This phase remains incomplete until all applicable criteria are evidenced.
+## 2026-12-19 member billing
+
+Membership now reads the commerce catalog, shows before-tax and total prices, starts a Razorpay checkout only when server-enabled, checks captured payment status through the backend, lists payment records and submits refund requests. The refund policy link redirects to the public site. No live gateway keys or test payment were used. Checkout is disabled by default.

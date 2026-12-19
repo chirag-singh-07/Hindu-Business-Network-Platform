@@ -520,12 +520,11 @@ class _MyProfileState extends State<MyProfile> {
               const SizedBox(height: 12),
               _info(
                 CupertinoIcons.lock,
-                data['visibility'] != 'members' ||
-                        records[member]?['visibility'] == 'private'
-                    ? 'Private business'
-                    : data['contactVisibility'] == 'members'
-                    ? 'Contact sharing enabled'
-                    : 'Contact details are private',
+                data['visibility'] == 'public'
+                    ? 'Public business listing'
+                    : data['visibility'] == 'members'
+                    ? 'Business visible to members'
+                    : 'Private business',
               ),
             ],
           ],

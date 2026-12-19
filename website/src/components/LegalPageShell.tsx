@@ -36,7 +36,7 @@ export default function LegalPageShell({ eyebrow, title, summary, sections }: Le
           </div>
           <aside className="legal-draft-notice" aria-label="Important draft notice">
             <span className="legal-notice-mark" aria-hidden="true">✳</span>
-            <p><strong>Pre-launch draft.</strong> HBN member registration, payments, advertising placements, and member content are not live. The operator’s legal name and contact details, data retention periods, service providers, and launch procedures must be confirmed before these documents are treated as final.</p>
+            <p><strong>Working legal draft.</strong> Free member registration and public business browsing are available. Paid checkout remains disabled until payment setup is complete. The operator’s legal name, support details and final service terms must be confirmed before paid checkout opens.</p>
           </aside>
         </header>
 

@@ -1,5 +1,9 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-19 commerce implementation in progress
+
+The owner approved ₹500/month before 18% tax, 20% off a 12-month annual purchase, a seven-day refund request window, and Razorpay as the first replaceable payment provider. A server-side commerce catalog and quote calculator, versioned admin settings, payment orders, manual provider status reconciliation, receipt data, refund requests, and staff refund processing have been added in the isolated main checkout. Checkout defaults to disabled. Gateway keys, live payment testing, legal operator/support details, and a finalized tax invoice remain open. No premium grant may be claimed as production verified yet.
+
 ## 2026-12-14 backend progress
 Message access checks the active premium chat.send snapshot. No payment or grant routes. See [client contract](../../backend/CLIENTS.md).
 **Status:** In progress (read-only membership catalog and effective-entitlement slice). **Depends on:** Phase 02 member auth. Billing remains gated on provider and commercial policy decisions.

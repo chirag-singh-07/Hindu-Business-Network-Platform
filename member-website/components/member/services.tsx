@@ -1,4 +1,5 @@
 "use client";
+import { Billing } from "./billing";
 import { useState } from "react";
 import { useToast } from "@/components/ui/toast-provider";
 import {
@@ -333,7 +334,8 @@ export function Membership() {
           </Card>
         )}
       </State>
-      <h2 className="text-xl font-semibold">Available plans</h2>
+      <Billing onPaid={r.refresh} />
+      <h2 className="text-xl font-semibold">Community plans</h2>
       <State {...plans}>
         {plans.data?.map((p) => (
           <Card key={p.code + p.version}>
