@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+server/dist/
+server/data/
+client/dist/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.tsbuildinfo
+coverage/

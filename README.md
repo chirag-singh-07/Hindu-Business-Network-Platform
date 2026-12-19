@@ -13,6 +13,7 @@ A trusted digital business network for Hindu business owners, entrepreneurs, pro
 - **Member website:** Next.js and TypeScript (planned).
 - **Public website:** Next.js and TypeScript (landing, Purpose, How it Works, What’s Planned, Membership, and legal draft pages; onboarding is not live).
 - **Admin panel:** Next.js + shadcn/ui (`base-nova`) sign-in, password recovery/change, and console shell in `admin-panel/`; management modules remain planned.
+- **VPS management panel:** Separate self-hosted Fastify + React application in `vps-panel/` for first-admin security setup and read-only host monitoring. See [VPS panel setup and security](vps-panel/README.md); it does not use HBN member accounts or MongoDB.
 
 All clients will use the same server-authoritative API. Mobile and web clients must never connect directly to MongoDB.
 
@@ -37,6 +38,7 @@ backend/       NestJS API scaffold, MongoDB connection and local Compose setup
 website/       Public Next.js landing site; member web application planned
 mobile-app/    Planned Flutter/Dart member app
 admin-panel/  Planned staff console
+vps-panel/    Standalone self-hosted VPS monitoring and control panel (Phase 1)
 assets/        Brand assets, including the HBN logo
 plans/         Product requirements, architecture, feature specs and checkpoints
 ```

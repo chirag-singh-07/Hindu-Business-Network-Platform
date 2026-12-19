@@ -15,6 +15,7 @@
 | Brand | Raster logo only; palette approximate | Obtain vector/source and validate accessible colors/fonts |
 | Analytics | No event taxonomy or consent design | Choose privacy-preserving approach and definitions |
 | Operations | No support/moderation staffing defined | Define escalation, response and incident ownership |
+| VPS panel operations | New standalone single-host app, SQLite and local sudo validation. Not yet deployed to the owner's VPS. | Phase 1 uses Node 24 LTS, loopback Fastify, Nginx HTTPS boundary, password-required step-up, and optional Telegram lockout alerts. Verify actual sudo, Nginx/WebSocket/TLS, backup and resource usage on target host during Phase 6. |
 
 Record resolved architecture decisions as dated ADRs. These are product questions, not legal advice.
 ## Commerce decision, 2026-12-19

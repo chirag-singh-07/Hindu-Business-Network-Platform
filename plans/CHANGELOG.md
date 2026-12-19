@@ -4,6 +4,10 @@
 
 # Changelog
 
+## 2026-12-19 — VPS management panel Phase 1
+
+Added a standalone `vps-panel/` app with React/Vite client, Fastify server, SQLite, enforced route access levels, one-time first-admin enrollment, encrypted mandatory TOTP, one-use recovery codes, CSRF-protected sessions, action nonce binding, password step-up, optional Telegram lockout alert, live system metrics, 1h/24h/7d history, WebSocket updates, audit screen, responsive dark/light UI, and security integration tests. Added the VPS panel API contract and ADR. Typecheck, lint, build, 3 integration tests and npm audit (zero vulnerabilities) pass. Linux sudo, deployed TLS, target VPS and device/browser tests remain unverified. See `plans/checkpoints/PHASE_16_VPS_PANEL.md`.
+
 ## 2026-12-19 - Public business directory
 
 Added public, cursor-paged business search and detail APIs, eligibility-checked private logo delivery, public directory and shareable business pages, owner-opted contact display, WhatsApp sharing, navigation and sitemap entries. Added server-only API configuration for local and VPS website runtime. Directory routes never return account email, member IDs, personal address, postal code or GSTIN. Backend and website typecheck, lint, and production builds passed; no tests or live writes were run.

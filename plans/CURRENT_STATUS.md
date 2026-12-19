@@ -1,5 +1,13 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 — VPS management panel Phase 1 implemented, awaiting owner review
+
+Following approval of the standalone VPS-panel architecture, implemented the Phase 1 app in `vps-panel/`: Fastify/TypeScript + React/Vite/TypeScript, SQLite, first-admin bootstrap, mandatory TOTP and recovery codes, step-up authorization framework, read-only host metrics dashboard, seven-day chart history, audit view and WebSocket metrics. Per-route API authorization defaults to step-up; the implemented refresh action asks for the VPS account password each time. Added optional Telegram lockout alerts and the Phase 1 API/architecture docs. This is separate from the HBN member platform database and login.
+
+`npm run lint`, `npm run typecheck`, `npm test` (3/3), `npm run build`, and `npm audit --audit-level=moderate` (0 vulnerabilities) pass in `vps-panel/`. No Linux sudo, HTTPS/Nginx proxy, production VPS, actual TOTP device, or browser/device acceptance was tested. No install/update scripts are included; those remain Phase 6. See `plans/checkpoints/PHASE_16_VPS_PANEL.md` and `plans/architecture/ADR-005-VPS-MANAGEMENT-PANEL.md`.
+
+**Next for the VPS panel:** review and run Phase 1 using `vps-panel/README.md`; do not start Phase 2 (projects, ports, firewall) until the owner reviews this phase and requests continuation.
+
 ## 2026-12-19 — VPS release 563f16f verified
 
 Deployed `563f16f` via `/srv/hbn/repo/deploy.sh` to `/srv/hbn/releases/563f16f-25c4ruVl`; previous release `8045cd8` remains linked for rollback. All four HBN user services passed the script's health checks. The public API health/catalog/directory, landing homepage/directory/refund, member login/refund redirect and admin login returned HTTP 200. Anonymous `/referrals/me` returned 401. The commerce catalog shows ₹590/month and ₹5,664/year after tax, seven refund days and checkout disabled. The live homepage shows ₹500/month and ₹4,800/year before tax. Fixed a missing VPS landing runtime API setting by creating `/srv/hbn/shared/website.env` and copying it to the current site release, then restarting only `hbn-site.service`; future deploys copy the shared file. Other previously identified listening ports remain present, and `nginx -t` passed. No signed-in browser flows, actual payment, OTP or phone-device checks were run in this deployment. Hindi support is deferred at the owner's request.

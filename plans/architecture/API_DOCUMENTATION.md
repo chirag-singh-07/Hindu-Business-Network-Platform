@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## 2026-12-19 — Standalone VPS panel Phase 1
+
+The VPS management panel is a separate product app under `vps-panel/`, with its API contract in [VPS_PANEL_API.md](VPS_PANEL_API.md). Its `/api` routes use loopback Fastify, cookie sessions, CSRF, mandatory TOTP, read-only metrics and default step-up protection for action routes. It uses local SQLite and is separate from the HBN MongoDB API.
+
 ## 2026-12-18 - Member website client coverage
 
 The member website now consumes the extended member API contract in backend/CLIENTS.md: own stats/reputation, monthly and all-time rankings, saved and author feeds, verification submission/status, notification inbox/preferences/device removal, session revocation, data export, deletion requests, sponsored campaign management and feed placement events. Chat authenticates /live with the member access token for presence, typing and change hints; REST remains the source for message bodies, history, sends and receipts. The client does not expose payment actions or browser push registration without configured providers.
