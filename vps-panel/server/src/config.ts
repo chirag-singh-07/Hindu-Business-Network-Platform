@@ -19,6 +19,8 @@ const schema = z.object({
   PANEL_TIMEZONE: z.string().default('Asia/Kolkata'),
   TELEGRAM_BOT_TOKEN: z.string().default(''),
   TELEGRAM_CHAT_ID: z.string().default(''),
+  SSH_PORT: z.coerce.number().int().min(1).max(65535).default(22),
+  PANEL_HTTPS_PORT: z.coerce.number().int().min(1).max(65535).default(443),
 });
 
 const result = schema.safeParse(process.env);

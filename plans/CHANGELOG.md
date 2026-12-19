@@ -4,6 +4,10 @@
 
 # Changelog
 
+## 2026-12-19 — VPS management panel Phase 2
+
+Added manager-based project discovery and restricted controls, process/listener inventory with exposure flags, UFW and fail2ban read views, fixed-argument firewall changes and unban action, and responsive projects/ports/firewall screens. Actions revalidate discovered targets, use one-use step-up approvals, request the VPS password per request, and require TOTP for destructive changes. Added Phase 2 safety tests and updated the VPS API/README/checkpoint. Lint, typecheck, 7 tests, production build and npm audit passed; Linux runtime validation remains pending.
+
 ## 2026-12-19 — VPS management panel Phase 1
 
 Added a standalone `vps-panel/` app with React/Vite client, Fastify server, SQLite, enforced route access levels, one-time first-admin enrollment, encrypted mandatory TOTP, one-use recovery codes, CSRF-protected sessions, action nonce binding, password step-up, optional Telegram lockout alert, live system metrics, 1h/24h/7d history, WebSocket updates, audit screen, responsive dark/light UI, and security integration tests. Added the VPS panel API contract and ADR. Typecheck, lint, build, 3 integration tests and npm audit (zero vulnerabilities) pass. Linux sudo, deployed TLS, target VPS and device/browser tests remain unverified. See `plans/checkpoints/PHASE_16_VPS_PANEL.md`.

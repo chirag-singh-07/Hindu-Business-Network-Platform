@@ -1,21 +1,25 @@
-# HBN VPS Panel — Phase 1
+# HBN VPS Panel — Phase 2
 
-A self-hosted administrator dashboard for one Linux VPS. Phase 1 includes first-run administrator enrollment, mandatory TOTP, one-use recovery codes, a read-only live host dashboard, an audit log, and per-request password step-up for the implemented refresh action.
+A self-hosted administrator dashboard for one Linux VPS. Phases 1 and 2 include first-run administrator enrollment, mandatory TOTP, one-use recovery codes, a live host dashboard, project/process and listening-port inventory, guarded manager controls, UFW and fail2ban views/actions, an audit log, and per-request password step-up.
 
 The panel runs as a separate app and does not change the HBN member platform, its database, or its authentication. Its own local SQLite database stores only panel accounts, encrypted TOTP secrets, hashed bootstrap/session/recovery tokens, bounded metrics history, and audit events.
 
-## Phase 1 scope
+## Current scope
 
 - React 19, Vite, TypeScript, Tailwind CSS 4 and Lucide icons.
 - Fastify 5, TypeScript, SQLite (`better-sqlite3`), Argon2id passwords, TOTP, Helmet, CSRF cookies, rate limits and WebSockets.
 - Dashboard: total/per-core CPU, memory, swap, load, uptime, directly assigned public IPv4 when available, disk mounts, network totals/rates, OS/kernel/host/timezone, and 1 hour / 24 hour / 7 day charts.
 - Metrics are sampled every 10 seconds and retained for seven days. Charts downsample history to a bounded number of points.
 - No panel password grants write access. The central Fastify policy treats unspecified API routes as step-up protected; routes opt into public, session read, or explicitly read-only access.
-- Implemented `metrics.refresh` has a 60-second one-use action challenge and asks for the VPS account password again. The supplied password is sent only in the HTTPS request body, redacted from request logging, piped to `sudo -S -k -v`, then the sudo credential timestamp is invalidated immediately.
+- Each protected action has a 60-second one-use challenge bound to the user, action, and exact parameters. The VPS account password is requested for each operation. Commands receive it only on stdin, and sudo timestamps are invalidated after use. Destructive actions require a fresh TOTP code too.
 - Account activation requires a valid TOTP and VPS password. The dashboard session has an eight-hour timeout. Setup/login attempts and step-up failures are audited and rate limited. Optional Telegram lockout alerts require both Telegram values in `.env`.
 - Dark theme is default; light theme is available. Layout adapts to mobile/tablet and respects reduced-motion preferences.
+- Phase 2 discovers PM2 applications, Docker containers, and only `hbn-*.service` / `project-*.service` systemd units. It reports process metrics and associated ports where the host exposes them. PM2 process entries can be removed without touching their files.
+- The ports view identifies bind address, process/project, and local/private/public exposure. Public listeners outside configured SSH, HTTP, and HTTPS ports are highlighted.
+- The firewall view reports UFW rules and fail2ban jails/banned addresses when readable by the panel account. Add/remove UFW rules and fail2ban unban operations use fixed command argument lists. Destructive changes require a fresh password and TOTP with a one-use, parameter-bound challenge.
+- Project controls are limited to freshly rediscovered PM2 IDs, Docker container IDs, and approved project systemd units. Docker/systemd changes use password-fed sudo; arbitrary shell, custom commands, project file deletion, and Git deployment are not exposed.
 
-Phase 1 does **not** run project, Docker, file, firewall, package-manager, Nginx, backup, cron, or terminal operations. Those actions must be introduced with strict allowlists, path/target validation, a reviewed sudo policy, and tests in their respective phases. There is no installer or production deployment automation yet; those are scheduled for Phase 6.
+The panel does **not** provide arbitrary shell, custom commands, Git deploys, project file deletion, package-manager, Nginx, backup, cron, or terminal operations. UFW and fail2ban status may be unavailable when Linux restricts unprivileged reads; no passwordless sudo rule is added to enable visibility. Installer and production deployment automation remain Phase 6.
 
 ## Requirements
 
@@ -101,12 +105,15 @@ The API is served at the same origin under `/api`:
 | `GET /api/dashboard` | Read-only admin | Latest system metrics |
 | `GET /api/metrics/history?range=1h\|24h\|7d` | Read-only admin | Bounded chart history |
 | `GET /api/audit` | Read-only admin | Latest 100 audit events |
+| `GET /api/projects` | Read-only admin | Bounded detected PM2, Docker, and approved systemd inventory |
+| `GET /api/ports` | Read-only admin | Host listening sockets with exposure warnings |
+| `GET /api/firewall` | Read-only admin | UFW and fail2ban status when readable; configured protected ports |
 | `GET /api/stream/stats` | Read-only admin | Authenticated WebSocket telemetry |
 | `POST /api/actions/challenge` | Admin session + CSRF | Describe an allowlisted action and issue nonce |
-| `POST /api/actions/execute` | Step-up by default | Execute an approved action; Phase 1 allows metrics refresh only |
+| `POST /api/actions/execute` | Step-up by default | Execute an approved metrics, project, firewall, or fail2ban operation |
 
 ## Testing and current limits
 
-`server/test/setup.test.ts` exercises first-run setup, TOTP activation, scope upgrade, invalid tokens, and action nonce binding/replay. These tests inject an OS-password verifier and do not validate Linux `sudo`, an actual HTTPS proxy, browser behavior, or a live VPS.
+`server/test/setup.test.ts` exercises first-run setup, TOTP activation, scope upgrade, invalid tokens, and action nonce binding/replay. `server/test/phase2.test.ts` covers critical-port protection, conservative rule deletion, blocked SSH deny rules, and stale project rejection. Tests do not validate Linux `sudo`, real firewall behavior, an HTTPS proxy, browser behavior, or a live VPS.
 
-The interface address is a public IPv4 only when a non-private IPv4 is directly assigned to a host interface; cloud NAT setups show “Not available” instead of calling a third-party IP lookup service. The panel currently has one administrator and one server target. No production deployment has been performed.
+The interface address is a public IPv4 only when a non-private IPv4 is directly assigned to a host interface; cloud NAT setups show “Not available” instead of calling a third-party IP lookup service. The panel currently has one administrator and one server target. Linux inventory, sudo, UFW/fail2ban privileges, actual process changes, production deployment, and browser/device acceptance remain unverified on the target VPS.

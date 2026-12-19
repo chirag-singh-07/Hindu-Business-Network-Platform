@@ -1,4 +1,4 @@
-# VPS Panel API — Phase 1
+# VPS Panel API — Phases 1 and 2
 
 The standalone API and its access policy are implemented in `vps-panel/server/src/app.ts`. All routes use same-origin `/api` paths. JSON error format is `{ "error": { "status": number, "message": string, "requestId": string } }`. Responses containing session/setup data are marked `Cache-Control: no-store`.
 
@@ -33,9 +33,12 @@ Production write requests require HTTPS and exact `Origin: PANEL_ORIGIN`. Produc
 | `GET /api/dashboard` | Read-only | `{ sample, serverTime, timezone, live }` |
 | `GET /api/metrics/history?range=1h\|24h\|7d` | Read-only | `{ range, samples }`; max 900 downsampled points |
 | `GET /api/audit` | Read-only | Latest 100 security event metadata, no credential fields |
+| `GET /api/projects` | Read-only | Bounded PM2/Docker/approved project systemd inventory; includes manager ID, status, resource hints, and known ports |
+| `GET /api/ports` | Read-only | Bounded host listeners with process, project association when known, and local/private/public exposure classification |
+| `GET /api/firewall` | Read-only | UFW rules and fail2ban jail/banned IP status when readable; includes configured `sshPort` and `panelHttpsPort` |
 | `GET /api/stream/stats` | Read-only WebSocket | Snapshot on connect, then `{ type: "sample", sample }` every 10 seconds |
 | `POST /api/actions/challenge` | Session-write + admin scope | `{ action, parameters }`; returns action description and 60-second nonce |
-| `POST /api/actions/execute` | Step-up by default | `{ approval: { nonce, action, parameters, vpsPassword, totpCode? } }`; Phase 1 allows `metrics.refresh` only |
+| `POST /api/actions/execute` | Step-up by default | `{ approval: { nonce, action, parameters, vpsPassword, totpCode? } }`; Phase 2 actions: project controls/deletion, UFW rule add/delete, fail2ban unban |
 
 ## Metrics sample
 
@@ -47,4 +50,6 @@ The server hashes normalized action parameters with stable key ordering and stor
 
 ## Future route requirement
 
-Future phases must add explicit backend action IDs, strict DTO schemas, executable/argument allowlists and target/path authorization before implementation. Every state-changing command remains step-up protected by default; only read endpoints may explicitly opt into `read-only`. Do not expose arbitrary command strings or user-controlled shell interpolation.
+Phase 2 action parameters are strict schemas. Project controls accept only current discovered IDs, and systemd control accepts only `hbn-` or `project-` service names (never the panel or core services). PM2 delete removes only the manager entry, not files. Firewall deletion is limited to a unique exact port rule from Anywhere and rechecks its fingerprint; configured SSH and panel HTTPS allow rules cannot be removed, and deny rules cannot target those ports. Fail2ban unban rechecks the current jail/IP pair. Every operation uses a fixed executable and argument array with shell disabled; arbitrary command strings and user-controlled shell interpolation are prohibited.
+
+UFW/fail2ban status may be unreadable to the service account on a production host. Do not add passwordless sudo to the runtime account merely for read visibility. Future phases must continue using explicit backend action IDs, strict schemas, executable/argument allowlists and target/path authorization. Only read endpoints may explicitly opt into `read-only`.

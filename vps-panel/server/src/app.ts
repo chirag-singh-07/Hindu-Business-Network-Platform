@@ -13,6 +13,8 @@ import { ActionError, ActionService, approvalSchema, getApproval, hashParameters
 import { config } from './config.js';
 import { audit, db } from './database.js';
 import { MetricsService, metrics as defaultMetrics, type MetricsSample } from './metrics.js';
+import { InventoryService } from './inventory.js';
+import { OperationsService } from './operations.js';
 import {
   createActionNonce,
   decryptTotpSecret,
@@ -34,7 +36,7 @@ type RouteConfig = { security?: AccessLevel };
 
 declare module 'fastify' {
   interface FastifyContextConfig extends RouteConfig {}
-  interface FastifyRequest { panelSession?: PanelSession; approvedAction?: { action: string }; }
+  interface FastifyRequest { panelSession?: PanelSession; approvedAction?: { action: string; result?: unknown }; }
 }
 
 const sessionCookie = config.isProduction ? '__Host-vps_session' : 'vps_session';
@@ -111,11 +113,13 @@ function failAuth(key: string): void {
 }
 function clearAuthFailures(key: string): void { db.prepare('DELETE FROM auth_failures WHERE subject_hash = ?').run(key); }
 
-export type AppOptions = { metrics?: MetricsService; verifyOsPassword?: (password: string) => Promise<boolean>; startMetrics?: boolean };
+export type AppOptions = { metrics?: MetricsService; inventory?: InventoryService; operations?: OperationsService; verifyOsPassword?: (password: string) => Promise<boolean>; startMetrics?: boolean };
 
 export async function buildApp(options: AppOptions = {}): Promise<FastifyInstance> {
   const metricsService = options.metrics ?? defaultMetrics;
-  const actions = new ActionService(metricsService, options.verifyOsPassword);
+  const inventory = options.inventory ?? new InventoryService();
+  const operations = options.operations ?? new OperationsService(inventory);
+  const actions = new ActionService(metricsService, options.verifyOsPassword, operations);
   const app = Fastify({
     logger: {
       level: config.NODE_ENV === 'test' ? 'silent' : 'info',
@@ -172,7 +176,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
     }
     assertScope(session, 'admin');
     const approval = getApproval(request);
-    request.approvedAction = await actions.authorize(approval, { userId: session.userId, ip: request.ip });
+    request.approvedAction = await actions.authorize(approval, { userId: session.userId, ip: request.ip }, true);
   });
 
   app.setErrorHandler((error, request, reply) => {
@@ -338,17 +342,8 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   });
 
   app.post('/api/actions/execute', async (request) => {
-    const session = request.panelSession!;
-    const action = request.approvedAction?.action;
-    if (!action) throw new ActionError('Action approval was not completed.', 403);
-    try {
-      const result = await actions.execute(action as 'metrics.refresh');
-      audit({ actorId: session.userId, action, target: 'This VPS', ip: request.ip, outcome: 'success' });
-      return result;
-    } catch (error) {
-      audit({ actorId: session.userId, action, target: 'This VPS', ip: request.ip, outcome: 'failure', reason: 'action_failed' });
-      throw error;
-    }
+    if (!request.approvedAction) throw new ActionError('Action approval was not completed.', 403);
+    return request.approvedAction.result;
   });
 
   app.get('/api/audit', { config: { security: 'read-only' } }, async () => {
@@ -356,6 +351,10 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
       FROM audit_events ORDER BY occurred_at DESC LIMIT 100`).all();
     return { events: rows };
   });
+
+  app.get('/api/projects', { config: { security: 'read-only' } }, async () => inventory.projects());
+  app.get('/api/ports', { config: { security: 'read-only' } }, async () => inventory.ports());
+  app.get('/api/firewall', { config: { security: 'read-only' } }, async () => inventory.firewall());
 
   app.get('/api/stream/stats', { websocket: true, config: { security: 'read-only' } }, (socket) => {
     const latest = metricsService.latest();

@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 — VPS management panel Phase 2 implemented
+
+Owner requested the next VPS panel phase. Phase 2 adds PM2/Docker/project-systemd discovery, listening-port exposure inventory, fixed-argument manager controls, conservative UFW rule controls, and fail2ban unban actions with per-request OS-password verification and TOTP for destructive changes. Responsive client views and safety tests are implemented. Lint, typecheck, 7 tests, build, dependency audit, and diff checks pass. Linux runtime validation remains unverified; UFW/fail2ban read status can be unavailable under the no-passwordless-sudo runtime policy. See `plans/checkpoints/PHASE_16_VPS_PANEL.md`, `plans/architecture/VPS_PANEL_API.md`, and `vps-panel/README.md`.
+
 ## 2026-12-19 — VPS management panel Phase 1 implemented, awaiting owner review
 
 Following approval of the standalone VPS-panel architecture, implemented the Phase 1 app in `vps-panel/`: Fastify/TypeScript + React/Vite/TypeScript, SQLite, first-admin bootstrap, mandatory TOTP and recovery codes, step-up authorization framework, read-only host metrics dashboard, seven-day chart history, audit view and WebSocket metrics. Per-route API authorization defaults to step-up; the implemented refresh action asks for the VPS account password each time. Added optional Telegram lockout alerts and the Phase 1 API/architecture docs. This is separate from the HBN member platform database and login.

@@ -1,6 +1,6 @@
 # Phase 16 — Standalone VPS Management Panel
 
-**Status:** Phase 1 implementation complete; owner review/run-through pending. **Started:** 2026-12-19.
+**Status:** Phase 2 implementation in progress at owner request. **Started:** 2026-12-19.
 
 This is a separate VPS-control product, not an HBN member-platform authentication/API phase. Its approved architecture and data model are in `plans/architecture/ADR-005-VPS-MANAGEMENT-PANEL.md`; route contract is `plans/architecture/VPS_PANEL_API.md`.
 
@@ -42,4 +42,27 @@ See `vps-panel/README.md`. Use Node 24 LTS. Copy `.env.example` to `.env`, creat
 
 ### Exit gate and next phase
 
-Owner reviews and runs Phase 1 before any Phase 2 work. Next: projects, ports and firewall. This checkpoint does not authorize Phase 2 implementation by itself.
+Phase 1 remains implemented; Linux sudo and deployment validation are still outstanding. Phase 2 is underway at the owner's request.
+
+## Phase 2 — Projects, ports and firewall
+
+### Implementation checklist
+
+- [x] Discover PM2 processes, Docker containers and narrowly named project systemd services; correlate available process metrics and ports.
+- [x] Add responsive project cards and current listening-port inventory with exposure warnings.
+- [x] Add restricted project start/stop/restart/reload and PM2 entry removal. Re-discover the selected ID before executing; do not expose custom commands or remove project files.
+- [x] Add UFW and fail2ban visibility where readable, fixed-argument firewall add/remove, and jail/IP revalidation before unban.
+- [x] Require current VPS password for all actions; require TOTP for destructive operations; keep one-use, user/action/parameter-bound nonce checks and audit outcomes.
+- [x] Protect configured SSH and panel HTTPS ports from blocking rules; restrict deletion to unique exact rules from Anywhere.
+- [x] Run Phase 2 tests, lint, typecheck, production build and audit; record results below.
+- [ ] Validate Linux process discovery, sudo, UFW/fail2ban permissions and actions on target VPS; Windows-only checks cannot establish runtime behavior.
+
+### Phase 2 security and limitations
+
+- Commands use fixed executable identifiers and argument arrays with `shell: false`. OS password is piped through stdin and cleared; sudo timestamp is invalidated after each operation. No passwordless sudo setup is introduced.
+- UFW/fail2ban status may show unavailable when the service account lacks permission. Add a reviewed read-only deployment approach later; do not elevate runtime read access through broad sudo.
+- Git deployment, custom commands, file deletion, generic shell, full project registration, and advanced UFW policies are outside this slice.
+
+### Phase 2 verification
+
+Windows development checks passed: `npm run lint`, `npm run typecheck`, `npm test` (7 tests), `npm run build`, `npm audit --audit-level=moderate` (0 vulnerabilities), and `git diff --check`. Linux runtime behavior is not verified: no live sudo/password prompt, PM2/Docker/systemd target, UFW/fail2ban permissions, actual mutation, TLS proxy, or browser/device acceptance was run. Confirm these on the target host before treating the panel as production ready.
