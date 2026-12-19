@@ -22,6 +22,11 @@ const schema = z.object({
   SSH_PORT: z.coerce.number().int().min(1).max(65535).default(22),
   PANEL_HTTPS_PORT: z.coerce.number().int().min(1).max(65535).default(443),
   PANEL_FILE_ROOTS: z.string().default('/srv,/var/log'),
+  PANEL_BACKUP_ROOT: z.string().default('/var/backups/hbn-vps-panel'),
+  PANEL_ALERT_CPU_PERCENT: z.coerce.number().int().min(50).max(100).default(90),
+  PANEL_ALERT_MEMORY_PERCENT: z.coerce.number().int().min(50).max(100).default(90),
+  PANEL_ALERT_DISK_PERCENT: z.coerce.number().int().min(50).max(100).default(90),
+  PANEL_ALERT_SERVICES: z.string().default(''),
 });
 
 const result = schema.safeParse(process.env);
@@ -42,4 +47,6 @@ export const config = {
   metricIntervalMs: 10_000,
   metricRetentionDays: 7,
   fileRoots: result.data.PANEL_FILE_ROOTS.split(',').map((root) => root.trim()).filter(Boolean),
+  backupRoot: resolve(result.data.PANEL_BACKUP_ROOT),
+  alertServices: result.data.PANEL_ALERT_SERVICES.split(',').map((name) => name.trim()).filter((name) => /^[A-Za-z0-9_.@:-]+\.service$/.test(name)),
 };

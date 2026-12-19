@@ -1,3 +1,9 @@
+# 2026-12-19 — VPS management panel Phases 5 and 6
+
+- Added Docker, Nginx reverse-proxy/certificate, cron, APT preview/upgrade, Telegram threshold alerts, local signed/scheduled backups and optional web terminal to `vps-panel/`.
+- Added Ubuntu LTS install/update scripts, systemd/Nginx deployment templates and production/recovery instructions.
+- Verification: panel typecheck/lint passed, 10 tests passed (one symlink test skipped on Windows), build passed with lazy Monaco chunk warning, audit found 0 vulnerabilities. Linux VPS validation remains outstanding.
+
 # 2026-12-19 - Direct member referrals
 
 - Added direct referral signup attribution, referral code storage, the member referral dashboard, optional referral-code capture during registration, and private aggregate verified-signup counts. Referral rewards remain deferred pending payment verification and approved terms.

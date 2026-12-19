@@ -1,12 +1,15 @@
 import * as net from 'node:net';
 import { z } from 'zod';
 import { config } from './config.js';
-import { runPrivilegedCommand, runReadCommand, type CommandResult } from './command-runner.js';
+import { runInputCommand, runPrivilegedCommand, runPrivilegedText, runReadCommand, type CommandResult } from './command-runner.js';
+import { randomUUID } from 'node:crypto';
 import { ActionError } from './errors.js';
 import { InventoryService, type ProjectItem } from './inventory.js';
 import { FileManagerService, type FileAction } from './file-manager.js';
+import { TerminalService } from './terminal.js';
+import { BackupService, type BackupSchedule } from './backups.js';
 
-export type OperationAction = 'project.control' | 'project.delete' | 'firewall.rule.add' | 'firewall.rule.delete' | 'fail2ban.unban' | 'storage.cleanup' | FileAction;
+export type OperationAction = 'project.control' | 'project.delete' | 'firewall.rule.add' | 'firewall.rule.delete' | 'fail2ban.unban' | 'storage.cleanup' | 'terminal.open' | 'terminal.toggle' | 'cron.save' | 'apt.update' | 'apt.upgrade' | 'nginx.site.add' | 'nginx.config.test' | 'nginx.reload' | 'nginx.ssl.issue' | 'backup.create' | 'backup.restore' | 'backup.schedule' | FileAction;
 type CleanupKind = 'old-logs' | 'journald' | 'apt-cache' | 'pm2-logs' | 'docker-images' | 'docker-volumes' | 'tmp-files';
 const projectControlSchema = z.object({ id: z.string().min(1).max(128), kind: z.enum(['pm2', 'systemd', 'docker']), operation: z.enum(['start', 'stop', 'restart', 'reload']) }).strict();
 const projectDeleteSchema = z.object({ id: z.string().regex(/^pm2:\d+$/) }).strict();
@@ -22,6 +25,14 @@ const fileSchemas: Record<FileAction, z.ZodType<Record<string, unknown>>> = {
   'folder.delete': z.object({ rootId: z.string().regex(/^root-\d+$/), path: z.string().min(1).max(4096) }).strict(),
 };
 const cleanupSchema = z.object({ kind: z.enum(['old-logs', 'journald', 'apt-cache', 'pm2-logs', 'docker-images', 'docker-volumes', 'tmp-files']), targets: z.array(z.string().min(1).max(128)).min(1).max(250) }).strict().refine((value) => new Set(value.targets).size === value.targets.length);
+const terminalToggleSchema = z.object({ enabled: z.boolean() }).strict();
+const cronSaveSchema = z.object({ content: z.string().max(32_768) }).strict().refine((value) => value.content.split(/\r?\n/).length <= 200 && value.content.split(/\r?\n/).every((line) => line.length <= 512));
+const aptUpgradeSchema = z.object({ packages: z.array(z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9.+:-]{0,127}$/)).min(1).max(100) }).strict().refine((value) => new Set(value.packages).size === value.packages.length);
+const nginxSiteSchema = z.object({ domain: z.string().toLowerCase().regex(/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/), port: z.number().int().min(1).max(65535) }).strict();
+const nginxSslSchema = z.object({ domain: z.string().toLowerCase().regex(/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/), email: z.string().email().max(254) }).strict();
+const backupCreateSchema = z.object({ rootId: z.string().regex(/^root-\d+$/), path: z.string().max(4096) }).strict();
+const backupRestoreSchema = z.object({ filename: z.string().regex(/^hbn-[a-f0-9-]{36}\.tar\.gz$/) }).strict();
+const backupScheduleSchema = z.object({ enabled: z.boolean(), rootId: z.string().regex(/^root-\d+$/), path: z.string().max(4096), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) }).strict();
 const actionWords = { start: 'Start', stop: 'Stop', restart: 'Restart', reload: 'Reload' };
 
 export function describeOperation(action: OperationAction, parameters: Record<string, unknown>) {
@@ -54,6 +65,45 @@ export function describeOperation(action: OperationAction, parameters: Record<st
     const parsed = cleanupSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid cleanup selection.');
     return { action, title: 'Run storage cleanup', target: `${parsed.data.kind} · ${parsed.data.targets.length} preview target(s)`, description: cleanupDescription(parsed.data.kind), destructive: true };
   }
+  if (action === 'terminal.open') {
+    if (Object.keys(parameters).length) throw new Error('Invalid terminal request.');
+    return { action, title: 'Open web terminal', target: 'One terminal session', description: 'Open a shell as the dedicated panel account. It closes after five minutes without activity. Commands are not recorded.', destructive: true };
+  }
+  if (action === 'terminal.toggle') {
+    const parsed = terminalToggleSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid terminal setting.');
+    return { action, title: parsed.data.enabled ? 'Enable web terminal' : 'Disable web terminal', target: 'Terminal setting', description: parsed.data.enabled ? 'Allow password and TOTP approved terminal sessions for the dedicated panel account.' : 'Disable new terminal sessions and close any existing session.', destructive: true };
+  }
+  if (action === 'cron.save') {
+    const parsed = cronSaveSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid crontab content.');
+    return { action, title: 'Save cron schedule', target: 'Panel service account crontab', description: `Replace this account's crontab with ${parsed.data.content.split(/\r?\n/).filter(Boolean).length} reviewed line(s).`, destructive: false };
+  }
+  if (action === 'apt.update') return { action, title: 'Refresh APT package lists', target: 'System package index', description: 'Run apt-get update. This refreshes package metadata and does not install or upgrade packages.', destructive: false };
+  if (action === 'apt.upgrade') {
+    const parsed = aptUpgradeSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid package selection.');
+    return { action, title: 'Upgrade selected packages', target: `${parsed.data.packages.length} package(s)`, description: `Upgrade only the selected packages after rechecking the package preview. Package changes require your password and authenticator code.`, destructive: true };
+  }
+  if (action === 'nginx.site.add') {
+    const parsed = nginxSiteSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid Nginx site configuration.');
+    return { action, title: 'Add reverse proxy site', target: parsed.data.domain, description: `Create a fixed Nginx reverse proxy for ${parsed.data.domain} to 127.0.0.1:${parsed.data.port}, validate it, and reload Nginx.`, destructive: true };
+  }
+  if (action === 'nginx.config.test') return { action, title: 'Test Nginx configuration', target: 'Current Nginx configuration', description: 'Run nginx -t to validate the current configuration. No reload or file change will occur.', destructive: false };
+  if (action === 'nginx.reload') return { action, title: 'Reload Nginx', target: 'Nginx service', description: 'Run the fixed systemctl reload nginx action after validating the current configuration.', destructive: true };
+  if (action === 'nginx.ssl.issue') {
+    const parsed = nginxSslSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid certificate request.');
+    return { action, title: 'Issue HTTPS certificate', target: parsed.data.domain, description: `Ask Certbot to obtain and configure a Let's Encrypt certificate for ${parsed.data.domain} using ${parsed.data.email}. DNS must already point to this VPS.`, destructive: true };
+  }
+  if (action === 'backup.create') {
+    const parsed = backupCreateSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid backup target.');
+    return { action, title: 'Create local backup', target: `${parsed.data.rootId}:${parsed.data.path || '/'}`, description: 'Create a compressed archive of the selected folder and a consistent SQLite database snapshot in the configured private backup directory.', destructive: false };
+  }
+  if (action === 'backup.restore') {
+    const parsed = backupRestoreSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid backup selection.');
+    return { action, title: 'Restore backed-up files', target: parsed.data.filename, description: 'Verify the signed archive and restore its original selected folder over existing files. Files that were created later but are absent from the archive are left in place. This requires a fresh authenticator code.', destructive: true };
+  }
+  if (action === 'backup.schedule') {
+    const parsed = backupScheduleSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid scheduled backup.');
+    return { action, title: parsed.data.enabled ? 'Schedule daily backup' : 'Disable scheduled backup', target: `${parsed.data.rootId}:${parsed.data.path || '/'} · ${parsed.data.time} ${config.PANEL_TIMEZONE}`, description: parsed.data.enabled ? 'Pre-approve one local backup folder to run daily at the selected panel timezone. Scheduled runs do not prompt again and only use this selected path.' : 'Stop the pre-approved daily backup job.', destructive: true };
+  }
   const parsed = unbanSchema.safeParse(parameters); if (!parsed.success) throw new Error('Invalid fail2ban selection.');
   return { action, title: 'Unban address', target: `${parsed.data.ip} · ${parsed.data.jail}`, description: `Remove ${parsed.data.ip} from the selected fail2ban jail.`, destructive: false };
 }
@@ -64,9 +114,11 @@ export class OperationsService {
     private readonly readCommand = runReadCommand,
     private readonly privilegedCommand = runPrivilegedCommand,
     private readonly files = new FileManagerService(),
+    private readonly terminal = new TerminalService(),
+    private readonly backups = new BackupService(),
   ) {}
 
-  async execute(action: OperationAction, parameters: Record<string, unknown>, password: string): Promise<{ message: string; target: string }> {
+  async execute(action: OperationAction, parameters: Record<string, unknown>, password: string, userId = ''): Promise<{ message: string; target?: string; ticket?: string; expiresAt?: number }> {
     if (action === 'project.control') return this.controlProject(projectControlSchema.parse(parameters), password);
     if (action === 'project.delete') {
       const { id } = projectDeleteSchema.parse(parameters);
@@ -85,6 +137,33 @@ export class OperationsService {
       return this.files.write(fileAction, parsed.data);
     }
     if (action === 'storage.cleanup') return this.cleanup(cleanupSchema.parse(parameters), password);
+    if (action === 'terminal.open') {
+      const issued = this.terminal.issueTicket(userId);
+      return { message: 'One-use terminal ticket issued.', ticket: issued.ticket, expiresAt: issued.expiresAt };
+    }
+    if (action === 'terminal.toggle') {
+      const { enabled } = terminalToggleSchema.parse(parameters);
+      this.terminal.setEnabled(enabled);
+      return { message: enabled ? 'Web terminal enabled.' : 'Web terminal disabled.', target: 'Terminal setting' };
+    }
+    if (action === 'cron.save') return this.saveCron(cronSaveSchema.parse(parameters).content);
+    if (action === 'apt.update') return this.refreshApt(password);
+    if (action === 'apt.upgrade') return this.upgradeApt(aptUpgradeSchema.parse(parameters), password);
+    if (action === 'nginx.site.add') return this.addNginxSite(nginxSiteSchema.parse(parameters), password);
+    if (action === 'nginx.config.test') return this.testNginx();
+    if (action === 'nginx.reload') return this.reloadNginx(password);
+    if (action === 'nginx.ssl.issue') return this.issueNginxSsl(nginxSslSchema.parse(parameters), password);
+    if (action === 'backup.create') {
+      const input = backupCreateSchema.parse(parameters);
+      return this.backups.create(input.rootId, input.path, userId);
+    }
+    if (action === 'backup.restore') return this.backups.restore(backupRestoreSchema.parse(parameters).filename, password);
+    if (action === 'backup.schedule') {
+      const schedule: BackupSchedule = backupScheduleSchema.parse(parameters);
+      if (schedule.enabled) await this.files.resolvePath(schedule.rootId, schedule.path);
+      this.backups.setSchedule(schedule);
+      return { message: schedule.enabled ? 'Daily backup schedule saved.' : 'Scheduled backups disabled.', target: `${schedule.rootId}:${schedule.path || '/'} at ${schedule.time}` };
+    }
     return this.unban(unbanSchema.parse(parameters), password);
   }
 
@@ -119,6 +198,42 @@ export class OperationsService {
     );
     return { cards, candidates: oldLogs.map(({ id, path, size, modifiedAt }) => ({ id, path, size, modifiedAt })), sampledAt: Date.now() };
   }
+
+  async dockerInventory() { return this.inventory.docker(); }
+
+  async cronTable() {
+    const result = await this.readCommand('crontab', ['-l']);
+    const missing = result.code !== 0 && /no crontab for/i.test(`${result.stdout}\n${result.stderr}`);
+    if (result.code !== 0 && !missing) throw new ActionError('The panel account crontab is not readable.', 503);
+    return { content: missing ? '' : result.stdout.slice(0, 32_768), available: true, sampledAt: Date.now() };
+  }
+
+  async aptPreview() {
+    const result = await this.readCommand('apt-get', ['-s', 'upgrade'], 30_000);
+    const packages = result.code === 0 ? [...new Set(result.stdout.split(/\r?\n/).flatMap((line) => {
+      const match = line.match(/^Inst ([a-zA-Z0-9][a-zA-Z0-9.+:-]{0,127})(?:\s|$)/);
+      return match ? [match[1]!] : [];
+    }))].slice(0, 100) : [];
+    return { available: result.code === 0, packages, sampledAt: Date.now() };
+  }
+
+  async nginxSites() {
+    const result = await this.readCommand('nginx', ['-T'], 15_000);
+    if (result.code !== 0) return { available: false, sites: [] as string[], message: 'Nginx configuration is unavailable to the panel account.', sampledAt: Date.now() };
+    const sites = new Set<string>();
+    for (const line of result.stdout.split(/\r?\n/)) {
+      if (!/^\s*server_name\s+/.test(line) || line.trimStart().startsWith('#')) continue;
+      for (const name of line.trim().replace(/;\s*$/, '').split(/\s+/).slice(1)) if (/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(name)) sites.add(name.toLowerCase());
+    }
+    return { available: true, sites: [...sites].slice(0, 200), sampledAt: Date.now() };
+  }
+
+  async testNginx() {
+    const result = await this.readCommand('nginx', ['-t'], 15_000);
+    return { message: result.code === 0 ? 'Nginx configuration is valid.' : 'Nginx configuration test failed.', details: `${result.stdout}\n${result.stderr}`.trim().slice(0, 4000), valid: result.code === 0 };
+  }
+
+  async backupList() { return this.backups.list(); }
 
   private async cleanup(input: z.infer<typeof cleanupSchema>, password: string) {
     if (input.kind === 'old-logs') {
@@ -167,6 +282,70 @@ export class OperationsService {
   private async runCleanupCommand(password: string, command: 'journalctl' | 'apt-get', args: string[], message: string) {
     const result = await this.privilegedCommand(password, command, args); assertCommand(result, message);
     return { message, target: args.join(' ') };
+  }
+
+  private async saveCron(content: string) {
+    if (content && !content.endsWith('\n')) throw new ActionError('End the crontab with a newline before saving.', 400);
+    const validation = await runInputCommand('crontab', ['-T', '-'], content);
+    if (validation.code !== 0) throw new ActionError(`Crontab validation failed: ${(validation.stderr || validation.stdout).slice(0, 500)}`, 400);
+    const result = content.trim() ? await runInputCommand('crontab', ['-'], content) : await this.readCommand('crontab', ['-r']);
+    if (result.code !== 0 && !(content.trim() === '' && /no crontab/i.test(result.stderr))) throw new ActionError('The crontab could not be updated.', 400);
+    return { message: content.trim() ? 'Crontab saved.' : 'Crontab cleared.', target: 'Panel service account' };
+  }
+
+  private async refreshApt(password: string) {
+    const result = await this.privilegedCommand(password, 'apt-get', ['update'], 5 * 60_000);
+    assertCommand(result, 'Package lists could not be refreshed.');
+    return { message: 'Package lists refreshed. Review the update preview before upgrading.', target: 'APT package index' };
+  }
+
+  private async upgradeApt(input: z.infer<typeof aptUpgradeSchema>, password: string) {
+    const preview = await this.aptPreview();
+    if (!preview.available || input.packages.some((name) => !preview.packages.includes(name))) throw new ActionError('The available package list changed. Refresh the preview before continuing.', 409);
+    const result = await this.privilegedCommand(password, 'apt-get', ['install', '--only-upgrade', '--yes', '-o', 'Dpkg::Options::=--force-confold', '--', ...input.packages], 20 * 60_000);
+    assertCommand(result, 'Selected package upgrades did not complete. Check the package manager output and audit log.');
+    return { message: `Upgraded ${input.packages.length} selected package(s).`, target: input.packages.join(', ').slice(0, 500) };
+  }
+
+  private async addNginxSite(input: z.infer<typeof nginxSiteSchema>, password: string) {
+    const inventory = await this.nginxSites();
+    if (!inventory.available) throw new ActionError('Nginx configuration is not readable. No site was changed.', 503);
+    if (inventory.sites.includes(input.domain)) throw new ActionError('A server block already uses this domain.', 409);
+    const target = `/etc/nginx/sites-enabled/${input.domain}.conf`;
+    const temporary = `/etc/nginx/sites-enabled/.hbn-${randomUUID()}.tmp`;
+    const source = `server {\n    listen 80;\n    listen [::]:80;\n    server_name ${input.domain};\n\n    location / {\n        proxy_pass http://127.0.0.1:${input.port};\n        proxy_http_version 1.1;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection \"upgrade\";\n    }\n}\n`;
+    const write = await runPrivilegedText(password, ['--', temporary], source);
+    if (write.code !== 0) throw new ActionError('The temporary Nginx site could not be written.', 400);
+    const linked = await this.privilegedCommand(password, 'ln', ['--', temporary, target]);
+    await this.privilegedCommand(password, 'rm', ['-f', '--', temporary]).catch(() => undefined);
+    if (linked.code !== 0) throw new ActionError('A site file already exists for this domain or Nginx site creation failed.', 409);
+    const validation = await this.privilegedCommand(password, 'nginx', ['-t'], 15_000);
+    if (validation.code !== 0) {
+      await this.privilegedCommand(password, 'rm', ['-f', '--', target]).catch(() => undefined);
+      throw new ActionError('The proposed site failed nginx -t and was removed. Existing Nginx sites were left in place.', 400);
+    }
+    const reload = await this.privilegedCommand(password, 'systemctl', ['reload', 'nginx']);
+    if (reload.code !== 0) {
+      await this.privilegedCommand(password, 'rm', ['-f', '--', target]).catch(() => undefined);
+      throw new ActionError('Nginx could not reload the new site. The new site file was removed.', 400);
+    }
+    return { message: 'Reverse proxy site created, validated, and loaded.', target: `${input.domain} → 127.0.0.1:${input.port}` };
+  }
+
+  private async reloadNginx(password: string) {
+    const validation = await this.privilegedCommand(password, 'nginx', ['-t'], 15_000);
+    assertCommand(validation, 'Nginx configuration is invalid; reload was not attempted.');
+    const reload = await this.privilegedCommand(password, 'systemctl', ['reload', 'nginx']);
+    assertCommand(reload, 'Nginx could not reload its current configuration.');
+    return { message: 'Nginx reloaded successfully.', target: 'Nginx service' };
+  }
+
+  private async issueNginxSsl(input: z.infer<typeof nginxSslSchema>, password: string) {
+    const inventory = await this.nginxSites();
+    if (!inventory.available || !inventory.sites.includes(input.domain)) throw new ActionError('Create and validate the HTTP site before requesting its certificate.', 409);
+    const result = await this.privilegedCommand(password, 'certbot', ['--nginx', '--non-interactive', '--agree-tos', '--redirect', '--email', input.email, '-d', input.domain], 10 * 60_000);
+    assertCommand(result, 'Certbot could not issue the certificate. Confirm DNS points to this VPS and ports 80/443 are reachable.');
+    return { message: 'HTTPS certificate issued and Nginx updated.', target: input.domain };
   }
 
   private async controlProject(input: z.infer<typeof projectControlSchema>, password: string) {

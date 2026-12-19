@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import cookie from '@fastify/cookie';
@@ -17,6 +17,8 @@ import { InventoryService } from './inventory.js';
 import { OperationsService } from './operations.js';
 import { FileManagerService } from './file-manager.js';
 import { LogService } from './logs.js';
+import { TerminalService } from './terminal.js';
+import { BackupService } from './backups.js';
 import {
   createActionNonce,
   decryptTotpSecret,
@@ -115,13 +117,15 @@ function failAuth(key: string): void {
 }
 function clearAuthFailures(key: string): void { db.prepare('DELETE FROM auth_failures WHERE subject_hash = ?').run(key); }
 
-export type AppOptions = { metrics?: MetricsService; inventory?: InventoryService; operations?: OperationsService; files?: FileManagerService; logs?: LogService; verifyOsPassword?: (password: string) => Promise<boolean>; startMetrics?: boolean };
+export type AppOptions = { metrics?: MetricsService; inventory?: InventoryService; operations?: OperationsService; files?: FileManagerService; logs?: LogService; terminal?: TerminalService; backups?: BackupService; verifyOsPassword?: (password: string) => Promise<boolean>; startMetrics?: boolean };
 
 export async function buildApp(options: AppOptions = {}): Promise<FastifyInstance> {
   const metricsService = options.metrics ?? defaultMetrics;
   const inventory = options.inventory ?? new InventoryService();
   const files = options.files ?? new FileManagerService();
-  const operations = options.operations ?? new OperationsService(inventory, undefined, undefined, files);
+  const terminal = options.terminal ?? new TerminalService();
+  const backups = options.backups ?? new BackupService(files);
+  const operations = options.operations ?? new OperationsService(inventory, undefined, undefined, files, terminal, backups);
   const logService = options.logs ?? new LogService(inventory, files);
   const actions = new ActionService(metricsService, options.verifyOsPassword, operations);
   const app = Fastify({
@@ -358,6 +362,17 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   });
 
   app.get('/api/projects', { config: { security: 'read-only' } }, async () => inventory.projects());
+  app.get('/api/docker', { config: { security: 'read-only' } }, async () => inventory.docker());
+  app.get('/api/nginx', { config: { security: 'read-only' } }, async () => operations.nginxSites());
+  app.get('/api/nginx/test', { config: { security: 'read-only' } }, async () => operations.testNginx());
+  app.get('/api/cron', { config: { security: 'read-only' } }, async () => operations.cronTable());
+  app.get('/api/apt', { config: { security: 'read-only' } }, async () => operations.aptPreview());
+  app.get('/api/backups', { config: { security: 'read-only' } }, async () => operations.backupList());
+  app.get<{ Querystring: { filename?: string } }>('/api/backups/download', { config: { security: 'read-only' } }, async (request, reply) => {
+    const query = z.object({ filename: z.string().min(1).max(128) }).strict().parse(request.query);
+    const path = await backups.downloadPath(query.filename);
+    return reply.type('application/gzip').header('Content-Disposition', `attachment; filename="${query.filename}"`).send(createReadStream(path));
+  });
   app.get('/api/ports', { config: { security: 'read-only' } }, async () => inventory.ports());
   app.get('/api/firewall', { config: { security: 'read-only' } }, async () => inventory.firewall());
 
@@ -383,6 +398,26 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   });
   app.get('/api/storage/usage', { config: { security: 'read-only' } }, async () => files.usage());
   app.get('/api/storage/cleanup', { config: { security: 'read-only' } }, async () => operations.cleanupOptions());
+  app.get('/api/terminal/status', { config: { security: 'read-only' } }, async () => ({ enabled: terminal.enabled() }));
+
+  app.get('/api/stream/terminal', { websocket: true, config: { security: 'read-only' } }, (socket, request) => {
+    let used = false;
+    const timer = setTimeout(() => socket.close(1008, 'Terminal approval was not provided.'), 10_000);
+    socket.once('message', (raw: Buffer | ArrayBuffer | Buffer[]) => {
+      if (used) return;
+      used = true;
+      clearTimeout(timer);
+      const frame = Array.isArray(raw) ? Buffer.concat(raw).toString('utf8') : Buffer.isBuffer(raw) ? raw.toString('utf8') : Buffer.from(raw).toString('utf8');
+      if (frame.length > 256) { socket.close(1008, 'Invalid terminal approval.'); return; }
+      let ticket = '';
+      try {
+        const body = z.object({ type: z.literal('authorize'), ticket: z.string().min(32).max(100) }).strict().parse(JSON.parse(frame));
+        ticket = body.ticket;
+      } catch { socket.close(1008, 'Invalid terminal approval.'); return; }
+      void terminal.attach(ticket, request.panelSession!.userId, socket);
+    });
+    socket.once('close', () => clearTimeout(timer));
+  });
 
   app.get<{ Querystring: { source?: string; lines?: string } }>('/api/stream/logs', { websocket: true, config: { security: 'read-only' } }, async (socket, request) => {
     const query = z.object({ source: z.string().min(1).max(2048), lines: z.coerce.number().int().min(1).max(500).default(200) }).safeParse(request.query);
@@ -437,6 +472,8 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   }
 
   if (options.startMetrics !== false) metricsService.start();
+  if (options.startMetrics !== false) backups.start();
+  app.addHook('onClose', async () => backups.stop());
   app.addHook('onClose', async () => metricsService.stop());
   return app;
 }

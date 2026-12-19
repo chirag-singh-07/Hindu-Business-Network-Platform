@@ -1,0 +1,25 @@
+[Unit]
+Description=Hindu Business Network VPS Management Panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hbn-panel
+Group=hbn-panel
+WorkingDirectory=/opt/hbn-vps-panel/current
+EnvironmentFile=/etc/hbn-vps-panel/panel.env
+ExecStart=/usr/bin/node /opt/hbn-vps-panel/current/server/dist/index.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectHome=read-only
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+MemoryDenyWriteExecute=false
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

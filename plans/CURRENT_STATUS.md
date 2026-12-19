@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 — VPS management panel Phases 5 and 6 implemented
+
+Completed the remaining VPS panel phases: Docker inventory, fixed-template Nginx reverse-proxy/certificate operations, cron editor, preview-bound APT upgrades, optional Telegram CPU/memory/disk/service alerts, signed local backups with schedules/restore, disabled-by-default step-up web terminal, Ubuntu 22.04/24.04 install/update scripts, systemd/Nginx/Certbot deployment templates, and install/recovery docs. Windows panel checks pass: typecheck, lint, 10 tests passed (one symlink test skipped on Windows), production build, and `npm audit --audit-level=moderate` (0 vulnerabilities). Vite reports a large lazy-loaded Monaco editor chunk. Linux install, sudo/PTY behavior, target services, DNS/TLS, browser/device acceptance, notifications and backup restore are not verified. Email/SSH failure alerting and S3 backup are not implemented. See Phase 16 checkpoint, VPS panel API contract, ADR-005 and `vps-panel/README.md`.
+
+**Next:** validate installer and operations on supported Ubuntu, complete browser/device acceptance, and perform a recovery drill before calling the VPS panel production-ready.
+
 ## 2026-12-19 — VPS management panel Phases 3 and 4 implemented
 
 Added the bounded log viewer (PM2, Docker, approved project systemd, Nginx and configured-root files) with search, severity filter, pause/resume, auto-scroll, download and live WebSocket tail. Added configured-root storage usage/largest-file scan, browsing, bounded upload/download, rename/delete, folder create/empty-delete, Monaco text editor and preview-based cleanup. Filesystem paths reject traversal and symlinks; roots default to `/srv,/var/log`, and read/write sizes and scan counts are capped. The panel asks for current VPS password on each mutation; destructive file and cleanup actions also require TOTP. Typecheck and lint pass; 10 tests pass and the symlink test is skipped on Windows. Production build passes; the editor is lazy-loaded, with language workers emitted separately (larger bundles load only when their editor language is used). `npm audit --audit-level=moderate` reports 0 vulnerabilities. Linux runtime verification remains pending. See Phase 16 checkpoint, API contract and panel README.

@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import {
   Activity, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown,
   CircleHelp, CircleUserRound, Cpu, HardDrive, History, LoaderCircle,
-  LockKeyhole, LogOut, Menu, Moon, Network, RefreshCw, Server, ShieldCheck,
+  LockKeyhole, LogOut, Menu, Moon, Network, RefreshCw, Server, ShieldCheck, Terminal as TerminalIcon, Settings, Container, Globe, CalendarClock, Package,
   Sun, X,
 } from 'lucide-react';
 
@@ -19,7 +19,7 @@ type AuditEvent = { id: string; action: string; target: string; ip_address: stri
 type SetupState = { username: string; secret: string; qrDataUrl: string };
 type ActionChallenge = { nonce: string; expiresAt: number; action: { action: string; title: string; target: string; description: string; destructive: boolean }; parameters: Record<string, unknown> };
 type Range = '1h' | '24h' | '7d';
-type PanelPage = 'overview' | 'projects' | 'ports' | 'firewall' | 'logs' | 'storage' | 'audit';
+type PanelPage = 'overview' | 'projects' | 'ports' | 'firewall' | 'logs' | 'storage' | 'docker' | 'nginx' | 'cron' | 'apt' | 'backups' | 'terminal' | 'settings' | 'audit';
 type Project = { id: string; kind: 'pm2' | 'systemd' | 'docker'; name: string; status: string; pid: number | null; cpuPercent: number | null; memoryBytes: number | null; uptimeSeconds: number | null; restarts: number | null; workingDirectory: string | null; ports: number[]; image?: string };
 type Listener = { id: string; protocol: string; address: string; port: number; pid: number | null; process: string; exposure: 'local' | 'public' | 'private'; warning: boolean; projectName: string | null };
 type Firewall = { available: boolean; status: 'active' | 'inactive' | 'unknown'; sshPort: number; panelHttpsPort: number; rules: { id: number; fingerprint: string; summary: string; action: string; protected: boolean; deletable: boolean; port: number | null; protocol: string }[]; fail2ban: { available: boolean; jails: { name: string; bannedIps: string[] }[] }; message?: string; sampledAt: number };
@@ -28,9 +28,12 @@ type StorageRoot = { id: string; name: string; path: string; available: boolean 
 type StorageEntry = { name: string; path: string; kind: 'file' | 'directory'; size: number | null; modifiedAt: number; extension: string };
 type StorageUsage = { roots: { id: string; name: string; bytes: number; files: number; folders: number; truncated: boolean }[]; largestFiles: { rootId: string; path: string; size: number }[]; sampledAt: number };
 type CleanupPreview = { cards: { kind: string; title: string; available: boolean; count: number; bytes: number | null; targets: string[]; note: string }[]; candidates: { id: string; path: string; size: number; modifiedAt: number }[]; sampledAt: number };
+type DockerView = { containers: Project[]; images: { id: string; repository: string; tag: string; size: string; dangling: boolean }[]; volumes: { name: string; driver: string }[]; composeProjects: { name: string; status: string; configFiles: string }[] };
+type BackupView = { backups: { filename: string; rootId: string; path: string; createdAt: number; sizeBytes: number; available: boolean }[]; backupRoot: string; backupRootAvailable: boolean; timezone: string; schedule: { enabled: boolean; rootId: string; path: string; time: string } | null };
 
 class ApiError extends Error { constructor(message: string, readonly status: number) { super(message); } }
 const MonacoEditor = lazy(() => import('./MonacoEditor.js'));
+const TerminalPanel = lazy(() => import('./TerminalPanel.js'));
 
 async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = (options.method ?? 'GET').toUpperCase();
@@ -81,6 +84,19 @@ export default function App() {
   const [storageEntries, setStorageEntries] = useState<StorageEntry[]>([]);
   const [storageUsage, setStorageUsage] = useState<StorageUsage | null>(null);
   const [cleanupPreview, setCleanupPreview] = useState<CleanupPreview | null>(null);
+  const [terminalEnabled, setTerminalEnabled] = useState(false);
+  const [terminalTicket, setTerminalTicket] = useState('');
+  const [dockerView, setDockerView] = useState<DockerView | null>(null);
+  const [nginxSites, setNginxSites] = useState<string[]>([]);
+  const [nginxForm, setNginxForm] = useState({ domain: '', port: '', email: '' });
+  const [nginxTestResult, setNginxTestResult] = useState('');
+  const [cronContent, setCronContent] = useState('');
+  const [aptPackages, setAptPackages] = useState<string[]>([]);
+  const [aptSelected, setAptSelected] = useState<string[]>([]);
+  const [backupView, setBackupView] = useState<BackupView | null>(null);
+  const [backupRootId, setBackupRootId] = useState('');
+  const [backupPath, setBackupPath] = useState('');
+  const [backupTime, setBackupTime] = useState('02:30');
   const [storageEntryLoading, setStorageEntryLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState('');
   const [fileContent, setFileContent] = useState('');
@@ -135,6 +151,11 @@ export default function App() {
     setAuditEvents(audit.events);
   }, [range]);
 
+  const closeTerminal = useCallback(() => {
+    setTerminalTicket('');
+    setToast('Terminal session closed.');
+  }, []);
+
   useEffect(() => {
     if (screen !== 'app') return;
     void loadDashboard().catch((reason: unknown) => setError(errorMessage(reason)));
@@ -147,6 +168,11 @@ export default function App() {
     } else if (page === 'ports') {
       const result = await api<{ ports: Listener[] }>('/api/ports'); setPorts(result.ports);
     } else if (page === 'firewall') setFirewall(await api<Firewall>('/api/firewall'));
+    else if (page === 'docker') setDockerView(await api<DockerView>('/api/docker'));
+    else if (page === 'nginx') { const [sites, result] = await Promise.all([api<{ sites: string[] }>('/api/nginx'), api<{ message: string; details: string }>('/api/nginx/test')]); setNginxSites(sites.sites); setNginxTestResult(`${result.message} ${result.details}`.trim()); }
+    else if (page === 'cron') setCronContent((await api<{ content: string }>('/api/cron')).content);
+    else if (page === 'apt') { const result = await api<{ packages: string[] }>('/api/apt'); setAptPackages(result.packages); setAptSelected(result.packages); }
+    else if (page === 'backups') { const [roots, data] = await Promise.all([api<{ roots: StorageRoot[] }>('/api/storage/roots'), api<BackupView>('/api/backups')]); setStorageRoots(roots.roots); setBackupView(data); const root = roots.roots.find((item) => item.id === backupRootId && item.available) ?? roots.roots.find((item) => item.available); if (root) setBackupRootId(root.id); if (data.schedule) setBackupTime(data.schedule.time); }
   }, [page]);
 
   const loadStorageDirectory = useCallback(async (rootId: string, path: string) => {
@@ -221,10 +247,15 @@ export default function App() {
   }, [screen, page, loadStorageDirectory]);
 
   useEffect(() => {
-    if (screen !== 'app' || !['projects', 'ports', 'firewall'].includes(page)) return;
+    if (screen !== 'app' || !['projects', 'ports', 'firewall', 'docker', 'nginx', 'cron', 'apt', 'backups'].includes(page)) return;
     setInventoryLoading(true);
     void loadInventory().catch((reason: unknown) => setError(errorMessage(reason))).finally(() => setInventoryLoading(false));
   }, [screen, page, loadInventory]);
+
+  useEffect(() => {
+    if (screen !== 'app' || !['terminal', 'settings'].includes(page)) return;
+    void api<{ enabled: boolean }>('/api/terminal/status').then((result) => setTerminalEnabled(result.enabled)).catch((reason: unknown) => setError(errorMessage(reason)));
+  }, [screen, page]);
 
   useEffect(() => {
     if (screen !== 'app') return;
@@ -324,15 +355,19 @@ export default function App() {
     event.preventDefault(); if (!modal) return;
     setActionBusy(true); setError('');
     try {
-      const result = await api<{ message: string; target?: string }>('/api/actions/execute', { method: 'POST', body: JSON.stringify({
+      const result = await api<{ message: string; target?: string; ticket?: string; details?: string }>('/api/actions/execute', { method: 'POST', body: JSON.stringify({
         approval: { nonce: modal.nonce, action: modal.action.action, parameters: modal.parameters, vpsPassword: actionPassword, ...(modal.action.destructive ? { totpCode: actionTotp } : {}) },
       }) });
       setToast(result.message); setModal(null); setActionPassword(''); setActionTotp('');
+      if (modal.action.action === 'terminal.open' && result.ticket) { setTerminalTicket(result.ticket); setPage('terminal'); }
+      if (modal.action.action === 'terminal.toggle') setTerminalEnabled(modal.parameters.enabled === true);
+      if (modal.action.action === 'nginx.config.test') setNginxTestResult(`${result.message} ${result.details ?? ''}`.trim());
+      if (modal.action.action === 'cron.save') setCronContent((await api<{ content: string }>('/api/cron')).content);
       if (modal.action.action === 'metrics.refresh') await loadDashboard();
       else if (page === 'storage') {
         if (modal.action.action === 'file.delete' || modal.action.action === 'folder.delete' || modal.action.action === 'file.rename') { setSelectedFile(''); setFileContent(''); }
         await Promise.all([loadStorageDirectory(storageRootId, storagePath), loadStorageUsage()]);
-      }
+      } else if (modal.action.action === 'terminal.toggle') { /* The terminal setting does not change other inventory. */ }
       else await loadInventory();
     } catch (reason) {
       setError(errorMessage(reason));
@@ -368,7 +403,14 @@ export default function App() {
         <NavButton page={page} id="firewall" label="Firewall" icon={<ShieldCheck size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
         <NavButton page={page} id="logs" label="Logs" icon={<Activity size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
         <NavButton page={page} id="storage" label="Storage & files" icon={<HardDrive size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="docker" label="Docker" icon={<Container size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="nginx" label="Nginx & domains" icon={<Globe size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="cron" label="Cron jobs" icon={<CalendarClock size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="apt" label="System updates" icon={<Package size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="backups" label="Backups" icon={<HardDrive size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="terminal" label="Web terminal" icon={<TerminalIcon size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
         <NavButton page={page} id="audit" label="Audit log" icon={<History size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
+        <NavButton page={page} id="settings" label="Settings" icon={<Settings size={17} />} onSelect={setPage} close={() => setMobileNav(false)} />
       </nav>
       <div className="sidebar-spacer" />
       <div className="sidebar-security"><ShieldCheck size={16} /><div><strong>Protected session</strong><span>Action checks are always on</span></div></div>
@@ -387,6 +429,13 @@ export default function App() {
       {page === 'firewall' && <FirewallPage firewall={firewall} loading={inventoryLoading} onRefresh={() => void loadInventory()} onAction={(action, parameters) => void requestAction(action, parameters)} />}
       {page === 'logs' && <LogsPage sources={logSources} selected={selectedLog} onSelect={(id) => { setSelectedLog(id); setLogLines([]); }} lines={logLines} search={logSearch} setSearch={setLogSearch} level={logLevel} setLevel={setLogLevel} paused={logPaused} onPause={() => setLogPaused(true)} onResume={async () => { setLogPaused(false); if (selectedLog) { try { const result = await api<{ lines: string[] }>('/api/logs/tail?' + new URLSearchParams({ source: selectedLog, lines: '200' })); setLogLines(result.lines); } catch (reason) { setError(errorMessage(reason)); } } }} autoScroll={autoScroll} setAutoScroll={setAutoScroll} paneRef={logPaneRef} onRefresh={async () => { if (selectedLog) { const result = await api<{ lines: string[] }>('/api/logs/tail?' + new URLSearchParams({ source: selectedLog, lines: '200' })); setLogLines(result.lines); } }} />}
       {page === 'storage' && <StoragePage roots={storageRoots} rootId={storageRootId} path={storagePath} entries={storageEntries} usage={storageUsage} cleanup={cleanupPreview} loading={storageEntryLoading} selectedFile={selectedFile} fileContent={fileContent} setFileContent={setFileContent} nameInput={fileNameInput} setNameInput={setFileNameInput} onRoot={async (id) => { setSelectedFile(''); setFileContent(''); await loadStorageDirectory(id, ''); }} onNavigate={async (path) => { setSelectedFile(''); setFileContent(''); await loadStorageDirectory(storageRootId, path); }} onOpenFile={async (path) => { try { const query = new URLSearchParams({ rootId: storageRootId, path }); const result = await api<{ content: string }>(`/api/storage/read?${query}`); setSelectedFile(path); setFileContent(result.content); } catch (reason) { setError(errorMessage(reason)); } }} onAction={(action, parameters) => void requestAction(action, parameters)} onRefresh={async () => { try { await Promise.all([loadStorageDirectory(storageRootId, storagePath), loadStorageUsage()]); } catch (reason) { setError(errorMessage(reason)); } }} />}
+      {page === 'docker' && <DockerPage data={dockerView} onRefresh={() => void loadInventory()} onAction={(action, parameters) => void requestAction(action, parameters)} onStorage={() => setPage('storage')} />}
+      {page === 'nginx' && <NginxPage sites={nginxSites} form={nginxForm} setForm={setNginxForm} testResult={nginxTestResult} onTest={() => void requestAction('nginx.config.test', {})} onReload={() => void requestAction('nginx.reload', {})} onAdd={() => { const port = Number(nginxForm.port); if (!Number.isInteger(port)) { setError('Enter a valid local application port.'); return; } void requestAction('nginx.site.add', { domain: nginxForm.domain, port }); }} onSsl={(domain) => void requestAction('nginx.ssl.issue', { domain, email: nginxForm.email })} />}
+      {page === 'cron' && <CronPage content={cronContent} setContent={setCronContent} onSave={() => void requestAction('cron.save', { content: cronContent })} />}
+      {page === 'apt' && <AptPage packages={aptPackages} selected={aptSelected} setSelected={setAptSelected} onRefresh={() => void loadInventory()} onUpdate={() => void requestAction('apt.update', {})} onUpgrade={() => void requestAction('apt.upgrade', { packages: aptSelected })} />}
+      {page === 'backups' && <BackupPage data={backupView} roots={storageRoots} rootId={backupRootId} setRootId={setBackupRootId} path={backupPath} setPath={setBackupPath} time={backupTime} setTime={setBackupTime} onRefresh={() => void loadInventory()} onCreate={() => void requestAction('backup.create', { rootId: backupRootId, path: backupPath })} onSchedule={(enabled) => void requestAction('backup.schedule', { enabled, rootId: backupRootId, path: backupPath, time: backupTime })} onRestore={(filename) => void requestAction('backup.restore', { filename })} />}
+      {page === 'terminal' && <section className="page-section"><div className="page-heading"><div><div className="eyebrow">CONTROLLED SHELL</div><h1>Web terminal</h1><p>Each terminal session requires fresh VPS password and authenticator approval. It runs as the panel service account and closes after five idle minutes.</p></div></div>{!terminalEnabled ? <div className="panel-card terminal-locked"><LockKeyhole size={22} /><strong>Terminal is disabled</strong><span>Enable it in Settings before opening a session.</span><button className="primary-button" onClick={() => setPage('settings')}>Open settings</button></div> : terminalTicket ? <Suspense fallback={<div className="panel-card empty-state">Loading terminal…</div>}><TerminalPanel ticket={terminalTicket} onClosed={closeTerminal} /></Suspense> : <div className="panel-card terminal-locked"><TerminalIcon size={22} /><strong>Terminal is locked</strong><span>Opening a shell will require your VPS password and a fresh authenticator code.</span><button className="primary-button" onClick={() => void requestAction('terminal.open', {})}>Open terminal session</button></div>}</section>}
+      {page === 'settings' && <section className="page-section"><div className="page-heading"><div><div className="eyebrow">SECURITY CONTROLS</div><h1>Settings</h1><p>Controls that can widen access to the server require a password and fresh authenticator approval.</p></div></div><section className="panel-card settings-row"><div><div className="card-kicker">WEB TERMINAL</div><h2>{terminalEnabled ? 'Enabled' : 'Disabled'}</h2><p>The terminal is off by default. Sessions run as the dedicated panel account and expire after five minutes without activity. Typed commands are not recorded.</p></div><button className={terminalEnabled ? 'danger-button' : 'primary-button'} onClick={() => void requestAction('terminal.toggle', { enabled: !terminalEnabled })}>{terminalEnabled ? 'Disable terminal' : 'Enable terminal'}</button></section></section>}
       {page === 'audit' && <AuditPage events={auditEvents} />}
     </main>
     {modal && <ActionModal challenge={modal} password={actionPassword} setPassword={setActionPassword} totp={actionTotp} setTotp={setActionTotp} busy={actionBusy} error={error} onClose={() => { setModal(null); setActionPassword(''); setActionTotp(''); setError(''); }} onSubmit={executeAction} />}
@@ -523,7 +572,7 @@ function NavButton({ page, id, label, icon, onSelect, close }: { page: PanelPage
   return <button type="button" className={`nav-link ${page === id ? 'active' : ''}`} onClick={() => { onSelect(id); close(); }}>{icon}<span>{label}</span></button>;
 }
 
-function pageTitle(page: PanelPage): string { return ({ overview: 'Overview', projects: 'Projects & processes', ports: 'Ports', firewall: 'Firewall', logs: 'Live logs', storage: 'Storage & files', audit: 'Audit log' })[page]; }
+function pageTitle(page: PanelPage): string { return ({ overview: 'Overview', projects: 'Projects & processes', ports: 'Ports', firewall: 'Firewall', logs: 'Live logs', storage: 'Storage & files', docker: 'Docker', nginx: 'Nginx & domains', cron: 'Cron jobs', apt: 'System updates', backups: 'Backups', terminal: 'Web terminal', settings: 'Settings', audit: 'Audit log' })[page]; }
 
 function LogsPage({ sources, selected, onSelect, lines, search, setSearch, level, setLevel, paused, onPause, onResume, autoScroll, setAutoScroll, paneRef, onRefresh }: { sources: LogSource[]; selected: string; onSelect: (id: string) => void; lines: string[]; search: string; setSearch: (value: string) => void; level: string; setLevel: (value: string) => void; paused: boolean; onPause: () => void; onResume: () => void; autoScroll: boolean; setAutoScroll: (value: boolean) => void; paneRef: React.RefObject<HTMLDivElement | null>; onRefresh: () => Promise<void> }) {
   const filtered = lines.filter((line) => (!search || line.toLowerCase().includes(search.toLowerCase())) && matchesLevel(line, level));
@@ -608,6 +657,33 @@ function AuditPage({ events }: { events: AuditEvent[] }) {
 
 function AuditRow({ event, detailed = false }: { event: AuditEvent; detailed?: boolean }) {
   return <div className={`audit-row ${detailed ? 'audit-row-detailed' : ''}`}><div className="audit-event"><span className={`event-dot ${event.outcome}`} /><span><strong>{event.action.replaceAll('.', ' ')}</strong>{detailed && event.reason_code && <small>{event.reason_code.replaceAll('_', ' ')}</small>}</span></div><span className="audit-target">{event.target}{detailed && event.ip_address ? <small>{event.ip_address}</small> : null}</span><span className={`result-pill ${event.outcome}`}>{event.outcome === 'success' ? 'Success' : 'Failed'}</span><time dateTime={new Date(event.occurred_at).toISOString()}>{new Date(event.occurred_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time></div>;
+}
+
+function DockerPage({ data, onRefresh, onAction, onStorage }: { data: DockerView | null; onRefresh: () => void; onAction: (action: string, parameters: Record<string, unknown>) => void; onStorage: () => void }) {
+  if (!data) return <section className="page-section"><div className="empty-state"><LoaderCircle className="spin" size={18} />Loading Docker inventory…</div></section>;
+  return <section className="page-section"><div className="page-heading"><div><div className="eyebrow">CONTAINER OPERATIONS</div><h1>Docker</h1><p>Review containers, images, volumes and Compose projects. Container controls ask for your VPS password; data removal remains in the preview-based Storage cleanup.</p></div><button className="secondary-button" onClick={onRefresh}><RefreshCw size={14} />Refresh</button></div>
+    <div className="inventory-grid">{data.containers.map((item) => { const running = item.status.toLowerCase().startsWith('up'); return <article className="panel-card project-card" key={item.id}><div className="card-heading"><div><div className="card-kicker">CONTAINER · {item.id.slice(-12)}</div><h3>{item.name}</h3></div><span className={`status-pill ${running ? 'status-running' : 'status-stopped'}`}>{item.status}</span></div><p className="project-image">{item.image ?? 'Image not reported'}</p><div className="project-actions"><button className="secondary-button" onClick={() => onAction('project.control', { id: item.id, kind: 'docker', operation: running ? 'stop' : 'start' })}>{running ? 'Stop' : 'Start'}</button><button className="secondary-button" onClick={() => onAction('project.control', { id: item.id, kind: 'docker', operation: 'restart' })}>Restart</button></div></article>; })}{data.containers.length === 0 && <div className="empty-state">No Docker containers detected.</div>}</div>
+    <div className="docker-columns"><section className="panel-card"><div className="card-heading"><div><div className="card-kicker">IMAGES</div><h2>{data.images.length} image(s)</h2></div></div>{data.images.length ? data.images.map((image) => <div className="docker-row" key={image.id}><div><strong>{image.repository}:{image.tag}</strong><small>{image.id.slice(0, 22)} · {image.size}</small></div>{image.dangling && <span className="status-pill status-warning">Unused</span>}</div>) : <div className="empty-state">No images reported by Docker.</div>}</section><section className="panel-card"><div className="card-heading"><div><div className="card-kicker">VOLUMES</div><h2>{data.volumes.length} volume(s)</h2></div></div>{data.volumes.length ? data.volumes.map((volume) => <div className="docker-row" key={volume.name}><div><strong>{volume.name}</strong><small>Driver: {volume.driver}</small></div></div>) : <div className="empty-state">No Docker volumes reported.</div>}<button className="secondary-button" onClick={onStorage}>Review unused-volume cleanup</button></section></div>
+    <section className="panel-card compose-list"><div className="card-heading"><div><div className="card-kicker">COMPOSE</div><h2>{data.composeProjects.length} project(s)</h2></div></div>{data.composeProjects.length ? data.composeProjects.map((project) => <div className="docker-row" key={project.name}><div><strong>{project.name}</strong><small>{project.configFiles}</small></div><span className="status-pill">{project.status}</span></div>) : <div className="empty-state">No Compose projects reported. Docker Compose may not be installed or active.</div>}</section>
+  </section>;
+}
+
+function NginxPage({ sites, form, setForm, testResult, onTest, onReload, onAdd, onSsl }: { sites: string[]; form: { domain: string; port: string; email: string }; setForm: (value: { domain: string; port: string; email: string }) => void; testResult: string; onTest: () => void; onReload: () => void; onAdd: () => void; onSsl: (domain: string) => void }) {
+  return <section className="page-section"><div className="page-heading"><div><div className="eyebrow">REVERSE PROXY AND TLS</div><h1>Nginx & domains</h1><p>Add a fixed reverse proxy to a local application. Certificate issuance requires DNS to resolve to this VPS and ports 80 and 443 to be reachable.</p></div><button className="secondary-button" onClick={onTest}>Test configuration</button></div><div className="panel-card nginx-test"><div><div className="card-kicker">CONFIGURATION CHECK</div><strong>{testResult || 'Run a test to inspect the current Nginx configuration.'}</strong></div><button className="secondary-button" onClick={onReload}>Validate & reload</button></div><div className="panel-card nginx-form"><div className="card-heading"><div><div className="card-kicker">ADD SITE</div><h2>Create an HTTP reverse proxy</h2></div></div><div className="nginx-fields"><label>Domain<input autoComplete="off" placeholder="app.example.com" value={form.domain} onChange={(event) => setForm({ ...form, domain: event.target.value })} /></label><label>Local port<input inputMode="numeric" placeholder="3000" value={form.port} onChange={(event) => setForm({ ...form, port: event.target.value })} /></label><button className="primary-button" onClick={onAdd}>Create site</button></div><p>Only a fixed proxy template is written. The panel validates it before reloading and removes the new file if validation fails.</p></div><section className="panel-card"><div className="card-heading"><div><div className="card-kicker">SERVER NAMES</div><h2>{sites.length} domain(s)</h2></div></div><label className="email-field">Certificate email<input type="email" autoComplete="email" placeholder="admin@example.com" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>{sites.length ? sites.map((domain) => <div className="docker-row" key={domain}><div><strong>{domain}</strong><small>Detected from the active Nginx configuration</small></div><button className="secondary-button" onClick={() => onSsl(domain)}>Issue HTTPS certificate</button></div>) : <div className="empty-state">No configured public domains were found.</div>}</section></section>;
+}
+
+function CronPage({ content, setContent, onSave }: { content: string; setContent: (value: string) => void; onSave: () => void }) {
+  return <section className="page-section"><div className="page-heading"><div><div className="eyebrow">SCHEDULED TASKS</div><h1>Cron jobs</h1><p>This editor manages the dedicated panel account’s crontab. Entries run with that account’s permissions. Keep commands and paths under your control.</p></div><button className="primary-button" onClick={onSave}>Validate & save</button></div><section className="panel-card cron-editor"><div className="card-heading"><div><div className="card-kicker">CRONTAB</div><h2>Schedule and command</h2></div><span className="card-note">Up to 200 lines</span></div><textarea aria-label="Crontab content" spellCheck={false} value={content} onChange={(event) => setContent(event.target.value)} placeholder="# minute hour day month weekday command\n0 2 * * * /usr/local/bin/your-job" /></section></section>;
+}
+
+function AptPage({ packages, selected, setSelected, onRefresh, onUpdate, onUpgrade }: { packages: string[]; selected: string[]; setSelected: (value: string[]) => void; onRefresh: () => void; onUpdate: () => void; onUpgrade: () => void }) {
+  const toggle = (name: string) => setSelected(selected.includes(name) ? selected.filter((item) => item !== name) : [...selected, name]);
+  return <section className="page-section"><div className="page-heading"><div><div className="eyebrow">SYSTEM PACKAGES</div><h1>System updates</h1><p>Refresh package metadata, review the available upgrade list, then select packages. Upgrades ask for your password and a fresh authenticator code.</p></div><div className="heading-actions"><button className="secondary-button" onClick={onRefresh}>Refresh preview</button><button className="primary-button" onClick={onUpdate}>Refresh package lists</button></div></div><section className="panel-card"><div className="card-heading"><div><div className="card-kicker">AVAILABLE UPGRADES</div><h2>{packages.length} package(s)</h2></div><button className="secondary-button" onClick={() => setSelected(selected.length === packages.length ? [] : packages)}>Select all</button></div>{packages.length ? <div className="package-list">{packages.map((name) => <label key={name}><input type="checkbox" checked={selected.includes(name)} onChange={() => toggle(name)} /><span>{name}</span></label>)}</div> : <div className="empty-state"><Package size={18} />No upgradeable packages in the current preview.</div>}<div className="card-footer"><span>{selected.length} selected · Upgrades can restart services.</span><button className="danger-button" disabled={!selected.length} onClick={onUpgrade}>Upgrade selected packages</button></div></section></section>;
+}
+
+function BackupPage({ data, roots, rootId, setRootId, path, setPath, time, setTime, onRefresh, onCreate, onSchedule, onRestore }: { data: BackupView | null; roots: StorageRoot[]; rootId: string; setRootId: (value: string) => void; path: string; setPath: (value: string) => void; time: string; setTime: (value: string) => void; onRefresh: () => void; onCreate: () => void; onSchedule: (enabled: boolean) => void; onRestore: (filename: string) => void }) {
+  const scheduleEnabled = data?.schedule?.enabled ?? false;
+  return <section className="page-section"><div className="page-heading"><div><div className="eyebrow">LOCAL RECOVERY</div><h1>Backups</h1><p>Create a compressed copy of a configured folder and consistent SQLite panel snapshot. Restores verify the signed archive and require password plus TOTP.</p></div><button className="secondary-button" onClick={onRefresh}><RefreshCw size={14} />Refresh</button></div><section className="panel-card backup-target"><div className="card-heading"><div><div className="card-kicker">SELECT FOLDER</div><h2>Choose backup contents</h2></div></div><div className="nginx-fields"><label>Allowed root<select value={rootId} onChange={(event) => setRootId(event.target.value)}>{roots.map((root) => <option key={root.id} value={root.id} disabled={!root.available}>{root.name}{root.available ? '' : ' · unavailable'}</option>)}</select></label><label>Folder path<input autoComplete="off" placeholder="Leave blank to back up the whole root" value={path} onChange={(event) => setPath(event.target.value)} /></label><button className="primary-button" disabled={!rootId} onClick={onCreate}>Create backup</button></div><p>The last seven backups are retained for each selected path. Archives are stored at <code>{data?.backupRoot ?? 'Loading…'}</code> with private permissions. S3 storage is not configured.</p></section><section className="panel-card schedule-card"><div><div className="card-kicker">PRE-APPROVED SCHEDULE</div><h2>{scheduleEnabled ? `Daily at ${data?.schedule?.time} (${data?.timezone ?? 'configured timezone'})` : 'No scheduled backups'}</h2><p>Scheduled runs can access only the selected folder above and the panel database. The approval is saved after password and TOTP confirmation; no password is stored.</p></div><div className="schedule-controls"><label>Daily time<input type="time" value={time} onChange={(event) => setTime(event.target.value)} /></label><button className={scheduleEnabled ? 'danger-button' : 'primary-button'} onClick={() => onSchedule(!scheduleEnabled)}>{scheduleEnabled ? 'Disable schedule' : 'Approve daily backup'}</button></div></section><section className="panel-card backup-list"><div className="card-heading"><div><div className="card-kicker">RECOVERY POINTS</div><h2>{data?.backups.length ?? 0} backup(s)</h2></div></div>{data?.backups.length ? data.backups.map((backup) => <div className="backup-row" key={backup.filename}><div><strong>{backup.filename}</strong><small>{backup.rootId}:{backup.path || '/'} · {bytes(backup.sizeBytes)} · {new Date(backup.createdAt).toLocaleString()}</small></div><div><a className="secondary-button" href={`/api/backups/download?${new URLSearchParams({ filename: backup.filename })}`}>Download</a><button className="danger-button" onClick={() => onRestore(backup.filename)}>Restore folder</button></div></div>) : <div className="empty-state"><HardDrive size={18} />No backups have been created yet.</div>}</section><p className="inventory-footnote">Restoring overlays archived files onto the original folder. Files created later are preserved. The SQLite snapshot is included in the downloadable archive and is not swapped into the running panel automatically.</p></section>;
 }
 
 function ActionModal({ challenge, password, setPassword, totp, setTotp, busy, error, onClose, onSubmit }: { challenge: ActionChallenge; password: string; setPassword: (value: string) => void; totp: string; setTotp: (value: string) => void; busy: boolean; error: string; onClose: () => void; onSubmit: (event: React.FormEvent<HTMLFormElement>) => void }) {

@@ -68,5 +68,5 @@ sequenceDiagram
 2. **Projects, ports, firewall** — implemented in `vps-panel/`; Linux runtime validation remains pending.
 3. **Logs** — implemented with bounded discovered sources, filtered tails and authenticated live updates; Linux runtime validation remains pending.
 4. **Storage and file manager** — implemented with configured roots, traversal/symlink guards, bounded reads and preview-bound cleanup; Linux runtime validation remains pending.
-5. **Docker, Nginx, cron, alerts, backups, terminal**.
-6. **Installer, deployment and production hardening**.
+5. **Docker, Nginx, cron, alerts, backups, terminal** — implemented with fixed command/argument actions, local signed backups, optional Telegram threshold notifications and a disabled-by-default step-up terminal. Linux runtime acceptance remains pending; alerting is Telegram-only, with no SSH failure counter/email/S3 integration.
+6. **Installer, deployment and production hardening** — Ubuntu 22.04/24.04 install/update scripts, systemd service and Nginx/Certbot templates implemented. Validate on a clean supported Ubuntu host before production.

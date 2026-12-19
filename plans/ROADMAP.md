@@ -19,4 +19,4 @@
 
 Respect dependencies and do not skip gates. Each phase tracks objective, features, technical details, files, dependencies, data/API/client changes, verification, completion criteria, known issues and next phase. Update current status, relevant checkpoint and changelog at each coding-session end.
 
-16. Standalone self-hosted VPS management panel — Phases 1–4 auth/dashboard, project/port/firewall controls, bounded logs, configured-root storage/file manager and cleanup previews implemented in `vps-panel/`. Linux runtime verification remains. See `architecture/ADR-005-VPS-MANAGEMENT-PANEL.md` and `checkpoints/PHASE_16_VPS_PANEL.md`.
+16. Standalone self-hosted VPS management panel — Phases 1–6 implemented in `vps-panel/`: authentication/dashboard, guarded server operations, logs/storage, Docker/Nginx/cron/APT, local backups/optional terminal, Ubuntu installer/update and deployment templates. Windows checks pass; production-ready status awaits Ubuntu host validation, browser/device acceptance and a recovery drill. See `architecture/ADR-005-VPS-MANAGEMENT-PANEL.md` and `checkpoints/PHASE_16_VPS_PANEL.md`.

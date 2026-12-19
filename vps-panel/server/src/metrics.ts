@@ -3,6 +3,7 @@ import * as os from 'node:os';
 import si from 'systeminformation';
 import { db } from './database.js';
 import { config } from './config.js';
+import { evaluateSystemAlerts } from './alerts.js';
 
 export type MetricsSample = {
   sampledAt: number;
@@ -68,6 +69,7 @@ export class MetricsService {
     previousNetwork = { at: now, rx, tx };
     this.persist(sample);
     events.emit('sample', sample);
+    void evaluateSystemAlerts(sample).catch(() => process.stderr.write('VPS Panel alert evaluation failed.\n'));
     return sample;
   }
 

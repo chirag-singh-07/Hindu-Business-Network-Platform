@@ -1,4 +1,4 @@
-# VPS Panel API — Phases 1–4
+# VPS Panel API — Phases 1–6
 
 The standalone API and its access policy are implemented in `vps-panel/server/src/app.ts`. All routes use same-origin `/api` paths. JSON error format is `{ "error": { "status": number, "message": string, "requestId": string } }`. Responses containing session/setup data are marked `Cache-Control: no-store`.
 
@@ -45,11 +45,23 @@ Production write requests require HTTPS and exact `Origin: PANEL_ORIGIN`. Produc
 | `GET /api/storage/download?rootId=…&path=…` | Read-only | Regular file download, maximum 10 MB |
 | `GET /api/storage/usage` | Read-only | Bounded directory scan (depth 3 / 5,000 entries), per-root usage and largest files |
 | `GET /api/storage/cleanup` | Read-only | Cleanup preview with bounded target lists and estimates where available |
+| `GET /api/docker` | Read-only | Bounded Docker containers, images, volumes and Compose projects |
+| `GET /api/nginx`, `/api/nginx/test` | Read-only | Enabled proxy sites and current Nginx configuration validity |
+| `GET /api/cron` | Read-only | Current panel account crontab |
+| `GET /api/apt` | Read-only | Fresh package upgrade preview |
+| `GET /api/backups` | Read-only | Available signed local archives and scheduled backup settings |
+| `GET /api/backups/download?filename=…` | Read-only | Download a panel-recorded local backup archive |
+| `GET /api/terminal/status` | Read-only | Whether optional web terminal is enabled |
+| `GET /api/stream/terminal` | Authenticated WebSocket | One-use terminal ticket is sent as first frame, not in URL/logs |
 | `GET /api/stream/stats` | Read-only WebSocket | Snapshot on connect, then `{ type: "sample", sample }` every 10 seconds |
 | `POST /api/actions/challenge` | Session-write + admin scope | `{ action, parameters }`; returns action description and 60-second nonce |
-| `POST /api/actions/execute` | Step-up by default | `{ approval: { nonce, action, parameters, vpsPassword, totpCode? } }`; project/firewall actions, file operations and preview-bound storage cleanup |
+| `POST /api/actions/execute` | Step-up by default | `{ approval: { nonce, action, parameters, vpsPassword, totpCode? } }`; project/firewall/file/cleanup, Docker/Nginx/cron/APT, local backup and terminal actions |
 
 File actions are `file.upload`, `file.edit`, `file.rename`, `file.delete`, `folder.create`, and `folder.delete`. Mutations use the existing one-use action/parameter-bound approval and current VPS password; destructive changes also require TOTP. Uploads are capped at 3 MB, text edits at 512 KB, and folder deletion is empty-only. Cleanup supports old `.log` files under configured roots (30 days), journald history (30 days), APT cache, current-user PM2 logs, exact dangling Docker image/volume targets, and regular files directly under `/tmp` older than seven days. Cleanup requires password and TOTP.
+
+Phase 5 operations include `cron.save` (validate before install), `apt.update`, `apt.upgrade` (fresh-preview selected names only), `nginx.site.add` (generated validated proxy config and test-before-enable), `nginx.config.test`, `nginx.reload`, `nginx.ssl.issue`, `backup.create`, `backup.schedule`, `backup.restore`, `terminal.toggle` and `terminal.open`. Destructive actions require password and TOTP. Backup restore overlays the chosen folder; the SQLite snapshot is not auto-restored into the live database. Terminal tickets are short-lived and single-use.
+
+`PANEL_ALERT_CPU_PERCENT`, `PANEL_ALERT_MEMORY_PERCENT`, `PANEL_ALERT_DISK_PERCENT` and `PANEL_ALERT_SERVICES` configure Telegram threshold alerts; each condition is deduplicated for 30 minutes. Email and SSH failed-login counting are not implemented.
 
 ## Metrics sample
 

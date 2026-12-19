@@ -129,6 +129,36 @@ export class InventoryService {
     const available = ufw.code === 0;
     return { available, status: available ? active ? 'active' : 'inactive' : 'unknown', sshPort: config.SSH_PORT, panelHttpsPort: config.PANEL_HTTPS_PORT, rules, fail2ban: { available: fail2ban.code === 0, jails }, ...(available ? {} : { message: 'UFW status is not readable by the panel service account.' }), sampledAt: Date.now() };
   }
+
+  async docker(): Promise<{ containers: ProjectItem[]; images: { id: string; repository: string; tag: string; size: string; dangling: boolean }[]; volumes: { name: string; driver: string }[]; composeProjects: { name: string; status: string; configFiles: string }[]; sampledAt: number }> {
+    const [projects, imageResult, volumeResult, composeResult] = await Promise.all([
+      this.projects(),
+      runReadCommand('docker', ['image', 'ls', '--no-trunc', '--format', '{{.ID}}\t{{.Repository}}\t{{.Tag}}\t{{.Size}}']),
+      runReadCommand('docker', ['volume', 'ls', '--format', '{{.Name}}\t{{.Driver}}']),
+      runReadCommand('docker', ['compose', 'ls', '--all', '--format', 'json']),
+    ]);
+    const images = imageResult.code === 0 ? imageResult.stdout.split(/\r?\n/).map((line) => {
+      const [id, repository, tag, ...size] = line.split('\t');
+      if (!id || !/^sha256:[a-f0-9]{64}$/.test(id)) return null;
+      return { id, repository: safeText(repository, 'unknown'), tag: safeText(tag, 'unknown'), size: safeText(size.join(' '), 'unknown'), dangling: repository === '<none>' || tag === '<none>' };
+    }).filter((image): image is NonNullable<typeof image> => image !== null).slice(0, 150) : [];
+    const volumes = volumeResult.code === 0 ? volumeResult.stdout.split(/\r?\n/).map((line) => {
+      const [name, driver] = line.split('\t');
+      return name && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(name) ? { name, driver: safeText(driver, 'unknown') } : null;
+    }).filter((volume): volume is NonNullable<typeof volume> => volume !== null).slice(0, 150) : [];
+    let composeProjects: { name: string; status: string; configFiles: string }[] = [];
+    if (composeResult.code === 0) {
+      try {
+        const rows = JSON.parse(composeResult.stdout) as Record<string, unknown>[];
+        composeProjects = rows.slice(0, 100).flatMap((row) => {
+          const name = row.Name ?? row.name;
+          if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(name)) return [];
+          return [{ name, status: safeText(row.Status ?? row.status, 'unknown'), configFiles: safeText(row.ConfigFiles ?? row.configFiles, 'Not reported') }];
+        });
+      } catch { composeProjects = []; }
+    }
+    return { containers: projects.projects.filter((project) => project.kind === 'docker'), images, volumes, composeProjects, sampledAt: Date.now() };
+  }
 }
 
 export function parseUfwRules(output: string): FirewallRule[] {

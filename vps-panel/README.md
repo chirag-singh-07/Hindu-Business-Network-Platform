@@ -1,6 +1,6 @@
-# HBN VPS Panel — Phases 1–4
+# HBN VPS Panel — Phases 1–6
 
-A self-hosted administrator dashboard for one Linux VPS. Phases 1–4 include first-run administrator enrollment, mandatory TOTP, one-use recovery codes, a live host dashboard, project/process and listening-port inventory, guarded manager controls, UFW and fail2ban views/actions, a bounded live log viewer, a restricted storage/file manager, cleanup previews, an audit log, and per-request password step-up.
+A self-hosted administrator dashboard for one Linux VPS. It includes first-run administrator enrollment, mandatory TOTP, one-use recovery codes, host metrics, project/process and port inventory, guarded manager controls, UFW/fail2ban, bounded live logs, a restricted file manager, Docker, Nginx reverse proxy/certificates, validated cron editing, selected APT updates, local backups, an optional monitored web terminal, an audit log, and per-request password step-up.
 
 The panel runs as a separate app and does not change the HBN member platform, its database, or its authentication. Its own local SQLite database stores only panel accounts, encrypted TOTP secrets, hashed bootstrap/session/recovery tokens, bounded metrics history, and audit events.
 
@@ -21,8 +21,13 @@ The panel runs as a separate app and does not change the HBN member platform, it
 - Phase 3 logs include bounded PM2, Docker, approved project-systemd, Nginx and configured-root file sources; search, severity filtering, pause/resume, auto-scroll, download and a live WebSocket tail. File tail reads are capped at 1 MB.
 - Phase 4 storage includes root usage and largest-file summaries, bounded folder browsing, upload/download, rename/delete, folder creation, empty-folder deletion and a Monaco text editor. Default roots are `/srv,/var/log`; configure with `PANEL_FILE_ROOTS`. Critical system roots, symlinks, traversal and paths outside configured roots are blocked. Uploads are capped at 3 MB, editor files at 512 KB, downloads at 10 MB, and usage scans at depth 3 / 5,000 entries.
 - Storage cleanup previews support old logs, journald retention, APT cache, current-user PM2 logs, dangling Docker images/volumes and old direct `/tmp` files. Destructive cleanup requires password plus TOTP and rechecks targets; deleting Docker volumes permanently removes their data.
+- Docker has bounded container/image/volume/Compose inventory and existing fixed container controls. Nginx actions generate fixed reverse-proxy configuration from validated hostname and port values, run `nginx -t`, then reload; Certbot receives fixed arguments. Cron editing validates the submitted table before installing it. APT upgrades can only target packages shown in a fresh preview.
+- Local backups archive one configured file-manager root/path (up to 10 GiB, with free-space checks) plus a consistent SQLite snapshot. Daily schedules are stored without an OS password; archives are signed and retained to seven per selected path. Restores overlay files into the original folder and require password plus TOTP. The SQLite snapshot is downloadable but is not swapped into the live database. S3 is not configured.
+- The web terminal is off by default, uses a one-use ticket after password+TOTP, permits one shell per admin, and closes after five minutes without input. It runs with the panel account's privileges and does not audit typed commands. Enable only when needed and disable afterward.
+- Optional Telegram host alerts cover configured CPU, memory and disk thresholds, configured systemd services, and action-authentication lockouts. Thresholds and service names are set in `/etc/hbn-vps-panel/panel.env`; delivery is best effort. SSH failed-login counting and email delivery are not implemented.
+- `deploy/install.sh` supports Ubuntu 22.04/24.04 LTS, sets up Node.js 24, a dedicated sudo-protected account, local SQLite/backups, a loopback-only systemd service, Nginx TLS proxy and Certbot. It preserves existing UFW policy and only adds ports when UFW is already active. `deploy/update.sh` fetches `main` fast-forward-only, checks, builds, switches release and verifies health.
 
-The panel does **not** provide arbitrary shell, custom commands, Git deploys, project file deletion, broad filesystem access, package-manager administration, Nginx configuration editing, backup, cron, or terminal operations. APT cleanup only removes downloaded archives. UFW and fail2ban status may be unavailable when Linux restricts unprivileged reads; no passwordless sudo rule is added to enable visibility. Installer and production deployment automation remain Phase 6.
+The panel does **not** provide arbitrary commands through manager actions, Git deploys from the UI, project file deletion, broad filesystem access, arbitrary Nginx file editing, remote backup storage, or payment/business functions. APT updates only cover packages selected from a fresh preview. UFW and fail2ban status may be unavailable when Linux restricts unprivileged reads; no passwordless sudo rule is added to enable visibility.
 
 ## Requirements
 
@@ -72,6 +77,17 @@ npm audit --audit-level=moderate
 ```
 
 Run the compiled server from `server/` so its default static-file lookup resolves `../client/dist`, or set up an equivalent static root when packaging. Production environment must include `NODE_ENV=production`, `HOST=127.0.0.1`, the encryption key, and the exact public HTTPS origin in `PANEL_ORIGIN`. Configure Nginx TLS 1.2+, HTTP-to-HTTPS redirect, HSTS and WebSocket proxy headers. Do not expose port 4030 publicly.
+
+## Fresh Ubuntu deployment
+
+1. Create DNS A/AAAA records for the panel hostname and allow inbound SSH, HTTP and HTTPS at the provider firewall. Keep SSH access available from your current address.
+2. Review `deploy/install.sh`, `deploy/update.sh`, the systemd unit and Nginx template before running. The installer supports Ubuntu 22.04/24.04 LTS and requires explicit `INSTALL` confirmation. It does not enable UFW or remove existing rules.
+3. Copy this repository or its `vps-panel/deploy` directory to the VPS, then run `sudo bash deploy/install.sh`. The script installs dependencies, builds the app, configures TLS and starts the loopback service. Certbot needs working public DNS and HTTP reachability.
+4. Create the first-admin token with the command printed by the installer. Enroll TOTP and save the one-use recovery codes.
+5. Confirm HTTPS login, WebSocket dashboard/logs, sudo permissions, file-root access, Telegram alerts and a backup/restore drill on a disposable folder before operational use. Never grant passwordless sudo.
+6. For updates, run `sudo bash /opt/hbn-vps-panel/repo/vps-panel/deploy/update.sh`. Keep `/etc/hbn-vps-panel/panel.env`, `/var/lib/hbn-vps-panel` and `/var/backups/hbn-vps-panel` intact.
+
+The installer and update script have not been executed against a live Ubuntu VPS in this development environment. Host-level acceptance and a recovery drill remain required before production use.
 
 ## Configuration
 

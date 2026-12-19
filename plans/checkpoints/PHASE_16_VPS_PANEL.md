@@ -1,6 +1,6 @@
 # Phase 16 — Standalone VPS Management Panel
 
-**Status:** Phases 1–4 implemented; Linux runtime verification pending. **Started:** 2026-12-19.
+**Status:** Phases 1–6 implemented; Linux runtime verification and production acceptance pending. **Started:** 2026-12-19.
 
 This is a separate VPS-control product, not an HBN member-platform authentication/API phase. Its approved architecture and data model are in `plans/architecture/ADR-005-VPS-MANAGEMENT-PANEL.md`; route contract is `plans/architecture/VPS_PANEL_API.md`.
 
@@ -86,3 +86,28 @@ Windows development checks passed: `npm run lint`, `npm run typecheck`, `npm tes
 - [ ] Validate production filesystem permissions, sudo, real cleanup behavior, browser flows and the target VPS.
 
 Windows checks for Phases 3 and 4: `npm run typecheck`, `npm run lint`, `npm test` (10 passed, one symlink test skipped on Windows), `npm run build`, `npm audit --audit-level=moderate` (0 vulnerabilities), and `git diff --check` passed. Linux and browser acceptance remain outstanding. The editor is lazy-loaded; workers are separate assets, though the editor/language bundles are large. Docker volume cleanup permanently removes volume data; folder deletion is empty-only. Upload, text edit and download limits are 3 MB, 512 KB and 10 MB respectively.
+
+## Phase 5 — Docker, Nginx, cron, alerts, backups, terminal
+
+- [x] Add bounded Docker container/image/volume/Compose inventory and fixed container controls.
+- [x] Add validated fixed-template Nginx reverse-proxy site creation, config test/reload and fixed-argument Certbot issuance.
+- [x] Add cron table viewer/editor with syntax validation before install.
+- [x] Add APT refresh and fresh-preview selected-package upgrade controls with password/TOTP approval.
+- [x] Add optional Telegram CPU/memory/disk threshold and configured systemd service alerts; action-authentication lockout alerts remain available.
+- [x] Add compressed local folder + consistent SQLite snapshots, HMAC-signed manifests, daily schedules, seven-version retention per path, download and guarded overlay restore.
+- [x] Add disabled-by-default web terminal with one-use ticket, fresh password/TOTP, one session, five-minute input idle timeout and start/end audit metadata only.
+- [x] Windows checks: typecheck, lint, 10 tests passed (one symlink test skipped on Windows), production build, npm audit (0 vulnerabilities).
+- [ ] Validate Docker/Nginx/cron/APT actions, Telegram alerts, backup restore and PTY behavior on supported Ubuntu before production use.
+
+## Phase 6 — Installer, deployment and hardening
+
+- [x] Add Ubuntu 22.04/24.04 installer with Node.js 24, dedicated sudo-protected account, private config/database/backup directories and build.
+- [x] Add loopback systemd unit, Nginx WebSocket reverse-proxy template, Certbot setup and fast-forward-only update/health-check script.
+- [x] Preserve existing UFW policy; installer does not enable/reset UFW and only adds required ports when it is already active.
+- [x] Document install, bootstrap, TLS, update, secrets and recovery steps.
+- [ ] Validate installer and runtime behavior on Ubuntu; confirm sudo, service permissions, Nginx/TLS, firewall preservation, restore and alert delivery on the target host.
+- [ ] Complete owner browser/device acceptance and recovery drill before declaring production-ready.
+
+### Phase 5/6 limits and verification
+
+Telegram is the only notification channel; SSH failed-login counting, email and S3 are not implemented. Backups cap the selected source folder at 10 GiB, require free-space headroom, and the SQLite snapshot is downloadable but not automatically swapped into the running DB. The terminal runs as the panel account and does not record typed commands. Nginx changes use a generated reverse-proxy template; APT upgrades are limited to fresh-preview selections. Windows verification: `npm run typecheck`, `npm run lint`, `npm test` (10 passed, one symlink test skipped), `npm run build`, `npm audit --audit-level=moderate` (0 vulnerabilities). Linux runtime, installer, sudo, live DNS/TLS, managed operations, browser/device acceptance and production restore remain unverified. Vite notes the large lazy-loaded Monaco chunk.

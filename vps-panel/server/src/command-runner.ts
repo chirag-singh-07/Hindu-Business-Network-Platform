@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 
-export type ManagedCommand = 'systemctl' | 'docker' | 'ufw' | 'fail2ban' | 'pm2' | 'journalctl' | 'apt-get' | 'du' | 'find';
+export type ManagedCommand = 'systemctl' | 'docker' | 'ufw' | 'fail2ban' | 'pm2' | 'journalctl' | 'apt-get' | 'du' | 'find' | 'nginx' | 'crontab' | 'certbot' | 'tar' | 'tee' | 'ln' | 'rm';
 export type CommandResult = { code: number; stdout: string; stderr: string };
 
 const commands: Record<ManagedCommand, string> = {
@@ -13,11 +13,22 @@ const commands: Record<ManagedCommand, string> = {
   'apt-get': '/usr/bin/apt-get',
   du: '/usr/bin/du',
   find: '/usr/bin/find',
+  nginx: '/usr/sbin/nginx',
+  crontab: '/usr/bin/crontab',
+  certbot: '/usr/bin/certbot',
+  tar: '/usr/bin/tar',
+  tee: '/usr/bin/tee',
+  ln: '/usr/bin/ln',
+  rm: '/usr/bin/rm',
 };
 const safePath = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 
 export function runReadCommand(command: ManagedCommand, args: string[], timeoutMs = 5_000): Promise<CommandResult> {
   return runProcess(commands[command], args, undefined, timeoutMs);
+}
+
+export function runInputCommand(command: 'crontab', args: string[], input: string, timeoutMs = 10_000): Promise<CommandResult> {
+  return runProcess(commands[command], args, undefined, timeoutMs, input);
 }
 
 /** Only fixed executables and server-built argv may reach this password-authorized runner. */
@@ -30,14 +41,23 @@ export function runPrivilegedCommand(password: string, command: Exclude<ManagedC
   })();
 }
 
-function runProcess(file: string, args: string[], password: string | undefined, timeoutMs: number): Promise<CommandResult> {
+export function runPrivilegedText(password: string, args: string[], content: string, timeoutMs = 10_000): Promise<CommandResult> {
+  if (process.platform !== 'linux') return Promise.reject(new Error('Privileged operations require Linux.'));
+  if (args.some((arg) => arg.length > 256 || /[\0\r\n]/.test(arg)) || Buffer.byteLength(content) > 64 * 1024) return Promise.reject(new Error('Invalid managed file content.'));
+  return (async () => {
+    try { return await runProcess('/usr/bin/sudo', ['-S', '-k', '--', commands.tee, ...args], password, 10_000, content); }
+    finally { await runProcess('/usr/bin/sudo', ['-K'], undefined, 2_000).catch(() => undefined); }
+  })();
+}
+
+function runProcess(file: string, args: string[], password: string | undefined, timeoutMs: number, stdinData?: string): Promise<CommandResult> {
   if (process.platform !== 'linux') return Promise.resolve({ code: 127, stdout: '', stderr: 'Linux host required.' });
   return new Promise((resolve, reject) => {
     const child = spawn(file, args, {
-      shell: false, windowsHide: true, stdio: password === undefined ? ['ignore', 'pipe', 'pipe'] : ['pipe', 'pipe', 'pipe'],
+      shell: false, windowsHide: true, stdio: password === undefined && stdinData === undefined ? ['ignore', 'pipe', 'pipe'] : ['pipe', 'pipe', 'pipe'],
       env: { PATH: safePath, LANG: 'C', LC_ALL: 'C' },
     });
-    const secret = password === undefined ? undefined : Buffer.from(`${password}\n`, 'utf8');
+    const secret = password === undefined && stdinData === undefined ? undefined : Buffer.from(password === undefined ? stdinData! : `${password}\n${stdinData ?? ''}`, 'utf8');
     let stdout = '';
     let stderr = '';
     let settled = false;

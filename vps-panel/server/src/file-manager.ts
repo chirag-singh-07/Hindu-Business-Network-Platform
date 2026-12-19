@@ -68,6 +68,13 @@ export class FileManagerService {
     catch { throw new ActionError('This file is not valid UTF-8 text.', 415); }
   }
 
+  async resolvePath(rootId: string, path: string): Promise<{ absolute: string; root: string; relativePath: string }> {
+    const { target, root: canonicalRoot } = await this.target(rootId, path);
+    const info = await lstat(target).catch(() => null);
+    if (!info?.isFile() && !info?.isDirectory()) throw new ActionError('Choose an existing file or folder inside an allowed root.', 404);
+    return { absolute: target, root: canonicalRoot, relativePath: relative(canonicalRoot, target).split(sep).join('/') };
+  }
+
   async download(rootId: string, path: string): Promise<{ name: string; content: Buffer }> {
     const { target } = await this.target(rootId, path);
     const stat = await lstat(target).catch(() => null);

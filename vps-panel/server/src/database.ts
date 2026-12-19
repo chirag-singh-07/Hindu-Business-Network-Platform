@@ -99,6 +99,18 @@ db.exec(`
     disks TEXT NOT NULL,
     host TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS panel_settings (
+    setting_key TEXT PRIMARY KEY,
+    setting_value TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS backup_records (
+    filename TEXT PRIMARY KEY,
+    root_id TEXT NOT NULL,
+    relative_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    size_bytes INTEGER NOT NULL
+  );
 `);
 try { chmodSync(config.databasePath, 0o600); } catch { /* Windows development uses ACLs. */ }
 

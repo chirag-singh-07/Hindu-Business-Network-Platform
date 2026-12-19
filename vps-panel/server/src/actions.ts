@@ -69,7 +69,7 @@ export class ActionService {
 
   describe(action: string, parameters: Record<string, unknown>) {
     if (!Object.hasOwn(actionRegistry, action)) {
-      if (['project.control', 'project.delete', 'firewall.rule.add', 'firewall.rule.delete', 'fail2ban.unban', 'file.upload', 'file.edit', 'file.rename', 'file.delete', 'folder.create', 'folder.delete', 'storage.cleanup'].includes(action)) return describeOperation(action as OperationAction, parameters);
+      if (['project.control', 'project.delete', 'firewall.rule.add', 'firewall.rule.delete', 'fail2ban.unban', 'file.upload', 'file.edit', 'file.rename', 'file.delete', 'folder.create', 'folder.delete', 'storage.cleanup', 'terminal.open', 'terminal.toggle', 'cron.save', 'apt.update', 'apt.upgrade', 'nginx.site.add', 'nginx.config.test', 'nginx.reload', 'nginx.ssl.issue', 'backup.create', 'backup.restore', 'backup.schedule'].includes(action)) return describeOperation(action as OperationAction, parameters);
       throw new Error('Unknown action');
     }
     const name = action as keyof typeof actionRegistry;
@@ -85,7 +85,7 @@ export class ActionService {
     return { nonce, expiresAt, action: description };
   }
 
-  async authorize(approval: z.infer<typeof approvalSchema>, session: SessionForAction, executeAction = false): Promise<VerifyResult> {
+  async authorize(approval: z.infer<typeof approvalSchema>, session: SessionForAction & { userId: string }, executeAction = false): Promise<VerifyResult> {
     try { return await this.authorizeInternal(approval, session, executeAction); }
     finally { approval.vpsPassword = ''; }
   }
@@ -128,7 +128,7 @@ export class ActionService {
     let result: unknown;
     try {
       passwordValid = await this.verifyPassword(approval.vpsPassword);
-      if (passwordValid && executeAction) result = await this.execute(description.action, approval.parameters, approval.vpsPassword);
+      if (passwordValid && executeAction) result = await this.execute(description.action, approval.parameters, approval.vpsPassword, session.userId);
     } catch (error) {
       audit({ actorId: session.userId, action: description.action, target: description.target, ip: session.ip, outcome: 'failure', reason: 'execution_failed' });
       if (error instanceof ActionError) throw error;
@@ -146,13 +146,13 @@ export class ActionService {
     return { action: description.action, ...(executeAction ? { result } : {}) };
   }
 
-  async execute(action: ActionName, parameters: Record<string, unknown>, password: string): Promise<unknown> {
+  async execute(action: ActionName, parameters: Record<string, unknown>, password: string, userId = ''): Promise<unknown> {
     if (action === 'metrics.refresh') {
       const sample = await this.metrics.collectNow();
       return { message: 'Metrics snapshot refreshed.', sampledAt: sample.sampledAt };
     }
     if (action === 'account.setup') throw new ActionError('Setup is completed by its dedicated endpoint.', 400);
-    return this.operations.execute(action, parameters, password);
+    return this.operations.execute(action, parameters, password, userId);
   }
 }
 
