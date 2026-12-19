@@ -1,5 +1,9 @@
 # Phase 15 — DEPLOYMENT
 
+## 2026-12-19 — Release 563f16f
+
+The VPS deployment script built backend, landing, member and admin from `main`, created missing indexes including commerce collections, switched `/srv/hbn/current` to `563f16f-25c4ruVl`, restarted only the four HBN units, and passed their health probes. Nginx syntax remained valid. The new landing pages initially showed unavailable dynamic pricing because `/srv/hbn/shared/website.env` did not exist on this older install. Created it with only `HBN_API_BASE_URL=https://api.hindubusinessnetwork.in/api/v1`, installed the same value into the current site's `.env.production`, and restarted only `hbn-site.service`. Homepage pricing and the seven-day refund route then rendered correctly. Public URLs and anonymous referral guard passed; no live payment or signed-in regression tests were run. Earlier non-HBN listening ports remained present. The previous release is linked for rollback.
+
 ## 2026-12-19 - Public site environment
 `deploy.sh` optionally copies `/srv/hbn/shared/website.env` into the public website release at build time and sets the production member-site URL. `website/.env.example` leaves the HBN WhatsApp number blank by default; the contact action stays hidden until a real number is configured. The VPS guide documents this file. The VPS has not been updated because SSH authentication is unavailable from the current environment.
 

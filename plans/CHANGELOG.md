@@ -455,3 +455,7 @@ Added a disposable MongoDB replica-set integration suite with synthetic users, s
 - Added approved monthly and annual pricing math, server-side catalog, Razorpay provider boundary, admin commercial settings, checkout and payment status reconciliation, refund requests and processing. Checkout remains disabled by default and requires configured credentials.
 - Connected member billing, admin pricing/refund controls, landing price summary and Flutter membership prices. Added mobile direct referrals and fixed public business audience editing.
 - Added a draft refund policy page. Production payment, refund, receipt and device validation remain open; see CURRENT_STATUS and Phase 06.
+# 2026-12-19 — VPS deployment of commerce and referral release
+
+Deployed `563f16f` to all four HBN services and verified public health, commerce pricing, directory, refund, member login and admin login routes. Added the missing HBN landing runtime API configuration on the VPS so dynamic prices and refund days render correctly. The prior HBN release remains available for rollback. Paid checkout remains disabled pending live gateway setup and verification. Hindi support is deferred by owner request.
+

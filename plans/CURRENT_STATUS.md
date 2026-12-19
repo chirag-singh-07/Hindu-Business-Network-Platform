@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-19 — VPS release 563f16f verified
+
+Deployed `563f16f` via `/srv/hbn/repo/deploy.sh` to `/srv/hbn/releases/563f16f-25c4ruVl`; previous release `8045cd8` remains linked for rollback. All four HBN user services passed the script's health checks. The public API health/catalog/directory, landing homepage/directory/refund, member login/refund redirect and admin login returned HTTP 200. Anonymous `/referrals/me` returned 401. The commerce catalog shows ₹590/month and ₹5,664/year after tax, seven refund days and checkout disabled. The live homepage shows ₹500/month and ₹4,800/year before tax. Fixed a missing VPS landing runtime API setting by creating `/srv/hbn/shared/website.env` and copying it to the current site release, then restarting only `hbn-site.service`; future deploys copy the shared file. Other previously identified listening ports remain present, and `nginx -t` passed. No signed-in browser flows, actual payment, OTP or phone-device checks were run in this deployment. Hindi support is deferred at the owner's request.
+
 ## 2026-12-19 - Phase 1 direct referrals
 - Added direct referral codes and signup attribution for active member referrers. Email-verified active accounts count on the owner's private `/member/referrals` dashboard. The page supports copying and WhatsApp sharing, and registration accepts links with `?ref=`.
 - The API exposes only the current member's code and aggregate count; referral fields are hidden by default. Rewards and multi-level commissions are not active while paid membership/payment verification and reward terms are pending. See `plans/features/REFERRALS.md`.

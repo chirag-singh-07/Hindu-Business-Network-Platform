@@ -78,11 +78,12 @@ Paste the generated value into AUTH_ACCESS_TOKEN_SECRET once. Fill MONGODB_URI,
 RESEND_API_KEY and EMAIL_FROM (a verified email). Keep all other values.
 Use one KEY=value per line without export. Protect the file and keep it
 outside Git. Never replace it during redeploys. The API binds only to loopback.
-Set NEXT_PUBLIC_HBN_WHATSAPP_NUMBER in shared/website.env to HBN's official
-international phone number using digits only. Leave it empty to hide the public
-WhatsApp contact button. The release script sets the member-site and API URLs at
-build time; the public directory reads the API through the server-only
-HBN_API_BASE_URL setting.
+Keep HBN_API_BASE_URL=https://api.hindubusinessnetwork.in/api/v1 in
+shared/website.env. The release script copies this file into each site release;
+the public directory, pricing and refund policy use it at runtime. Add the
+official international WhatsApp number in the super-admin Billing & contact
+page. Leave it blank to hide the public contact button. The release script
+sets the member-site URL at build time.
 The browser apps proxy /api/v1 on their own hosts for host-only cookies and
 CSRF. External clients can use the api domain. Nginx forwards /api/v1/live
 for WebSocket upgrades. Do not point the member bundle at a sibling domain.
