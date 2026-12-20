@@ -2,7 +2,7 @@
 
 ## 2026-12-20 business logo fix
 
-The member's selected `.png` file contained valid JPEG bytes. Business creation previously rejected the browser's PNG MIME label even though the file decoded correctly. New uploads now validate the actual JPEG/PNG/WebP signature and decoder result, enforce 5 MiB and 25 megapixels, and store resized metadata-free WebP. The exact failing photo and four focused tests passed locally; backend typecheck, lint, build and all 47 tests passed. Live deployment and user retry remain pending.
+The member's selected `.png` file contained valid JPEG bytes. Business creation previously rejected the browser's PNG MIME label even though the file decoded correctly. New uploads now validate the actual JPEG/PNG/WebP signature and decoder result, enforce 5 MiB and 25 megapixels, and store resized metadata-free WebP. The exact failing photo and four focused tests passed locally; backend typecheck, lint, build and all 47 tests passed. Release `d3b5512` is live; VPS runtime normalization and HBN health checks passed. The member's own retry remains unverified.
 
 ## 2026-12-20 fictional showcase profiles
 

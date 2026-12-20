@@ -1,6 +1,6 @@
 # 2026-12-20 — Business logo upload compatibility
 
-Fixed a valid JPEG photo named `.png` being rejected during business setup. The backend now validates the actual image bytes and decoder format instead of requiring the browser MIME label to match the filename, then saves a resized metadata-free WebP. Added tests for mislabeled JPEG, valid PNG/WebP and unsupported bytes. Backend typecheck, lint, build and 47 tests passed. Live deployment and member retry are pending.
+Fixed a valid JPEG photo named `.png` being rejected during business setup. The backend now validates the actual image bytes and decoder format instead of requiring the browser MIME label to match the filename, then saves a resized metadata-free WebP. Added tests for mislabeled JPEG, valid PNG/WebP and unsupported bytes. Backend typecheck, lint, build and 47 tests passed. Deployed `d3b5512` on the VPS; runtime normalization and HBN site health checks passed. The member's own retry remains unverified.
 
 # 2026-12-20 — Fictional member feed fixtures
 
