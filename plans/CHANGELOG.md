@@ -10,6 +10,10 @@
 
 # Changelog
 
+## 2026-12-20 — VPS panel shared-host deployment
+
+Added a dedicated installer for an existing VPS that avoids system Node replacement, shared package upgrades and firewall edits; added a private bootstrap-token helper. Corrected systemd client asset lookup and service-user read access, selected the isolated Node 24 for builds and runtime, added health-checked update rollback, and locked the Linux x64 native packages needed by TypeScript, Vite, Tailwind and Lightning CSS. Deployed the panel to its HTTPS subdomain with separate account/config/data paths. Public health and existing HBN site checks pass. First-admin enrollment and live protected-action/recovery checks remain pending.
+
 ## 2026-12-19 — VPS management panel Phases 3 and 4
 
 Added a bounded PM2/Docker/systemd/Nginx/file-log viewer with search, severity filtering, pause/resume, auto-scroll, download and WebSocket tail. Added configured-root storage usage, largest-file summaries, guarded browsing, uploads/downloads, rename/delete, folder creation, Monaco text editing and preview-bound cleanup options. File actions use one-use step-up approvals and password verification; destructive actions require TOTP. Limits cover roots, symlinks, traversal, item counts and file sizes. Typecheck, lint, production build, 10 tests (one Windows-skipped symlink case) and dependency audit (zero vulnerabilities) pass. Linux runtime checks remain pending.

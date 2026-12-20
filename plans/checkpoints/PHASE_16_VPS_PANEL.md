@@ -1,5 +1,14 @@
 # Phase 16 — Standalone VPS Management Panel
 
+## 2026-12-20 — Shared VPS installation
+
+- [x] Confirmed panel DNS points to the VPS; preflight checked port 4030, existing Nginx, Certbot, isolated Node 24 and available resources.
+- [x] Installed only the new `hbn-vps-panel.service`, `/opt/hbn-vps-panel` release tree, `/etc/hbn-vps-panel` config, `/var/lib/hbn-vps-panel` data directory and panel Nginx site. The service listens on loopback; public HTTPS, UI/API health and HTTP redirect pass.
+- [x] Linux lint, typecheck, 11 tests and production build pass. Fixed missing Linux optional dependencies and release permissions discovered during the install. Existing HBN landing/member/admin/API URLs all returned 200; Docker remained active with eight containers. System Node 20 and UFW settings were not changed.
+- [ ] Owner sets `hbn-panel` OS password privately, generates a one-time token, enrolls the first web admin and saves recovery codes.
+- [ ] Validate Linux sudo, protected operations, WebSocket/browser/mobile layout, update rollback, certificate renewal, backup restore and recovery drill before production acceptance.
+
+
 **Status:** Phases 1–6 implemented; Linux runtime verification and production acceptance pending. **Started:** 2026-12-19.
 
 This is a separate VPS-control product, not an HBN member-platform authentication/API phase. Its approved architecture and data model are in `plans/architecture/ADR-005-VPS-MANAGEMENT-PANEL.md`; route contract is `plans/architecture/VPS_PANEL_API.md`.
