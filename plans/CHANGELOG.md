@@ -12,7 +12,7 @@
 
 ## 2026-12-20 — VPS panel shared-host deployment
 
-Added a dedicated installer for an existing VPS that avoids system Node replacement, shared package upgrades and firewall edits; added a private bootstrap-token helper. Corrected systemd client asset lookup and service-user read access, selected the isolated Node 24 for builds and runtime, added health-checked update rollback, and locked the Linux x64 native packages needed by TypeScript, Vite, Tailwind and Lightning CSS. Deployed the panel to its HTTPS subdomain with separate account/config/data paths. Public health and existing HBN site checks pass. First-admin enrollment and live protected-action/recovery checks remain pending.
+Added a dedicated installer for an existing VPS that avoids system Node replacement, shared package upgrades and firewall edits; added a private bootstrap-token helper. Corrected systemd client asset lookup and service-user read access, selected the isolated Node 24 for builds and runtime, added health-checked update rollback, and locked the Linux x64 native packages needed by TypeScript, Vite, Tailwind and Lightning CSS. Deployed the panel to its HTTPS subdomain with separate account/config/data paths. Enabled local network-interface discovery for metrics; eight samples were recorded. The VPS updater passed its full build, tests and release switch; an earlier failed switch rolled back successfully. Public health, access-control and existing HBN site checks pass. First-admin enrollment and live protected-action/recovery checks remain pending.
 
 ## 2026-12-19 — VPS management panel Phases 3 and 4
 

@@ -5,6 +5,7 @@
 - [x] Confirmed panel DNS points to the VPS; preflight checked port 4030, existing Nginx, Certbot, isolated Node 24 and available resources.
 - [x] Installed only the new `hbn-vps-panel.service`, `/opt/hbn-vps-panel` release tree, `/etc/hbn-vps-panel` config, `/var/lib/hbn-vps-panel` data directory and panel Nginx site. The service listens on loopback; public HTTPS, UI/API health and HTTP redirect pass.
 - [x] Linux lint, typecheck, 11 tests and production build pass. Fixed missing Linux optional dependencies and release permissions discovered during the install. Existing HBN landing/member/admin/API URLs all returned 200; Docker remained active with eight containers. System Node 20 and UFW settings were not changed.
+- [x] Ran the panel release updater on the VPS. Its health failure restored the prior release; the corrected updater then passed and switched releases. The systemd metrics fix wrote eight samples with no new sampling errors. Anonymous dashboard access returned 401 and a write without the allowed origin returned 403.
 - [ ] Owner sets `hbn-panel` OS password privately, generates a one-time token, enrolls the first web admin and saves recovery codes.
 - [ ] Validate Linux sudo, protected operations, WebSocket/browser/mobile layout, update rollback, certificate renewal, backup restore and recovery drill before production acceptance.
 
