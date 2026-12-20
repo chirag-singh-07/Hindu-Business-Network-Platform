@@ -2,7 +2,7 @@
 
 ## 2026-12-20 profile page
 
-My profile now opens an owner profile view with real personal/business data, post and follower counts, a paginated post grid, About, and the existing edit forms. The picture uses a protected owner-only API route; no public-listing opt-in is required to see one's own picture. The mobile layout has a three-column grid, compact statistics and accessible tabs. Missing profile, posts, or image have fallbacks; API errors offer retry. Backend typecheck, lint and build passed; all 48 backend tests passed, including the owner-lookup test. Member website typecheck, lint and production build passed. Browser/mobile visual acceptance and live signed-in logo read remain to be verified.
+My profile now opens an owner profile view with real personal/business data, post and follower counts, a paginated post grid, About, and the existing edit forms. The picture uses a protected owner-only API route; no public-listing opt-in is required to see one's own picture. The mobile layout has a three-column grid, compact statistics and accessible tabs. Missing profile, posts, or image have fallbacks; API errors offer retry. Backend typecheck, lint and build passed; all 48 backend tests passed, including the owner-lookup test. Member website typecheck, lint and production build passed. Deployed `ee8e613` to the VPS. A signed-in demo member's personal/business data, statistics and posts loaded; the picture returned 200 WebP and the anonymous request returned 401. Landing, member profile, admin login and VPS panel returned 200; listening socket count stayed at 34. Browser/mobile visual acceptance remains to be verified.
 
 
 ## 2026-12-20 VPS release check

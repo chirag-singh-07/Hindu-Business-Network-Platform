@@ -2,7 +2,7 @@
 
 ## 2026-12-20 — Member website profile view
 
-My profile now shows the signed-in member's personal and business details, real post/follower/following counts, a paged post grid, and the existing edit forms. A new member-authenticated, owner-derived `GET /api/v1/members/me/business-logo` serves the private business picture as WebP with no-store headers. Missing pictures fall back to initials. Verification and deployment results are recorded in Phase 12. Preserve the unrelated untracked `.worktrees/` folder.
+My profile now shows the signed-in member's personal and business details, real post/follower/following counts, a paged post grid, and the existing edit forms. A new member-authenticated, owner-derived `GET /api/v1/members/me/business-logo` serves the private business picture as WebP with no-store headers. Missing pictures fall back to initials. Backend typecheck, lint, build and all 48 tests passed; member website typecheck, lint and build passed. Deployed `ee8e613` to `/srv/hbn/releases/ee8e613-ZS4NTbxC`. A signed-in fictional demo member's personal/business profiles, two posts and counts loaded; its private picture returned 200 `image/webp`, while anonymous access returned 401. Landing, member profile, admin login and VPS panel URLs returned 200; listening sockets remained at 34. Browser/device visual acceptance is still pending. Preserve the unrelated untracked `.worktrees/` folder.
 
 
 ## 2026-12-20 — Business logo upload MIME mismatch fix

@@ -1,6 +1,6 @@
 # 2026-12-20 — Member profile page
 
-Added a responsive My profile view with business picture, live community counts, post grid, About and Edit tabs. Added an authenticated owner-only business-picture endpoint and a focused owner lookup test. Original personal and business edit forms remain available in Edit.
+Added a responsive My profile view with business picture, live community counts, post grid, About and Edit tabs. Added an authenticated owner-only business-picture endpoint and a focused owner lookup test. Original personal and business edit forms remain available in Edit. Deployed `ee8e613`; signed-in private picture read returned WebP, anonymous read returned 401, and the four existing site URLs returned 200.
 
 # 2026-12-20 — Business logo upload compatibility
 
