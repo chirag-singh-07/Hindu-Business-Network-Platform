@@ -35,6 +35,8 @@ export class PaymentOrder {
   @Prop({ required: true }) status!: 'creating' | 'pending' | 'paid' | 'refund_requested' | 'refunding' | 'refunded' | 'failed';
   @Prop({ required: true }) settingsRevision!: number;
   @Prop({ required: true }) subtotalMinor!: number;
+  @Prop({ default: 0 }) creditAppliedMinor!: number;
+  @Prop({ type: Types.ObjectId, default: null }) referralCreditId!: Types.ObjectId | null;
   @Prop({ required: true }) taxMinor!: number;
   @Prop({ required: true }) totalMinor!: number;
   @Prop({ required: true }) taxPercent!: number;

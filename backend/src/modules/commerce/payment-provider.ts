@@ -1,11 +1,14 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export type CapturedPayment = { id: string; order_id: string; status: string; amount: number; currency: string; amount_refunded: number; captured: boolean };
 export interface PaymentProvider {
   readonly name: string;
   ready(): boolean;
   publicKey(): string | null;
+  verifyCheckout(orderId: string, paymentId: string, signature: string): boolean;
+  verifyWebhook(rawBody: Buffer, signature: string): boolean;
   createOrder(amount: number, receipt: string): Promise<{ id: string }>;
   payments(orderId: string): Promise<CapturedPayment[]>;
   refund(paymentId: string, amount: number, key: string): Promise<{ id: string; status: string; amount: number; payment_id: string; currency: string }>;
@@ -19,9 +22,22 @@ export class RazorpayProvider implements PaymentProvider {
   constructor(@Inject(ConfigService) private readonly config: ConfigService) {}
   ready() {
     return this.config.get('PAYMENT_PROVIDER') === 'razorpay' &&
-      Boolean(this.config.get('RAZORPAY_KEY_ID') && this.config.get('RAZORPAY_KEY_SECRET'));
+      Boolean(this.config.get('RAZORPAY_KEY_ID') && this.config.get('RAZORPAY_KEY_SECRET') &&
+        this.config.get('RAZORPAY_WEBHOOK_SECRET'));
   }
   publicKey() { return this.ready() ? this.config.get<string>('RAZORPAY_KEY_ID')! : null; }
+  verifyCheckout(orderId: string, paymentId: string, signature: string): boolean {
+    if (!this.ready() || !/^[a-fA-F0-9]{64}$/.test(signature)) return false;
+    const expected = createHmac('sha256', this.config.getOrThrow<string>('RAZORPAY_KEY_SECRET'))
+      .update(`${orderId}|${paymentId}`).digest();
+    return timingSafeEqual(expected, Buffer.from(signature, 'hex'));
+  }
+  verifyWebhook(rawBody: Buffer, signature: string): boolean {
+    if (!this.ready() || !/^[a-fA-F0-9]{64}$/.test(signature)) return false;
+    const expected = createHmac('sha256', this.config.getOrThrow<string>('RAZORPAY_WEBHOOK_SECRET'))
+      .update(rawBody).digest();
+    return timingSafeEqual(expected, Buffer.from(signature, 'hex'));
+  }
   private async request<T>(path: string, body?: object, headers: Record<string, string> = {}): Promise<T> {
     if (!this.ready()) throw new ServiceUnavailableException('Payments are not available yet');
     try {

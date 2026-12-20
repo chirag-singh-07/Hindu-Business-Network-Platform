@@ -1,5 +1,9 @@
 # Database Documentation — MongoDB Logical Model
 
+## Commerce and business exchange, 2026-12-20
+
+`payment_orders` holds immutable price/tax/refund snapshots, provider IDs, status and the optional applied referral credit amount/ID. `referral_credits` has a unique referredUserId, referrerId, source paid order, maturity date and pending/reserved/redeemed/revoked state. `commerce_webhook_events` records processed provider event IDs for idempotent captured-payment handling. `business_requirements` stores member-owned text listings with pending/approved/rejected/closed moderation state. `business_requirement_responses` stores one private response per member/requirement; its pair has a unique index. Public requirement projections exclude account references and response content. All collections need production indexes through `backend/scripts/production-indexes.cjs` before traffic.
+
 ## Member API storage, 2026-12-17
 
 - `saved_posts` has a unique userId and postId pair, an owner and creation cursor index and a postId cleanup index. Published posts are joined on read.
@@ -10,7 +14,7 @@
 
 ## Direct referrals, 2026-12-19
 
-`users` stores a unique sparse `referralCode` and optional `referredBy` member ObjectId. Both fields are excluded by default from document projections. The referral dashboard selects the code only for its owner and returns an aggregate count of active member accounts. New accounts get a code at registration; older accounts receive one on first dashboard access. The indexes are declared on the user schema and included by the production index preparation script. No referral rewards ledger exists while paid conversion policy and payment verification are deferred.
+`users` stores a unique sparse `referralCode` and optional `referredBy` member ObjectId. Both fields are excluded by default from document projections. The referral dashboard selects the code only for its owner and returns aggregate verified registration and credit counts. New accounts get a code at registration; older accounts receive one on first dashboard access. The indexes are declared on the user schema and included by the production index preparation script.
 
 ## 2026-12-14 - Post photos and feed refresh
 

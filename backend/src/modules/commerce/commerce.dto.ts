@@ -13,6 +13,10 @@ export class CheckoutDto {
   @IsString() @Matches(/^[a-zA-Z0-9_-]{16,80}$/) requestKey!: string;
   @IsInt() @Min(0) settingsRevision!: number;
 }
+export class ConfirmPaymentDto {
+  @IsString() @Matches(/^pay_[A-Za-z0-9]+$/) paymentId!: string;
+  @IsString() @Matches(/^[a-fA-F0-9]{64}$/) signature!: string;
+}
 export class RefundDto {
   @IsString() @MinLength(5) @MaxLength(500) reason!: string;
 }

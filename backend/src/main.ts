@@ -10,7 +10,7 @@ import { ensureSrvDnsInDevelopment } from './config/dns-fallback';
 
 async function bootstrap(): Promise<void> {
   ensureSrvDnsInDevelopment(process.env.MONGODB_URI);
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true, rawBody: true });
   const config = app.get(ConfigService);
   const env = config.getOrThrow<string>('NODE_ENV');
   const prefix = config.getOrThrow<string>('API_PREFIX');

@@ -1,15 +1,23 @@
 # Connecting the HBN clients
 
+## Commerce and business requirements update (2026-12-20)
+
+Checkout requires `PAYMENT_PROVIDER=razorpay`, the server key ID/secret, a separate `RAZORPAY_WEBHOOK_SECRET`, and the super-admin checkout switch. `POST /commerce/payments/:id/confirm` accepts `{paymentId,signature}` from Razorpay Checkout, verifies it against the stored server-created order ID and reconciles captured provider status before activating membership. `POST /commerce/webhook` verifies the signature over the exact raw body and event ID; captured/order-paid events query the provider and use idempotent reconciliation. Checkout stays disabled without complete server configuration. Member payment records include `creditAppliedMinor`; tax is recalculated after a referral credit. No automatic renewal is configured, and the downloaded receipt remains a payment record rather than a finalized tax invoice.
+
+The direct-referral reward is ₹100 toward one later renewal, available after the referred member's verified paid order passes its refund window. `GET /referrals/me` includes counts and available minor-unit credit. Super admins can read aggregate credit status at `GET /admin/commerce/referrals` and cursor-paged credit records at `GET /admin/commerce/referrals/list`. See `plans/features/REFERRALS.md` for reversal and open chargeback rules.
+
+Business requirements are text-only and moderated. Anonymous `GET /requirements/public` and `GET /requirements/public/:id` expose approved records from active members only. Member routes `GET /requirements/mine`, `POST /requirements`, `PATCH /requirements/:id/close`, `POST /requirements/:id/responses` and owner-only `GET /requirements/:id/responses` derive identity from the bearer token. Staff browser routes `GET /admin/requirements` and `POST /admin/requirements/:id/review` support approval/rejection with a reason. See `plans/features/BUSINESS_REQUIREMENTS.md`.
+
 ## Commerce (2026-12-19, not yet live-payment verified)
 
-Public `GET /api/v1/commerce/catalog` supplies prices in minor INR units, tax, refund days, WhatsApp contact and `checkoutAvailable`. Member bearer routes `POST /commerce/checkout`, `GET /commerce/payments`, `POST /commerce/payments/:id/sync`, and `POST /commerce/payments/:id/refund` are token owner scoped. Super-admin browser routes `GET/PATCH /admin/commerce/settings`, `GET /admin/commerce/payments`, and `POST /admin/commerce/payments/:id/refund` require `X-Client-Type: browser`. Configure `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` on the backend server, then enable checkout in admin. The current downloaded receipt is a payment record rather than a finalized tax invoice. Confirm the legal operator, support and invoice details before enabling production checkout.
+Public `GET /api/v1/commerce/catalog` supplies prices in minor INR units, tax, refund days, WhatsApp contact and `checkoutAvailable`. Member bearer routes `POST /commerce/checkout`, `GET /commerce/payments`, `POST /commerce/payments/:id/sync`, and `POST /commerce/payments/:id/refund` are token owner scoped. Super-admin browser routes `GET/PATCH /admin/commerce/settings`, `GET /admin/commerce/payments`, and `POST /admin/commerce/payments/:id/refund` require `X-Client-Type: browser`. Configure the provider secrets listed above on the backend server, then enable checkout in admin after test mode acceptance. The current downloaded receipt is a payment record rather than a finalized tax invoice. Confirm legal operator, support and invoice details before enabling production checkout.
 
 ## Direct referrals (2026-12-19)
 
 - `POST /auth/register` accepts optional `referralCode` (20 hexadecimal characters). It must match an active member's code; invalid or inactive codes are rejected. New accounts receive a unique code automatically.
 - `GET /referrals/me` requires an active member bearer token and returns that member's unique referral code, verified direct registration count, and reward status. Existing members receive a code on first dashboard access.
 - Share registration links as `/register?ref=<code>`. The backend records one referrer on an account. Only active member accounts count as verified registrations; responses contain aggregate counts and no referred-user identities or contact data.
-- Attribution is direct only. Rewards remain unavailable until paid membership and successful payment can be verified and terms are approved. No reward grants or multi-level commissions are implemented.
+- Attribution is direct only. Paid referral credits use verified captured payments and a post-refund-window eligibility date. There are no cash payouts or multi-level commissions.
 
 ## Member policies and APIs
 

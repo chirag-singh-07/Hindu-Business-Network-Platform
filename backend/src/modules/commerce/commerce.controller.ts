@@ -1,4 +1,5 @@
-import { Body, Controller, ForbiddenException, Get, Inject, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Headers, Inject, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import type { RawBodyRequest } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { AuthGuard } from '../identity/auth.guard';
@@ -7,13 +8,19 @@ import { SuperAdminGuard } from '../admin/super-admin.guard';
 import { MembershipRoleGuard } from '../membership/membership-role.guard';
 import { CommerceService } from './commerce.service';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-import { CheckoutDto, CommerceSettingsDto, RefundDto } from './commerce.dto';
+import { CheckoutDto, CommerceSettingsDto, ConfirmPaymentDto, RefundDto } from './commerce.dto';
 type MemberRequest = Request & { user: { id: string } };
 
 @Controller('commerce')
 export class CommerceController {
   constructor(@Inject(CommerceService) private readonly commerce: CommerceService) {}
   @Get('catalog') catalog() { return this.commerce.catalog(); }
+  @Post('webhook')
+  @Throttle({ default: { limit: 120, ttl: 60000 } })
+  webhook(@Req() req: RawBodyRequest<Request>, @Headers('x-razorpay-signature') signature?: string,
+    @Headers('x-razorpay-event-id') eventId?: string, @Body() payload?: Record<string, unknown>) {
+    return this.commerce.webhook(req.rawBody, signature, eventId, payload ?? {});
+  }
   @Post('checkout')
   @UseGuards(AuthGuard, MembershipRoleGuard)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
@@ -30,6 +37,12 @@ export class CommerceController {
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   sync(@Req() req: MemberRequest, @Param('id') id: string) {
     return this.commerce.synchronize(req.user.id, id);
+  }
+  @Post('payments/:id/confirm')
+  @UseGuards(AuthGuard, MembershipRoleGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  confirm(@Req() req: MemberRequest, @Param('id') id: string, @Body() dto: ConfirmPaymentDto) {
+    return this.commerce.confirm(req.user.id, id, dto);
   }
   @Post('payments/:id/refund')
   @UseGuards(AuthGuard, MembershipRoleGuard)
@@ -57,5 +70,11 @@ export class CommerceAdminController {
   }
   @Get('payments') payments(@Req() req: MemberRequest, @Query('before') before?: string) {
     this.actor(req); return this.commerce.adminPayments(before);
+  }
+  @Get('referrals') referrals(@Req() req: MemberRequest) {
+    this.actor(req); return this.commerce.adminReferralSummary();
+  }
+  @Get('referrals/list') referralCredits(@Req() req: MemberRequest, @Query('before') before?: string) {
+    this.actor(req); return this.commerce.adminReferralCredits(before);
   }
 }

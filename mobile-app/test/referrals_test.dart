@@ -10,7 +10,7 @@ class ReferralSession extends Session {
   Future<Json> Function() reply = () async => {
     'referralCode': '0123456789abcdef0123',
     'verifiedRegistrations': 0,
-    'rewards': {'available': false, 'status': 'awaiting_paid_membership'},
+    'rewards': {'available': true, 'status': 'active', 'availableMinor': 0, 'pendingCredits': 0},
   };
   final paths = <String>[];
   @override
@@ -51,7 +51,7 @@ void main() {
   );
 
   testWidgets(
-    'narrow large-text dark layout remains scrollable and rewards disabled',
+    'narrow large-text dark layout remains scrollable with credits',
     (tester) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1;
@@ -71,11 +71,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Rewards are not available yet'),
+        find.text('Direct referral credits'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Rewards are not available yet'), findsOneWidget);
+      expect(find.text('Direct referral credits'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

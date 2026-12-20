@@ -1,5 +1,9 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-20 business exchange and native checkout
+
+Added browse/post/respond/close/share and private response views for business requirements in Settings. Membership billing now uses the official Razorpay Flutter SDK when the backend enables checkout, with server order creation, signed callback confirmation, status/history, resume and refund request. Direct referral credit totals appear on the invite screen. Flutter analysis, all 51 tests and the final Android debug build passed. No real provider payment or signed-in device flow was verified.
+
 ## 2026-12-19 referrals, privacy and membership
 
 Added the member's direct referral dashboard with copy and WhatsApp sharing, skeleton and retry states. The business editor now preserves public listing and independent public contact visibility. Membership reads the shared commerce catalog for monthly and annual totals. Referral rewards and mobile in-app checkout remain unavailable. Dart analysis and all 51 tests passed after the membership display change. Android debug build passed before that final display change; rebuild it before a device release.

@@ -117,6 +117,38 @@ async function check() {
       c = await account('hidden', 'member', 'private'),
       admin = await account('staff', 'admin'),
       owner = await account('owner', 'super_admin');
+    const requirement = (await call('post', 'requirements', a.token, {
+      kind: 'buy', title: 'Bulk cotton packaging',
+      description: 'Looking for a reliable supplier of bulk cotton packaging in Jaipur.',
+      city: 'Jaipur', state: 'Rajasthan',
+    }, 201)).body;
+    await call('post', 'requirements', a.token, {
+      kind: 'sell', title: '          ', description: '                         ',
+      city: 'Jaipur', state: 'Rajasthan',
+    }, 400);
+    assert.equal(requirement.status, 'pending');
+    assert.equal((await call('get', 'requirements/public', null)).body.items.length, 0);
+    await call('get', 'requirements/public/' + requirement.id, null, null, 404);
+    await call('get', 'admin/requirements', a.token, null, 403, browser);
+    await call('post', 'admin/requirements/' + requirement.id + '/review', admin.token,
+      { decision: 'approved', reason: 'Relevant business opportunity' }, 403);
+    await call('post', 'admin/requirements/' + requirement.id + '/review', admin.token,
+      { decision: 'approved', reason: 'Relevant business opportunity' }, 201, browser);
+    const publicRequirement = (await call('get', 'requirements/public/' + requirement.id, null)).body;
+    assert.equal(publicRequirement.title, requirement.title);
+    assert.equal(publicRequirement.ownerId, undefined);
+    await call('post', 'requirements/' + requirement.id + '/responses', null,
+      { message: 'We can supply this.' }, 401);
+    await call('post', 'requirements/' + requirement.id + '/responses', a.token,
+      { message: 'We can supply this.' }, 403);
+    await call('post', 'requirements/' + requirement.id + '/responses', b.token,
+      { message: 'We can supply this material in Jaipur.' }, 201);
+    await call('get', 'requirements/' + requirement.id + '/responses', b.token, null, 404);
+    assert.equal((await call('get', 'requirements/' + requirement.id + '/responses', a.token)).body.items.length, 1);
+    await call('patch', 'requirements/' + requirement.id + '/close', b.token, null, 404);
+    await call('patch', 'requirements/' + requirement.id + '/close', a.token);
+    await call('get', 'requirements/public/' + requirement.id, null, null, 404);
+    console.log('Requirement moderation, public projection, owner and response access passed');
     const { WebSocket } = require('ws');
     await new Promise((resolve, reject) => {
       const ws = new WebSocket(

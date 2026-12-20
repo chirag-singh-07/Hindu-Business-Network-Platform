@@ -4,6 +4,8 @@ The panel uses the existing white/stone and amber semantic theme in light and da
 
 ## Connected sections
 
+- Requirements lists pending and decided business opportunities and records an approval/rejection reason before publication. Billing shows configurable prices, captured payments/refund requests, and aggregate plus paged direct referral credit records. Checkout remains disabled until gateway setup and acceptance checks pass.
+
 - Overview, member and business directories, messaging analytics, posts and replies, reviews, memberships, personal ad drafts, reports and audit retain their existing API connections.
 - Verification adds the pending, verified and rejected review queues. Super admins can approve, reject or revoke with an applicant-facing reason.
 - Campaigns lists free pilot advertisements, schedules and served/impression/click counts. Actions submit the revision supplied by the server. Refresh after a stale decision.

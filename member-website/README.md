@@ -17,6 +17,8 @@ The member app runs at http://localhost:3005 and uses NEXT_PUBLIC_API_BASE_URL (
 
 ## Signed-in workspace
 
+`/member/requirements` lets a member submit a text-only buy, sell or supplier requirement for staff review, browse approved public listings, send one private response to another member, inspect replies to their own listings and close a listing. `/member/membership` shows the live commerce catalog and opens Razorpay only when the backend enables checkout; the signed result is sent to the backend for captured-payment verification. `/member/referrals` shows direct ₹100 renewal credits after referred payments pass the original refund window. These payment actions still require merchant test and live acceptance before production checkout is enabled.
+
 | Path | Available actions |
 | --- | --- |
 | /member, /member/create-post, /member/posts, /member/posts/[id] | Scroll the live cursor-paginated feed, publish and manage posts with optional images, comment, react, save, report, and open a member's published posts. Feed placements request approved pilot ads and report an impression only when at least half is visible. |

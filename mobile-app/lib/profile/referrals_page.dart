@@ -180,17 +180,17 @@ class _ReferralsPageState extends State<ReferralsPage> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const GroupSurface(
+                    GroupSurface(
                       padding: EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Rewards are not available yet'),
-                          SizedBox(height: 8),
+                          const Text('Direct referral credits'),
+                          const SizedBox(height: 8),
                           Text(
-                            'Reward terms will be published before launch. '
-                            'Only verified, successful direct paid referrals may '
-                            'qualify. There are no multi-level commissions.',
+                            '₹${((values['rewards']?['availableMinor'] as num? ?? 0) / 100).toStringAsFixed(0)} available toward your next paid renewal. '
+                            '${values['rewards']?['pendingCredits'] ?? 0} awaiting the refund window. '
+                            '₹100 is earned after a direct referral’s verified paid membership remains eligible. No cash payouts or multi-level commissions.',
                           ),
                         ],
                       ),

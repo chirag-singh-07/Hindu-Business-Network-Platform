@@ -1,4 +1,8 @@
 # Phase 01 — Foundation and Backend Scaffold
+
+## 2026-12-20 public business opportunities
+
+Added public moderated requirements pages and shareable detail URLs to the landing site, plus navigation and sitemap entry. The public API excludes pending/rejected/closed records and inactive owners. Landing typecheck and production build passed. Public browser and deployed API checks remain pending.
 **Status:** In progress. **Started:** 2026-11-25. Backend-first setup was requested; product APIs and authentication remain later checkpoints.
 
 ## Objective

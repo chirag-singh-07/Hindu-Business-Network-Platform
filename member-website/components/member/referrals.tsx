@@ -11,7 +11,7 @@ import { State, Title, useData } from "./shared";
 type ReferralSummary = {
   referralCode: string;
   verifiedRegistrations: number;
-  rewards: { available: false; status: "awaiting_paid_membership" };
+  rewards: { available: boolean; status: string; creditPerReferralMinor: number; paidReferrals: number; pendingCredits: number; availableCredits: number; availableMinor: number; redeemedCredits: number };
 };
 
 export function Referrals() {
@@ -74,8 +74,8 @@ export function Referrals() {
               <Card>
                 <CardHeader className="pb-2"><CardDescription>Referral rewards</CardDescription></CardHeader>
                 <CardContent className="grid gap-2">
-                  <Badge variant="outline" className="w-fit">Not available yet</Badge>
-                  <p className="text-sm leading-6 text-muted-foreground">Rewards are not active while paid membership and payment verification are unavailable. HBN will publish the reward terms before launch; only successful direct paid referrals may qualify.</p>
+                  <Badge variant="outline" className="w-fit">₹{result.data.rewards.availableMinor / 100} ready for renewal</Badge>
+                  <p className="text-sm leading-6 text-muted-foreground">Earn ₹100 toward your next paid renewal for each direct referral whose payment is verified and refund window has closed. {result.data.rewards.pendingCredits} pending · {result.data.rewards.redeemedCredits} used. Credit is applied automatically to one renewal at checkout; it cannot be withdrawn as cash.</p>
                 </CardContent>
               </Card>
             </div>

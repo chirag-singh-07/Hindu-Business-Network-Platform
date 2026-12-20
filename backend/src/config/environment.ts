@@ -60,6 +60,7 @@ const environmentSchema = z.object({
   PAYMENT_PROVIDER: z.enum(['disabled', 'razorpay']).default('disabled'),
   RAZORPAY_KEY_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   RAZORPAY_KEY_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  RAZORPAY_WEBHOOK_SECRET: z.preprocess(emptyToUndefined, z.string().min(16).optional()),
   RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   EMAIL_FROM: z.preprocess(emptyToUndefined, emailFromSchema.optional()),
 });

@@ -6,14 +6,14 @@
 03 Member registration and business profiles include profile-only review and revocation. Document verification deferred.
 04 Social feed, posts, comments and media — initial text posts/comments/likes backend slice in progress; media/moderation and clients remain pending.
 05 Member discovery, location filters, suggestions, blocks and connection lifecycle available.
-06 Free/premium membership and subscription payments — read-only plan/effective-entitlement API in progress; billing policies remain open.
+06 Free/premium membership and subscription payments — checkout, captured-payment confirmation, webhook reconciliation, refund path and direct referral credit are implemented locally; test/live merchant acceptance, invoice details, chargebacks and production rollout remain open.
 07 Direct messaging over REST and WebSocket, opt-in presence and typing, notification inbox, preferences and device registration available. External push and cross-server delivery pending.
 08 Peer reviews, rating leaderboards, v1 points ledger and earned badges available. Monitor calibration.
 09 Ad drafts and moderated free sponsored delivery available. Paid delivery deferred.
-10 Admin overview, directories, deletion, verification decisions, pilot moderation, case review, audit, community analytics, public engagement and membership lookup available. Commercial workflows deferred.
+10 Admin overview, directories, deletion, verification decisions, pilot moderation, case review, audit, community analytics, public engagement, membership lookup, requirement review and commerce/referral reporting available locally. Live commercial acceptance remains pending.
 11 Flutter/Dart mobile app integration.
 12 Member website integration — member auth and workspace APIs connected, including profiles, posts, discovery, connections, chat, notifications, account controls, reputation, rankings and the free sponsored pilot. Build and external browser/API verification remain.
-13 Public landing website and SEO — homepage, public business search and shareable profiles, plus direct referral attribution/dashboard, are implemented; live/browser release checks and reward policy/payment verification remain.
+13 Public landing website and SEO — homepage, public business search/shareable profiles, public moderated requirements and direct referral attribution/dashboard are implemented; live/browser release checks and payment verification remain.
 14 Testing, security, performance and bug fixing.
 15 Production deployment and release.
 

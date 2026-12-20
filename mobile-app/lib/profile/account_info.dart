@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../auth/session.dart';
 import '../core/member_widgets.dart';
+import 'billing_page.dart';
 
 class AccountInfo extends StatefulWidget {
   const AccountInfo(this.session, {required this.membership, super.key});
@@ -31,8 +32,9 @@ class _AccountInfoState extends State<AccountInfo> {
       data = await widget.session.get(
         widget.membership ? 'membership/me' : 'notifications',
       );
-      if (widget.membership)
+      if (widget.membership) {
         catalog = await widget.session.get('commerce/catalog');
+      }
     } catch (_) {
       error = true;
     } finally {
@@ -149,9 +151,14 @@ class _AccountInfoState extends State<AccountInfo> {
                           const SizedBox(height: 12),
                           Text(
                             catalog!['checkoutAvailable'] == true
-                                ? 'Open the member website for secure checkout.'
+                                ? 'Secure checkout is available in the app.'
                                 : 'Paid checkout is not available yet.',
                           ),
+                          const SizedBox(height: 10),
+                          OutlinedButton(onPressed: () async {
+                            await Navigator.push(context, CupertinoPageRoute<void>(builder: (_) => BillingPage(widget.session)));
+                            if (mounted) load();
+                          }, child: const Text('Plans & payments')),
                         ],
                       ),
                     ),

@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## 2026-12-20 — Commerce and requirements
+
+See `backend/CLIENTS.md#commerce-and-business-requirements-update-2026-12-20` for signed checkout confirmation, webhook reconciliation, direct referral credits and business requirement routes. The backend remains authoritative for entitlements, public visibility, ownership and staff review. Create new production collection indexes before traffic.
+
 ## 2026-12-19 — Standalone VPS panel Phase 1
 
 The VPS management panel is a separate product app under `vps-panel/`, with its API contract in [VPS_PANEL_API.md](VPS_PANEL_API.md). Its `/api` routes use loopback Fastify, cookie sessions, CSRF, mandatory TOTP, read-only metrics and default step-up protection for action routes. It uses local SQLite and is separate from the HBN MongoDB API.

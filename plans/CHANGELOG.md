@@ -1,3 +1,7 @@
+# 2026-12-20 — Business exchange, commerce confirmation and referral credit
+
+Added moderated business requirements with private member responses across the backend, landing site, member website, admin panel and Flutter app. Added signed Razorpay checkout confirmation and raw-body webhook reconciliation, native mobile checkout, and ₹100 direct referral credit toward a later renewal after the source refund window. Admin billing shows aggregate and paged credit records. Updated API, feature and deployment notes. Backend typecheck, lint, build, 43 unit tests, focused commerce integration and one full isolated MongoDB integration run passed; later full Windows harness reruns had an intermittent native crash. Admin/member/landing typecheck, lint and production builds passed. Flutter analysis, all 51 tests and Android debug build passed. Checkout remains disabled until merchant credentials, test payment/webhook, invoice/legal details and production indexes are verified.
+
 # 2026-12-19 — VPS management panel Phases 5 and 6
 
 - Added Docker, Nginx reverse-proxy/certificate, cron, APT preview/upgrade, Telegram threshold alerts, local signed/scheduled backups and optional web terminal to `vps-panel/`.

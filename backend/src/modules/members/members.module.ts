@@ -8,6 +8,7 @@ import { MembersRoleGuard } from './members-role.guard';
 import { MembersService } from './members.service';
 import { IdentityModule } from '../identity/identity.module';
 import { User, UserSchema } from '../identity/schemas/user.schema';
+import { ReferralCredit, ReferralCreditSchema } from '../commerce/referral-credit.schema';
 import {
   BusinessProfile,
   BusinessProfileSchema,
@@ -25,6 +26,7 @@ import {
       { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: BusinessProfile.name, schema: BusinessProfileSchema },
       { name: User.name, schema: UserSchema },
+      { name: ReferralCredit.name, schema: ReferralCreditSchema },
     ]),
   ],
   controllers: [MembersController, PublicBusinessesController, ReferralsController],

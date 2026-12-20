@@ -2,6 +2,10 @@
 
 # Backend
 
+## Checkout and business exchange
+
+Checkout stays disabled until the server has `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`, the webhook is configured at `/api/v1/commerce/webhook`, a test payment is reconciled end to end, and a super admin enables checkout. Configure webhook events `payment.captured` and `order.paid`. Secrets stay on the server. Run `node scripts/production-indexes.cjs` against transaction-capable MongoDB before rollout. `npm run test:commerce-integration` exercises captured membership and credit accounting with an isolated fake provider. The billing UI currently downloads a payment record, not a final tax invoice. Business requirements use staff review before public display. See `CLIENTS.md` and `plans/features/BUSINESS_REQUIREMENTS.md`.
+
 The [member policy contracts](CLIENTS.md#member-policies-and-apis) cover score reconciliation, business profile review and the free sponsored pilot. These workflows require a transaction-capable MongoDB deployment and the model indexes from scripts/production-indexes.cjs before traffic. Check for legacy string IDs in profile collections before rollout. The schemas now explicitly cast profile and audit references to MongoDB ObjectIds. Run npm run test:integration for isolated coverage.
 
 See the [December 17 API additions](CLIENTS.md#member-backend-update-2026-12-17) for two-way chat, profile export, session controls, bookmarks, directory filters, rankings and notifications. Create the new schema indexes before enabling writes in production. The live channel runs on one API instance and uses MongoDB history to recover missed messages.

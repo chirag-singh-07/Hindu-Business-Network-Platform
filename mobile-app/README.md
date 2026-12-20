@@ -1,5 +1,7 @@
 # HBN Members
 
+Business requirements are available under Settings: browse public approved listings, post a text requirement for staff review, privately respond to another member, see replies to your own listings, close a listing and share a public link. Membership opens native Razorpay checkout only when the backend catalog says it is available. The backend creates the order, verifies the checkout signature and confirms captured status. Payment history can be checked or resumed. Direct referral credits appear in Invite businesses; they apply automatically to a later paid renewal after the original refund window. Gateway test and live device payment acceptance remain required before enabling production checkout.
+
 Android and iOS Flutter preview for Hindu Business Network. The application ID is `in.hindubusinessnetwork.members`. The home feed, member search, posts, photos, likes and comments use live member data. Posting, commenting and reacting change real records. Bookmarks last for this session. My posts filters the loaded pages. Use Load more to search older pages. Authentication uses the production API at https://api.hindubusinessnetwork.in/api/v1. Registration, email verification, password reset and sign-out affect real accounts. Tap the gear for Settings, including Saved, My posts, the signed-in email and Sign out.
 
 ## Onboarding and registration

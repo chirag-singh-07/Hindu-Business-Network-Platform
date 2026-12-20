@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 
@@ -89,7 +90,7 @@ const faqs = [
   },
   {
     question: 'Will there be a free membership?',
-    answer: 'Free registration and business profile setup are available. Current paid prices and tax are shown below. Checkout opens after HBN completes payment setup.',
+    answer: 'Free registration and business profile setup are available. Current paid prices and tax are shown below. The member billing page shows whether secure checkout is currently open.',
   },
   {
     question: 'Will my personal contact information be public?',
@@ -101,7 +102,7 @@ const faqs = [
   },
   {
     question: 'Are business leads and exchange available now?',
-    answer: 'Buy requirements, sell offers, supplier requirements, and member savings are planned for a later phase. Posting and responses are not open yet.',
+    answer: 'Members can submit buy requirements, sell offers, and supplier needs for review. Approved listings are public; a free member account is needed to respond. Member savings are planned separately.',
   },
 ];
 
@@ -144,11 +145,11 @@ export default async function HomePage() {
               Connect.<br />Collaborate.<br /><em>Grow.</em><br />Across India.
             </h1>
             <p className="hero-intro hero-enter hero-enter-4">
-              Create your free business profile and meet a network built for Business Leads, Business Exchange, and Member Savings. Leads, exchange, and savings are planned for a later phase.
+              Create your free business profile, explore member business requirements, and discover a network built for Business Leads, Business Exchange, and Member Savings. Member discounts are planned for a later phase.
             </p>
             <div className="hero-actions hero-enter hero-enter-5">
               <a className="button button-dark" href={registerUrl}>Create Free Business Profile <ArrowMark /></a>
-              <a className="button button-light hero-opportunities-button" href="#business-opportunities">Explore Business Opportunities <ArrowMark /></a>
+              <Link className="button button-light hero-opportunities-button" href="/requirements">Explore Business Opportunities <ArrowMark /></Link>
             </div>
             <p className="hero-note hero-enter hero-enter-6"><span className="hero-note-mark" aria-hidden="true">✳</span> Free registration and business profiles are available now.</p>
           </div>
@@ -252,16 +253,17 @@ export default async function HomePage() {
           </div>
           <div className="opportunity-preview" id="business-opportunities" data-reveal>
             <div>
-              <p className="eyebrow">Planned for a later phase</p>
+              <p className="eyebrow">Business exchange</p>
               <h3>More ways to find the right opportunity.</h3>
-              <p>These listings are not open for posting or responses yet. We’ll share them when the tools and member safeguards are ready.</p>
+              <p>Explore approved buy requirements, sell offers, and supplier needs. Members can post and respond after signing in. Member savings are planned separately.</p>
             </div>
-            <ul aria-label="Planned business opportunities">
+            <ul aria-label="Business opportunities">
               <li><span>01</span> Buy requirements</li>
               <li><span>02</span> Sell offers</li>
               <li><span>03</span> Supplier requirements</li>
               <li><span>04</span> Member savings</li>
             </ul>
+            <Link className="button button-dark" href="/requirements">Browse opportunities <ArrowMark /></Link>
           </div>
           <div className="experience-grid" data-reveal="stagger">
             {experiences.map((experience) => (

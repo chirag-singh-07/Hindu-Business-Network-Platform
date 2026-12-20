@@ -11,12 +11,16 @@ class Problem implements Exception {
 }
 
 class Api {
-  Future<Json> call(String path, {Json? body, String? bearer}) async {
+  Future<Json> call(String path, {Json? body, String? bearer}) =>
+      _call(path, body: body, bearer: bearer);
+  Future<Json> patch(String path, {String? bearer}) =>
+      _call(path, bearer: bearer, method: 'PATCH');
+  Future<Json> _call(String path, {Json? body, String? bearer, String? method}) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
     Future<Json> run() async {
       final req = await client.openUrl(
-        body == null ? 'GET' : 'POST',
+        method ?? (body == null ? 'GET' : 'POST'),
         Uri.parse('https://api.hindubusinessnetwork.in/api/v1/$path'),
       );
       req.followRedirects = false;
@@ -102,6 +106,10 @@ class Session {
   void Function()? onExpired;
   Future<Json> get(String path) =>
       authorized((token) => api.call(path, bearer: token));
+  Future<Json> post(String path, Json body) =>
+      authorized((token) => api.call(path, bearer: token, body: body));
+  Future<Json> patch(String path) =>
+      authorized((token) => api.patch(path, bearer: token));
   Future<T> authorized<T>(Future<T> Function(String) request) async {
     final generation = _generation;
     try {

@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { BadRequestException } from '@nestjs/common';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
+import { ReferralCredit } from '../commerce/referral-credit.schema';
 import type {
   CreateBusinessProfileDto,
   UpdateBusinessProfileDto,
@@ -134,6 +135,8 @@ export class MembersService {
     private readonly businessProfiles: Model<BusinessProfile>,
     @InjectModel(User.name)
     private readonly users: Model<User>,
+    @InjectModel(ReferralCredit.name)
+    private readonly referralCredits: Model<ReferralCredit>,
     @InjectModel('MemberBlock') private readonly blocks?: Model<Block>,
   ) {}
 
@@ -175,12 +178,25 @@ export class MembersService {
       role: UserRole.Member,
       status: UserStatus.Active,
     });
+    const now = new Date();
+    const [paidReferrals, pendingCredits, availableCredits, redeemedCredits] = await Promise.all([
+      this.referralCredits.countDocuments({ referrerId: ownerId, status: { $ne: 'revoked' } }),
+      this.referralCredits.countDocuments({ referrerId: ownerId, status: 'pending', eligibleAt: { $gt: now } }),
+      this.referralCredits.countDocuments({ referrerId: ownerId, status: 'pending', eligibleAt: { $lte: now } }),
+      this.referralCredits.countDocuments({ referrerId: ownerId, status: 'redeemed' }),
+    ]);
     return {
       referralCode: owner.referralCode,
       verifiedRegistrations,
       rewards: {
-        available: false,
-        status: 'awaiting_paid_membership' as const,
+        available: true,
+        status: 'active' as const,
+        creditPerReferralMinor: 10000,
+        paidReferrals,
+        pendingCredits,
+        availableCredits,
+        availableMinor: availableCredits * 10000,
+        redeemedCredits,
       },
     };
   }

@@ -1,5 +1,9 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-20 checkout and direct credit slice
+
+Implemented signed Razorpay checkout confirmation, signed raw-body webhook handling, captured status reconciliation, member web and native Flutter checkout, and ₹100 direct-referral credit after the original payment's refund window. Credit applies before tax to a later renewal and is tracked with the source order; the admin can see aggregate states. Backend typecheck, lint, build, 43 unit tests and isolated MongoDB integration passed. Merchant test/live credentials, signed webhook delivery, real payment/refund/chargeback handling, final tax invoice, production indexes and browser/device acceptance are not verified. Keep checkout disabled until those release gates pass. See `backend/CLIENTS.md` and `plans/features/REFERRALS.md`.
+
 ## 2026-12-19 commerce implementation in progress
 
 The owner approved ₹500/month before 18% tax, 20% off a 12-month annual purchase, a seven-day refund request window, and Razorpay as the first replaceable payment provider. A server-side commerce catalog and quote calculator, versioned admin settings, payment orders, manual provider status reconciliation, receipt data, refund requests, and staff refund processing have been added in the isolated main checkout. Checkout defaults to disabled. Gateway keys, live payment testing, legal operator/support details, and a finalized tax invoice remain open. No premium grant may be claimed as production verified yet.

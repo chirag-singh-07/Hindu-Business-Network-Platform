@@ -19,6 +19,7 @@ type Payment = {
   id: string; userId: string; interval: string; totalMinor: number;
   status: string; receiptNumber: string | null; refundReason: string | null;
 }
+type ReferralCredit = { id: string; referrerId: string; referredUserId: string; sourceOrderId: string; appliedOrderId: string | null; amountMinor: number; status: string; eligibleAt: string }
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(value / 100)
 
 function SettingsForm({ initial, saved }: { initial: Settings; saved: () => void }) {
@@ -63,6 +64,8 @@ export function Commerce() {
 }
 function CommerceContent() {
   const result = useData<Settings>("commerce/settings")
+  const referrals = useData<{ pending: number; available: number; reserved: number; redeemed: number; revoked: number; creditPerReferralMinor: number }>("commerce/referrals")
+  const credits = usePages<Page<ReferralCredit>>("commerce/referrals/list")
   const payments = usePages<Page<Payment>>("commerce/payments")
   const request = useRequest()
   const [refundBusy, setRefundBusy] = useState<string | null>(null)
@@ -79,6 +82,8 @@ function CommerceContent() {
   return <div className="flex flex-col gap-6">
     <Heading title="Billing & contact" subtitle="Manage membership prices, refund terms and public WhatsApp contact." {...result} />
     <Results {...result}>{result.data && <Card><CardHeader><CardTitle>Commercial settings</CardTitle><CardDescription>Changes are versioned and recorded. Checkout is {result.data.checkoutAvailable ? "available" : "disabled"}.</CardDescription></CardHeader><CardContent><SettingsForm key={result.data.revision} initial={result.data} saved={result.refresh} /></CardContent></Card>}</Results>
+    <Card><CardHeader><CardTitle>Direct referral credits</CardTitle><CardDescription>₹100 is reserved for an eligible paid referral after the original refund window closes.</CardDescription></CardHeader><CardContent><Results {...referrals}>{referrals.data && <div className="grid gap-3 sm:grid-cols-4">{[["Awaiting eligibility", referrals.data.pending], ["Available", referrals.data.available], ["In checkout", referrals.data.reserved], ["Redeemed", referrals.data.redeemed]].map(([label, count]) => <div key={String(label)} className="rounded-xl border bg-muted/40 p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{count}</p></div>)}</div>}</Results></CardContent></Card>
+    <Card><CardHeader><CardTitle>Referral credit records</CardTitle><CardDescription>Each record links one direct referred member to one verified source payment.</CardDescription></CardHeader><CardContent className="grid gap-3"><Results {...credits} empty={credits.data?.items.length === 0 ? "No referral credits yet" : undefined}>{credits.data?.items.map(credit => <div key={credit.id} className="rounded-xl border p-4 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><strong>{money(credit.amountMinor)} credit</strong><Badge variant="secondary">{credit.status}</Badge></div><p className="mt-2 break-all text-muted-foreground">Referrer {credit.referrerId} · Referred member {credit.referredUserId}</p><p className="break-all text-muted-foreground">Source payment {credit.sourceOrderId}</p><p className="text-muted-foreground">Eligible {new Date(credit.eligibleAt).toLocaleDateString("en-IN")}</p></div>)}</Results>{credits.pager}</CardContent></Card>
     <Card><CardHeader><CardTitle>Payments and refund requests</CardTitle><CardDescription>Confirmed provider payments only. A requested refund is not a completed refund.</CardDescription></CardHeader><CardContent className="flex flex-col gap-4">
       {refundError && <Alert variant="destructive"><AlertTitle>Refund needs attention</AlertTitle><AlertDescription>{refundError}</AlertDescription></Alert>}
       <Results {...payments} empty={payments.data?.items.length === 0 ? "No payments yet" : undefined}>

@@ -13,6 +13,7 @@ describe('MembersService peer profile visibility', () => {
     memberProfiles as never,
     businessProfiles as never,
     users as never,
+    {} as never,
   );
 
   beforeEach(() => {

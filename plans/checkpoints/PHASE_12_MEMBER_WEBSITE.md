@@ -1,5 +1,9 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-20 requirements and billing
+
+Added business requirements to member navigation with submit, browse, private response and owner response controls. Billing now verifies the signed Razorpay callback through the backend before showing payment confirmed and displays any referral credit before tax. The direct-referral page shows available/pending/redeemed credits. Member typecheck, lint and production build passed. Signed-in browser and test payment checks remain pending.
+
 ## 2026-12-18 - Full member API connection
 
 Connected account, reputation, ranking, notification, saved-post, author-feed, verification, campaign and sponsored-delivery APIs. Added Saved posts, My posts, Account settings, Your impact, Rankings and Sponsored campaigns pages. Notifications expose inbox, preferences and registered-device removal. Chat uses the authenticated WebSocket for message hints, presence and opt-in typing; REST remains the source for history and receipts. See the member website route guide and API contracts.
