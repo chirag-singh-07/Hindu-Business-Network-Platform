@@ -8,6 +8,7 @@
 **/.env.*
 !**/.env.example
 atlas-credentials.env
+/private/
 
 # Flutter / Dart generated files
 **/.dart_tool/

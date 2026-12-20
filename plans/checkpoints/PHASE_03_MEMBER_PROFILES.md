@@ -1,5 +1,9 @@
 # Phase 03 — MEMBER PROFILES
 
+## 2026-12-20 fictional showcase profiles
+
+Prepared ten clearly marked demo member and business profiles with city/state, descriptions, products or services and generated private logo files. Listing visibility is members-only; contact visibility is private; verification remains `not_submitted`. These profiles are synthetic examples, not verified businesses or public-directory listings. Live import and profile-read verification are pending.
+
 ## 2026-12-17 - Member policies
 
 Profile-only review uses the submitted business fields, per-submission ID, private reason and audited decision. Material edits invalidate pending or approved submissions. No new uploads. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).

@@ -1,5 +1,9 @@
 # Phase 02 — AUTHENTICATION
 
+## 2026-12-20 fictional showcase accounts
+
+Prepared ten owner-requested demo accounts using non-routable `example.com` email addresses and unique random passwords stored in an ignored owner-only text file. The import is a separate guarded production operation and does not use the development-only seed. Demo accounts are active without a real OTP or terms acceptance and must never be counted as genuine registrations. Live import and one account sign-in check are pending.
+
 ## 2026-12-17 - Shared API
 
 Added authenticated session listing and revocation of other sessions. No raw tokens are returned. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).

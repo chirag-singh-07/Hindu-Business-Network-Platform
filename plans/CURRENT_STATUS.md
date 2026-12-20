@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-20 — Ten fictional member showcase accounts
+
+Prepared a guarded one-time production import for ten clearly labeled fictional Free members and populated member/business profiles with private demo logos. Credentials are generated into ignored `private/demo-member-credentials.txt`; the import reads the owner-only file and refuses existing demo emails. Demo accounts intentionally bypass real email verification, have no recorded terms acceptance, and are neither paid nor business-verified. They count as active users in internal analytics; never present them as genuine members or testimonials. Live import, sign-in verification and credential-file delivery remain pending until this run finishes.
+
 ## 2026-12-20 — HBN requirements and commerce release on the VPS
 
 Deployed commit `8cecf96` with `/srv/hbn/repo/deploy.sh` as the `hbn` account. The script built the backend, landing, member and admin apps, created missing production indexes, switched `/srv/hbn/current` to `/srv/hbn/releases/8cecf96-RCmL1Jex`, and passed health checks for all four HBN units. Public API health, requirements list, commerce catalog, landing requirements page, member requirements page, member login and admin login all returned HTTP 200. The existing VPS panel also returned 200. Unauthenticated member requirements, member payments, admin requirements and admin referral-summary routes returned 401. Nginx configuration test passed; listening TCP socket count was 34 before and after. No Nginx or unrelated service configuration was changed.

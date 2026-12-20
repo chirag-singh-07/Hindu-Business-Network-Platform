@@ -1,3 +1,7 @@
+# 2026-12-20 — Guarded fictional member import
+
+Added a production-specific, one-time import for ten visibly labeled fictional Free members with member and business profiles and generated private demo logos. It requires an explicit flag and a separate owner-only credential file, rejects existing addresses and writes the ten accounts transactionally. No paid access or verification badge is granted. Live import and sign-in verification are pending.
+
 # 2026-12-20 — VPS release of requirements and commerce code
 
 Deployed commit `8cecf96` to the four HBN VPS services with the existing release script. Backend, landing, member and admin production builds and production index creation passed; the release switched to `/srv/hbn/releases/8cecf96-RCmL1Jex`. Public requirements, catalog and site checks passed; protected requirement/payment/admin endpoints rejected anonymous access. Checkout remains disabled because Razorpay server settings are absent. No live merchant payment or signed-in workflow was exercised. The existing panel remained reachable and the listening socket count was unchanged.
