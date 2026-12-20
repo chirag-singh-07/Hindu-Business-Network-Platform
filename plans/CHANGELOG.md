@@ -1,3 +1,7 @@
+# 2026-12-20 — Fictional member feed fixtures
+
+Added a guarded, repeatable API-based demo-feed import and used it to publish twenty member-only image posts from the ten fictional members, with twenty marked comments and forty idempotent likes. Backend image validation converted the generated PNG cards to private WebP. Live database and API checks confirmed 20 posts, 20 image files, 20 comments, 40 reactions, ten authors, two ten-post feed pages and zero public demo posts. A read-only rerun found all 20 markers without changing content.
+
 # 2026-12-20 — Guarded fictional member import
 
 Added a production-specific, one-time import for ten visibly labeled fictional Free members with member and business profiles and generated private demo logos. It requires an explicit flag and a separate owner-only credential file, rejects existing addresses and writes the ten accounts transactionally. Deployed `5175920` and imported all ten on the VPS. Database counts and all ten live sign-in, member-profile and business-profile reads passed. No paid access or verification badge was granted. Temporary VPS credential copies were removed; the local ignored text file remains owner-only.

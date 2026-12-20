@@ -1,5 +1,9 @@
 # Phase 04 — SOCIAL NETWORKING
 
+## 2026-12-20 fictional feed showcase
+
+Published twenty member-only demo posts through the live authenticated image-upload API using the ten fictional demo accounts. Each has a generated test image, a marked demo caption, one marked demo comment and two demo likes. Live MongoDB checks found all 20 private WebP files, 20 published posts from ten authors, 20 comments and 40 reactions. The member feed returned the posts in two ten-item pages, a protected image returned WebP 200, and public feed returned no demo posts. The import is guarded and repeatable; the only credential source is an ignored private text file. This is synthetic test activity, not genuine engagement.
+
 ## 2026-12-17 - Shared API
 
 Saved posts persist per owner. Author feeds support me or a visible, active and unblocked member, with a total and cursor. See [client contracts](../../backend/CLIENTS.md#member-backend-update-2026-12-17).

@@ -22,6 +22,7 @@
     "admin:list": "ts-node -r tsconfig-paths/register scripts/bootstrap-super-admin.ts --list",
     "member:demo-seed": "ts-node -r tsconfig-paths/register scripts/seed-demo-member.ts",
     "member:seed-live-demos": "ts-node -r tsconfig-paths/register scripts/seed-live-demo-members.ts",
+    "member:seed-demo-posts": "node scripts/seed-demo-posts.cjs",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "test": "jest",
