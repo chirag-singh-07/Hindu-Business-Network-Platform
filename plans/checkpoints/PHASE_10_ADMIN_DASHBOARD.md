@@ -1,5 +1,9 @@
 # Phase 10 — ADMIN DASHBOARD
 
+## 2026-12-20 VPS release check
+
+Admin panel commit `8cecf96` built and deployed with the four HBN services. The login page returned 200; unauthenticated admin requirement and referral-summary API reads returned 401. Staff review, credit list and signed-in mobile-width checks remain pending on the live site.
+
 ## 2026-12-20 requirements and referral operations
 
 Added a staff business-requirement queue with approve/reject and reason, and direct-credit aggregate counts in billing. Admin typecheck, lint and production build passed. Isolated backend integration covered browser-only admin review and public publication. Signed-in browser, mobile-width and live VPS checks for these new views remain pending.

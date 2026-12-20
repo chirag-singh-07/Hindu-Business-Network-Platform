@@ -1,5 +1,9 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-20 VPS release check
+
+Commit `8cecf96` was deployed to the four HBN services and production indexes were created. Live commerce catalog returned the expected ₹590 monthly and ₹5,664 annual tax-inclusive prices with `checkoutAvailable: false`. Anonymous payment and admin-referral reads returned 401. Razorpay credentials are absent on the VPS; test-mode payment, webhook, refund and referral-credit redemption remain release gates before checkout can be enabled.
+
 ## 2026-12-20 checkout and direct credit slice
 
 Implemented signed Razorpay checkout confirmation, signed raw-body webhook handling, captured status reconciliation, member web and native Flutter checkout, and ₹100 direct-referral credit after the original payment's refund window. Credit applies before tax to a later renewal and is tracked with the source order; the admin can see aggregate states. Backend typecheck, lint, build, 43 unit tests and isolated MongoDB integration passed. Merchant test/live credentials, signed webhook delivery, real payment/refund/chargeback handling, final tax invoice, production indexes and browser/device acceptance are not verified. Keep checkout disabled until those release gates pass. See `backend/CLIENTS.md` and `plans/features/REFERRALS.md`.

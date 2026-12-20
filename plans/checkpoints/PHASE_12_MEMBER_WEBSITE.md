@@ -1,5 +1,9 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-20 VPS release check
+
+The member website from commit `8cecf96` built and deployed with the four HBN services. `/member/requirements` and `/login` returned 200. Signed-in posting, responding, billing, and referral screens were not exercised against production; checkout remains disabled.
+
 ## 2026-12-20 requirements and billing
 
 Added business requirements to member navigation with submit, browse, private response and owner response controls. Billing now verifies the signed Razorpay callback through the backend before showing payment confirmed and displays any referral credit before tax. The direct-referral page shows available/pending/redeemed credits. Member typecheck, lint and production build passed. Signed-in browser and test payment checks remain pending.

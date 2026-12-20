@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-20 — HBN requirements and commerce release on the VPS
+
+Deployed commit `8cecf96` with `/srv/hbn/repo/deploy.sh` as the `hbn` account. The script built the backend, landing, member and admin apps, created missing production indexes, switched `/srv/hbn/current` to `/srv/hbn/releases/8cecf96-RCmL1Jex`, and passed health checks for all four HBN units. Public API health, requirements list, commerce catalog, landing requirements page, member requirements page, member login and admin login all returned HTTP 200. The existing VPS panel also returned 200. Unauthenticated member requirements, member payments, admin requirements and admin referral-summary routes returned 401. Nginx configuration test passed; listening TCP socket count was 34 before and after. No Nginx or unrelated service configuration was changed.
+
+The live catalog remains ₹590 monthly and ₹5,664 annual including tax, with checkout disabled. The server's Razorpay provider and key settings are absent; no merchant payment, signed webhook delivery, signed-in requirements flow, staff review, or referral reward was tested on the live host. Public requirements list is currently empty. The Flutter app was built locally but is not part of this four-service VPS deployment. Next: configure merchant test credentials privately, verify a real test-mode payment and webhook, finalize tax invoice/legal details, and run signed-in browser/device acceptance before enabling checkout.
+
 ## 2026-12-20 — Business requirements, paid checkout confirmation and direct referral credits
 
 Implemented a moderated text-only business requirements module, public landing list/detail pages, member web and Flutter browse/post/respond screens, and an admin review page. Anonymous views show only approved records from active member owners; private responses require member authentication and are visible only to the owner. An isolated MongoDB integration run passed moderation, projection, ownership and response checks as well as the pre-existing suite. Production indexes and deployment remain pending.

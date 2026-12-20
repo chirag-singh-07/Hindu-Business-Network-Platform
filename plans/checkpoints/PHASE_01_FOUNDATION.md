@@ -1,5 +1,9 @@
 # Phase 01 — Foundation and Backend Scaffold
 
+## 2026-12-20 deployed public requirements
+
+The four-service VPS release of commit `8cecf96` passed health checks. Public `/api/v1/requirements/public` and `/requirements` returned 200; the live list is empty. Owner/admin requirement routes returned 401 without authentication. Public content and signed-in review behavior need acceptance once records exist.
+
 ## 2026-12-20 public business opportunities
 
 Added public moderated requirements pages and shareable detail URLs to the landing site, plus navigation and sitemap entry. The public API excludes pending/rejected/closed records and inactive owners. Landing typecheck and production build passed. Public browser and deployed API checks remain pending.
