@@ -333,7 +333,17 @@ export class MembersService {
         visibility: BusinessProfileVisibility.Public,
       })
       .select('+logoFileName');
-    const fileName = profile?.logoFileName ?? '';
+    return this.readBusinessLogo(profile?.logoFileName ?? '');
+  }
+
+  async getOwnBusinessLogo(userId: string) {
+    const profile = await this.businessProfiles
+      .findOne({ userId: this.toObjectId(userId) })
+      .select('+logoFileName');
+    return this.readBusinessLogo(profile?.logoFileName ?? '');
+  }
+
+  private async readBusinessLogo(fileName: string) {
     if (!/^[a-f0-9-]{36}\.(png|jpg|webp)$/i.test(fileName))
       throw new NotFoundException('Business logo not found');
     try {

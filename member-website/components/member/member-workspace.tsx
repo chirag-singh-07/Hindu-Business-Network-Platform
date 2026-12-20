@@ -37,7 +37,8 @@ import {
   SavedPostList,
 } from "./member-sections";
 import { Feed } from "./feed";
-import { Account, Membership, Drafts } from "./services";
+import { Membership, Drafts } from "./services";
+import { OwnProfile } from "./own-profile";
 import { Messages, Notifications } from "./chat";
 import {
   AccountSettings,
@@ -69,7 +70,7 @@ const links = [
   ["rankings", "Rankings", Trophy],
   ["referrals", "Referrals", Gift],
   ["requirements", "Requirements", ClipboardList],
-  ["profile", "Profile", UserRound],
+  ["profile", "My profile", UserRound],
   ["settings", "Settings", Settings],
 ] as const;
 type View = (typeof links)[number][0] | "create-post";
@@ -199,7 +200,7 @@ export function MemberWorkspace({ view }: { view: View }) {
           ) : view === "create-post" ? (
             <CreatePostForm />
           ) : view === "profile" ? (
-            <Account profile={profile} />
+            <OwnProfile profile={profile} me={me.id} />
           ) : view === "followers" ? (
             <Followers />
           ) : view === "notifications" ? (

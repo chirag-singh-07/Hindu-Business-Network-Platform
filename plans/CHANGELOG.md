@@ -1,3 +1,7 @@
+# 2026-12-20 — Member profile page
+
+Added a responsive My profile view with business picture, live community counts, post grid, About and Edit tabs. Added an authenticated owner-only business-picture endpoint and a focused owner lookup test. Original personal and business edit forms remain available in Edit.
+
 # 2026-12-20 — Business logo upload compatibility
 
 Fixed a valid JPEG photo named `.png` being rejected during business setup. The backend now validates the actual image bytes and decoder format instead of requiring the browser MIME label to match the filename, then saves a resized metadata-free WebP. Added tests for mislabeled JPEG, valid PNG/WebP and unsupported bytes. Backend typecheck, lint, build and 47 tests passed. Deployed `d3b5512` on the VPS; runtime normalization and HBN site health checks passed. The member's own retry remains unverified.

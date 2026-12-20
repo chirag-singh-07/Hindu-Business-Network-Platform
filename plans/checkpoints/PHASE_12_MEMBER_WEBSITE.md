@@ -1,5 +1,10 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-20 profile page
+
+My profile now opens an owner profile view with real personal/business data, post and follower counts, a paginated post grid, About, and the existing edit forms. The picture uses a protected owner-only API route; no public-listing opt-in is required to see one's own picture. The mobile layout has a three-column grid, compact statistics and accessible tabs. Missing profile, posts, or image have fallbacks; API errors offer retry. Backend typecheck, lint and build passed; all 48 backend tests passed, including the owner-lookup test. Member website typecheck, lint and production build passed. Browser/mobile visual acceptance and live signed-in logo read remain to be verified.
+
+
 ## 2026-12-20 VPS release check
 
 The member website from commit `8cecf96` built and deployed with the four HBN services. `/member/requirements` and `/login` returned 200. Signed-in posting, responding, billing, and referral screens were not exercised against production; checkout remains disabled.

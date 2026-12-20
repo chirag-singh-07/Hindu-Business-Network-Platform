@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Req,
+  Res,
   UploadedFile,
   UseInterceptors,
   UseGuards,
@@ -20,7 +21,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { AuthGuard } from '../identity/auth.guard';
 import { MembersRoleGuard } from './members-role.guard';
 import { MembersService } from './members.service';
@@ -102,6 +103,23 @@ export class MembersController {
   })
   getOwnBusinessProfile(@Req() request: AuthenticatedRequest) {
     return this.members.getOwnBusinessProfile(request.user.id);
+  }
+
+  @Get('me/business-logo')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @ApiOperation({ summary: 'Read the signed-in member’s business picture' })
+  async getOwnBusinessLogo(
+    @Req() request: AuthenticatedRequest,
+    @Res() response: Response,
+  ) {
+    const { buffer, mimeType } = await this.members.getOwnBusinessLogo(
+      request.user.id,
+    );
+    response.setHeader('Content-Type', mimeType);
+    response.setHeader('Content-Length', buffer.length);
+    response.setHeader('Content-Disposition', 'inline');
+    response.send(buffer);
   }
 
   @Post('me/business-profile')

@@ -71,6 +71,7 @@ These unauthenticated routes expose only businesses whose owners explicitly sele
 | GET /businesses | Optional q (business name), city, state, industry, category (each up to 80 characters), before (24-character business ID cursor), and limit (1–50, default 20). Returns newest-first items and nextCursor. Search strings are escaped literal text. |
 | GET /businesses/:businessId | Read one public business profile by its business-profile ID. Returns contact email/phone only when contactVisibility is public. |
 | GET /businesses/:businessId/logo | Serves the image only while the business remains public and its owner account is active. Logos remain outside static uploads. |
+| GET /members/me/business-logo | Requires an active member bearer token and serves only that member's private business picture as metadata-free WebP. Returns 404 if absent. Never cache the response. |
 
 Business profile creation accepts one JPEG, PNG or WebP logo up to 5 MiB and 25 megapixels. The server checks decoded bytes instead of trusting the browser's MIME label or file extension, then saves a resized metadata-free WebP in private storage. A valid JPEG named `.png` is accepted; unsupported or corrupt bytes are rejected. Existing logo files remain readable.
 

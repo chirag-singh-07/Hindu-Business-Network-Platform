@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## Member profile picture read
+
+`GET /api/v1/members/me/business-logo` requires an active member bearer token. It derives the business owner from the token, returns that owner's stored business picture as metadata-free WebP, and sends `Cache-Control: private, no-store` plus `X-Content-Type-Options: nosniff`. Missing pictures return 404. No public business-listing opt-in is needed for this owner-only read.
+
 ## 2026-12-20 — Business logo upload compatibility
 
 `POST /api/v1/members/me/business-profile` still requires one multipart `logo` file. Supported decoded JPEG, PNG and WebP content is accepted up to 5 MiB and 25 megapixels even if the browser's filename-based MIME label differs. The server stores a resized, metadata-free WebP and rejects unsupported or corrupt bytes.

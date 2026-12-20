@@ -1,5 +1,10 @@
 # Current Status and AI Handoff
 
+## 2026-12-20 — Member website profile view
+
+My profile now shows the signed-in member's personal and business details, real post/follower/following counts, a paged post grid, and the existing edit forms. A new member-authenticated, owner-derived `GET /api/v1/members/me/business-logo` serves the private business picture as WebP with no-store headers. Missing pictures fall back to initials. Verification and deployment results are recorded in Phase 12. Preserve the unrelated untracked `.worktrees/` folder.
+
+
 ## 2026-12-20 — Business logo upload MIME mismatch fix
 
 Investigated a live member business-setup 400 response. The selected file had a `.png` name and browser PNG MIME label, but its first bytes and Sharp metadata identified valid JPEG (817×1024, 120843 bytes). The old backend required claimed MIME to match detected bytes, so it rejected this otherwise valid photo. New uploads now use decoded bytes as the authority, still enforce supported JPEG/PNG/WebP signatures, 5 MiB and 25-megapixel limits, and save a 1000-pixel-max WebP copy without metadata. The exact failing local file passed the new normalization path (798×1000 WebP). Backend typecheck, lint, build and all 47 tests passed, including four focused logo cases. Deployed `d3b5512` to `/srv/hbn/releases/d3b5512-XPGwVCBd`; all four HBN unit health checks passed. A VPS runtime check accepted a mislabeled JPEG and produced WebP; API health, business setup, admin login, landing and existing VPS panel returned 200, Nginx syntax passed, and listening TCP sockets remained at 34. The member's own upload retry remains unverified.

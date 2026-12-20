@@ -80,4 +80,15 @@ describe('MembersService peer profile visibility', () => {
     expect(view).not.toHaveProperty('fullName');
     expect(view).not.toHaveProperty('city');
   });
+
+  it('looks up a business picture by the signed-in owner only', async () => {
+    const select = jest.fn().mockResolvedValue(null);
+    businessProfiles.findOne.mockReturnValue({ select });
+
+    await expect(service.getOwnBusinessLogo(userId.toString())).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(businessProfiles.findOne).toHaveBeenCalledWith({ userId });
+    expect(select).toHaveBeenCalledWith('+logoFileName');
+  });
 });
