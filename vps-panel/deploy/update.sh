@@ -22,6 +22,9 @@ sudo -u "$SERVICE_USER" env PATH="$PATH" npm --prefix "$RELEASE_DIR" run lint
 sudo -u "$SERVICE_USER" env PATH="$PATH" npm --prefix "$RELEASE_DIR" run typecheck
 sudo -u "$SERVICE_USER" env PATH="$PATH" npm --prefix "$RELEASE_DIR" test
 sudo -u "$SERVICE_USER" env PATH="$PATH" npm --prefix "$RELEASE_DIR" run build
+chown -R root:root "$RELEASE_DIR"
+chmod -R go-w "$RELEASE_DIR"
+chmod 0755 "$RELEASE_DIR"
 ln -sfn "$RELEASE_DIR" "$APP_ROOT/current.next"
 mv -Tf "$APP_ROOT/current.next" "$APP_ROOT/current"
 systemctl restart hbn-vps-panel.service
