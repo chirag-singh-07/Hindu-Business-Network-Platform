@@ -7,9 +7,10 @@ Wants=network-online.target
 Type=simple
 User=hbn-panel
 Group=hbn-panel
-WorkingDirectory=/opt/hbn-vps-panel/current
+WorkingDirectory=/opt/hbn-vps-panel/current/server
 EnvironmentFile=/etc/hbn-vps-panel/panel.env
-ExecStart=/usr/bin/node /opt/hbn-vps-panel/current/server/dist/index.js
+Environment=PATH=/opt/hbn-node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/env node dist/index.js
 Restart=on-failure
 RestartSec=5
 UMask=0077

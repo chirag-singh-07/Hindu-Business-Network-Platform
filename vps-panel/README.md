@@ -89,6 +89,8 @@ Run the compiled server from `server/` so its default static-file lookup resolve
 
 The installer and update script have not been executed against a live Ubuntu VPS in this development environment. Host-level acceptance and a recovery drill remain required before production use.
 
+On a shared VPS that already has an isolated Node 24 at `/opt/hbn-node/bin`, the scripts select that runtime instead of replacing the system Node version. The panel systemd unit starts from the built `server/` directory so it can serve the built client. The update script verifies both the API and UI and restores the previous panel release when the health check fails. The generic installer still installs missing host packages; inspect it before running on a server with unrelated sites. A panel-only manual installation can reuse existing Nginx and Certbot without upgrading those shared packages. The dedicated `hbn-panel` account needs its own OS password for setup and protected actions; set it privately on the VPS, never in the repository or chat.
+
 ## Configuration
 
 See `.env.example`. `DATABASE_PATH` defaults to `./data/vps-panel.sqlite`; the process creates a private data directory, enables SQLite WAL, and applies restrictive file permissions where supported. Back up the database only while preserving access controls. The encryption key is needed to decrypt the TOTP secret; store it separately from the database and retain a secure backup.

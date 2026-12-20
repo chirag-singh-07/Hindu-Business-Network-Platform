@@ -27,6 +27,9 @@ echo "Confirm the DNS A/AAAA record points to this server before continuing. Exi
 read -r -p "Type INSTALL to proceed: " CONFIRM
 [[ "$CONFIRM" == INSTALL ]] || fail "Installation cancelled."
 
+if [[ -x /opt/hbn-node/bin/node && "$(/opt/hbn-node/bin/node -p 'process.versions.node.split(".")[0]')" == 24 ]]; then
+  export PATH="/opt/hbn-node/bin:$PATH"
+fi
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl git gnupg nginx certbot python3-certbot-nginx ufw fail2ban build-essential python3 make g++
 if ! command -v node >/dev/null || [[ "$(node -p 'Number(process.versions.node.split(".")[0])' 2>/dev/null || echo 0)" -ne 24 ]]; then
@@ -68,8 +71,8 @@ install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0750 "$APP_ROOT/releases"
 install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0750 "$RELEASE_DIR"
 cp -a "$APP_ROOT/repo/vps-panel/." "$RELEASE_DIR/"
 chown -R "$SERVICE_USER:$SERVICE_USER" "$RELEASE_DIR"
-sudo -u "$SERVICE_USER" npm --prefix "$RELEASE_DIR" ci
-sudo -u "$SERVICE_USER" npm --prefix "$RELEASE_DIR" run build
+sudo -u "$SERVICE_USER" env PATH="$PATH" npm --prefix "$RELEASE_DIR" ci
+sudo -u "$SERVICE_USER" env PATH="$PATH" npm --prefix "$RELEASE_DIR" run build
 ln -sfn "$RELEASE_DIR" "$APP_ROOT/current.next"
 mv -Tf "$APP_ROOT/current.next" "$APP_ROOT/current"
 
