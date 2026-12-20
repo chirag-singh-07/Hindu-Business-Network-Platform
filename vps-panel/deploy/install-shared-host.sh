@@ -15,10 +15,13 @@ REPO_URL=https://github.com/chirag-singh-07/Hindu-Business-Network-Platform.git
 [[ -x /opt/hbn-node/bin/node ]] || { echo 'Isolated Node 24 is required at /opt/hbn-node/bin.' >&2; exit 1; }
 export PATH="/opt/hbn-node/bin:$PATH"
 [[ $(node -p 'process.versions.node.split(".")[0]') == 24 ]] || { echo 'Node 24 is required.' >&2; exit 1; }
-for command in git npm nginx certbot sudo systemctl curl openssl; do
+for command in git npm nginx certbot sudo systemctl curl openssl make g++; do
   command -v "$command" >/dev/null || { echo "Missing required tool: $command" >&2; exit 1; }
 done
-[[ ! -e "$APP_ROOT" && ! -e /etc/hbn-vps-panel && ! -e /var/lib/hbn-vps-panel && ! -e /etc/nginx/sites-available/hbn-vps-panel && ! -e /etc/nginx/sites-enabled/hbn-vps-panel ]] || { echo 'Panel installation already exists; inspect it manually.' >&2; exit 1; }
+[[ ! -e "$APP_ROOT/current" && ! -e /etc/hbn-vps-panel/panel.env && ! -e /etc/nginx/sites-available/hbn-vps-panel && ! -e /etc/nginx/sites-enabled/hbn-vps-panel && ! -e /etc/systemd/system/hbn-vps-panel.service ]] || { echo 'Panel installation already exists; inspect it manually.' >&2; exit 1; }
+if [[ -e "$APP_ROOT" ]]; then
+  [[ -d "$APP_ROOT/repo/.git" && $(git -C "$APP_ROOT/repo" remote get-url origin) == "$REPO_URL" ]] || { echo 'Existing panel directory is not a resumable installation.' >&2; exit 1; }
+fi
 [[ -z $(ss -Hltpn 'sport = :4030') ]] || { echo 'Port 4030 is occupied.' >&2; exit 1; }
 nginx -t
 
@@ -30,10 +33,15 @@ usermod -aG sudo "$SERVICE_USER"
 install -d -o root -g root -m 0755 "$APP_ROOT" "$APP_ROOT/releases"
 install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0700 /var/lib/hbn-vps-panel /var/backups/hbn-vps-panel
 install -d -o root -g "$SERVICE_USER" -m 0750 /etc/hbn-vps-panel
-git clone --filter=blob:none --no-checkout --branch main "$REPO_URL" "$APP_ROOT/repo"
-git -C "$APP_ROOT/repo" sparse-checkout init --cone
-git -C "$APP_ROOT/repo" sparse-checkout set vps-panel
-git -C "$APP_ROOT/repo" checkout main
+if [[ ! -d "$APP_ROOT/repo/.git" ]]; then
+  git clone --filter=blob:none --no-checkout --branch main "$REPO_URL" "$APP_ROOT/repo"
+  git -C "$APP_ROOT/repo" sparse-checkout init --cone
+  git -C "$APP_ROOT/repo" sparse-checkout set vps-panel
+  git -C "$APP_ROOT/repo" checkout main
+else
+  git -C "$APP_ROOT/repo" fetch origin main
+  git -C "$APP_ROOT/repo" merge --ff-only origin/main
+fi
 RELEASE="$(git -C "$APP_ROOT/repo" rev-parse --short=12 HEAD)-$(date -u +%Y%m%d%H%M%S)"
 RELEASE_DIR="$APP_ROOT/releases/$RELEASE"
 install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0750 "$RELEASE_DIR"
