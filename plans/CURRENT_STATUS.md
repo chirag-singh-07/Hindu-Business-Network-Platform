@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-20 — Business logo upload MIME mismatch fix
+
+Investigated a live member business-setup 400 response. The selected file had a `.png` name and browser PNG MIME label, but its first bytes and Sharp metadata identified valid JPEG (817×1024, 120843 bytes). The old backend required claimed MIME to match detected bytes, so it rejected this otherwise valid photo. New uploads now use decoded bytes as the authority, still enforce supported JPEG/PNG/WebP signatures, 5 MiB and 25-megapixel limits, and save a 1000-pixel-max WebP copy without metadata. The exact failing local file passed the new normalization path (798×1000 WebP). Backend typecheck, lint, build and all 47 tests passed, including four focused logo cases. Deployment and live retry remain pending.
+
 ## 2026-12-20 — Twenty member-only demo image posts
 
 Published twenty clearly labeled fictional image posts through the production post-upload API using the ten demo accounts, with one demo comment and two demo likes per post. The generated PNG test graphics were accepted and stored by the backend as twenty private WebP files. A live database check found 20 published member-only posts from ten authors, 20 comments, 40 reactions, 20 nonempty owner-only image files and no public demo posts. Signed-in feed pagination returned the 20 posts in two ten-post pages, every page item showed image dimensions and engagement counts, and one protected WebP read returned 200. Anonymous access to the member image returned 401 and its public image route returned 404. A repeatable, guarded import/check script is `backend/scripts/seed-demo-posts.cjs`; it reads the ignored local credential file without printing passwords. These fixtures must not be treated as genuine member activity or public testimonials.

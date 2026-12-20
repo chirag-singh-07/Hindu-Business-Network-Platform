@@ -1,3 +1,7 @@
+# 2026-12-20 — Business logo upload compatibility
+
+Fixed a valid JPEG photo named `.png` being rejected during business setup. The backend now validates the actual image bytes and decoder format instead of requiring the browser MIME label to match the filename, then saves a resized metadata-free WebP. Added tests for mislabeled JPEG, valid PNG/WebP and unsupported bytes. Backend typecheck, lint, build and 47 tests passed. Live deployment and member retry are pending.
+
 # 2026-12-20 — Fictional member feed fixtures
 
 Added a guarded, repeatable API-based demo-feed import and used it to publish twenty member-only image posts from the ten fictional members, with twenty marked comments and forty idempotent likes. Backend image validation converted the generated PNG cards to private WebP. Live database and API checks confirmed 20 posts, 20 image files, 20 comments, 40 reactions, ten authors, two ten-post feed pages and zero public demo posts. A read-only rerun found all 20 markers without changing content.

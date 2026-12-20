@@ -35,7 +35,7 @@ For browser refresh and logout, include credentials, `X-Client-Type: browser` an
 - `GET/POST/PATCH /api/v1/members/me/profile`, `GET /api/v1/members/:userId/profile`
 - `GET/POST/PATCH /api/v1/members/me/business-profile`, `GET /api/v1/members/:userId/business-profile`
 
-Member signup collects personal details in two steps, requires acceptance of the current terms, and verifies a six-digit email code. Browser verification creates the HttpOnly refresh session and access-token session. Members then submit a business profile with a required PNG/JPEG/WebP logo (max 5 MiB) as multipart form data. Logos are saved under the ignored `uploads/business-logos/` directory with generated filenames and are not publicly served.
+Member signup collects personal details in two steps, requires acceptance of the current terms, and verifies a six-digit email code. Browser verification creates the HttpOnly refresh session and access-token session. Members then submit a business profile with a required PNG/JPEG/WebP logo (max 5 MiB, 25 megapixels) as multipart form data. The backend validates actual image bytes rather than the browser's filename-based MIME label, then stores a resized metadata-free WebP under the ignored `uploads/business-logos/` directory. Logos are never served as static files; the public logo route rechecks listing eligibility.
 - `POST /api/v1/connections/requests`, `GET /api/v1/connections/requests`, `GET /api/v1/connections`, and member-scoped accept/reject/withdraw/remove operations.
 - `GET /api/v1/membership/plans`, `GET /api/v1/membership/me` (read-only plan/effective-entitlement slice)
 

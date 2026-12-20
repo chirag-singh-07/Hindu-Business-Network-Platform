@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## 2026-12-20 — Business logo upload compatibility
+
+`POST /api/v1/members/me/business-profile` still requires one multipart `logo` file. Supported decoded JPEG, PNG and WebP content is accepted up to 5 MiB and 25 megapixels even if the browser's filename-based MIME label differs. The server stores a resized, metadata-free WebP and rejects unsupported or corrupt bytes.
+
 ## 2026-12-20 — Commerce and requirements
 
 See `backend/CLIENTS.md#commerce-and-business-requirements-update-2026-12-20` for signed checkout confirmation, webhook reconciliation, direct referral credits and business requirement routes. The backend remains authoritative for entitlements, public visibility, ownership and staff review. Create new production collection indexes before traffic.

@@ -11,7 +11,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { BadRequestException } from '@nestjs/common';
+import { normalizeBusinessLogo } from './business-logo';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import { ReferralCredit } from '../commerce/referral-credit.schema';
 import type {
@@ -493,13 +493,7 @@ export class MembersService {
     file: { buffer: Buffer; mimetype: string },
   ): Promise<BusinessProfileSelf> {
     const ownerId = this.toObjectId(userId);
-    if (!file?.buffer?.length)
-      throw new BadRequestException('A business logo is required');
-    if (file.buffer.length > 5 * 1024 * 1024)
-      throw new BadRequestException('Logo must be 5 MB or smaller');
-    const detected = this.detectImage(file.buffer);
-    if (!detected || detected.mime !== file.mimetype)
-      throw new BadRequestException('Upload a valid PNG, JPEG, or WebP image');
+    const normalizedLogo = await normalizeBusinessLogo(file);
 
     let memberProfile = await this.memberProfiles
       .findOne({ userId: ownerId })
@@ -542,11 +536,11 @@ export class MembersService {
         'Create a member profile before adding a business profile',
       );
 
-    const logoFileName = `${randomUUID()}.${detected.extension}`;
+    const logoFileName = `${randomUUID()}.webp`;
     const logoDirectory = join(process.cwd(), 'uploads', 'business-logos');
     await mkdir(logoDirectory, { recursive: true });
     const logoPath = join(logoDirectory, logoFileName);
-    await writeFile(logoPath, file.buffer, { flag: 'wx', mode: 0o600 });
+    await writeFile(logoPath, normalizedLogo, { flag: 'wx', mode: 0o600 });
     try {
       const profile = await this.businessProfiles.create({
         ...input,
@@ -736,32 +730,6 @@ export class MembersService {
 
   private escapeRegex(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
-  private detectImage(
-    buffer: Buffer,
-  ): { mime: string; extension: string } | null {
-    if (
-      buffer.length >= 8 &&
-      buffer
-        .subarray(0, 8)
-        .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    )
-      return { mime: 'image/png', extension: 'png' };
-    if (
-      buffer.length >= 3 &&
-      buffer[0] === 0xff &&
-      buffer[1] === 0xd8 &&
-      buffer[2] === 0xff
-    )
-      return { mime: 'image/jpeg', extension: 'jpg' };
-    if (
-      buffer.length >= 12 &&
-      buffer.toString('ascii', 0, 4) === 'RIFF' &&
-      buffer.toString('ascii', 8, 12) === 'WEBP'
-    )
-      return { mime: 'image/webp', extension: 'webp' };
-    return null;
   }
 
   private isDuplicateKey(error: unknown): boolean {

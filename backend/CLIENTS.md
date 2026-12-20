@@ -72,6 +72,8 @@ These unauthenticated routes expose only businesses whose owners explicitly sele
 | GET /businesses/:businessId | Read one public business profile by its business-profile ID. Returns contact email/phone only when contactVisibility is public. |
 | GET /businesses/:businessId/logo | Serves the image only while the business remains public and its owner account is active. Logos remain outside static uploads. |
 
+Business profile creation accepts one JPEG, PNG or WebP logo up to 5 MiB and 25 megapixels. The server checks decoded bytes instead of trusting the browser's MIME label or file extension, then saves a resized metadata-free WebP in private storage. A valid JPEG named `.png` is accepted; unsupported or corrupt bytes are rejected. Existing logo files remain readable.
+
 The `reviewed` flag only indicates HBN profile-content review; it is not legal identity or tax certification. Business contacts set to `members` remain available only through the authenticated peer profile route, not these public endpoints.
 
 ## Member routes
