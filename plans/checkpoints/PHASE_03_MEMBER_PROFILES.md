@@ -2,7 +2,7 @@
 
 ## 2026-12-20 fictional showcase profiles
 
-Prepared ten clearly marked demo member and business profiles with city/state, descriptions, products or services and generated private logo files. Listing visibility is members-only; contact visibility is private; verification remains `not_submitted`. These profiles are synthetic examples, not verified businesses or public-directory listings. Live import and profile-read verification are pending.
+Created ten clearly marked demo member and business profiles with city/state, descriptions, products or services and generated private logo files. Live database counts confirmed all ten profiles and logos; all ten owner profile reads passed through the API. Listing visibility is members-only; contact visibility is private; verification remains `not_submitted`. These profiles are synthetic examples, not verified businesses or public-directory listings.
 
 ## 2026-12-17 - Member policies
 

@@ -1,6 +1,6 @@
 # 2026-12-20 — Guarded fictional member import
 
-Added a production-specific, one-time import for ten visibly labeled fictional Free members with member and business profiles and generated private demo logos. It requires an explicit flag and a separate owner-only credential file, rejects existing addresses and writes the ten accounts transactionally. No paid access or verification badge is granted. Live import and sign-in verification are pending.
+Added a production-specific, one-time import for ten visibly labeled fictional Free members with member and business profiles and generated private demo logos. It requires an explicit flag and a separate owner-only credential file, rejects existing addresses and writes the ten accounts transactionally. Deployed `5175920` and imported all ten on the VPS. Database counts and all ten live sign-in, member-profile and business-profile reads passed. No paid access or verification badge was granted. Temporary VPS credential copies were removed; the local ignored text file remains owner-only.
 
 # 2026-12-20 — VPS release of requirements and commerce code
 

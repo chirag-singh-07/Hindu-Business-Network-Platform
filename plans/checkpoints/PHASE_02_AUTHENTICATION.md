@@ -2,7 +2,7 @@
 
 ## 2026-12-20 fictional showcase accounts
 
-Prepared ten owner-requested demo accounts using non-routable `example.com` email addresses and unique random passwords stored in an ignored owner-only text file. The import is a separate guarded production operation and does not use the development-only seed. Demo accounts are active without a real OTP or terms acceptance and must never be counted as genuine registrations. Live import and one account sign-in check are pending.
+Created ten owner-requested demo accounts using non-routable `example.com` email addresses and unique random passwords stored in an ignored owner-only text file. The separate guarded production import did not use the development-only seed. Each of the ten accounts signed in through the live API and returned its own member and business profile. Demo accounts are active without a real OTP or terms acceptance and must never be counted as genuine registrations. Temporary credential copies were removed from the VPS after verification.
 
 ## 2026-12-17 - Shared API
 
