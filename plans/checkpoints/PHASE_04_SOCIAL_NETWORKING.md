@@ -1,5 +1,10 @@
 # Phase 04 — SOCIAL NETWORKING
 
+## 2026-12-21 Flutter author pictures
+
+Flutter feed post bylines now request the author’s business picture through the protected member-logo endpoint, with a bounded session cache and icon fallback. The composer uses the owner picture too. No post API, social visibility, reaction or pagination rules changed. Dart analysis, all 56 mobile tests and Android debug build passed; a physical-device visual check remains open.
+
+
 ## 2026-12-20 fictional feed showcase
 
 Published twenty member-only demo posts through the live authenticated image-upload API using the ten fictional demo accounts. Each has a generated test image, a marked demo caption, one marked demo comment and two demo likes. Live MongoDB checks found all 20 private WebP files, 20 published posts from ten authors, 20 comments and 40 reactions. The member feed returned the posts in two ten-item pages, a protected image returned WebP 200, and public feed returned no demo posts. The import is guarded and repeatable; the only credential source is an ignored private text file. This is synthetic test activity, not genuine engagement.

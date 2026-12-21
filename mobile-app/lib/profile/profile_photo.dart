@@ -115,15 +115,20 @@ class FramedPhoto extends StatelessWidget {
     this.photo, {
     required this.size,
     this.active = true,
+    this.remote,
     super.key,
   });
   final ProfilePhoto? photo;
   final double size;
   final bool active;
+  final Uint8List? remote;
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final small = size < 40;
+    final decodeWidth = (size * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(48, 512);
     Widget fallback() => ColoredBox(
       color: c.primaryContainer,
       child: Center(
@@ -148,14 +153,22 @@ class FramedPhoto extends StatelessWidget {
         ),
         child: ClipOval(
           child: photo == null
-              ? fallback()
+              ? remote == null
+                    ? fallback()
+                    : Image.memory(
+                        remote!,
+                        fit: BoxFit.cover,
+                        cacheWidth: decodeWidth,
+                        errorBuilder: (_, _, _) => fallback(),
+                      )
               : ValueListenableBuilder(
                   valueListenable: photo!,
-                  builder: (_, bytes, _) => bytes == null
+                  builder: (_, bytes, _) => bytes == null && remote == null
                       ? fallback()
                       : Image.memory(
-                          bytes,
+                          bytes ?? remote!,
                           fit: BoxFit.cover,
+                          cacheWidth: decodeWidth,
                           errorBuilder: (_, _, _) => fallback(),
                         ),
                 ),
@@ -163,4 +176,28 @@ class FramedPhoto extends StatelessWidget {
       ),
     );
   }
+}
+
+class MemberPicture extends StatelessWidget {
+  const MemberPicture({
+    required this.api,
+    required this.userId,
+    required this.size,
+    this.photo,
+    this.active = true,
+    super.key,
+  });
+
+  final Social api;
+  final String userId;
+  final double size;
+  final ProfilePhoto? photo;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
+    future: api.businessLogo(userId),
+    builder: (_, snapshot) =>
+        FramedPhoto(photo, size: size, active: active, remote: snapshot.data),
+  );
 }

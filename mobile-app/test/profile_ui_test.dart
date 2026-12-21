@@ -155,6 +155,19 @@ void main() {
       expect(server.reads.where((p) => p.startsWith('follow')), isEmpty);
     },
   );
+  testWidgets('Find search updates results and clears the query', (t) async {
+    await start(t);
+    await tap(t, find.text('Find'));
+    expect(find.text('Explore members'), findsOneWidget);
+    expect(find.text('Other member'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'Other');
+    await t.pump(const Duration(milliseconds: 450));
+    await t.pumpAndSettle();
+    expect(find.text('Search results'), findsOneWidget);
+    expect(server.reads.where((p) => p.contains('q=Other')), isNotEmpty);
+    await tap(t, find.byTooltip('Clear search'));
+    expect(find.text('Explore members'), findsOneWidget);
+  });
   testWidgets('Feed skeleton is replaced after the request completes', (
     t,
   ) async {

@@ -1,3 +1,7 @@
+# 2026-12-21 — Flutter profile pictures and search
+
+Connected Flutter profile, feed author, profile tab and member search pictures to the protected business-logo API. Kept a device-local photo as the owner's override, added bounded image caching, and improved the member search layout and states. Dart analysis, 56 tests and the Android debug build passed.
+
 # 2026-12-20 — Full peer profiles
 
 Reused the My profile design for other members with privacy-filtered details, business pictures, live counts, posts and reviews. Explore, followers and connections open the full view. Added protected peer picture and statistics APIs plus privacy tests. Deployed `6d8ba9f`; live peer reads succeeded, private contacts stayed hidden, anonymous picture access returned 401 and existing site URLs returned 200.

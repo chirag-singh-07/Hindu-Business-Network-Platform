@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../network.dart';
 import '../auth/session.dart';
 import '../profile/profile_page.dart';
+import '../profile/profile_photo.dart';
 
 class Directory extends StatefulWidget {
   final Timeline model;
@@ -77,106 +78,166 @@ class _DirectoryState extends State<Directory> {
     final theme = Theme.of(context);
     final gutter = HbnTheme.gutter(MediaQuery.sizeOf(context).width);
     final colors = theme.colorScheme;
-    return ListView(
+    return ListView.builder(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 20),
-      children: [
-        Semantics(
-          header: true,
-          child: Text('Find members', style: theme.textTheme.headlineLarge),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: search,
-          maxLength: 80,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            counterText: '',
-            border: InputBorder.none,
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide.none,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            prefixIcon: const Icon(CupertinoIcons.search, size: 20),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 13,
-            ),
-            hintText: 'Search by display name',
-            suffixIcon: search.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear search',
-                    icon: const Icon(
-                      CupertinoIcons.xmark_circle_fill,
-                      size: 19,
-                    ),
-                    onPressed: () {
-                      search.clear();
-                      updateQuery('');
-                    },
-                  ),
-          ),
-          onChanged: updateQuery,
-        ),
-        const SizedBox(height: 20),
-        if (rows.isNotEmpty)
-          GroupSurface(
-            child: Column(
-              children: [
-                for (final (i, m) in rows.indexed) ...[
-                  if (i > 0) const Divider(height: 1, indent: 74),
-                  ListTile(
-                    onTap: m['userId'] == null
+      itemCount: rows.length + 2,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  'Find members',
+                  style: theme.textTheme.headlineLarge,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Meet people and explore businesses across the HBN community.',
+                style: theme.textTheme.bodyMedium!.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Semantics(
+                label: 'Search members by name',
+                child: TextField(
+                  controller: search,
+                  maxLength: 80,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) {
+                    timer?.cancel();
+                    load();
+                  },
+                  decoration: InputDecoration(
+                    counterText: '',
+                    prefixIcon: const Icon(CupertinoIcons.search, size: 21),
+                    hintText: 'Search by name',
+                    suffixIcon: search.text.isEmpty
                         ? null
-                        : () => openMember(context, widget.model, m['userId']),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 5,
-                    ),
-                    leading: Avatar(m['displayName']),
-                    title: Text(
-                      m['displayName'],
-                      style: theme.textTheme.titleMedium!.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: m['headline'] == null
-                        ? null
-                        : Text(
-                            m['headline'],
-                            style: theme.textTheme.bodyMedium!.copyWith(
-                              color: colors.onSurfaceVariant,
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(
+                              CupertinoIcons.xmark_circle_fill,
+                              size: 19,
                             ),
+                            onPressed: () {
+                              search.clear();
+                              updateQuery('');
+                            },
                           ),
                   ),
+                  onChanged: updateQuery,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      query.isEmpty ? 'Explore members' : 'Search results',
+                      style: theme.textTheme.titleLarge!.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (rows.isNotEmpty)
+                    Text(
+                      '${rows.length}${cursor == null ? '' : '+'} shown',
+                      style: theme.textTheme.bodySmall!.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                 ],
-              ],
+              ),
+              const SizedBox(height: 12),
+            ],
+          );
+        }
+        if (index <= rows.length) {
+          final member = rows[index - 1];
+          final id = member['userId'] as String?;
+          final name = member['displayName'] as String? ?? 'HBN member';
+          final headline = member['headline'] as String? ?? '';
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: GroupSurface(
+              child: ListTile(
+                onTap: id == null
+                    ? null
+                    : () => openMember(context, widget.model, id),
+                minVerticalPadding: 12,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                leading: id == null
+                    ? Avatar(name)
+                    : MemberPicture(
+                        api: widget.model.api,
+                        userId: id,
+                        size: 46,
+                      ),
+                title: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium!.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: headline.isEmpty
+                    ? Text(
+                        'View member profile',
+                        style: theme.textTheme.bodySmall,
+                      )
+                    : Text(
+                        headline,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium!.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                trailing: Icon(
+                  CupertinoIcons.chevron_right,
+                  size: 17,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
             ),
-          ),
-        if (loading)
-          const Skeleton(LoadingShape.people)
-        else if (error != null)
-          MemberStatus(
+          );
+        }
+        if (loading) return const Skeleton(LoadingShape.people);
+        if (error != null) {
+          return MemberStatus(
             'Couldn’t load members',
             icon: CupertinoIcons.exclamationmark_circle,
             detail: error,
             retry: () => load(),
-          )
-        else if (rows.isEmpty)
-          MemberStatus(
-            'No matching members.',
+          );
+        }
+        if (rows.isEmpty) {
+          return MemberStatus(
+            query.isEmpty ? 'No members to explore yet' : 'No matching members.',
             icon: CupertinoIcons.person_2,
             detail: query.isEmpty
-                ? null
-                : 'Try a shorter name or clear the search.',
-          )
-        else if (cursor != null)
-          TextButton(
-            onPressed: () => load(more: true),
-            child: const Text('Load more'),
-          ),
-      ],
+                ? 'Check back as the network grows.'
+                : 'Try another name or clear your search.',
+          );
+        }
+        if (cursor != null) {
+          return Center(
+            child: TextButton(
+              onPressed: () => load(more: true),
+              child: const Text('Load more members'),
+            ),
+          );
+        }
+        return const SizedBox.shrink();
+      },
     );
   }
 }

@@ -42,7 +42,6 @@ class Feed extends StatelessWidget {
         itemBuilder: (context, i) {
           if (i == 0) {
             final theme = Theme.of(context);
-            final colors = theme.colorScheme;
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Column(
@@ -78,14 +77,11 @@ class Feed extends StatelessWidget {
                         onPressed: create,
                         child: Row(
                           children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor: colors.primaryContainer,
-                              foregroundColor: colors.primary,
-                              child: const Icon(
-                                CupertinoIcons.square_pencil,
-                                size: 20,
-                              ),
+                            MemberPicture(
+                              api: model.api,
+                              userId: model.api.me,
+                              size: 36,
+                              photo: photo,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -185,10 +181,16 @@ class PostCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (photo != null && post['authorId'] == model.api.me)
-                  FramedPhoto(photo, size: 42)
-                else
+                if (post['staffAuthored'] == true ||
+                    post['authorId'] is! String)
                   Avatar(name),
+                if (post['staffAuthored'] != true && post['authorId'] is String)
+                  MemberPicture(
+                    api: model.api,
+                    userId: post['authorId'] as String,
+                    size: 42,
+                    photo: post['authorId'] == model.api.me ? photo : null,
+                  ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

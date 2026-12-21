@@ -1,5 +1,10 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-21 protected business pictures and search
+
+The mobile profile previously showed only a photo picked into device storage, so the backend business picture never appeared. It now loads the owner's picture from `/members/me/business-logo` and a visible peer's picture from `/members/:userId/business-logo` through the authenticated session. Feed posts, the profile tab and search rows use the same picture widget; missing/private images show the existing fallback icon. A local owner photo still overrides the shared business picture on that device. Cache is bounded to 32 author pictures for five minutes and invalidated on business edit or profile refresh. Search uses a lazy list, clearer result hierarchy, accessible search/clear controls and loading/empty/error feedback. Dart analysis passed, all 56 tests passed including protected picture, feed author, fallback, override and search interactions, and `flutter build apk --debug` passed. No phone or iOS visual acceptance was performed.
+
+
 ## 2026-12-20 business exchange and native checkout
 
 Added browse/post/respond/close/share and private response views for business requirements in Settings. Membership billing now uses the official Razorpay Flutter SDK when the backend enables checkout, with server order creation, signed callback confirmation, status/history, resume and refund request. Direct referral credit totals appear on the invite screen. Flutter analysis, all 51 tests and the final Android debug build passed. No real provider payment or signed-in device flow was verified.

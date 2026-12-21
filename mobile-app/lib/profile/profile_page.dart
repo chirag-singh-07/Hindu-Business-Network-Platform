@@ -70,6 +70,7 @@ class _MyProfileState extends State<MyProfile> {
   }
 
   Future<void> refresh() async {
+    widget.model.api.invalidateBusinessLogo(owner);
     await Future.wait([
       load(member),
       load(business),
@@ -165,6 +166,7 @@ class _MyProfileState extends State<MyProfile> {
       ),
     );
     if (!mounted || result == null) return;
+    if (kind == business) widget.model.api.invalidateBusinessLogo(owner);
     setState(() => records[kind] = result);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -280,7 +282,12 @@ class _MyProfileState extends State<MyProfile> {
               onTap: () => widget.photo?.change(context),
               child: Stack(
                 children: [
-                  FramedPhoto(widget.photo, size: 84),
+                  MemberPicture(
+                    api: widget.model.api,
+                    userId: owner,
+                    size: 84,
+                    photo: widget.photo,
+                  ),
                   Positioned(
                     right: 0,
                     bottom: 0,
@@ -302,7 +309,7 @@ class _MyProfileState extends State<MyProfile> {
               ),
             ),
           )
-        : FramedPhoto(null, size: 84);
+        : MemberPicture(api: widget.model.api, userId: owner, size: 84);
     return GroupSurface(
       padding: const EdgeInsets.all(16),
       child: Column(

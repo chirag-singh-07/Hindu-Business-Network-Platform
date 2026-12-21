@@ -49,7 +49,31 @@ class Social {
   final Session session;
   final http.Client Function() client;
   Social(this.session, {this.client = http.Client.new});
+  final _logos = <String, ({DateTime expiresAt, Future<Uint8List?> image})>{};
   String get me => session.userId;
+
+  Future<Uint8List?> businessLogo(String userId) {
+    if (userId.isEmpty) return Future.value(null);
+    final now = DateTime.now();
+    final cached = _logos[userId];
+    if (cached != null && cached.expiresAt.isAfter(now)) return cached.image;
+    final path = userId == me
+        ? 'members/me/business-logo'
+        : 'members/${Uri.encodeComponent(userId)}/business-logo';
+    final image = _send(
+      path,
+      'GET',
+    ).then<Uint8List?>((bytes) => bytes).catchError((Object _) => null);
+    _logos.remove(userId);
+    if (_logos.length >= 32) _logos.remove(_logos.keys.first);
+    _logos[userId] = (
+      expiresAt: now.add(const Duration(minutes: 5)),
+      image: image,
+    );
+    return image;
+  }
+
+  void invalidateBusinessLogo(String userId) => _logos.remove(userId);
   String byline(Json row) {
     if (row['staffAuthored'] == true) return 'Hindu Business Network';
     if (row['authorId'] == me || row['userId'] == me) return 'You';

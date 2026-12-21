@@ -241,14 +241,22 @@ class _HomeState extends State<Home> {
       ),
       bottomNavigationBar: keyboard
           ? null
-          : _Tabs(photo: photo, index: tab, onSelect: select, onCreate: create),
+          : _Tabs(
+              api: widget.api,
+              photo: photo,
+              index: tab,
+              onSelect: select,
+              onCreate: create,
+            ),
     );
   }
 }
 
 class _Tabs extends StatelessWidget {
+  final Social api;
   final ProfilePhoto photo;
   const _Tabs({
+    required this.api,
     required this.photo,
     required this.index,
     required this.onSelect,
@@ -292,7 +300,13 @@ class _Tabs extends StatelessWidget {
                     builder: (_, v, child) =>
                         Transform.scale(scale: 1 + v * .1, child: child),
                     child: i == 3
-                        ? FramedPhoto(photo, size: 24, active: active)
+                        ? MemberPicture(
+                            api: api,
+                            userId: api.me,
+                            size: 24,
+                            photo: photo,
+                            active: active,
+                          )
                         : Icon(
                             active ? selectedIcon : icon,
                             size: 22,
