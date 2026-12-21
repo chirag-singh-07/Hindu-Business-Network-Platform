@@ -2,7 +2,7 @@
 
 ## 2026-12-20 — Peer member profile view
 
-Other members now open in the same responsive profile layout as My profile, using member-visible personal and business fields, a protected business picture, visible post/follower/following counts and a paged post grid. Explore, followers and connections link to the full peer view. Owner editing stays exclusive to My profile. The peer picture and stats routes reject private, blocked, missing or inactive profiles; business pictures also require a visible business profile. Verification and release evidence are in Phases 03 and 12.
+Other members now open in the same responsive profile layout as My profile, using member-visible personal and business fields, a protected business picture, visible post/follower/following counts and a paged post grid. Explore, followers and connections link to the full peer view. Owner editing stays exclusive to My profile. The peer picture and stats routes reject private, blocked, missing or inactive profiles; business pictures also require a visible business profile. Backend typecheck, lint, build and all 53 tests passed; member website typecheck, lint and build passed. Deployed `6d8ba9f` to `/srv/hbn/releases/6d8ba9f-TdfkcNO8`. One demo member read another's visible profile/business, two posts, counts and protected WebP picture; private contact email was absent and anonymous logo read returned 401. Landing, member, admin and VPS panel URLs returned 200; listening sockets remained at 34. Browser/mobile visual acceptance is pending.
 
 
 ## 2026-12-20 — Member website profile view

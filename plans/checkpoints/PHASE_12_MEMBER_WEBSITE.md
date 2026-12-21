@@ -2,7 +2,7 @@
 
 ## 2026-12-20 full peer profile
 
-Explore, follower and connection profile links now open the same mobile-responsive layout as My profile. Peer fields come from visibility-filtered API projections, the business picture uses a protected read, counts and posts come from the backend, and owner edit controls are absent. Reviews and blocking remain available on the full peer view. Backend typecheck, lint, build and all 53 tests passed, including nine focused profile/privacy cases. Member website typecheck, lint and production build passed. Live checks are pending.
+Explore, follower and connection profile links now open the same mobile-responsive layout as My profile. Peer fields come from visibility-filtered API projections, the business picture uses a protected read, counts and posts come from the backend, and owner edit controls are absent. Reviews and blocking remain available on the full peer view. Backend typecheck, lint, build and all 53 tests passed, including nine focused profile/privacy cases. Member website typecheck, lint and production build passed. Deployed `6d8ba9f` on the VPS. A signed-in demo member read another demo member's visible profile/business, two posts, counts and WebP business picture; private contacts were absent and anonymous picture read returned 401. Landing, member, admin and VPS panel returned 200; listening sockets stayed at 34. Browser/mobile visual acceptance remains pending.
 
 
 ## 2026-12-20 profile page

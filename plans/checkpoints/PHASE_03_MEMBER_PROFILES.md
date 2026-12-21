@@ -2,7 +2,7 @@
 
 ## 2026-12-20 peer profile reads
 
-Added `GET /members/:userId/business-logo`, guarded by member auth, block checks and visible member/business profiles. It uses the existing private-file WebP normalization and no-store response headers. Added `GET /members/:userId/stats` with active-member, visible-profile and block checks; it returns visible follower/following counts and published post count without private reputation data. Focused privacy tests and final checks are recorded in Phase 12. No schema or visibility default changed.
+Added `GET /members/:userId/business-logo`, guarded by member auth, block checks and visible member/business profiles. It uses the existing private-file WebP normalization and no-store response headers. Added `GET /members/:userId/stats` with active-member, visible-profile and block checks; it returns visible follower/following counts and published post count without private reputation data. Focused privacy tests and final checks are recorded in Phase 12. The live peer picture returned WebP while an anonymous read returned 401; a demo peer's private contact was absent from the business projection. No schema or visibility default changed.
 
 
 ## 2026-12-20 business logo fix
