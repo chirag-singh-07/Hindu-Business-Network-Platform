@@ -186,6 +186,12 @@ export class CommunityController {
       badges: [...stats.badges, ...current.badges],
     };
   }
+  @Get('members/:id/stats') peerStats(
+    @Req() r: Session,
+    @Param('id') id: string,
+  ) {
+    return this.api.peerStats(r.user.id, id);
+  }
   @Get('members/me/reputation') reputationHistory(
     @Req() r: Session,
     @Query() q: PageDto,

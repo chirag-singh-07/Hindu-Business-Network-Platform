@@ -588,6 +588,46 @@ export class CommunityService {
       badges: membership.tier === 'premium' ? ['premium'] : [],
     };
   }
+  async peerStats(viewer: string, peer: string) {
+    const viewerId = oid(viewer);
+    const peerId = oid(peer);
+    const [account, profile, blocked] = await Promise.all([
+      this.users.exists({
+        _id: peerId,
+        status: UserStatus.Active,
+        role: UserRole.Member,
+      }),
+      this.profiles.exists({
+        userId: peerId,
+        visibility: MemberProfileVisibility.Members,
+      }),
+      this.blocks.exists({
+        $or: [
+          { owner: viewerId, peer: peerId },
+          { owner: peerId, peer: viewerId },
+        ],
+      }),
+    ]);
+    if (!account || !profile || blocked)
+      throw new NotFoundException('Member unavailable');
+    const count = async (incoming: boolean) => {
+      const result = await this.follows.aggregate<{ n: number }>([
+        ...(await this.followPipeline(peerId, { limit: 1 }, incoming)),
+        { $count: 'n' },
+      ]);
+      return result[0]?.n ?? 0;
+    };
+    const [followers, following, posts] = await Promise.all([
+      count(true),
+      count(false),
+      this.posts.countDocuments({
+        authorId: peerId,
+        status: PostStatus.Published,
+        staffAuthored: { $ne: true },
+      }),
+    ]);
+    return { followers, following, posts };
+  }
   async rankings(user: string, q: RankingDto) {
     const excluded = await this.hidden(oid(user));
     const now = new Date();

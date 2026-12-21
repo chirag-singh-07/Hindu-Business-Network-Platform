@@ -1,5 +1,10 @@
 # Connecting the HBN clients
 
+## Peer profile presentation (2026-12-20)
+
+Authenticated member reads `GET /members/:userId/business-logo` and `GET /members/:userId/stats` support the peer profile page. Both reject hidden, blocked or inactive members; the picture also requires a member-visible business profile. The picture is served as no-store WebP. The counts response contains `posts`, `followers` and `following` only. Continue to use the peer profile and business projections for actual details; neither endpoint grants private contact, GSTIN or owner edit access.
+
+
 ## Commerce and business requirements update (2026-12-20)
 
 Checkout requires `PAYMENT_PROVIDER=razorpay`, the server key ID/secret, a separate `RAZORPAY_WEBHOOK_SECRET`, and the super-admin checkout switch. `POST /commerce/payments/:id/confirm` accepts `{paymentId,signature}` from Razorpay Checkout, verifies it against the stored server-created order ID and reconciles captured provider status before activating membership. `POST /commerce/webhook` verifies the signature over the exact raw body and event ID; captured/order-paid events query the provider and use idempotent reconciliation. Checkout stays disabled without complete server configuration. Member payment records include `creditAppliedMinor`; tax is recalculated after a referral credit. No automatic renewal is configured, and the downloaded receipt remains a payment record rather than a finalized tax invoice.

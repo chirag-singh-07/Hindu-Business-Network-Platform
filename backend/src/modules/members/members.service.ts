@@ -343,6 +343,15 @@ export class MembersService {
     return this.readBusinessLogo(profile?.logoFileName ?? '');
   }
 
+  async getPeerBusinessLogo(viewerId: string, userId: string) {
+    await this.checkPeer(viewerId, userId);
+    await this.getBusinessProfile(userId);
+    const profile = await this.businessProfiles
+      .findOne({ userId: this.toObjectId(userId) })
+      .select('logoFileName');
+    return this.readBusinessLogo(profile?.logoFileName ?? '');
+  }
+
   private async readBusinessLogo(fileName: string) {
     if (!/^[a-f0-9-]{36}\.(png|jpg|webp)$/i.test(fileName))
       throw new NotFoundException('Business logo not found');

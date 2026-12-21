@@ -1,5 +1,10 @@
 # Current Status and AI Handoff
 
+## 2026-12-20 — Peer member profile view
+
+Other members now open in the same responsive profile layout as My profile, using member-visible personal and business fields, a protected business picture, visible post/follower/following counts and a paged post grid. Explore, followers and connections link to the full peer view. Owner editing stays exclusive to My profile. The peer picture and stats routes reject private, blocked, missing or inactive profiles; business pictures also require a visible business profile. Verification and release evidence are in Phases 03 and 12.
+
+
 ## 2026-12-20 — Member website profile view
 
 My profile now shows the signed-in member's personal and business details, real post/follower/following counts, a paged post grid, and the existing edit forms. A new member-authenticated, owner-derived `GET /api/v1/members/me/business-logo` serves the private business picture as WebP with no-store headers. Missing pictures fall back to initials. Backend typecheck, lint, build and all 48 tests passed; member website typecheck, lint and build passed. Deployed `ee8e613` to `/srv/hbn/releases/ee8e613-ZS4NTbxC`. A signed-in fictional demo member's personal/business profiles, two posts and counts loaded; its private picture returned 200 `image/webp`, while anonymous access returned 401. Landing, member profile, admin login and VPS panel URLs returned 200; listening sockets remained at 34. Browser/device visual acceptance is still pending. Preserve the unrelated untracked `.worktrees/` folder.

@@ -1,5 +1,10 @@
 # API Documentation — Initial Contract
 
+## Peer profile presentation reads
+
+`GET /api/v1/members/:userId/business-logo` requires a member bearer token, rejects blocked or hidden profiles and businesses, and returns the visible business picture as metadata-free WebP with private no-store headers. `GET /api/v1/members/:userId/stats` requires a member bearer token, an active visible member profile and no block in either direction. It returns only visible follower/following counts and published post count, without private points, badges or reputation history. The member website combines these reads with existing filtered profile/business routes and the author feed.
+
+
 ## Member profile picture read
 
 `GET /api/v1/members/me/business-logo` requires an active member bearer token. It derives the business owner from the token, returns that owner's stored business picture as metadata-free WebP, and sends `Cache-Control: private, no-store` plus `X-Content-Type-Options: nosniff`. Missing pictures return 404. No public business-listing opt-in is needed for this owner-only read.

@@ -23,8 +23,8 @@ The member app runs at http://localhost:3005 and uses NEXT_PUBLIC_API_BASE_URL (
 | --- | --- |
 | /member, /member/create-post, /member/posts, /member/posts/[id] | Scroll the live cursor-paginated feed, publish and manage posts with optional images, comment, react, save, report, and open a member's published posts. Feed placements request approved pilot ads and report an impression only when at least half is visible. |
 | /member/saved | Browse and remove private saved posts. |
-| /member/profile | Save personal and business profiles, change visibility and password, or unblock accounts. New businesses use /member/business-setup. |
-| /member/explore and /member/followers | Search visible profiles, inspect shared business information, follow, unfollow, connect or block. Following is separate from connections. |
+| /member/profile | View your business picture, live counts, posts and business details; use Edit to save personal and business profiles, change visibility and password, or unblock accounts. New businesses use /member/business-setup. |
+| /member/explore and /member/followers | Search visible profiles, open a full peer profile with visible business picture, counts, posts and reviews, follow, unfollow, connect or block. Following is separate from connections. |
 | /member/connections | View accepted connections, manage received and sent requests, and open reviews or messaging. |
 | /member/messages and /member/notifications | Read activity inbox alerts, mark them seen, manage message/connection/review preferences, and remove registered devices. Messages use REST history/receipts plus the authenticated live WebSocket for new-message hints, presence and opt-in typing. Direct messages require chat access and an accepted connection. External push delivery is not configured. |
 | /member/reviews | View received reviews and report them. Write or withdraw reviews from a connection's details. |

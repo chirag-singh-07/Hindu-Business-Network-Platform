@@ -3,21 +3,25 @@ import { Types } from 'mongoose';
 import { UserRole, UserStatus } from '../../../src/modules/identity/schemas/user.schema';
 import { MembersService } from '../../../src/modules/members/members.service';
 import { MemberProfileVisibility } from '../../../src/modules/members/schemas/member-profile.schema';
+import { BusinessProfileVisibility } from '../../../src/modules/members/schemas/business-profile.schema';
 
 describe('MembersService peer profile visibility', () => {
   const userId = new Types.ObjectId();
   const memberProfiles = { findOne: jest.fn() };
   const businessProfiles = { findOne: jest.fn() };
   const users = { exists: jest.fn() };
+  const blocks = { exists: jest.fn() };
   const service = new MembersService(
     memberProfiles as never,
     businessProfiles as never,
     users as never,
     {} as never,
+    blocks as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
+    blocks.exists.mockResolvedValue(null);
   });
 
   it('hides a member profile when its owner is not active', async () => {
@@ -90,5 +94,25 @@ describe('MembersService peer profile visibility', () => {
     );
     expect(businessProfiles.findOne).toHaveBeenCalledWith({ userId });
     expect(select).toHaveBeenCalledWith('+logoFileName');
+  });
+
+  it('refuses a blocked peer business picture before reading its profile', async () => {
+    blocks.exists.mockResolvedValue({ _id: new Types.ObjectId() });
+    await expect(
+      service.getPeerBusinessLogo(new Types.ObjectId().toString(), userId.toString()),
+    ).rejects.toThrow(NotFoundException);
+    expect(businessProfiles.findOne).not.toHaveBeenCalled();
+  });
+
+  it('refuses a private peer business picture', async () => {
+    users.exists.mockResolvedValue({ _id: userId });
+    memberProfiles.findOne.mockResolvedValue({ visibility: MemberProfileVisibility.Members });
+    businessProfiles.findOne.mockReturnValue({
+      select: jest.fn().mockResolvedValue({ visibility: BusinessProfileVisibility.Private }),
+    });
+    await expect(
+      service.getPeerBusinessLogo(new Types.ObjectId().toString(), userId.toString()),
+    ).rejects.toThrow(NotFoundException);
+    expect(businessProfiles.findOne).toHaveBeenCalledTimes(1);
   });
 });

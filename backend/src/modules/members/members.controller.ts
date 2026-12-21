@@ -122,6 +122,25 @@ export class MembersController {
     response.send(buffer);
   }
 
+  @Get(':userId/business-logo')
+  @Header('Cache-Control', 'private, no-store')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @ApiOperation({ summary: 'Read a visible member business picture' })
+  async getPeerBusinessLogo(
+    @Param('userId') userId: string,
+    @Req() request: AuthenticatedRequest,
+    @Res() response: Response,
+  ) {
+    const { buffer, mimeType } = await this.members.getPeerBusinessLogo(
+      request.user.id,
+      userId,
+    );
+    response.setHeader('Content-Type', mimeType);
+    response.setHeader('Content-Length', buffer.length);
+    response.setHeader('Content-Disposition', 'inline');
+    response.send(buffer);
+  }
+
   @Post('me/business-profile')
   @UseInterceptors(
     FileInterceptor('logo', {

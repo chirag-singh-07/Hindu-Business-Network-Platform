@@ -117,7 +117,9 @@ function DirectoryPage({ view, me }: { view: View; me: string }) {
         initial={params.get("tab") ?? ""}
       />
     );
-  return <Explore peer={peer} />;
+  return (
+    <Explore peer={peer} me={me} connected={params.get("connected") === "1"} />
+  );
 }
 export function MemberWorkspace({ view }: { view: View }) {
   const me = useMember();

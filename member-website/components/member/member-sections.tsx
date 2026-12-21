@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardTitle, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
@@ -24,6 +24,7 @@ import {
   type Plan,
 } from "./shared";
 import { Story, type Post } from "./story";
+import { PeerProfile } from "./own-profile";
 
 type Peer = {
   userId: string;
@@ -40,15 +41,6 @@ type Review = {
   mine: boolean;
   staffAuthored: boolean;
   createdAt: string;
-};
-type Business = {
-  businessName: string;
-  industry: string;
-  description: string;
-  website: string;
-  contactEmail?: string;
-  contactPhone?: string;
-  verificationStatus?: string;
 };
 export function Reviews({
   subject,
@@ -138,74 +130,8 @@ export function Reviews({
     </section>
   );
 }
-export function PeerDetail({
-  id,
-  connected = false,
-  changed,
-}: {
-  id: string;
-  connected?: boolean;
-  changed?: () => void;
-}) {
-  const router = useRouter();
-  const profile = useData<Profile>("/members/" + id + "/profile");
-  const business = useData<Business>("/members/" + id + "/business-profile");
-  const b = business.data;
-  const p = profile.data;
-  return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 border-t pt-4">
-      <State {...profile}>
-        {p && (
-          <div className="grid gap-2 wrap-anywhere">
-            <Person name={p.displayName} info={p.headline} />
-            <p>{p.bio}</p>
-            <p className="text-sm text-muted-foreground">
-              {[p.city, p.state, p.countryCode].filter(Boolean).join(", ")}
-            </p>
-          </div>
-        )}
-      </State>
-      {b && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex flex-wrap items-center gap-2">
-              {b.businessName}
-              {b.verificationStatus === "verified" && (
-                <Badge variant="secondary">Business profile reviewed</Badge>
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-2 text-sm wrap-anywhere">
-            <p>{b.industry}</p>
-            <p>{b.description}</p>
-            <p>
-              {[b.website, b.contactEmail, b.contactPhone]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </CardContent>
-        </Card>
-      )}
-      {p && <Reviews subject={id} connected={connected} />}
-      <div>
-        <Jump href={"/member/posts?author=" + id}>View posts</Jump>
-        <Action
-          path={"/blocks/" + id}
-          method="PUT"
-          confirm="Block this member? Connections and follows will be removed."
-          destructive
-          after={changed ?? (() => router.replace("/member/explore"))}
-          success="Member blocked"
-        >
-          Block member
-        </Action>
-      </div>
-    </div>
-  );
-}
 function People({ path }: { path: string }) {
   const r = useList<Peer>(path);
-  const [open, toggle] = useState("");
   return (
     <>
       <State
@@ -217,12 +143,15 @@ function People({ path }: { path: string }) {
             <CardContent className="grid grid-cols-1 gap-4">
               <Person name={p.displayName} info={p.headline} />
               <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => toggle(open === p.userId ? "" : p.userId)}
+                <Jump
+                  href={
+                    "/member/explore?peer=" +
+                    p.userId +
+                    (p.connection === "accepted" ? "&connected=1" : "")
+                  }
                 >
-                  {open === p.userId ? "Close profile" : "View profile"}
-                </Button>
+                  View profile
+                </Jump>
                 <Action
                   path={"/following/" + p.userId}
                   method={p.following ? "DELETE" : "PUT"}
@@ -257,13 +186,6 @@ function People({ path }: { path: string }) {
                   </Jump>
                 )}
               </div>
-              {open === p.userId && (
-                <PeerDetail
-                  id={p.userId}
-                  changed={r.refresh}
-                  connected={p.connection === "accepted"}
-                />
-              )}
             </CardContent>
           </Card>
         ))}
@@ -272,7 +194,16 @@ function People({ path }: { path: string }) {
     </>
   );
 }
-export function Explore({ peer }: { peer?: string }) {
+export function Explore({
+  peer,
+  me,
+  connected = false,
+}: {
+  peer?: string;
+  me: string;
+  connected?: boolean;
+}) {
+  const router = useRouter();
   const [filters, setFilters] = useState({ q: "", city: "", state: "" });
   const [suggestions, setSuggestions] = useState(false);
   const access = useData<Plan>("/membership/me");
@@ -280,7 +211,23 @@ export function Explore({ peer }: { peer?: string }) {
     return (
       <>
         <Jump href="/member/explore">Back to Explore</Jump>
-        <PeerDetail id={peer} />
+        {peer === me ? (
+          <Jump href="/member/profile">Open my profile</Jump>
+        ) : (
+          <PeerProfile key={peer} id={peer} me={me}>
+            <Reviews subject={peer} connected={connected} />
+            <Action
+              path={"/blocks/" + peer}
+              method="PUT"
+              confirm="Block this member? Connections and follows will be removed."
+              destructive
+              after={() => router.replace("/member/explore")}
+              success="Member blocked"
+            >
+              Block member
+            </Action>
+          </PeerProfile>
+        )}
       </>
     );
   return (
@@ -415,7 +362,6 @@ function Relationship({
 }) {
   const peer = row.otherMemberId;
   const { data } = useData<Profile>("/members/" + peer + "/profile");
-  const [open, toggle] = useState(false);
   const path = "/connections/" + row.id;
   return (
     <Card>
@@ -425,9 +371,15 @@ function Relationship({
           info={data?.headline || date(row.requestedAt)}
         />
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => toggle(!open)}>
-            {open ? "Close" : "Details"}
-          </Button>
+          <Jump
+            href={
+              "/member/explore?peer=" +
+              peer +
+              (tab === "connections" ? "&connected=1" : "")
+            }
+          >
+            View profile
+          </Jump>
           {tab === "incoming" ? (
             <>
               <Action method="POST" path={path + "/accept"} after={changed}>
@@ -460,13 +412,6 @@ function Relationship({
             </>
           )}
         </div>
-        {open && (
-          <PeerDetail
-            id={peer}
-            connected={tab === "connections"}
-            changed={changed}
-          />
-        )}
       </CardContent>
     </Card>
   );

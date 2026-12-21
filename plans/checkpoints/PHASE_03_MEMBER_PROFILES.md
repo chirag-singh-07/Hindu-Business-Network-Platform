@@ -1,5 +1,10 @@
 # Phase 03 — MEMBER PROFILES
 
+## 2026-12-20 peer profile reads
+
+Added `GET /members/:userId/business-logo`, guarded by member auth, block checks and visible member/business profiles. It uses the existing private-file WebP normalization and no-store response headers. Added `GET /members/:userId/stats` with active-member, visible-profile and block checks; it returns visible follower/following counts and published post count without private reputation data. Focused privacy tests and final checks are recorded in Phase 12. No schema or visibility default changed.
+
+
 ## 2026-12-20 business logo fix
 
 The member's selected `.png` file contained valid JPEG bytes. Business creation previously rejected the browser's PNG MIME label even though the file decoded correctly. New uploads now validate the actual JPEG/PNG/WebP signature and decoder result, enforce 5 MiB and 25 megapixels, and store resized metadata-free WebP. The exact failing photo and four focused tests passed locally; backend typecheck, lint, build and all 47 tests passed. Release `d3b5512` is live; VPS runtime normalization and HBN health checks passed. The member's own retry remains unverified.
