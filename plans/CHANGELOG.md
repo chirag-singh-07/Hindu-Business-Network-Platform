@@ -1,3 +1,13 @@
+# 2026-12-28 — Flutter dashboard and navigation
+
+Added a member dashboard with authenticated activity summaries, labeled charts,
+upcoming registered events, refresh/error states and shortcuts to the existing
+features. The bottom bar now opens Dashboard, Feed, New post, Chats and Profile;
+member search and settings remain one tap away from the dashboard. Removed the
+profile header settings action. Added two clearly labeled sample-data previews
+and dashboard/navigation widget coverage. No backend endpoints or models changed.
+Flutter verification results are in the Phase 11 checkpoint.
+
 # 2026-12-28 — Networking isolated acceptance
 
 Added a disposable replica-set HTTP check for connected-member leads,

@@ -122,6 +122,11 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  Future<void> openFind(WidgetTester t) async {
+    await t.scrollUntilVisible(find.text('Find members'), 180);
+    await tap(t, find.text('Find members'));
+  }
+
   testWidgets(
     'Profile uses all visible feed pages and shows only authored posts',
     (t) async {
@@ -144,7 +149,7 @@ void main() {
     'Find opens read-only peer details without private follow lists',
     (t) async {
       await start(t);
-      await tap(t, find.text('Find'));
+      await openFind(t);
       await tap(t, find.text('Other member'));
       expect(find.text('Member introduction'), findsOneWidget);
       await tap(t, find.text('About'));
@@ -157,7 +162,7 @@ void main() {
   );
   testWidgets('Find search updates results and clears the query', (t) async {
     await start(t);
-    await tap(t, find.text('Find'));
+    await openFind(t);
     expect(find.text('Explore members'), findsOneWidget);
     expect(find.text('Other member'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'Other');
@@ -178,6 +183,7 @@ void main() {
         home: Home(email: 'demo@example.com', logout: () {}, api: api),
       ),
     );
+    await t.tap(find.text('Feed'));
     await t.pump(const Duration(milliseconds: 320));
     expect(find.byType(Skeleton), findsOneWidget);
     server.loading!.complete({'items': []});

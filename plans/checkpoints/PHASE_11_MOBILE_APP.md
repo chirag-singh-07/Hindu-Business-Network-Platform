@@ -1,5 +1,18 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-28 member dashboard and navigation
+
+- [x] Dashboard reads existing signed-in lead, networking, learning, event, notification, referral and membership summaries.
+- [x] Show labeled charts, upcoming registered events and shortcuts to every existing member action.
+- [x] Keep Feed, New post, Chats and Profile in the bottom bar; move member search to dashboard shortcuts and remove Settings from the profile header.
+- [x] Include loading, partial failure and empty states; provide clearly marked fictional preview renders.
+- [ ] Verify the signed-in dashboard and navigation on a physical phone and against live API data.
+
+`flutter analyze` passed without issues, all 73 Flutter tests passed, and
+`flutter build apk --debug` produced an APK. After the final direct-navigation
+adjustment, 12 focused dashboard/navigation tests also passed. No
+backend/API/data-model change or live release was made.
+
 ## 2026-12-28 BNI-inspired member networking phase 1
 
 - [x] Send and manage connection requests from member search and a dedicated screen.

@@ -1,5 +1,19 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — Mobile member dashboard, local UI slice
+
+The Flutter app now opens on a dashboard with live, authenticated summaries from
+existing business lead, networking, learning, event, notification, referral and
+membership endpoints. It shows labeled activity charts and shortcuts to the
+existing member screens. Feed remains a separate bottom tab; Chats remains in
+the bottom bar. Settings is accessible from the dashboard and no longer appears
+in the profile header. Individual failed reads retain usable shortcuts and
+show unavailable values rather than invented totals. The two dashboard preview
+images use explicitly labeled fictional sample data. No backend or API contract
+changed. Flutter verification and Android build results are recorded in
+`plans/checkpoints/PHASE_11_MOBILE_APP.md`. Signed-in phone acceptance remains
+open.
+
 ## 2026-12-28 — Networking acceptance, isolated backend pass
 
 Added a repeatable HTTP acceptance check using a disposable MongoDB replica

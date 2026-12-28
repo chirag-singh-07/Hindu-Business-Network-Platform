@@ -184,12 +184,17 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  Future<void> openFind(WidgetTester t) async {
+    await t.scrollUntilVisible(find.text('Find members'), 180);
+    await tap(t, find.text('Find members'));
+  }
+
   testWidgets('Small phone member search uses the directory', (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await start(t);
-    await tap(t, find.text('Find'));
+    await openFind(t);
     await t.dragUntilVisible(
       find.text('Studio'),
       find.byType(ListView).first,
@@ -208,11 +213,13 @@ void main() {
   });
   testWidgets('Like, unlike, bookmark and unbookmark', (t) async {
     await start(t);
+    await tap(t, find.text('Feed'));
     await tap(t, find.byTooltip('Like').first);
     expect(find.text('1 like'), findsOneWidget);
     await tap(t, find.byTooltip('Unlike'));
     expect(writes.last.method, 'DELETE');
     await tap(t, find.byTooltip('Bookmark').first);
+    await tap(t, find.text('Dashboard').last);
     await tap(t, find.byTooltip('Settings'));
     await tap(t, find.text('Saved'));
     await tap(t, find.byTooltip('Remove bookmark'));
@@ -235,6 +242,7 @@ void main() {
     expect(writes.last.url.path, '/api/v1/posts/3/comments');
     await t.pageBack();
     await t.pumpAndSettle();
+    await tap(t, find.text('Dashboard').last);
     await tap(t, find.byTooltip('Settings'));
     await tap(t, find.text('My posts'));
     expect(find.text('1 comment'), findsOneWidget);
@@ -248,6 +256,7 @@ void main() {
       expect(find.text('Chats'), findsOneWidget);
       await tap(t, find.text('Profile'));
       expect(find.text('About'), findsOneWidget);
+      await tap(t, find.text('Dashboard').last);
       await tap(t, find.byTooltip('Settings'));
       await t.dragUntilVisible(
         find.text('Sign out'),
@@ -259,7 +268,7 @@ void main() {
       await tap(t, find.text('Cancel'));
       await t.pageBack();
       await t.pumpAndSettle();
-      await tap(t, find.text('Home'));
+      await tap(t, find.text('Feed'));
       await tap(t, find.byTooltip('New post'));
       await tap(t, find.text('Public'));
       expect(
@@ -282,7 +291,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await start(t);
-    await tap(t, find.text('Find'));
+    await openFind(t);
     await t.enterText(find.byType(TextField), 'none');
     t.view.viewInsets = const FakeViewPadding(bottom: 210);
     await t.pump(const Duration(milliseconds: 500));

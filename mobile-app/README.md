@@ -1,5 +1,20 @@
 # HBN Members
 
+## Dashboard
+
+The bottom tabs are Dashboard, Feed, New post, Chats and Profile. Dashboard
+loads your lead, networking, learning, registered event, notification, referral
+and membership summaries from the existing signed-in API. The charts label the
+counts they compare; unavailable responses show unavailable values, while
+shortcuts remain usable. Pull down to refresh. Find members and Settings are
+available from dashboard shortcuts. The Settings gear is in the dashboard
+header, not the profile header; Chats remains a bottom tab.
+
+`preview/dashboard-overview.png` and `preview/dashboard-actions.png` show
+fictional sample figures for UI review. The optional
+`lib/dashboard/preview.dart` entry point blocks live API calls and marks its
+sample data visibly. Normal app launch always uses the signed-in backend.
+
 Notifications includes event cancellation and learning review notices that
 open the related screens. Event cards can share a public registration link
 through WhatsApp, with a copied-link fallback.
@@ -98,9 +113,9 @@ Run `flutter analyze`, `flutter test` and `flutter build apk --debug`. The APK i
 
 ## Structure
 
-- lib/main.dart hosts Home, Find, New post, Chats and Profile. lib/settings.dart provides shortcuts and activity screens. lib/profile contains the member and business forms, local avatar, member lists, account summaries and deletion request form. Settings handles sign-out confirmation. The plus button opens the post composer, which defaults to members only.
+- lib/main.dart hosts Dashboard, Feed, New post, Chats and Profile. Member search opens from Dashboard or Settings. lib/dashboard contains the live summary and a sample-only preview entry point. lib/settings.dart provides shortcuts and activity screens. lib/profile contains the member and business forms, local avatar, member lists, account summaries and deletion request form. Settings handles sign-out confirmation. The plus button opens the post composer, which defaults to members only.
 - lib/core/theme/app_theme.dart defines HbnTheme and HbnPrimaryButton. All screens follow system brightness. Button press feedback, tab animations and reaction transitions respect reduced motion. lib/core/member_widgets.dart provides grouped surfaces and shared list states. Cupertino icons are bundled with the app. lib/auth/auth_layout.dart provides the shared keyboard-aware layout, brand, progress and session states. lib/auth/gate.dart handles the existing account flow, including OTP autofill and the resend timer.
-- lib/network.dart manages paginated feed state. Pull down to refresh or scroll for the next ten posts. The home tab checks every 30 minutes when visible at the top.
+- lib/network.dart manages paginated feed state. Pull down to refresh or scroll for the next ten posts. The Feed tab checks every 30 minutes when visible at the top.
 - lib/feed and lib/directory contain the feature views. The composer defaults to members only. One optional still JPEG, PNG or WebP up to 5 MiB and 25 megapixels can accompany a required caption. For a device check use an approved test account and verify the new post, photo, reaction and comment after refreshing on the member website.
 - assets/hbn.jpg supplies the header and launcher artwork. Run `dart run flutter_launcher_icons` after changing it.
 
