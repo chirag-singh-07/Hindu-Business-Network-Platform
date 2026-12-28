@@ -8,6 +8,8 @@ import '../network.dart';
 import 'connections_page.dart';
 import 'reviews_page.dart';
 import 'business_leads_page.dart';
+import 'city_groups_page.dart';
+import 'education_page.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage(this.model, {super.key});
@@ -144,6 +146,21 @@ class _NotificationsPageState extends State<NotificationsPage> {
           builder: (_) => BusinessLeadsPage(widget.model.api.session),
         ),
       );
+    } else if (item['kind'] == 'event-cancelled') {
+      await Navigator.push<void>(
+        context,
+        CupertinoPageRoute(
+          builder: (_) => CityGroupsPage(widget.model.api.session),
+        ),
+      );
+    } else if (item['kind'] == 'education-approved' ||
+        item['kind'] == 'education-rejected') {
+      await Navigator.push<void>(
+        context,
+        CupertinoPageRoute(
+          builder: (_) => EducationPage(widget.model.api.session),
+        ),
+      );
     } else if (item['kind'] == 'message') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Open Chats to see your messages.')),
@@ -207,6 +224,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                 'connection' => CupertinoIcons.person_add,
                                 'review' => CupertinoIcons.star,
                                 'business-lead' => CupertinoIcons.briefcase,
+                                'event-cancelled' => CupertinoIcons.calendar,
+                                'education-approved' =>
+                                  CupertinoIcons.check_mark_circled,
+                                'education-rejected' => CupertinoIcons.book,
                                 _ => CupertinoIcons.chat_bubble,
                               }, color: colors.primary),
                             ),
@@ -214,14 +235,22 @@ class _NotificationsPageState extends State<NotificationsPage> {
                               'connection' => 'New connection request',
                               'review' => 'New review',
                               'business-lead' => 'New business lead',
+                              'event-cancelled' => 'Event cancelled',
+                              'education-approved' =>
+                                'Learning credits approved',
+                              'education-rejected' =>
+                                'Learning review changed',
                               _ => 'New message',
                             }),
                             subtitle: Text(
-                              item['createdAt'] is String
-                                  ? (item['createdAt'] as String)
-                                        .split('T')
-                                        .first
-                                  : 'Recent activity',
+                              [
+                                if (item['title'] is String)
+                                  item['title'] as String,
+                                if (item['createdAt'] is String)
+                                  (item['createdAt'] as String)
+                                      .split('T')
+                                      .first,
+                              ].join(' · '),
                             ),
                             trailing: item['seen'] == true
                                 ? null

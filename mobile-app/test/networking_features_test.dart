@@ -24,6 +24,7 @@ class _FeatureApi extends Api {
   final changes = <String>[];
   bool leadConnection = false;
   bool wonLead = false;
+  bool serviceNotice = false;
   static const peer = '507f1f77bcf86cd799439011';
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
@@ -94,15 +95,28 @@ class _FeatureApi extends Api {
     if (path.startsWith('notifications/inbox?')) {
       return {
         'items': [
-          {
-            'id': peer,
-            'kind': 'message',
-            'createdAt': '2026-12-28T10:00:00Z',
-            'seen': false,
-          },
+          serviceNotice
+              ? {
+                  'id': peer,
+                  'kind': 'event-cancelled',
+                  'title': 'City networking evening',
+                  'createdAt': '2026-12-28T10:00:00Z',
+                  'seen': false,
+                }
+              : {
+                  'id': peer,
+                  'kind': 'message',
+                  'createdAt': '2026-12-28T10:00:00Z',
+                  'seen': false,
+                },
         ],
         'nextCursor': null,
       };
+    }
+    if (path.startsWith('city-groups/public?') ||
+        path == 'city-groups/me' ||
+        path == 'city-groups/me/rsvps') {
+      return {'items': <Json>[], 'nextCursor': null};
     }
     if (path == 'notifications/preferences') {
       return {
@@ -219,6 +233,19 @@ void main() {
     await tester.tap(messages);
     await tester.pumpAndSettle();
     expect(api.changes, contains('PUT:notifications/preferences'));
+  });
+
+  testWidgets('Event cancellation notice opens city groups', (tester) async {
+    api.serviceNotice = true;
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: NotificationsPage(model)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('City networking evening'), findsOneWidget);
+    await tester.tap(find.text('Event cancelled'));
+    await tester.pumpAndSettle();
+    expect(api.changes, contains('PUT:notifications/seen/${_FeatureApi.peer}'));
+    expect(find.text('City groups & events'), findsOneWidget);
   });
 
   testWidgets('Review form submits to the member review endpoint', (

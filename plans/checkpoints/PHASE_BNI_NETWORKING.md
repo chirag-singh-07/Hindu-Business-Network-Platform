@@ -13,10 +13,18 @@
 - [ ] Phase 3 signed-in API/browser/device acceptance and correction flow review.
 - [x] Phase 4 local open city groups, public event pages, free-account visitor RSVP, capacity limits and staff check-in.
 - [x] Public event link carries the event ID through member sign-in, registration and email verification.
-- [ ] Phase 4 signed-in live API/browser/device acceptance, event cancellation notice and invitation flow.
+- [x] Phase 4 local transactional event-cancellation in-app notice and public-link WhatsApp invitation.
+- [ ] Phase 4 signed-in live API/browser/device acceptance and invitation delivery checks.
 - [x] Phase 5 staff-reviewed internal learning-credit policy approved by owner.
 - [x] Phase 5 local submission, approval/reversal, progress, member web/Flutter and staff review slice.
 - [ ] Phase 5 signed-in live acceptance and optional push delivery policy/provider setup.
+- [x] Phase 5 local in-app staff learning decision notice.
+
+Service notice and invitation verification: backend typecheck, lint, build
+and all 79 Jest tests passed; member website typecheck, lint and production
+build passed; Flutter analysis, all 71 widget/unit tests and Android debug
+build passed. No signed-in live,
+physical-phone or iOS acceptance was run. No email or external push is sent.
 
 Phase 4 cancellation follow-up: members can read their active/attended event
 registrations with the event title and cancelled status even after staff hide

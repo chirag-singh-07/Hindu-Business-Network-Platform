@@ -11,9 +11,10 @@ describe('CityGroupService event registration', () => {
   const memberships = { findOneAndUpdate: jest.fn() };
   const events = { findOneAndUpdate: jest.fn(), updateOne: jest.fn(), findOne: jest.fn(), find: jest.fn() };
   const rsvps = { findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), create: jest.fn(), find: jest.fn() };
+  const notices = { insertMany: jest.fn() };
   const users = { exists: jest.fn() };
   const db = { startSession: jest.fn().mockResolvedValue(session) };
-  const service = new CityGroupService(groups as never, memberships as never, events as never, rsvps as never, users as never, db as never);
+  const service = new CityGroupService(groups as never, memberships as never, events as never, rsvps as never, notices as never, users as never, db as never);
   beforeEach(() => {
     jest.clearAllMocks();
     users.exists.mockResolvedValue(true);
@@ -55,5 +56,15 @@ describe('CityGroupService event registration', () => {
       status: { $in: ['going', 'attended'] } }));
     expect(result.items).toEqual([expect.objectContaining({ status: 'going',
       event: expect.objectContaining({ status: 'cancelled', title: 'City evening' }) })]);
+  });
+  it('cancels an event and creates a durable notice for registered members together', async () => {
+    events.findOneAndUpdate.mockResolvedValue({ _id: eventId, title: 'City evening', status: 'cancelled', groupId });
+    rsvps.find.mockReturnValue({ select: () => ({ session: async () => [{ memberId: member }] }) });
+    notices.insertMany.mockResolvedValue([]);
+    await service.eventStatus(String(eventId), 'cancelled');
+    expect(session.withTransaction).toHaveBeenCalled();
+    expect(events.findOneAndUpdate).toHaveBeenCalledWith(expect.objectContaining({ _id: eventId, status: { $in: ['draft', 'published'] } }),
+      { $set: { status: 'cancelled' } }, { session, returnDocument: 'after', runValidators: true });
+    expect(notices.insertMany).toHaveBeenCalledWith([{ ownerId: member, kind: 'event-cancelled', relatedId: eventId, title: 'City evening' }], { session });
   });
 });

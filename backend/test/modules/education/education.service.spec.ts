@@ -9,13 +9,17 @@ describe('EducationService review and credit authority', () => {
   const entries = { findOne: jest.fn(), create: jest.fn(), findOneAndUpdate: jest.fn(),
     find: jest.fn(), countDocuments: jest.fn(), aggregate: jest.fn() };
   const users = { exists: jest.fn() };
-  const service = new EducationService(entries as never, users as never);
+  const notices = { create: jest.fn() };
+  const session = { withTransaction: jest.fn(async (fn: () => Promise<unknown>) => fn()), endSession: jest.fn() };
+  const db = { startSession: jest.fn().mockResolvedValue(session) };
+  const service = new EducationService(entries as never, users as never, notices as never, db as never);
   const dto = () => ({ clientId: 'a'.repeat(32), title: 'Business leadership course',
     courseDate: new Date().toISOString().slice(0, 10), hours: 3 });
   beforeEach(() => {
     jest.clearAllMocks();
     users.exists.mockResolvedValue(true);
     entries.findOne.mockResolvedValue(null);
+    notices.create.mockResolvedValue([]);
   });
   it('creates a pending submission with no awarded credit', async () => {
     entries.create.mockImplementation(async (value) => ({ _id: id, ...value, createdAt: new Date() }));
@@ -40,6 +44,8 @@ describe('EducationService review and credit authority', () => {
     await service.review(String(staff), String(id), { status: 'rejected', reason: 'Duplicate attendance' });
     expect(entries.findOneAndUpdate).toHaveBeenCalledWith(expect.objectContaining({
       _id: id, status: { $in: ['pending', 'approved'] } }), expect.objectContaining({
-      $set: expect.objectContaining({ status: 'rejected' }) }), expect.anything());
+      $set: expect.objectContaining({ status: 'rejected' }) }), expect.objectContaining({ session }));
+    expect(notices.create).toHaveBeenCalledWith([expect.objectContaining({
+      ownerId: member, relatedId: id, kind: 'education-rejected' })], { session });
   });
 });

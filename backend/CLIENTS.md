@@ -1,5 +1,11 @@
 # Connecting the HBN clients
 
+The member `notifications/inbox` includes durable `event-cancelled`,
+`education-approved`, and `education-rejected` items with `title`. Their IDs
+are new at decision time and work with the existing seen-through endpoint.
+Event and learning notice links open City groups or Learning & credits. No
+email or external device push is sent for these service notices.
+
 `/education` accepts member course attendance with a stable 32-hex client ID,
 title, recent completion date, 1–10 hours and optional HTTPS proof link.
 `/education/me` and `/education/progress` are owner-only; pending courses earn

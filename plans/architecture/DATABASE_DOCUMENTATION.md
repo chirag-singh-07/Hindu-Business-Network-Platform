@@ -1,5 +1,16 @@
 # Database Documentation — MongoDB Logical Model
 
+## Member service notices
+
+`member_notices` stores an owner-derived member ID, kind, related event or
+learning submission ID, short title, and creation time. A unique
+`(ownerId, kind, relatedId)` index prevents duplicate decisions from creating
+the same notice, and `(ownerId, _id)` supports the existing activity inbox
+cursor. Event cancellation inserts one notice per active/attended RSVP within
+the cancellation transaction. Education staff decisions insert a notice in
+the same transaction as their status and credit change. Notice IDs reflect
+the decision time, so the inbox's existing seen-through cursor remains valid.
+
 ## Education submissions
 
 `education_submissions` stores owner-derived member ID, a unique

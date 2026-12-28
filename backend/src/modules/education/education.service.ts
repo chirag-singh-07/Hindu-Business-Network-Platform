@@ -1,9 +1,10 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Types, type Model } from 'mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { Types, type Connection as MongoConnection, type Model } from 'mongoose';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import type { AdminEducationPageDto, CreateEducationDto, ReviewEducationDto } from './education.dto';
 import { EducationSubmission, type EducationStatus } from './education.schema';
+import { MemberNotice } from '../community/member-notice.schema';
 
 function oid(value: string) {
   if (!/^[a-fA-F0-9]{24}$/.test(value)) throw new BadRequestException('Invalid identifier');
@@ -15,6 +16,8 @@ export class EducationService {
   constructor(
     @InjectModel(EducationSubmission.name) private readonly entries: Model<EducationSubmission>,
     @InjectModel(User.name) private readonly users: Model<User>,
+    @InjectModel(MemberNotice.name) private readonly notices: Model<MemberNotice>,
+    @InjectConnection() private readonly db: MongoConnection,
   ) {}
   private view(row: EducationSubmission, staff = false) {
     return { id: String(row._id), ...(staff ? { memberId: String(row.ownerId) } : {}),
@@ -86,11 +89,20 @@ export class EducationService {
     if (dto.status === 'rejected' && (!reason || reason.length < 8))
       throw new BadRequestException('Explain the rejection or reversal');
     const allowed: EducationStatus[] = dto.status === 'approved' ? ['pending'] : ['pending', 'approved'];
-    const row = await this.entries.findOneAndUpdate({ _id: oid(entryId), status: { $in: allowed } },
-      { $set: { status: dto.status, reviewedBy: oid(actorId), reviewedAt: new Date(), reviewReason: reason ?? null },
-        $push: { history: { status: dto.status, at: new Date(), actorId: oid(actorId), ...(reason ? { reason } : {}) } } },
-      { returnDocument: 'after', runValidators: true });
-    if (!row) throw new ConflictException('Submission is unavailable or already reviewed');
-    return this.view(row, true);
+    const session = await this.db.startSession();
+    try {
+      const result = await session.withTransaction(async () => {
+        const row = await this.entries.findOneAndUpdate({ _id: oid(entryId), status: { $in: allowed } },
+          { $set: { status: dto.status, reviewedBy: oid(actorId), reviewedAt: new Date(), reviewReason: reason ?? null },
+            $push: { history: { status: dto.status, at: new Date(), actorId: oid(actorId), ...(reason ? { reason } : {}) } } },
+          { session, returnDocument: 'after', runValidators: true });
+        if (!row) throw new ConflictException('Submission is unavailable or already reviewed');
+        await this.notices.create([{ ownerId: row.ownerId, relatedId: row._id,
+          kind: dto.status === 'approved' ? 'education-approved' : 'education-rejected', title: row.title }], { session });
+        return this.view(row, true);
+      });
+      if (!result) throw new ConflictException('Review was not saved');
+      return result;
+    } finally { await session.endSession(); }
   }
 }

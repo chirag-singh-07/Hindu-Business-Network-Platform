@@ -1,5 +1,15 @@
 # API Documentation — Initial Contract
 
+## Durable service notices — local slice
+
+The member-only `GET /api/v1/notifications/inbox` now includes
+`event-cancelled`, `education-approved`, and `education-rejected` kinds with
+an activity title and a newly created notice ID. The existing
+`PUT /notifications/seen/:id` cursor marks them seen. Event cancellation
+creates notices for active registrants atomically with the staff status
+change; staff education review creates its notice atomically with the credit
+decision. These are in-app notices only, without email or device push.
+
 ## Learning credits — local slice
 
 Member bearer routes `POST /api/v1/education`, `GET /education/me?before=`

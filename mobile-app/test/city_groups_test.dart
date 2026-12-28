@@ -115,6 +115,12 @@ class _GroupsApi extends Api {
 }
 
 void main() {
+  test('Event invitations use the public landing URL', () {
+    expect(
+      publicCityEventUrl(_GroupsApi.eventId).toString(),
+      'https://hindubusinessnetwork.in/events/${_GroupsApi.eventId}',
+    );
+  });
   testWidgets('Member joins a city group and registers for its event', (
     tester,
   ) async {
@@ -133,6 +139,7 @@ void main() {
     await tester.tap(find.text('View events'));
     await tester.pumpAndSettle();
     expect(find.text('City networking evening'), findsOneWidget);
+    expect(find.text('Invite via WhatsApp'), findsOneWidget);
     await tester.tap(find.text('Register for event'));
     await tester.pumpAndSettle();
     expect(api.actions, contains('rsvp'));

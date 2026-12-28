@@ -4,6 +4,7 @@ import { IdentityModule } from '../identity/identity.module';
 import { MembershipModule } from '../membership/membership.module';
 import { User, UserSchema } from '../identity/schemas/user.schema';
 import { BusinessLead, BusinessLeadSchema } from '../business-leads/business-lead.schema';
+import { MemberNotice, MemberNoticeSchema } from './member-notice.schema';
 import {
   Connection,
   ConnectionSchema,
@@ -49,6 +50,7 @@ import { ModerationService } from './moderation.service';
       { name: Connection.name, schema: ConnectionSchema },
       { name: User.name, schema: UserSchema },
       { name: BusinessLead.name, schema: BusinessLeadSchema },
+      { name: MemberNotice.name, schema: MemberNoticeSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: Post.name, schema: PostSchema },
       { name: PostComment.name, schema: PostCommentSchema },

@@ -2,6 +2,9 @@
 
 # HBN Member Website
 
+The member inbox now shows event cancellation and learning review notices.
+City event cards can share their public registration links on WhatsApp.
+
 Learning & credits lets members submit a recent completed course with 1–10
 hours and an optional HTTPS proof link. Submissions stay pending until staff
 review; only approved hours count as internal HBN credits.

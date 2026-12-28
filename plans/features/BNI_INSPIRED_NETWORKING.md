@@ -61,9 +61,10 @@ transaction, and staff check in registered members. Member web and Flutter
 offer discovery, joining, and RSVP. A public event link carries its event ID
 through member sign-in, registration and email verification before RSVP.
 Member registration lists retain cancelled event details and label the
-cancellation in web and mobile views. Direct cancellation alerts, invitation
-campaigns, calendar export, recurring events, and live acceptance remain
-future work.
+cancellation in web and mobile views. Staff cancellation also creates a
+durable in-app notice for each registered attendee. Member event cards share
+the public registration page through WhatsApp. Campaign invitations,
+calendar export, recurring events, and live acceptance remain future work.
 
 ## Phase 5 — Education and delivery
 
@@ -72,6 +73,7 @@ completion date, 1–10 hours and optional HTTPS proof link. Pending and
 rejected records earn zero; staff approval awards one internal credit per
 hour, and a reasoned reversal removes the credits while preserving history.
 Member web, Flutter and admin review screens are connected locally. This is
-not an external certification. Add device push only after provider credentials,
+not an external certification. Staff learning decisions create an in-app
+notice for the member. Add device push only after provider credentials,
 consent, token lifecycle, delivery/retry and privacy rules are ready. The
 in-app inbox remains usable without push.

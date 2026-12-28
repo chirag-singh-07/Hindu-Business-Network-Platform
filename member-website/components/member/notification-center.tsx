@@ -22,7 +22,8 @@ type Preferences = {
 };
 type Alert = {
   id: string;
-  kind: "connection" | "review" | "message" | "business-lead";
+  kind: "connection" | "review" | "message" | "business-lead" | "event-cancelled" | "education-approved" | "education-rejected";
+  title?: string;
   createdAt: string;
   seen: boolean;
 };
@@ -64,6 +65,10 @@ export function NotificationCenter() {
   const openAlert = (kind: Alert["kind"]) =>
     kind === "connection"
       ? "/member/connections?tab=incoming"
+      : kind === "event-cancelled"
+        ? "/member/city-groups"
+      : kind === "education-approved" || kind === "education-rejected"
+        ? "/member/education"
       : kind === "business-lead"
         ? "/member/business-leads"
       : kind === "review"
@@ -125,8 +130,8 @@ export function NotificationCenter() {
         <CardHeader>
           <CardTitle>Activity inbox</CardTitle>
           <CardDescription>
-            Requests, reviews and unread conversations. Private message text is
-            not shown here.
+            Requests, reviews, event changes, learning decisions and unread
+            conversations. Private message text is not shown here.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
@@ -148,12 +153,19 @@ export function NotificationCenter() {
                   <span className="font-medium capitalize">
                     {item.kind === "connection"
                       ? "Connection request"
+                      : item.kind === "event-cancelled"
+                        ? "Event cancelled"
+                      : item.kind === "education-approved"
+                        ? "Learning credits approved"
+                      : item.kind === "education-rejected"
+                        ? "Learning review changed"
                       : item.kind === "business-lead"
                         ? "New business lead"
                       : item.kind === "message"
                         ? "New message"
                         : "New review"}
                   </span>
+                  {item.title && <span className="block text-sm text-muted-foreground">{item.title}</span>}
                   <span className="block text-xs text-muted-foreground">
                     {date(item.createdAt)}
                     {item.seen ? " · Seen" : " · New"}

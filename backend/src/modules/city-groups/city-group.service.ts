@@ -4,6 +4,7 @@ import { Types, type Connection as MongoConnection, type Model } from 'mongoose'
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import type { CityGroupQueryDto, CreateCityEventDto, CreateCityGroupDto } from './city-group.dto';
 import { CityGroup, CityGroupEvent, CityGroupEventRsvp, CityGroupMembership } from './city-group.schema';
+import { MemberNotice } from '../community/member-notice.schema';
 
 function oid(value: string) {
   if (!/^[a-fA-F0-9]{24}$/.test(value)) throw new BadRequestException('Invalid identifier');
@@ -21,6 +22,7 @@ export class CityGroupService {
     @InjectModel(CityGroupMembership.name) private readonly memberships: Model<CityGroupMembership>,
     @InjectModel(CityGroupEvent.name) private readonly events: Model<CityGroupEvent>,
     @InjectModel(CityGroupEventRsvp.name) private readonly rsvps: Model<CityGroupEventRsvp>,
+    @InjectModel(MemberNotice.name) private readonly notices: Model<MemberNotice>,
     @InjectModel(User.name) private readonly users: Model<User>,
     @InjectConnection() private readonly db: MongoConnection,
   ) {}
@@ -173,12 +175,30 @@ export class CityGroupService {
     return page(rows, row => this.eventView(row));
   }
   async eventStatus(eventId: string, status: 'published' | 'cancelled') {
+    if (status === 'cancelled') {
+      const session = await this.db.startSession();
+      try {
+        let cancelled: CityGroupEvent | null = null;
+        await session.withTransaction(async () => {
+          const row = await this.events.findOneAndUpdate({ _id: oid(eventId), status: { $in: ['draft', 'published'] } },
+            { $set: { status: 'cancelled' } }, { session, returnDocument: 'after', runValidators: true });
+          if (!row) throw new ConflictException('Event unavailable or already cancelled');
+          const attendees = await this.rsvps.find({ eventId: row._id, status: { $in: ['going', 'attended'] } })
+            .select('memberId').session(session);
+          if (attendees.length) await this.notices.insertMany(attendees.map(attendee => ({
+            ownerId: attendee.memberId, kind: 'event-cancelled', relatedId: row._id, title: row.title,
+          })), { session });
+          cancelled = row;
+        });
+        if (!cancelled) throw new ConflictException('Event cancellation failed');
+        return this.eventView(cancelled);
+      } finally { await session.endSession(); }
+    }
     const row = await this.events.findOne({ _id: oid(eventId) });
     if (!row) throw new NotFoundException('Event unavailable');
     if (status === 'published' && (row.status !== 'draft' || row.startsAt <= new Date() ||
       !await this.groups.exists({ _id: row.groupId, status: 'active' })))
       throw new ConflictException('Only a future draft in an active group can be published');
-    if (status === 'cancelled' && row.status === 'cancelled') throw new ConflictException('Event already cancelled');
     const updated = await this.events.findOneAndUpdate({ _id: row._id, status: row.status },
       { $set: { status } }, { returnDocument: 'after', runValidators: true });
     if (!updated) throw new ConflictException('Event state changed');

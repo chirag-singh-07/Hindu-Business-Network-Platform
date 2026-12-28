@@ -1,5 +1,18 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — Durable member notices and event invitations, local slice
+
+Staff event cancellations create one durable in-app notice per
+registered attendee in the same MongoDB transaction as cancellation. Staff
+learning decisions create a member notice with their status change. The
+existing member web and Flutter inboxes show and link these notices; city
+event cards offer a WhatsApp invitation to the public event page. Backend
+typecheck, lint, build and 79 Jest tests passed. Flutter analysis and all 71
+tests passed; the final member web and Android build results are in the BNI
+checkpoint. Member web typecheck, lint and production build, plus Android
+debug build, passed. Live signed-in acceptance, email and device push are
+unchanged.
+
 ## 2026-12-28 — Staff-reviewed learning credits, local slice
 
 Added private education submissions, server-computed approved-hour totals,

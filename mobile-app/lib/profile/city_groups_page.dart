@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../auth/session.dart';
 import '../core/member_widgets.dart';
 
@@ -7,6 +9,9 @@ String _eventTime(String value) {
   final date = DateTime.parse(value).toLocal();
   return '${date.day}/${date.month}/${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }
+
+Uri publicCityEventUrl(String eventId) =>
+    Uri.https('hindubusinessnetwork.in', '/events/$eventId');
 
 class CityGroupsPage extends StatefulWidget {
   const CityGroupsPage(this.session, {super.key});
@@ -344,6 +349,25 @@ class _CityEventsPageState extends State<CityEventsPage> {
     }
   }
 
+  Future<void> shareEvent(Json event) async {
+    final url = publicCityEventUrl(event['id'] as String);
+    final invite = Uri.https('wa.me', '/', {
+      'text': '${event['title']} — $url',
+    });
+    try {
+      if (!await launchUrl(invite, mode: LaunchMode.externalApplication)) {
+        throw StateError('Sharing unavailable');
+      }
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: '$url'));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Event link copied')));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.group['title'] as String)),
@@ -418,6 +442,10 @@ class _CityEventsPageState extends State<CityEventsPage> {
                                     ? 'Event full'
                                     : 'Register for event',
                               ),
+                            ),
+                            OutlinedButton(
+                              onPressed: () => shareEvent(event),
+                              child: const Text('Invite via WhatsApp'),
                             ),
                           ],
                         ),

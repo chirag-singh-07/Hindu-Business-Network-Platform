@@ -5,6 +5,7 @@ import { User, UserSchema } from '../identity/schemas/user.schema';
 import { CityGroup, CityGroupSchema, CityGroupMembership, CityGroupMembershipSchema, CityGroupEvent, CityGroupEventSchema, CityGroupEventRsvp, CityGroupEventRsvpSchema } from './city-group.schema';
 import { CityGroupController, CityGroupAdminController } from './city-group.controller';
 import { CityGroupService } from './city-group.service';
+import { MemberNotice, MemberNoticeSchema } from '../community/member-notice.schema';
 
 @Module({
   imports: [IdentityModule, MongooseModule.forFeature([
@@ -13,6 +14,7 @@ import { CityGroupService } from './city-group.service';
     { name: CityGroupMembership.name, schema: CityGroupMembershipSchema },
     { name: CityGroupEvent.name, schema: CityGroupEventSchema },
     { name: CityGroupEventRsvp.name, schema: CityGroupEventRsvpSchema },
+    { name: MemberNotice.name, schema: MemberNoticeSchema },
   ])],
   controllers: [CityGroupController, CityGroupAdminController],
   providers: [CityGroupService],

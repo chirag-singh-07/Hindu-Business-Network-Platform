@@ -1,3 +1,12 @@
+# 2026-12-28 — Service notices and event invitations
+
+Added durable in-app notices for event cancellations and staff learning
+decisions, shown in member web and Flutter inboxes. Event cards now share a
+public registration link through WhatsApp. Backend typecheck, lint, build and
+79 Jest tests passed; member web typecheck, lint and production build passed;
+Flutter analysis, 71 tests and Android debug build passed. No external push or
+email is sent.
+
 # 2026-12-28 — Learning credits and event cancellation visibility
 
 Added member course submissions, staff review/reversal and approved-only

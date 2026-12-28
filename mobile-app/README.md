@@ -1,5 +1,9 @@
 # HBN Members
 
+Notifications includes event cancellation and learning review notices that
+open the related screens. Event cards can share a public registration link
+through WhatsApp, with a copied-link fallback.
+
 Settings includes Learning & credits. Members can submit completed course
 attendance and track pending, approved or rejected reviews. Only approved
 hours count; these are internal HBN credits, not external certification.
