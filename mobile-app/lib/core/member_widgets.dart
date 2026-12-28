@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'theme/app_theme.dart';
 
 class GroupSurface extends StatelessWidget {
   final Widget child;
@@ -14,21 +17,70 @@ class GroupSurface extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors.surface,
+            Color.lerp(colors.surface, colors.surfaceContainer, .24)!,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(HbnTheme.radiusCard),
         border: Border.all(
-          color: colors.outline.withValues(alpha: .12),
-          width: .7,
+          color: colors.outline.withValues(alpha: .2),
+          width: .8,
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.shadow.withValues(alpha: .035),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: colors.primary.withValues(alpha: .055),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// A restrained translucent surface for navigation and transient overlays.
+class HbnGlassSurface extends StatelessWidget {
+  const HbnGlassSurface({super.key, required this.child, this.radius = 32});
+
+  final Widget child;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: dark ? .24 : .12),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface.withValues(alpha: dark ? .78 : .82),
+              border: Border.all(
+                color: colors.outline.withValues(alpha: dark ? .32 : .24),
+              ),
+              borderRadius: BorderRadius.circular(radius),
+            ),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }

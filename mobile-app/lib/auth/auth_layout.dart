@@ -15,33 +15,57 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    return Theme(
-      data: dark ? HbnTheme.dark : HbnTheme.light,
+    final nextTheme = dark ? HbnTheme.dark : HbnTheme.light;
+    return AnimatedTheme(
+      data: nextTheme,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : HbnTheme.slide,
+      curve: Curves.easeInOutCubic,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         child: Scaffold(
-          body: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, bounds) {
-                final height =
-                    bounds.maxHeight + MediaQuery.viewInsetsOf(context).bottom;
-                return Center(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: HbnTheme.gutter(bounds.maxWidth),
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: 440,
-                        minHeight: bounds.maxHeight.clamp(0, 840),
-                      ),
-                      child: builder(context, height < 680),
-                    ),
+          body: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : HbnTheme.slide,
+            curve: Curves.easeInOutCubic,
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(1, -1),
+                radius: 1.25,
+                colors: [
+                  nextTheme.colorScheme.primaryContainer.withValues(
+                    alpha: dark ? .25 : .45,
                   ),
-                );
-              },
+                  nextTheme.scaffoldBackgroundColor,
+                ],
+              ),
+            ),
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, bounds) {
+                  final height =
+                      bounds.maxHeight +
+                      MediaQuery.viewInsetsOf(context).bottom;
+                  return Center(
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: HbnTheme.gutter(bounds.maxWidth),
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: 440,
+                          minHeight: bounds.maxHeight.clamp(0, 840),
+                        ),
+                        child: builder(context, height < 680),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

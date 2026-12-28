@@ -1,5 +1,21 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-29 approved visual system and notification UI
+
+- [x] Audit the current mobile UI, then obtain approval for the recommendations and blue/glass design system.
+- [x] Refine shared light/dark theme, type roles, spacing, card surfaces and restrained glass navigation.
+- [x] Animate the auth layout background with system theme changes.
+- [x] Redesign the in-app notification inbox and add an alert-style UI preview without changing delivery logic.
+- [ ] Save and review the generated original HBN notification cue, then bundle it for app alert use. The local audio save tool failed; no asset is in the app.
+- [ ] Check light/dark screens and system theme transitions on the connected phone.
+
+Shared-theme Flutter analysis, all 73 tests and Android debug build passed.
+Notification UI Flutter analysis and all 74 tests passed; the final Android
+debug APK built and installed on the connected phone without clearing app data.
+The final auth layout also passed analysis, 16 focused tests and a debug APK
+build; it was reinstalled without clearing app data. The phone was locked, so
+visual review is pending. No backend or external push work was done.
+
 ## 2026-12-28 member dashboard and navigation
 
 - [x] Dashboard reads existing signed-in lead, networking, learning, event, notification, referral and membership summaries.

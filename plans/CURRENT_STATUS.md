@@ -1,5 +1,22 @@
 # Current Status and AI Handoff
 
+## 2026-12-29 — Mobile visual system and notifications, local slice
+
+After the owner approved the UI audit and blue/glass design, the Flutter app
+received shared light/dark color roles, typography and spacing tokens, softly
+tinted cards, a restrained glass navigation surface, tab haptics and an animated
+system-theme transition. Auth layouts now animate their ambient background on
+system appearance changes. The in-app notifications screen now distinguishes
+unread items, offers an All/Unread view, relative times, an alert-style preview
+and a retry state for preference loading. Existing notification reads, mark-as-
+seen and preference writes retain their API contracts. No external push
+delivery was added. Flutter tests and build results are in Phase 11. A distinct
+original HBN alert cue was generated, but the local audio save tool failed, so
+no sound asset was bundled or connected. The final debug APK was installed on
+the connected phone without clearing app data, but it remained locked during
+visual review.
+
+
 ## 2026-12-28 — Mobile member dashboard, local UI slice
 
 The Flutter app now opens on a dashboard with live, authenticated summaries from

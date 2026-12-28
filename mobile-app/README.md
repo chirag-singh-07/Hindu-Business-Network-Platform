@@ -1,5 +1,17 @@
 # HBN Members
 
+## Visual system and notifications
+
+The app follows the system light/dark appearance with an animated theme change.
+Shared blue and navy colors, type roles, spacing, rounded surfaces and a
+translucent navigation bar give the member screens a consistent visual rhythm.
+Account screens animate their ambient background when the system theme changes.
+The notification inbox distinguishes unread updates, offers All/Unread views,
+shows relative times and includes a sample alert appearance preview. This
+preview is UI only; it does not send a device push. The existing notification
+API and preferences continue to drive the inbox.
+
+
 ## Dashboard
 
 The bottom tabs are Dashboard, Feed, New post, Chats and Profile. Dashboard

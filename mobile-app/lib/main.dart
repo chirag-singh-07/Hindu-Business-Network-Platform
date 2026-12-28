@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'core/theme/app_theme.dart';
+import 'core/member_widgets.dart';
+import 'package:flutter/services.dart';
 import 'network.dart';
 import 'chat/inbox.dart';
 import 'settings.dart';
@@ -36,6 +38,8 @@ class HbnApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: HbnTheme.light,
     darkTheme: HbnTheme.dark,
+    themeAnimationDuration: HbnTheme.slide,
+    themeAnimationCurve: Curves.easeInOutCubic,
     home: AuthGate(
       home: (email, logout, session) =>
           Home(email: email, logout: logout, api: Social(session)),
@@ -368,7 +372,10 @@ class _Tabs extends StatelessWidget {
         child: Semantics(
           selected: active,
           child: TextButton(
-            onPressed: () => onSelect(i),
+            onPressed: () {
+              if (i != index) HapticFeedback.selectionClick();
+              onSelect(i);
+            },
             style: TextButton.styleFrom(
               foregroundColor: color,
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -427,95 +434,86 @@ class _Tabs extends StatelessWidget {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
-          child: Container(
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(36),
-              border: Border.all(
-                color: colors.outline.withValues(alpha: .17),
-                width: .7,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.shadow.withValues(alpha: .09),
-                  blurRadius: 22,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final gap = compact ? 56.0 : 64.0;
-                final w = (box.maxWidth - gap) / 4;
-                return Stack(
-                  children: [
-                    Positioned.fill(
-                      child: AnimatedAlign(
-                        duration: duration,
-                        curve: Curves.easeOutCubic,
-                        alignment: Alignment(
-                          -1 +
-                              2 *
-                                  (index * w + (index > 1 ? gap : 0)) /
-                                  (box.maxWidth - w),
-                          0,
-                        ),
-                        child: Container(
-                          width: w,
-                          decoration: ShapeDecoration(
-                            shape: const StadiumBorder(),
-                            color: colors.primaryContainer,
+          child: HbnGlassSurface(
+            radius: 36,
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final gap = compact ? 56.0 : 64.0;
+                  final w = (box.maxWidth - gap) / 4;
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: AnimatedAlign(
+                          duration: duration,
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment(
+                            -1 +
+                                2 *
+                                    (index * w + (index > 1 ? gap : 0)) /
+                                    (box.maxWidth - w),
+                            0,
+                          ),
+                          child: AnimatedContainer(
+                            duration: duration,
+                            width: w,
+                            decoration: ShapeDecoration(
+                              shape: const StadiumBorder(),
+                              color: colors.primaryContainer.withValues(
+                                alpha: .82,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        link(
-                          0,
-                          CupertinoIcons.square_grid_2x2,
-                          CupertinoIcons.square_grid_2x2_fill,
-                          'Dashboard',
-                        ),
-                        link(
-                          1,
-                          CupertinoIcons.house,
-                          CupertinoIcons.house_fill,
-                          'Feed',
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: compact ? 4 : 8,
+                      Row(
+                        children: [
+                          link(
+                            0,
+                            CupertinoIcons.square_grid_2x2,
+                            CupertinoIcons.square_grid_2x2_fill,
+                            'Dashboard',
                           ),
-                          child: IconButton.filled(
-                            tooltip: 'New post',
-                            style: IconButton.styleFrom(
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.onPrimary,
-                              minimumSize: const Size.square(48),
+                          link(
+                            1,
+                            CupertinoIcons.house,
+                            CupertinoIcons.house_fill,
+                            'Feed',
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 4 : 8,
                             ),
-                            onPressed: onCreate,
-                            icon: const Icon(CupertinoIcons.plus, size: 26),
+                            child: IconButton.filled(
+                              tooltip: 'New post',
+                              style: IconButton.styleFrom(
+                                backgroundColor: colors.primary,
+                                foregroundColor: colors.onPrimary,
+                                minimumSize: const Size.square(48),
+                              ),
+                              onPressed: onCreate,
+                              icon: const Icon(CupertinoIcons.plus, size: 26),
+                            ),
                           ),
-                        ),
-                        link(
-                          2,
-                          CupertinoIcons.chat_bubble_2,
-                          CupertinoIcons.chat_bubble_2_fill,
-                          'Chats',
-                        ),
-                        link(
-                          3,
-                          CupertinoIcons.person,
-                          CupertinoIcons.person_fill,
-                          'Profile',
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              },
+                          link(
+                            2,
+                            CupertinoIcons.chat_bubble_2,
+                            CupertinoIcons.chat_bubble_2_fill,
+                            'Chats',
+                          ),
+                          link(
+                            3,
+                            CupertinoIcons.person,
+                            CupertinoIcons.person_fill,
+                            'Profile',
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

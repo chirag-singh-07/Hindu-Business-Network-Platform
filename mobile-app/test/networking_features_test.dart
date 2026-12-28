@@ -229,7 +229,10 @@ void main() {
       const Offset(0, -180),
     );
     final messages = find.widgetWithText(SwitchListTile, 'Messages');
-    await tester.ensureVisible(messages);
+    await tester.scrollUntilVisible(messages, 180);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -160));
+    await tester.pumpAndSettle();
     await tester.tap(messages);
     await tester.pumpAndSettle();
     expect(api.changes, contains('PUT:notifications/preferences'));
@@ -247,6 +250,32 @@ void main() {
     expect(api.changes, contains('PUT:notifications/seen/${_FeatureApi.peer}'));
     expect(find.text('City groups & events'), findsOneWidget);
   });
+
+  testWidgets(
+    'Dark compact notifications show unread state and alert preview',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(theme: HbnTheme.dark, home: NotificationsPage(model)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('1 new update in your recent activity.'),
+        findsOneWidget,
+      );
+      expect(find.text('ALERT PREVIEW'), findsOneWidget);
+      await tester.tap(find.text('Unread'));
+      await tester.pumpAndSettle();
+      expect(find.text('New message'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('New message'), 120);
+      await tester.tap(find.text('New message'));
+      await tester.pumpAndSettle();
+      expect(find.text('No unread updates'), findsOneWidget);
+    },
+  );
 
   testWidgets('Review form submits to the member review endpoint', (
     tester,

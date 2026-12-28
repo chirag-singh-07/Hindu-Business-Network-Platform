@@ -1,3 +1,14 @@
+# 2026-12-29 — Mobile visual system and notifications
+
+Approved the read-only mobile UI audit and blue/glass design. Refined shared
+light/dark theme roles, typography, card treatment, nav glass and tab feedback.
+Auth layouts now animate their background during system theme changes.
+Redesigned the existing notification inbox with unread emphasis, All/Unread
+filtering, relative times, an alert preview and a preference error state.
+Backend and notification delivery contracts are unchanged. The original HBN
+alert sound could not be saved locally, so it is not included in the app.
+Verification is recorded in the Phase 11 checkpoint.
+
 # 2026-12-28 — Flutter dashboard and navigation
 
 Added a member dashboard with authenticated activity summaries, labeled charts,

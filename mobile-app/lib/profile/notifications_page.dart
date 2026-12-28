@@ -25,8 +25,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Json? preferences;
   String? cursor;
   String? error;
+  String? preferenceError;
   bool loading = false;
   bool saving = false;
+  int selectedView = 0;
   int revision = 0;
 
   @override
@@ -71,6 +73,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   Future<void> loadPreferences() async {
+    setState(() => preferenceError = null);
     try {
       final result = await widget.model.api.session.get(
         'notifications/preferences',
@@ -78,11 +81,136 @@ class _NotificationsPageState extends State<NotificationsPage> {
       if (mounted) setState(() => preferences = result);
     } on Problem catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.message)));
+        setState(() => preferenceError = e.message);
       }
     }
+  }
+
+  String noticeTitle(Json item) => switch (item['kind']) {
+    'connection' => 'New connection request',
+    'review' => 'New review',
+    'business-lead' => 'New business lead',
+    'event-cancelled' => 'Event cancelled',
+    'education-approved' => 'Learning credits approved',
+    'education-rejected' => 'Learning review changed',
+    _ => 'New message',
+  };
+
+  IconData noticeIcon(Json item) => switch (item['kind']) {
+    'connection' => CupertinoIcons.person_add,
+    'review' => CupertinoIcons.star,
+    'business-lead' => CupertinoIcons.briefcase,
+    'event-cancelled' => CupertinoIcons.calendar,
+    'education-approved' => CupertinoIcons.check_mark_circled,
+    'education-rejected' => CupertinoIcons.book,
+    _ => CupertinoIcons.chat_bubble,
+  };
+
+  String noticeTime(Json item) {
+    final created = DateTime.tryParse(item['createdAt'] as String? ?? '');
+    if (created == null) return '';
+    final elapsed = DateTime.now().difference(created.toLocal());
+    if (elapsed.isNegative || elapsed.inMinutes < 1) return 'Now';
+    if (elapsed.inMinutes < 60) return '${elapsed.inMinutes}m ago';
+    if (elapsed.inHours < 24) return '${elapsed.inHours}h ago';
+    if (elapsed.inDays < 7) return '${elapsed.inDays}d ago';
+    return MaterialLocalizations.of(context).formatShortDate(created.toLocal());
+  }
+
+  Widget noticeTile(Json item) {
+    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final unread = item['seen'] != true;
+    final detail = item['title'] is String ? item['title'] as String : null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: HbnTheme.space12),
+      child: Semantics(
+        button: true,
+        label:
+            '${unread ? 'Unread, ' : ''}${noticeTitle(item)}${detail == null ? '' : ', $detail'}',
+        child: GroupSurface(
+          child: InkWell(
+            onTap: () => open(item),
+            borderRadius: BorderRadius.circular(HbnTheme.radiusCard),
+            overlayColor: WidgetStatePropertyAll(
+              colors.primary.withValues(alpha: .08),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(HbnTheme.space16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: unread
+                          ? colors.primaryContainer
+                          : colors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(HbnTheme.radiusSmall),
+                    ),
+                    child: Icon(
+                      noticeIcon(item),
+                      color: unread ? colors.primary : colors.onSurfaceVariant,
+                      size: 23,
+                    ),
+                  ),
+                  const SizedBox(width: HbnTheme.space12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                noticeTitle(item),
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: unread
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            if (unread)
+                              CircleAvatar(
+                                radius: 4,
+                                backgroundColor: colors.primary,
+                              ),
+                          ],
+                        ),
+                        if (detail != null && detail.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            detail,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                        const SizedBox(height: 7),
+                        Text(
+                          noticeTime(item),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Icon(
+                    CupertinoIcons.chevron_right,
+                    color: colors.onSurfaceVariant,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> change(String key, bool value) async {
@@ -170,8 +298,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final colors = Theme.of(context).colorScheme;
     final gutter = HbnTheme.gutter(MediaQuery.sizeOf(context).width);
+    final unread = items.where((item) => item['seen'] != true).length;
+    final visible = selectedView == 0
+        ? items
+        : items.where((item) => item['seen'] != true).toList();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notifications'),
@@ -194,10 +327,47 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 padding: EdgeInsets.all(gutter),
                 children: [
                   Text(
-                    'Recent activity',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    'YOUR NETWORK',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.4,
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: HbnTheme.space8),
+                  Text(
+                    'Stay in the loop.',
+                    style: theme.textTheme.headlineLarge,
+                  ),
+                  const SizedBox(height: HbnTheme.space8),
+                  Text(
+                    unread == 0
+                        ? 'You’re all caught up with your recent activity.'
+                        : '$unread new ${unread == 1 ? 'update' : 'updates'} in your recent activity.',
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: HbnTheme.space24),
+                  CupertinoSlidingSegmentedControl<int>(
+                    groupValue: selectedView,
+                    backgroundColor: colors.surfaceContainer,
+                    thumbColor: colors.surface,
+                    children: const {
+                      0: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Text('All activity'),
+                      ),
+                      1: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Text('Unread'),
+                      ),
+                    },
+                    onValueChanged: (value) {
+                      if (value != null) setState(() => selectedView = value);
+                    },
+                  ),
+                  const SizedBox(height: HbnTheme.space24),
+                  Text('Recent activity', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: HbnTheme.space12),
                   if (loading && items.isEmpty)
                     const Skeleton(LoadingShape.people)
                   else if (error != null)
@@ -207,75 +377,69 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       retry: load,
                       icon: CupertinoIcons.wifi_slash,
                     )
-                  else if (items.isEmpty)
-                    const MemberStatus(
-                      'You’re all caught up',
+                  else if (visible.isEmpty)
+                    MemberStatus(
+                      selectedView == 0
+                          ? 'You’re all caught up'
+                          : 'No unread updates',
                       icon: CupertinoIcons.bell,
                     )
                   else ...[
-                    for (final item in items)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: GroupSurface(
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: colors.primaryContainer,
-                              child: Icon(switch (item['kind']) {
-                                'connection' => CupertinoIcons.person_add,
-                                'review' => CupertinoIcons.star,
-                                'business-lead' => CupertinoIcons.briefcase,
-                                'event-cancelled' => CupertinoIcons.calendar,
-                                'education-approved' =>
-                                  CupertinoIcons.check_mark_circled,
-                                'education-rejected' => CupertinoIcons.book,
-                                _ => CupertinoIcons.chat_bubble,
-                              }, color: colors.primary),
-                            ),
-                            title: Text(switch (item['kind']) {
-                              'connection' => 'New connection request',
-                              'review' => 'New review',
-                              'business-lead' => 'New business lead',
-                              'event-cancelled' => 'Event cancelled',
-                              'education-approved' =>
-                                'Learning credits approved',
-                              'education-rejected' =>
-                                'Learning review changed',
-                              _ => 'New message',
-                            }),
-                            subtitle: Text(
-                              [
-                                if (item['title'] is String)
-                                  item['title'] as String,
-                                if (item['createdAt'] is String)
-                                  (item['createdAt'] as String)
-                                      .split('T')
-                                      .first,
-                              ].join(' · '),
-                            ),
-                            trailing: item['seen'] == true
-                                ? null
-                                : Icon(
-                                    CupertinoIcons.circle_fill,
-                                    size: 9,
-                                    color: colors.primary,
-                                  ),
-                            onTap: () => open(item),
-                          ),
-                        ),
-                      ),
+                    for (final item in visible) noticeTile(item),
                     if (cursor != null)
                       OutlinedButton(
                         onPressed: loading ? null : () => load(more: true),
                         child: const Text('Load more'),
                       ),
                   ],
-                  const SizedBox(height: 24),
-                  Text(
-                    'Preferences',
-                    style: Theme.of(context).textTheme.titleLarge,
+                  const SizedBox(height: HbnTheme.space24),
+                  HbnGlassSurface(
+                    radius: HbnTheme.radiusCard,
+                    child: Padding(
+                      padding: const EdgeInsets.all(HbnTheme.space16),
+                      child: Row(
+                        children: [
+                          const HbnBrandMark(size: 42),
+                          const SizedBox(width: HbnTheme.space12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'ALERT PREVIEW',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.1,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'HBN member updates',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                Text(
+                                  'Your next connection starts here.',
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  if (preferences == null)
+                  const SizedBox(height: HbnTheme.space32),
+                  Text('Preferences', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: HbnTheme.space12),
+                  if (preferenceError != null)
+                    MemberStatus(
+                      'Couldn’t load preferences',
+                      icon: CupertinoIcons.wifi_slash,
+                      detail: preferenceError,
+                      retry: loadPreferences,
+                    )
+                  else if (preferences == null)
                     const Skeleton(LoadingShape.details)
                   else
                     GroupSurface(

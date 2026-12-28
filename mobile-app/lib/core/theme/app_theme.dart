@@ -2,10 +2,19 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 abstract final class HbnTheme {
-  static const press = Duration(milliseconds: 150);
-  static const step = Duration(milliseconds: 220);
-  static const slide = Duration(milliseconds: 300);
+  static const press = Duration(milliseconds: 140);
+  static const step = Duration(milliseconds: 260);
+  static const slide = Duration(milliseconds: 340);
   static const artworkRadius = 24.0;
+  static const radiusSmall = 14.0;
+  static const radiusCard = 24.0;
+  static const radiusSheet = 30.0;
+  static const space4 = 4.0;
+  static const space8 = 8.0;
+  static const space12 = 12.0;
+  static const space16 = 16.0;
+  static const space24 = 24.0;
+  static const space32 = 32.0;
 
   static double gutter(double width) => width < 360
       ? 16
@@ -19,7 +28,12 @@ abstract final class HbnTheme {
       onPrimary: Colors.white,
       primaryContainer: Color(0xffdcecff),
       onPrimaryContainer: Color(0xff123b75),
+      secondary: Color(0xff346da9),
+      onSecondary: Colors.white,
+      secondaryContainer: Color(0xffe5f0ff),
+      onSecondaryContainer: Color(0xff193f6c),
       surface: Colors.white,
+      surfaceContainer: Color(0xffeaf2fc),
       onSurface: Color(0xff102239),
       onSurfaceVariant: Color(0xff4b6078),
       outline: Color(0xff687e99),
@@ -35,7 +49,12 @@ abstract final class HbnTheme {
       onPrimary: Color(0xff0b2444),
       primaryContainer: Color(0xff1b3d68),
       onPrimaryContainer: Color(0xffdcecff),
+      secondary: Color(0xffadcfff),
+      onSecondary: Color(0xff102a4e),
+      secondaryContainer: Color(0xff27405f),
+      onSecondaryContainer: Color(0xffe3efff),
       surface: Color(0xff162438),
+      surfaceContainer: Color(0xff20334e),
       onSurface: Color(0xfff4f8ff),
       onSurfaceVariant: Color(0xffb9c9dc),
       outline: Color(0xff94abc5),
@@ -47,6 +66,7 @@ abstract final class HbnTheme {
 
   static ThemeData _build(ColorScheme colors, Color canvas) {
     final base = ThemeData(
+      useMaterial3: true,
       colorScheme: colors,
       scaffoldBackgroundColor: canvas,
     );
@@ -62,7 +82,7 @@ abstract final class HbnTheme {
     const shape = StadiumBorder();
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(radiusSmall),
           borderSide: BorderSide(color: color, width: width),
         );
     // Build only the pressed layer so focus, hit testing and semantics stay native.
@@ -83,7 +103,38 @@ abstract final class HbnTheme {
 
     return base.copyWith(
       splashFactory: NoSplash.splashFactory,
+      canvasColor: canvas,
       dividerColor: colors.outline.withValues(alpha: .2),
+      cardTheme: CardThemeData(
+        color: colors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusCard),
+          side: BorderSide(color: colors.outline.withValues(alpha: .18)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusSheet),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(radiusSheet),
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: colors.onSurface,
+        contentTextStyle: text.bodyMedium?.copyWith(color: colors.surface),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusSmall),
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: colors.outline.withValues(alpha: .2),
         thickness: .65,
@@ -135,10 +186,28 @@ abstract final class HbnTheme {
       ),
       textTheme: text.copyWith(
         headlineLarge: text.headlineLarge!.copyWith(
-          fontSize: 32,
-          height: 1.12,
+          fontSize: 34,
+          height: 1.1,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -1.25,
+        ),
+        headlineMedium: text.headlineMedium!.copyWith(
+          fontSize: 28,
+          height: 1.16,
           fontWeight: FontWeight.w700,
-          letterSpacing: -1.1,
+          letterSpacing: -.8,
+        ),
+        titleLarge: text.titleLarge!.copyWith(
+          fontSize: 21,
+          height: 1.24,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -.55,
+        ),
+        titleMedium: text.titleMedium!.copyWith(
+          fontSize: 17,
+          height: 1.3,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -.25,
         ),
         bodyLarge: text.bodyLarge!.copyWith(
           fontSize: 16,
