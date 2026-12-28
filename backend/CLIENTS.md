@@ -1,5 +1,11 @@
 # Connecting the HBN clients
 
+`/networking/meetings` and `/networking/deals` are private member activity
+routes. A meeting requires peer confirmation; a seller-proposed pre-tax INR
+deal amount requires referrer confirmation. `/networking/stats` returns only
+the caller's confirmed meeting count, seller deal count and seller amount.
+See API documentation for status authority, reversal and staff flag rules.
+
 Business-lead introductions use `/business-leads` and are separate from registration referral credits. See `plans/architecture/API_DOCUMENTATION.md` for participant status rules. New incoming leads appear in `/notifications/inbox` as `business-lead`; personal counts are at `/business-leads/stats`. Staff can read and flag cases without changing outcomes. No third-party contact field is stored; `won` is a member report, not verified commerce.
 
 ## Mobile networking additions (2026-12-28)

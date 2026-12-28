@@ -2,6 +2,7 @@
 import { Commerce } from "./admin/commerce"
 import { RequirementsReview } from "./admin/requirements"
 import { BusinessLeadsAdmin } from "./admin/business-leads"
+import { NetworkingReview } from "./admin/networking"
 import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 
 import { Posts, Memberships } from "./admin/community"
@@ -75,6 +76,7 @@ const sections = [
   { label: "Billing & contact", icon: KeyRound, group: "Services" },
   { label: "Requirements", icon: BriefcaseBusinessIcon, group: "Services" },
   { label: "Business leads", icon: BriefcaseBusinessIcon, group: "Services" },
+  { label: "Networking activity", icon: UsersRoundIcon, group: "Services" },
   { label: "Ad drafts", icon: Megaphone, group: "Services" },
   { label: "Content review", icon: FlagIcon, group: "System" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
@@ -552,6 +554,8 @@ export function AdminConsole() {
               <RequirementsReview />
             ) : section === "Business leads" ? (
               <BusinessLeadsAdmin />
+            ) : section === "Networking activity" ? (
+              <NetworkingReview />
             ) : section === "Memberships" ? (
               <Memberships />
             ) : section === "Ad drafts" ? (

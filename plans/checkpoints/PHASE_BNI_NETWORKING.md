@@ -9,7 +9,8 @@
 - [x] Recipient inbox notification for new leads and personal activity counts.
 - [x] Client request IDs with a unique sender/request key and safe replay.
 - [ ] Signed-in live API/device/browser acceptance.
-- [ ] Phase 3 one-to-ones and closed-business records.
+- [x] Phase 3 local one-to-one and closed-business proposal, confirmation, reversal, private totals and staff read/flag slice.
+- [ ] Phase 3 signed-in API/browser/device acceptance and correction flow review.
 - [ ] Phase 4 groups, visitors and events after chapter/city policy decision.
 - [ ] Phase 5 education policy and optional push delivery.
 
@@ -20,4 +21,16 @@ live MongoDB/API, browser and physical-device acceptance and iOS build were
 not run. The local test environment emitted a nonfatal PowerShell npm profile
 access warning; all reported checks exited successfully.
 
+Phase 3 verification: backend typecheck, lint, build and all 68 Jest tests
+passed; member website and admin panel typecheck, lint and production builds
+passed; Flutter analysis, all 66 tests and the Android debug APK build passed.
+No live signed-in or iOS acceptance was run.
+
 No external contact fields are stored. Staff flags do not alter member-reported outcomes. A `won` status is a recipient report, not verified revenue. This does not award signup referral credit.
+
+Phase 3 rules: a meeting counts only after its peer confirms. A closed-business
+record requires a won lead, is proposed by the seller, and counts only after
+the referrer confirms. Amounts are before tax, stored in INR minor units, and
+returned only to participants and admin staff. Either participant may reverse
+a confirmed record with a reason; a replacement proposal can then be made.
+The amount is self-reported and member-confirmed, not a payment transaction.

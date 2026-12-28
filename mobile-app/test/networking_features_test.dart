@@ -9,6 +9,7 @@ import 'package:members/profile/connections_page.dart';
 import 'package:members/profile/notifications_page.dart';
 import 'package:members/profile/reviews_page.dart';
 import 'package:members/profile/business_leads_page.dart';
+import 'package:members/profile/networking_page.dart';
 
 class _Memory extends Vault {
   String? token;
@@ -22,6 +23,7 @@ class _FeatureApi extends Api {
   final calls = <String>[];
   final changes = <String>[];
   bool leadConnection = false;
+  bool wonLead = false;
   static const peer = '507f1f77bcf86cd799439011';
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
@@ -53,7 +55,36 @@ class _FeatureApi extends Api {
         'nextCursor': null,
       };
     }
+    if (path == 'business-leads/received' && wonLead) {
+      return {
+        'items': <Json>[
+          {'id': peer, 'title': 'Packaging opportunity', 'status': 'won'},
+        ],
+        'nextCursor': null,
+      };
+    }
     if (path.startsWith('business-leads/')) {
+      return {'items': <Json>[], 'nextCursor': null};
+    }
+    if (path == 'networking/stats') {
+      return {
+        'confirmedMeetings': 0,
+        'confirmedDeals': 0,
+        'confirmedAmountMinor': 0,
+      };
+    }
+    if (path == 'networking/meetings' && body != null) {
+      changes.add('meeting:${body['peerId']}:${body['topic']}');
+      return {'id': peer};
+    }
+    if (path.startsWith('networking/meetings')) {
+      return {'items': <Json>[], 'nextCursor': null};
+    }
+    if (path == 'networking/deals' && body != null) {
+      changes.add('deal:${body['leadId']}:${body['amountMinor']}');
+      return {'id': peer};
+    }
+    if (path.startsWith('networking/deals')) {
       return {'items': <Json>[], 'nextCursor': null};
     }
     if (path == 'business-leads' && body != null) {
@@ -241,4 +272,61 @@ void main() {
       contains('lead:${_FeatureApi.peer}:Packaging opportunity'),
     );
   });
+  testWidgets('One-to-one meeting asks the connected member to confirm', (
+    tester,
+  ) async {
+    api.leadConnection = true;
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: NetworkingPage(session)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Record meeting'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Connected member').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Discuss regional supply options',
+    );
+    await tester.tap(find.text('Choose meeting date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Request confirmation'));
+    await tester.tap(find.text('Request confirmation'));
+    await tester.pumpAndSettle();
+    expect(
+      api.changes,
+      contains('meeting:${_FeatureApi.peer}:Discuss regional supply options'),
+    );
+  });
+  testWidgets(
+    'Closed business submits rupees as minor units for peer confirmation',
+    (tester) async {
+      api.wonLead = true;
+      await tester.pumpWidget(
+        MaterialApp(theme: HbnTheme.light, home: NetworkingPage(session)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Closed business'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Record closed business'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Packaging opportunity').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '5000.25');
+      await tester.tap(find.text('Choose deal date'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Request confirmation'));
+      await tester.tap(find.text('Request confirmation'));
+      await tester.pumpAndSettle();
+      expect(api.changes, contains('deal:${_FeatureApi.peer}:500025'));
+    },
+  );
 }

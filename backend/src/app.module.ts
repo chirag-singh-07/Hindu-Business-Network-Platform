@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CommerceModule } from './modules/commerce/commerce.module';
 import { RequirementModule } from './modules/requirements/requirement.module';
 import { BusinessLeadModule } from './modules/business-leads/business-lead.module';
+import { NetworkingModule } from './modules/networking/networking.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -33,6 +34,7 @@ import { AdminMembersModule } from './modules/admin-members/admin-members.module
     CommerceModule,
     RequirementModule,
     BusinessLeadModule,
+    NetworkingModule,
     HealthModule,
     IdentityModule,
     MembersModule,

@@ -1,5 +1,11 @@
 # HBN Members
 
+Settings includes Networking activity for one-to-one meetings and
+closed-business proposals. The other member must confirm before an item
+counts. Deal amounts are private to the two members and staff, are entered
+before tax, and can be reversed with a reason. This does not trigger payment
+or signup referral credit.
+
 Business leads are available from Settings. Members can send an opportunity to an accepted connection and follow recipient-controlled progress. This is separate from the invite-link and paid registration reward flow. Do not enter third-party contact details in a lead; share them only after consent.
 
 ## Member networking

@@ -39,6 +39,16 @@ rules. Add Thank You for Closed Business records linked to eligible activity
 with private amount visibility, correction/reversal history and anti-abuse
 review. Show personal totals without exposing another business's revenue.
 
+Initial local slice: accepted connections can propose a dated one-to-one
+meeting, which counts only after the other member confirms. A seller can
+propose a private pre-tax INR amount for a lead they marked won; the referrer
+must confirm before it counts in the seller's private totals. Either member
+can reverse a confirmed record with a reason. Reversed records remain in the
+history and a corrected record may be proposed. Member web, Flutter and admin
+views are connected locally. Staff can flag deals without changing outcomes.
+No payment or referral reward is issued by these activity records. Live
+browser/device acceptance remains.
+
 ## Phase 4 — Local groups, visitors and events
 
 Choose whether HBN uses formal chapters or city-based groups, and define

@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — One-to-one and closed-business activity, local slice
+
+Added protected meeting and closed-business models/APIs with participant confirmation, private amount projection, reversal history, personal totals, and staff read/flag tools. Member web and Flutter activity screens are implemented. Closed business requires a won lead; only its seller proposes the amount and only its referrer confirms it. Neither a report nor a reversal moves money or changes signup referral rewards. Backend typecheck, lint, build and 68 tests; member website and admin typecheck, lint and production builds; Flutter analysis, 66 tests and Android debug build all passed. Signed-in live and iOS acceptance remain. See `plans/checkpoints/PHASE_BNI_NETWORKING.md`.
+
 ## 2026-12-28 — Business-lead referrals, initial local slice
 
 Added a separate business-lead API, member website and Flutter send/track screens, personal counts, recipient inbox alerts, and a staff read/flag view. Sending requires an accepted unblocked connection. The API restricts reads to participants, rejects obvious contact strings, rate-limits sends, and requires recipient-controlled progress or sender withdrawal. Per-sender client request IDs make retries idempotent. This does not verify closed business or award signup reward credit. Backend typecheck, lint, build and 62 tests passed; member website and admin typecheck, lint and production builds passed; Flutter analysis, 64 tests and Android debug build passed. Phase 2 remains open for signed-in live acceptance. See `plans/checkpoints/PHASE_BNI_NETWORKING.md`.

@@ -1,3 +1,7 @@
+# 2026-12-28 — One-to-one and closed-business activity
+
+Added private meeting and deal records, mutual confirmation, reversal handling, member web/Flutter screens and staff review flags. Confirmed seller amounts are private to the two participants and staff; these records do not affect payments or signup referral credits.
+
 # 2026-12-28 — Initial business-lead referrals
 
 Added a member-to-member business-lead collection and protected API, mobile and member-web send/track screens, personal counts and inbox alerts, and a staff read/flag view. Lead progression is self-reported and separate from paid signup referral rewards.

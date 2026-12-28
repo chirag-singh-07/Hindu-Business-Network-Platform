@@ -1,5 +1,21 @@
 # Database Documentation — MongoDB Logical Model
 
+## Member networking activity, 2026-12-28
+
+`business_leads` stores sender and recipient member IDs, a bounded opportunity
+summary with no dedicated third-party contact field, current status, and
+append-only status history. A unique sender/clientId index makes retries safe;
+participant and status indexes support bounded pages. Staff flag fields are
+excluded from normal reads. `one_to_one_meetings` stores two connected member
+IDs, topic, date, confirmation state and history; initiator/clientId is unique.
+`closed_business_records` stores the won lead ID, seller and referrer IDs,
+private pre-tax INR amount in minor units, confirmation/reversal state, and
+history. Seller/clientId is unique; a partial unique leadId/active index
+allows one live proposal per lead and a new proposal after reversal. Staff
+flag fields are excluded from normal reads. Only confirmed records enter
+private seller totals. Production indexes are created by
+`backend/scripts/production-indexes.cjs` before traffic.
+
 ## Commerce and business exchange, 2026-12-20
 
 `payment_orders` holds immutable price/tax/refund snapshots, provider IDs, status and the optional applied referral credit amount/ID. `referral_credits` has a unique referredUserId, referrerId, source paid order, maturity date and pending/reserved/redeemed/revoked state. `commerce_webhook_events` records processed provider event IDs for idempotent captured-payment handling. `business_requirements` stores member-owned text listings with pending/approved/rejected/closed moderation state. `business_requirement_responses` stores one private response per member/requirement; its pair has a unique index. Public requirement projections exclude account references and response content. All collections need production indexes through `backend/scripts/production-indexes.cjs` before traffic.

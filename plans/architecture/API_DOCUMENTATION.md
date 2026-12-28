@@ -1,5 +1,27 @@
 # API Documentation — Initial Contract
 
+## Networking activity — local slice
+
+Member bearer token required for `/api/v1/networking/*`. `POST /meetings`
+accepts `peerId`, 32-character lowercase-hex `clientId`, `topic` (8–160) and
+`happenedAt` (ISO date within the past year); an accepted unblocked connection
+is required. `GET /meetings?before=<ObjectId>` returns participant-only pages.
+`PATCH /meetings/:id/status` accepts `confirmed` or `declined` from the peer,
+or `withdrawn` from the initiator while pending. `POST /deals` accepts `leadId`,
+`clientId`, `amountMinor` (integer INR paise from 100 to 1e12) and `occurredAt`.
+Only the recipient of a won lead can propose a deal, with one active record per
+lead. `GET /deals?before=<ObjectId>` is participant-only. `PATCH
+/deals/:id/status` accepts `confirmed` or `declined` from the referrer, or
+`withdrawn` from the seller while pending. `POST /deals/:id/reverse` accepts a
+reason (8–500) from either participant while confirmed, removes the amount
+from totals and keeps history. `GET /stats` returns confirmed meeting count,
+seller confirmed-deal count and seller amount in INR minor units only to the
+authenticated member. `GET /api/v1/admin/networking/meetings` and `/deals`
+require an admin browser request; `POST /admin/networking/deals/:id/review`
+records a staff flag with a reason without changing member outcomes. Retried
+creates with the same sender and client ID return the same record only if the
+details match. These routes do not issue payments or referral rewards.
+
 ## Business lead referrals — initial slice
 
 `POST /api/v1/business-leads` accepts `recipientId`, `clientId` (32 lowercase hex characters), `title` (8–120), and `summary` (20–1500). A repeated request with the same sender and `clientId` returns the same lead only when the details match. Sender and recipient must be distinct active members with an accepted unblocked connection. Obvious email/phone contact strings are rejected. `GET /business-leads/sent` and `/received` return 20-item pages with `before` ObjectId cursors; `GET /business-leads/:id` is participant-only. `GET /business-leads/stats` returns personal sent, received, and self-reported won counts. `PATCH /business-leads/:id/status` accepts `accepted`, `contacted`, `won`, `lost`, `declined`, or `withdrawn`. Only the recipient may advance/decline and only the sender may withdraw while sent. A new incoming lead appears in `/notifications/inbox` as `business-lead`. `GET /api/v1/admin/business-leads` and `POST /api/v1/admin/business-leads/:id/review` are admin-only and browser-header protected; review accepts `flagged` and `reason`, with staff identity and time saved. No route grants payment credit or verifies reported revenue.
