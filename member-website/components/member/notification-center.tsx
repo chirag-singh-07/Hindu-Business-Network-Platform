@@ -22,7 +22,7 @@ type Preferences = {
 };
 type Alert = {
   id: string;
-  kind: "connection" | "review" | "message";
+  kind: "connection" | "review" | "message" | "business-lead";
   createdAt: string;
   seen: boolean;
 };
@@ -64,6 +64,8 @@ export function NotificationCenter() {
   const openAlert = (kind: Alert["kind"]) =>
     kind === "connection"
       ? "/member/connections?tab=incoming"
+      : kind === "business-lead"
+        ? "/member/business-leads"
       : kind === "review"
         ? "/member/reviews"
         : "/member/messages";
@@ -146,6 +148,8 @@ export function NotificationCenter() {
                   <span className="font-medium capitalize">
                     {item.kind === "connection"
                       ? "Connection request"
+                      : item.kind === "business-lead"
+                        ? "New business lead"
                       : item.kind === "message"
                         ? "New message"
                         : "New review"}

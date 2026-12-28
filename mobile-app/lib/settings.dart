@@ -7,6 +7,7 @@ import 'network.dart';
 import 'profile/account_info.dart';
 import 'profile/referrals_page.dart';
 import 'profile/requirements_page.dart';
+import 'profile/business_leads_page.dart';
 import 'profile/people_page.dart';
 import 'profile/connections_page.dart';
 import 'profile/notifications_page.dart';
@@ -187,6 +188,11 @@ class SettingsPage extends StatelessWidget {
                         'Business requirements',
                         CupertinoIcons.doc_text,
                         RequirementsPage(model.api.session),
+                      ),
+                      extra(
+                        'Business leads',
+                        CupertinoIcons.briefcase,
+                        BusinessLeadsPage(model.api.session),
                       ),
                       extra(
                         'Membership',

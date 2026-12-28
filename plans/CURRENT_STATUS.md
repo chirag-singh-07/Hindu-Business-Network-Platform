@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — Business-lead referrals, initial local slice
+
+Added a separate business-lead API, member website and Flutter send/track screens, personal counts, recipient inbox alerts, and a staff read/flag view. Sending requires an accepted unblocked connection. The API restricts reads to participants, rejects obvious contact strings, rate-limits sends, and requires recipient-controlled progress or sender withdrawal. Per-sender client request IDs make retries idempotent. This does not verify closed business or award signup reward credit. Backend typecheck, lint, build and 62 tests passed; member website and admin typecheck, lint and production builds passed; Flutter analysis, 64 tests and Android debug build passed. Phase 2 remains open for signed-in live acceptance. See `plans/checkpoints/PHASE_BNI_NETWORKING.md`.
+
 ## 2026-12-28 — BNI-inspired mobile networking, first phase
 
 Flutter now exposes existing connection requests (send, accept, decline, withdraw, remove), a paged notification inbox with preferences, member ratings/reviews, city/state directory filters subject to the existing Premium entitlement, and QR/copy/WhatsApp sharing for public business listings. The backend adds `publicBusinessId` to owner business projections and public peer business projections only; private and member-only businesses receive no public link. This does not add BNI-style business-lead referrals, one-to-one logs, TYFCB, CEUs, chapters, visitors or events. Backend typecheck, lint, build and all 54 unit tests passed. Flutter analysis, all 63 tests and Android debug APK build passed. Physical-phone and iOS checks and signed-in live acceptance remain pending. Preserve the unrelated `.worktrees/` directory.

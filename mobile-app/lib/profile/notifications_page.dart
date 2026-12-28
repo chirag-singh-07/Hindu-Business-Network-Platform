@@ -7,6 +7,7 @@ import '../core/theme/app_theme.dart';
 import '../network.dart';
 import 'connections_page.dart';
 import 'reviews_page.dart';
+import 'business_leads_page.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage(this.model, {super.key});
@@ -136,6 +137,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
               ReviewsPage(widget.model.api.session, widget.model.api.me),
         ),
       );
+    } else if (item['kind'] == 'business-lead') {
+      await Navigator.push<void>(
+        context,
+        CupertinoPageRoute(
+          builder: (_) => BusinessLeadsPage(widget.model.api.session),
+        ),
+      );
     } else if (item['kind'] == 'message') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Open Chats to see your messages.')),
@@ -198,12 +206,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
                               child: Icon(switch (item['kind']) {
                                 'connection' => CupertinoIcons.person_add,
                                 'review' => CupertinoIcons.star,
+                                'business-lead' => CupertinoIcons.briefcase,
                                 _ => CupertinoIcons.chat_bubble,
                               }, color: colors.primary),
                             ),
                             title: Text(switch (item['kind']) {
                               'connection' => 'New connection request',
                               'review' => 'New review',
+                              'business-lead' => 'New business lead',
                               _ => 'New message',
                             }),
                             subtitle: Text(

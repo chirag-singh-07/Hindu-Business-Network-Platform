@@ -8,6 +8,7 @@ import 'package:members/network.dart';
 import 'package:members/profile/connections_page.dart';
 import 'package:members/profile/notifications_page.dart';
 import 'package:members/profile/reviews_page.dart';
+import 'package:members/profile/business_leads_page.dart';
 
 class _Memory extends Vault {
   String? token;
@@ -20,6 +21,7 @@ class _Memory extends Vault {
 class _FeatureApi extends Api {
   final calls = <String>[];
   final changes = <String>[];
+  bool leadConnection = false;
   static const peer = '507f1f77bcf86cd799439011';
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
@@ -42,7 +44,21 @@ class _FeatureApi extends Api {
     }
     if (path.startsWith('connections/requests?') ||
         path.startsWith('connections?')) {
+      return {
+        'items': leadConnection
+            ? <Json>[
+                {'otherMemberId': peer},
+              ]
+            : <Json>[],
+        'nextCursor': null,
+      };
+    }
+    if (path.startsWith('business-leads/')) {
       return {'items': <Json>[], 'nextCursor': null};
+    }
+    if (path == 'business-leads' && body != null) {
+      changes.add('lead:${body['recipientId']}:${body['title']}');
+      return {'id': peer};
     }
     if (path.startsWith('notifications/inbox?')) {
       return {
@@ -193,5 +209,36 @@ void main() {
     await tester.tap(find.text('Publish review'));
     await tester.pumpAndSettle();
     expect(api.changes, contains('review:5'));
+  });
+
+  testWidgets('Business lead form sends to an accepted connection', (
+    tester,
+  ) async {
+    api.leadConnection = true;
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: BusinessLeadsPage(session)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Send lead'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Connected member').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'Packaging opportunity',
+    );
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'A local retailer needs packaging this quarter.',
+    );
+    await tester.ensureVisible(find.text('Send lead'));
+    await tester.tap(find.text('Send lead'));
+    await tester.pumpAndSettle();
+    expect(
+      api.changes,
+      contains('lead:${_FeatureApi.peer}:Packaging opportunity'),
+    );
   });
 }

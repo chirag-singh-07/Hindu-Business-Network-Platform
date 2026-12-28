@@ -3,6 +3,7 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Optional,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -16,6 +17,7 @@ import {
   ConnectionStatus,
 } from '../connections/schemas/connection.schema';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
+import { BusinessLead } from '../business-leads/business-lead.schema';
 import {
   MemberProfile,
   MemberProfileVisibility,
@@ -102,6 +104,7 @@ export class CommunityService {
     private readonly preferences: Model<Preferences>,
     @InjectModel('DeletionRequest') private readonly deletions: Model<Deletion>,
     @Inject(MembershipService) private readonly membership: MembershipService,
+    @Optional() @InjectModel(BusinessLead.name) private readonly leads?: Model<BusinessLead>,
   ) {}
   private async hidden(me: Types.ObjectId) {
     const blocks = await this.blocks
@@ -744,7 +747,7 @@ export class CommunityService {
       this.preferences.findOne({ owner: me }).lean(),
       this.hidden(me),
     ]);
-    const [requests, reviews, chat] = await Promise.all([
+    const [requests, reviews, chat, leads] = await Promise.all([
       prefs?.connections === false
         ? []
         : this.connections
@@ -773,6 +776,8 @@ export class CommunityService {
       (await this.membership.hasEntitlement(user, 'chat.send'))
         ? this.inbox(user, { ...q, limit: q.limit + 1 }, true)
         : null,
+      this.leads ? this.leads.find({ ...older(q), recipientId: me, senderId: { $nin: hidden } })
+        .select('_id createdAt').sort({ _id: -1 }).limit(q.limit + 1) : [],
     ]);
     const entries = [
       ...requests.map((r) => ({
@@ -785,6 +790,7 @@ export class CommunityService {
         kind: 'review',
         createdAt: r.createdAt,
       })),
+      ...leads.map((r) => ({ _id: r._id, kind: 'business-lead', createdAt: r.createdAt })),
       ...(chat?.items ?? []).map((r) => ({
         _id: oid(r.lastMessageId),
         kind: 'message',

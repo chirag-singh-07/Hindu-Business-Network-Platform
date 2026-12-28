@@ -1,6 +1,7 @@
 "use client"
 import { Commerce } from "./admin/commerce"
 import { RequirementsReview } from "./admin/requirements"
+import { BusinessLeadsAdmin } from "./admin/business-leads"
 import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 
 import { Posts, Memberships } from "./admin/community"
@@ -73,6 +74,7 @@ const sections = [
   { label: "Memberships", icon: KeyRound, group: "Services" },
   { label: "Billing & contact", icon: KeyRound, group: "Services" },
   { label: "Requirements", icon: BriefcaseBusinessIcon, group: "Services" },
+  { label: "Business leads", icon: BriefcaseBusinessIcon, group: "Services" },
   { label: "Ad drafts", icon: Megaphone, group: "Services" },
   { label: "Content review", icon: FlagIcon, group: "System" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
@@ -548,6 +550,8 @@ export function AdminConsole() {
               <Commerce />
             ) : section === "Requirements" ? (
               <RequirementsReview />
+            ) : section === "Business leads" ? (
+              <BusinessLeadsAdmin />
             ) : section === "Memberships" ? (
               <Memberships />
             ) : section === "Ad drafts" ? (

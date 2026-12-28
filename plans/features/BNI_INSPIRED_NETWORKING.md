@@ -16,13 +16,21 @@ connection rule; city/state search uses the existing Premium entitlement.
 
 Build a separate lead-referral collection and member API with sender and
 recipient derived from authenticated member IDs, validated minimal lead
-details, explicit consent to share a third party's contact, a single current
+details without a third party's contact, a single current
 status and append-only status history. The recipient can accept, contact,
 close or mark no sale; the sender can see safe progress without unrelated
 contact fields. Include pagination, rate limits, duplicate handling, block
 and account-state checks, notification events, member web/Flutter screens,
 staff case tools and activity counts. Keep this separate from registration
 reward eligibility and money movement.
+
+Phase 2 initial slice is now local: `/business-leads` supports sending to an
+accepted connection, participant-only sent/received lists, detail reads, and
+guarded status transitions with append-only history. Member web and Flutter
+can send and track, see personal counts, and receive an inbox alert for a new
+lead. Staff can read and flag/clear cases with a reason. No third-party contact
+field is stored. Client request IDs make retries idempotent per sender. Live
+acceptance remains. A `won` status does not verify revenue.
 
 ## Phase 3 — One-to-ones and closed business
 

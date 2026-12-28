@@ -1,5 +1,9 @@
 # API Documentation — Initial Contract
 
+## Business lead referrals — initial slice
+
+`POST /api/v1/business-leads` accepts `recipientId`, `clientId` (32 lowercase hex characters), `title` (8–120), and `summary` (20–1500). A repeated request with the same sender and `clientId` returns the same lead only when the details match. Sender and recipient must be distinct active members with an accepted unblocked connection. Obvious email/phone contact strings are rejected. `GET /business-leads/sent` and `/received` return 20-item pages with `before` ObjectId cursors; `GET /business-leads/:id` is participant-only. `GET /business-leads/stats` returns personal sent, received, and self-reported won counts. `PATCH /business-leads/:id/status` accepts `accepted`, `contacted`, `won`, `lost`, `declined`, or `withdrawn`. Only the recipient may advance/decline and only the sender may withdraw while sent. A new incoming lead appears in `/notifications/inbox` as `business-lead`. `GET /api/v1/admin/business-leads` and `POST /api/v1/admin/business-leads/:id/review` are admin-only and browser-header protected; review accepts `flagged` and `reason`, with staff identity and time saved. No route grants payment credit or verifies reported revenue.
+
 ## Public business share identifier
 
 Owner business reads include `publicBusinessId` only as a non-null value when

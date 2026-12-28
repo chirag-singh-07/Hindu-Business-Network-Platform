@@ -1,5 +1,7 @@
 # Connecting the HBN clients
 
+Business-lead introductions use `/business-leads` and are separate from registration referral credits. See `plans/architecture/API_DOCUMENTATION.md` for participant status rules. New incoming leads appear in `/notifications/inbox` as `business-lead`; personal counts are at `/business-leads/stats`. Staff can read and flag cases without changing outcomes. No third-party contact field is stored; `won` is a member report, not verified commerce.
+
 ## Mobile networking additions (2026-12-28)
 
 The existing member-authenticated `/connections` lifecycle, `/reviews/:subject`,

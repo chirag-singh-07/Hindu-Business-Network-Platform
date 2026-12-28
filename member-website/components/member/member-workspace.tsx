@@ -50,6 +50,7 @@ import { AdCampaigns } from "./ad-campaigns";
 import { NotificationCenter } from "./notification-center";
 import { Referrals } from "./referrals";
 import { Requirements } from "./requirements";
+import { BusinessLeads } from "./business-leads";
 import { useMember } from "./session";
 import { Person, useData, useAction, type Profile } from "./shared";
 
@@ -70,6 +71,7 @@ const links = [
   ["rankings", "Rankings", Trophy],
   ["referrals", "Referrals", Gift],
   ["requirements", "Requirements", ClipboardList],
+  ["business-leads", "Business leads", Gift],
   ["profile", "My profile", UserRound],
   ["settings", "Settings", Settings],
 ] as const;
@@ -225,6 +227,8 @@ export function MemberWorkspace({ view }: { view: View }) {
             <Referrals />
           ) : view === "requirements" ? (
             <Requirements />
+          ) : view === "business-leads" ? (
+            <BusinessLeads />
           ) : view === "settings" ? (
             <AccountSettings />
           ) : (

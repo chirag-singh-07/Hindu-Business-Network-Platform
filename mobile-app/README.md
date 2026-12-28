@@ -1,5 +1,7 @@
 # HBN Members
 
+Business leads are available from Settings. Members can send an opportunity to an accepted connection and follow recipient-controlled progress. This is separate from the invite-link and paid registration reward flow. Do not enter third-party contact details in a lead; share them only after consent.
+
 ## Member networking
 
 Find members by name, or apply city and state filters when your plan includes

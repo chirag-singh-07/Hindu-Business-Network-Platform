@@ -1,3 +1,7 @@
+# 2026-12-28 — Initial business-lead referrals
+
+Added a member-to-member business-lead collection and protected API, mobile and member-web send/track screens, personal counts and inbox alerts, and a staff read/flag view. Lead progression is self-reported and separate from paid signup referral rewards.
+
 # 2026-12-21 — Flutter profile pictures and search
 
 Connected Flutter profile, feed author, profile tab and member search pictures to the protected business-logo API. Kept a device-local photo as the owner's override, added bounded image caching, and improved the member search layout and states. Dart analysis, 56 tests and the Android debug build passed.

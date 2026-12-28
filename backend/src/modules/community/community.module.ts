@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { IdentityModule } from '../identity/identity.module';
 import { MembershipModule } from '../membership/membership.module';
 import { User, UserSchema } from '../identity/schemas/user.schema';
+import { BusinessLead, BusinessLeadSchema } from '../business-leads/business-lead.schema';
 import {
   Connection,
   ConnectionSchema,
@@ -47,6 +48,7 @@ import { ModerationService } from './moderation.service';
       { name: BusinessProfile.name, schema: BusinessProfileSchema },
       { name: Connection.name, schema: ConnectionSchema },
       { name: User.name, schema: UserSchema },
+      { name: BusinessLead.name, schema: BusinessLeadSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: Post.name, schema: PostSchema },
       { name: PostComment.name, schema: PostCommentSchema },

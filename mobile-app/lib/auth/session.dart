@@ -126,6 +126,9 @@ class Session {
       authorized((token) => api.mutate(path, bearer: token, method: 'DELETE'));
   Future<Json> patch(String path) =>
       authorized((token) => api.patch(path, bearer: token));
+  Future<Json> patchBody(String path, Json body) => authorized(
+    (token) => api.mutate(path, bearer: token, body: body, method: 'PATCH'),
+  );
   Future<T> authorized<T>(Future<T> Function(String) request) async {
     final generation = _generation;
     try {
