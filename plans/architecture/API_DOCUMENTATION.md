@@ -1,5 +1,22 @@
 # API Documentation — Initial Contract
 
+## City groups and events — local slice
+
+Anonymous `GET /api/v1/city-groups/public` lists active groups with optional
+city/state filters and `before` cursor; `/public/:slug` reads one group,
+`/public/:groupId/events` lists upcoming published events, and
+`/public/events/:eventId` reads one published event. These projections exclude
+member and staff identities. Member bearer routes `GET /city-groups/me` and
+`/me/rsvps` return the caller's membership and event registration pages.
+`POST`/`DELETE /city-groups/:groupId/join` join or leave an active group.
+`POST`/`DELETE /city-groups/events/:eventId/rsvp` register or cancel a free
+verified member account. RSVP is idempotent and reserves capacity inside a
+MongoDB transaction; full, past, cancelled and paused-group events reject new
+registrations. Admin browser routes under `/api/v1/admin/city-groups` create,
+list and pause groups, create event drafts, publish/cancel events, list RSVPs,
+and check in a registered member during the event window. No anonymous guest
+contact record or exclusive chapter role exists.
+
 ## Networking activity — local slice
 
 Member bearer token required for `/api/v1/networking/*`. `POST /meetings`

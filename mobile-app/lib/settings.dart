@@ -9,6 +9,7 @@ import 'profile/referrals_page.dart';
 import 'profile/requirements_page.dart';
 import 'profile/business_leads_page.dart';
 import 'profile/networking_page.dart';
+import 'profile/city_groups_page.dart';
 import 'profile/people_page.dart';
 import 'profile/connections_page.dart';
 import 'profile/notifications_page.dart';
@@ -199,6 +200,11 @@ class SettingsPage extends StatelessWidget {
                         'Networking activity',
                         CupertinoIcons.person_2_square_stack,
                         NetworkingPage(model.api.session),
+                      ),
+                      extra(
+                        'City groups & events',
+                        CupertinoIcons.map_pin_ellipse,
+                        CityGroupsPage(model.api.session),
                       ),
                       extra(
                         'Membership',

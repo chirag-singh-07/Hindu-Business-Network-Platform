@@ -11,7 +11,9 @@
 - [ ] Signed-in live API/device/browser acceptance.
 - [x] Phase 3 local one-to-one and closed-business proposal, confirmation, reversal, private totals and staff read/flag slice.
 - [ ] Phase 3 signed-in API/browser/device acceptance and correction flow review.
-- [ ] Phase 4 groups, visitors and events after chapter/city policy decision.
+- [x] Phase 4 local open city groups, public event pages, free-account visitor RSVP, capacity limits and staff check-in.
+- [x] Public event link carries the event ID through member sign-in, registration and email verification.
+- [ ] Phase 4 signed-in live API/browser/device acceptance, event cancellation notice and invitation flow.
 - [ ] Phase 5 education policy and optional push delivery.
 
 Verification: backend typecheck, lint, build and 62 Jest tests passed. Member
@@ -25,6 +27,11 @@ Phase 3 verification: backend typecheck, lint, build and all 68 Jest tests
 passed; member website and admin panel typecheck, lint and production builds
 passed; Flutter analysis, all 66 tests and the Android debug APK build passed.
 No live signed-in or iOS acceptance was run.
+
+Phase 4 verification: backend typecheck, lint, build and all 72 Jest tests
+passed. Landing, member website and admin panel production builds passed.
+Flutter analysis, all 67 tests and Android debug APK build passed. Signed-in
+live API/browser/device acceptance and iOS build were not run.
 
 No external contact fields are stored. Staff flags do not alter member-reported outcomes. A `won` status is a recipient report, not verified revenue. This does not award signup referral credit.
 

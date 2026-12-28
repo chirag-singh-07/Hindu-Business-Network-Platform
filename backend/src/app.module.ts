@@ -3,6 +3,7 @@ import { CommerceModule } from './modules/commerce/commerce.module';
 import { RequirementModule } from './modules/requirements/requirement.module';
 import { BusinessLeadModule } from './modules/business-leads/business-lead.module';
 import { NetworkingModule } from './modules/networking/networking.module';
+import { CityGroupModule } from './modules/city-groups/city-group.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -35,6 +36,7 @@ import { AdminMembersModule } from './modules/admin-members/admin-members.module
     RequirementModule,
     BusinessLeadModule,
     NetworkingModule,
+    CityGroupModule,
     HealthModule,
     IdentityModule,
     MembersModule,

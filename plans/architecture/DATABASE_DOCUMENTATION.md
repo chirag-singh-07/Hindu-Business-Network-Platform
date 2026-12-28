@@ -1,5 +1,17 @@
 # Database Documentation — MongoDB Logical Model
 
+## Open city groups and events, 2026-12-28
+
+`city_groups` has a unique public slug, location, description, staff creator
+and active/paused status. `city_group_memberships` has a unique group/member
+pair with joined/left state; membership is open across cities.
+`city_group_events` stores staff-owned drafts and published/cancelled events,
+venue, dates, capacity and an RSVP counter. `city_group_event_rsvps` has a
+unique event/member pair, going/cancelled/attended status and staff check-in
+metadata. RSVP/cancellation and counter changes use replica-set transactions;
+the event counter is conditioned on capacity. Production indexes are applied
+by `backend/scripts/production-indexes.cjs` before traffic.
+
 ## Member networking activity, 2026-12-28
 
 `business_leads` stores sender and recipient member IDs, a bounded opportunity

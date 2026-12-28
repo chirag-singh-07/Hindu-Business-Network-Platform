@@ -1,5 +1,5 @@
 "use client"
-import { createContext, useContext, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react"
 import Image from "next/image"
 import { useData, type User, Jump } from "./shared"
 import { Button } from "@/components/ui/button"
@@ -10,8 +10,18 @@ export function useMember() {
   return user
 }
 export default function SessionGate({ children }: { children: ReactNode }) {
+  const loginHref = useSyncExternalStore(() => () => {}, () => {
+    const event = new URLSearchParams(window.location.search).get("event")
+    return window.location.pathname === "/member/city-groups" && event && /^[a-f0-9]{24}$/i.test(event)
+      ? "/login?event=" + event : "/login"
+  }, () => "/login")
   useEffect(() => {
     const login = () => {
+      const event = new URLSearchParams(window.location.search).get("event")
+      if (window.location.pathname === "/member/city-groups" && event && /^[a-f0-9]{24}$/i.test(event)) {
+        window.location.replace("/login?event=" + event)
+        return
+      }
       const post = window.location.pathname.match(
         /^\/member\/posts\/([a-f0-9]{24})$/i
       )
@@ -46,7 +56,7 @@ export default function SessionGate({ children }: { children: ReactNode }) {
           <Button variant="outline" onClick={r.refresh}>
             Try again
           </Button>
-          <Jump href="/login">Sign in</Jump>
+          <Jump href={loginHref}>Sign in</Jump>
         </>
       )}
     </main>

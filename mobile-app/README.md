@@ -1,5 +1,9 @@
 # HBN Members
 
+Settings includes City groups & events. Members can discover open groups,
+join or leave, view upcoming events, and register or cancel using their
+verified account. Public event links are available on the landing website.
+
 Settings includes Networking activity for one-to-one meetings and
 closed-business proposals. The other member must confirm before an item
 counts. Deal amounts are private to the two members and staff, are entered

@@ -51,10 +51,17 @@ browser/device acceptance remains.
 
 ## Phase 4 — Local groups, visitors and events
 
-Choose whether HBN uses formal chapters or city-based groups, and define
-membership, leadership, geography and attendance rules before schema work.
-Then add group discovery, invitations, visitor registration, event calendars
-and check-in with staff controls. Do not silently equate a city with a chapter.
+The owner chose open city-based groups, not formal chapters. Any active member
+may join more than one group; there are no assigned leaders or territories in
+this first version. Staff create, pause, and publish groups and events.
+Visitors register using a free email-verified HBN account; no separate guest
+contact database is collected. Public shareable group and event pages let
+visitors explore before registration. Event capacity is reserved in a MongoDB
+transaction, and staff check in registered members. Member web and Flutter
+offer discovery, joining, and RSVP. A public event link carries its event ID
+through member sign-in, registration and email verification before RSVP.
+Invitation campaigns, notifications,
+calendar export, recurring events, and live acceptance remain future work.
 
 ## Phase 5 — Education and delivery
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -38,6 +38,15 @@ import { setMemberAccessToken } from "@/lib/member-session"
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000/api/v1"
 ).replace(/\/$/, "")
+
+function eventReturn() {
+  const event = new URLSearchParams(window.location.search).get("event")
+  return event && /^[a-f0-9]{24}$/i.test(event) ? event : null
+}
+
+function useEventReturn() {
+  return useSyncExternalStore(() => () => {}, eventReturn, () => null)
+}
 
 function EmailNotice() {
   return (
@@ -155,6 +164,7 @@ function ActionFeedback({
 
 export function LoginForm() {
   const router = useRouter()
+  const event = useEventReturn()
   const { toast } = useToast()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
@@ -191,7 +201,7 @@ export function LoginForm() {
       router.replace(
         post && /^[a-f0-9]{24}$/i.test(post)
           ? "/member/posts/" + post
-          : "/member"
+          : eventReturn() ? "/member/city-groups?event=" + eventReturn() : "/member"
       )
       toast({
         title: "Welcome back",
@@ -269,7 +279,7 @@ export function LoginForm() {
       <AuthFooterLink href="/verify-email" label="Verify email">
         Waiting for a verification code?
       </AuthFooterLink>
-      <AuthFooterLink href="/register" label="Create an account">
+      <AuthFooterLink href={event ? "/register?event=" + event : "/register"} label="Create an account">
         New to the network?
       </AuthFooterLink>
     </>
@@ -282,6 +292,7 @@ export function RegisterForm({
   referralCode?: string;
 }) {
   const router = useRouter()
+  const event = useEventReturn()
   const { toast } = useToast()
   const [step, setStep] = useState(1)
   const [details, setDetails] = useState<Record<string, string>>({})
@@ -355,7 +366,7 @@ export function RegisterForm({
         description: "Check your email for the six-digit code.",
         variant: "success",
       })
-      router.push("/verify-email")
+      router.push(eventReturn() ? "/verify-email?event=" + eventReturn() : "/verify-email")
     } catch (cause) {
       toast({
         title: "Registration failed",
@@ -593,7 +604,7 @@ export function RegisterForm({
           )}
         </CardContent>
       </Card>
-      <AuthFooterLink href="/login" label="Sign in">
+      <AuthFooterLink href={event ? "/login?event=" + event : "/login"} label="Sign in">
         Already have an account?
       </AuthFooterLink>
       <div className="mt-7 flex items-center justify-center gap-2 text-xs text-muted-foreground">
@@ -658,7 +669,7 @@ export function VerifyEmailForm() {
         description: "Now add your business profile to finish joining HBN.",
         variant: "success",
       })
-      router.push("/member/business-setup")
+      router.push(eventReturn() ? "/member/city-groups?event=" + eventReturn() : "/member/business-setup")
     } catch (cause) {
       toast({
         title: "Verification failed",

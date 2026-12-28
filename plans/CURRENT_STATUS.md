@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — Open city groups and events, local slice
+
+Added public shareable city-group/event pages, member web and Flutter discovery/join/RSVP screens, staff group/event publishing and check-in UI, and a NestJS/MongoDB module for group membership and transactional capacity-limited event registration. Event links preserve the event through member sign-in, free registration and email verification. Free verified HBN accounts serve as visitor registration; no separate guest database was added. Groups are open across cities and are not formal chapters. Backend typecheck, lint, build and 72 tests; landing/member/admin builds; Flutter analysis, 67 tests and Android debug build passed. Signed-in live and iOS acceptance remain. See `plans/checkpoints/PHASE_BNI_NETWORKING.md`.
+
 ## 2026-12-28 — One-to-one and closed-business activity, local slice
 
 Added protected meeting and closed-business models/APIs with participant confirmation, private amount projection, reversal history, personal totals, and staff read/flag tools. Member web and Flutter activity screens are implemented. Closed business requires a won lead; only its seller proposes the amount and only its referrer confirms it. Neither a report nor a reversal moves money or changes signup referral rewards. Backend typecheck, lint, build and 68 tests; member website and admin typecheck, lint and production builds; Flutter analysis, 66 tests and Android debug build all passed. Signed-in live and iOS acceptance remain. See `plans/checkpoints/PHASE_BNI_NETWORKING.md`.

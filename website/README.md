@@ -2,6 +2,10 @@
 
 # HBN Public Landing Website
 
+`/city-groups`, `/city-groups/[slug]`, and `/events/[eventId]` are public,
+shareable city-group and event pages backed by anonymous read-only API routes.
+Visitors create a free verified member account before registering for events.
+
 The public landing page for Hindu Business Network, built with Next.js App Router, TypeScript, GSAP ScrollTrigger, and a small Animate.css entrance treatment. The page uses the approved HBN logo and its yellow, saffron, vermilion, and blue palette. The homepage points to free member registration, the public business directory and moderated business opportunities. Paid checkout stays disabled until gateway and legal release checks pass. The footer links to a legal centre containing policy drafts; those routes use `noindex` until finalized.
 
 The main navbar links to `/businesses`, `/why-hbn`, `/how-it-works`, `/platform`, and `/membership`. The business directory at `/businesses` and shareable detail pages at `/businesses/:businessId` read only explicitly public listings from the Nest API. Each filter is bounded server-side; public contact details require a separate owner opt-in. Directory and profile pages appear in search indexing, while legal drafts remain excluded.

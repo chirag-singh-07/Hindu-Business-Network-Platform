@@ -1,5 +1,12 @@
 # Connecting the HBN clients
 
+`/city-groups/public` and related group/event reads are anonymous and power
+shareable landing pages. Free verified member accounts use `/city-groups/me`,
+`/me/rsvps`, group join/leave and event RSVP/cancel routes. Staff create and
+publish groups/events and check in RSVP members through admin browser routes.
+City groups are open and not formal chapters. Event seats use MongoDB
+transactions; production requires the existing replica-set prerequisite.
+
 `/networking/meetings` and `/networking/deals` are private member activity
 routes. A meeting requires peer confirmation; a seller-proposed pre-tax INR
 deal amount requires referrer confirmation. `/networking/stats` returns only

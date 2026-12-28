@@ -1,3 +1,7 @@
+# 2026-12-28 — City groups, public event discovery and registration
+
+Added open city-group and event storage, shareable public landing pages, member web and Flutter join/RSVP screens, and admin publishing/check-in controls. Visitor registration uses a free verified account, with the event link carried through sign-in, registration and verification. Event capacity is reserved in a MongoDB transaction. Backend typecheck/lint/build and 72 tests, landing/member/admin builds, Flutter analysis and 67 tests, and Android debug build passed. Signed-in live acceptance remains.
+
 # 2026-12-28 — One-to-one and closed-business activity
 
 Added private meeting and deal records, mutual confirmation, reversal handling, member web/Flutter screens and staff review flags. Confirmed seller amounts are private to the two participants and staff; these records do not affect payments or signup referral credits.

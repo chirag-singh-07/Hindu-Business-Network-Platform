@@ -52,6 +52,7 @@ import { Referrals } from "./referrals";
 import { Requirements } from "./requirements";
 import { BusinessLeads } from "./business-leads";
 import { NetworkingActivity } from "./networking-activity";
+import { CityGroups } from "./city-groups";
 import { useMember } from "./session";
 import { Person, useData, useAction, type Profile } from "./shared";
 
@@ -74,6 +75,7 @@ const links = [
   ["requirements", "Requirements", ClipboardList],
   ["business-leads", "Business leads", Gift],
   ["networking", "Networking activity", UsersRound],
+  ["city-groups", "City groups & events", UsersRound],
   ["profile", "My profile", UserRound],
   ["settings", "Settings", Settings],
 ] as const;
@@ -233,6 +235,8 @@ export function MemberWorkspace({ view }: { view: View }) {
             <BusinessLeads />
           ) : view === "networking" ? (
             <NetworkingActivity meId={me.id} />
+          ) : view === "city-groups" ? (
+            <CityGroups />
           ) : view === "settings" ? (
             <AccountSettings />
           ) : (

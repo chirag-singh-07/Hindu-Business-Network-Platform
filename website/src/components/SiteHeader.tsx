@@ -4,6 +4,7 @@ import Link from 'next/link';
 const links = [
   { href: '/businesses', label: 'Business directory' },
   { href: '/requirements', label: 'Opportunities' },
+  { href: '/city-groups', label: 'City groups' },
   { href: '/why-hbn', label: 'Our purpose' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/platform', label: 'What’s planned' },

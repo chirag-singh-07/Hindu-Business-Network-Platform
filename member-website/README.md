@@ -2,6 +2,10 @@
 
 # HBN Member Website
 
+The member workspace includes City groups & events. An event link from the
+landing site opens the matching event for a signed-in member to RSVP. A visitor
+can create a free verified account first; no guest contact form is stored.
+
 The member-facing web app uses Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui with the `base-nova` style and Base UI primitives.
 
 ## Development
