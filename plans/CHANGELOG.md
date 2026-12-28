@@ -1,3 +1,11 @@
+# 2026-12-28 — Networking isolated acceptance
+
+Added a disposable replica-set HTTP check for connected-member leads,
+participant-only meeting/deal decisions and private totals, event capacity
+and cancellation notices, and staff-reviewed learning credits. Backend
+typecheck, lint, build, all 79 unit tests and the focused integration check
+passed. Live browser and device acceptance remains open.
+
 # 2026-12-28 — Service notices and event invitations
 
 Added durable in-app notices for event cancellations and staff learning

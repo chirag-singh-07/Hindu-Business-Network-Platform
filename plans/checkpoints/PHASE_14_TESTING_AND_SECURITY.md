@@ -1,5 +1,13 @@
 # Phase 14 — TESTING AND SECURITY
 
+## 2026-12-28 — Networking isolated HTTP acceptance
+
+`backend/scripts/networking-integration.cjs` starts a disposable MongoDB
+replica set and tests lead/meeting/deal roles and privacy, event capacity and
+cancellation notices, and learning decisions and credit reversal through the
+actual HTTP API. The focused check and all 79 backend unit tests passed.
+Live browser, physical-device, iOS and production rollout remain unverified.
+
 ## 2026-12-17 - Member policies
 
 Backend typecheck, lint, Nest build, 38 unit tests, isolated replica-set HTTP and WebSocket integration and disposable admin bootstrap/list passed. No live database, rollout, client UI, device or load checks. Added concurrent score and placement tests, stale approvals, rejection, resubmission, revocation, visibility, moderation, event ownership, replay and deletion coverage. See [policy contracts](../../backend/CLIENTS.md#member-policies-and-apis).

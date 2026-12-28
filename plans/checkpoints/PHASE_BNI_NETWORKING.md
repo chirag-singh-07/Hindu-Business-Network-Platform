@@ -1,5 +1,23 @@
 # BNI-inspired HBN networking checkpoint
 
+## Phase 6 — Acceptance and release readiness
+
+- [x] Disposable replica-set HTTP check for connection, lead, meeting and deal
+  ownership, status transitions, privacy and reversal.
+- [x] Disposable replica-set HTTP check for RSVP capacity, cancelled public
+  links, owner-only cancellation notices and seen state.
+- [x] Disposable replica-set HTTP check for education approval, reversal,
+  private progress and decision notices.
+- [ ] Production index and service rollout with rollback checks.
+- [ ] Signed-in live member and staff browser acceptance.
+- [ ] Physical Android phone and invitation delivery checks; iOS build and
+  acceptance on macOS.
+
+Run `npm run test:networking-integration` in `backend/`. It creates a
+disposable one-node replica set and synthetic accounts, then removes them.
+Backend typecheck, lint, build, all 79 unit tests and the focused HTTP check
+passed locally. This evidence does not cover the live VPS or client UI.
+
 ## 2026-12-28 — Business leads, initial slice
 
 - [x] Separate business-lead model from signup referral credits and requirements.

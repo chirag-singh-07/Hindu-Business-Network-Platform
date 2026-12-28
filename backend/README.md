@@ -2,6 +2,14 @@
 
 # Backend
 
+## Networking acceptance check
+
+Run `npm run test:networking-integration` for a disposable MongoDB replica-set
+HTTP check of business leads, member meeting and deal decisions, city event
+capacity/cancellation notices, and staff-reviewed learning credits. It uses
+synthetic accounts and does not touch the configured VPS database. It does not
+replace signed-in browser and phone acceptance after rollout.
+
 ## Checkout and business exchange
 
 Checkout stays disabled until the server has `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`, the webhook is configured at `/api/v1/commerce/webhook`, a test payment is reconciled end to end, and a super admin enables checkout. Configure webhook events `payment.captured` and `order.paid`. Secrets stay on the server. Run `node scripts/production-indexes.cjs` against transaction-capable MongoDB before rollout. `npm run test:commerce-integration` exercises captured membership and credit accounting with an isolated fake provider. The billing UI currently downloads a payment record, not a final tax invoice. Business requirements use staff review before public display. See `CLIENTS.md` and `plans/features/BUSINESS_REQUIREMENTS.md`.

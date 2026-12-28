@@ -77,3 +77,13 @@ not an external certification. Staff learning decisions create an in-app
 notice for the member. Add device push only after provider credentials,
 consent, token lifecycle, delivery/retry and privacy rules are ready. The
 in-app inbox remains usable without push.
+
+## Phase 6 — Acceptance and release readiness
+
+A focused disposable replica-set HTTP check now exercises connected-member
+business leads, meeting confirmation, private closed-business totals and
+reversal, event seat limits and cancellation notices, and staff learning
+approval/reversal. It checks member/staff access boundaries with synthetic
+accounts. Live VPS rollout, signed-in browser and device acceptance, and
+external push/provider policy remain open. No new paid or external
+certification claims are implied by the isolated check.

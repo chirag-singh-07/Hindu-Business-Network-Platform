@@ -1,5 +1,18 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — Networking acceptance, isolated backend pass
+
+Added a repeatable HTTP acceptance check using a disposable MongoDB replica
+set and synthetic accounts. It exercises accepted connections, lead status
+authority, meeting confirmation, private closed-business totals and reversal,
+event seat limits and cancellation notices, and staff learning approval and
+credit reversal. Backend typecheck, lint, build, all 79 unit tests and the
+focused integration check passed. This does not establish acceptance on the
+live VPS, in a browser, or on a physical phone. Next: roll out the BNI slices
+with indexes, then perform signed-in browser/device and event invitation checks
+without using fictional demo activity as genuine member evidence. See
+`plans/checkpoints/PHASE_BNI_NETWORKING.md`.
+
 ## 2026-12-28 — Durable member notices and event invitations, local slice
 
 Staff event cancellations create one durable in-app notice per
