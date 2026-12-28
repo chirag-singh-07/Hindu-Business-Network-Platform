@@ -172,15 +172,7 @@ class _HomeState extends State<Home> {
                     ),
                     child: Row(
                       children: [
-                        ClipOval(
-                          child: Image.asset(
-                            'assets/hbn.jpg',
-                            width: 34,
-                            height: 34,
-                            fit: BoxFit.cover,
-                            excludeFromSemantics: true,
-                          ),
-                        ),
+                        const HbnBrandMark(size: 34),
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(

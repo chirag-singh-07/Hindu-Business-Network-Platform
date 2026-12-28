@@ -1,5 +1,9 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-28 blue mobile theme and loading animation
+
+Approved the UI audit recommendations and the blue/white design system before editing. Replaced the app-wide warm light/dark theme colors, retinted the three onboarding scenes, and reused a framed logo entrance across the header, onboarding and authentication screens. Session checks use three animated dots with a static reduced-motion mode. The original logo image, API contracts, session logic and data models are unchanged. Flutter analysis passed, all 58 tests passed, and `flutter build apk --debug` passed. Physical-phone and iOS visual acceptance remain open.
+
 ## 2026-12-21 protected business pictures and search
 
 The mobile profile previously showed only a photo picked into device storage, so the backend business picture never appeared. It now loads the owner's picture from `/members/me/business-logo` and a visible peer's picture from `/members/:userId/business-logo` through the authenticated session. Feed posts, the profile tab and search rows use the same picture widget; missing/private images show the existing fallback icon. A local owner photo still overrides the shared business picture on that device. Cache is bounded to 32 author pictures for five minutes and invalidated on business edit or profile refresh. Search uses a lazy list, clearer result hierarchy, accessible search/clear controls and loading/empty/error feedback. Dart analysis passed, all 56 tests passed including protected picture, feed author, fallback, override and search interactions, and `flutter build apk --debug` passed. No phone or iOS visual acceptance was performed.

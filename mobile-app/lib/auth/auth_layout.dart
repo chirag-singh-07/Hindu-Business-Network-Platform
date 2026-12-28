@@ -1,9 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
-import '../core/member_widgets.dart';
 
 /// One keyboard-aware viewport for the account forms and session states.
 class AuthLayout extends StatelessWidget {
@@ -55,15 +56,7 @@ class AuthBrand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      ClipOval(
-        child: Image.asset(
-          'assets/hbn.jpg',
-          width: 42,
-          height: 42,
-          fit: BoxFit.cover,
-          excludeFromSemantics: true,
-        ),
-      ),
+      const HbnBrandMark(size: 42),
       const SizedBox(width: 10),
       Expanded(
         child: Text(
@@ -200,24 +193,13 @@ class SessionStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final loading = error == null;
-    final reduced = MediaQuery.disableAnimationsOf(context);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 24),
-        Center(
-          child: ClipOval(
-            child: Image.asset(
-              'assets/hbn.jpg',
-              width: 84,
-              height: 84,
-              excludeFromSemantics: true,
-            ),
-          ),
-        ),
+        const Center(child: HbnBrandMark(size: 84)),
         const SizedBox(height: 24),
         Text(
           loading ? 'Hindu Business Network' : 'Session check paused',
@@ -238,10 +220,7 @@ class SessionStatus extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          if (reduced)
-            Icon(CupertinoIcons.hourglass, color: colors.primary)
-          else
-            const Center(child: Skeleton(LoadingShape.session)),
+          const HbnLoadingDots(),
         ] else ...[
           AuthMessage(error!, isError: true),
           const SizedBox(height: 28),
@@ -251,6 +230,73 @@ class SessionStatus extends StatelessWidget {
         ],
         const SizedBox(height: 24),
       ],
+    );
+  }
+}
+
+class HbnLoadingDots extends StatefulWidget {
+  const HbnLoadingDots({super.key});
+
+  @override
+  State<HbnLoadingDots> createState() => _HbnLoadingDotsState();
+}
+
+class _HbnLoadingDotsState extends State<HbnLoadingDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1050),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      pulse.stop();
+    } else if (!pulse.isAnimating) {
+      pulse.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: pulse,
+        builder: (context, _) => Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withValues(
+                    alpha: reduced
+                        ? 1
+                        : .35 +
+                              .65 *
+                                  (1 +
+                                      math.sin(
+                                        2 * math.pi * (pulse.value - i / 3),
+                                      )) /
+                                  2,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

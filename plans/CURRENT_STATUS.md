@@ -1,5 +1,9 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — Flutter blue theme and loading motion
+
+The mobile UI now uses shared blue/white light colors and navy/blue dark colors. The supplied multicolored HBN logo remains unchanged, with a short reduced-motion-aware entrance and a blue frame in the header, onboarding, auth and session screens. The session check uses three pulsing blue dots, static with reduced motion; no artificial session delay was added. Onboarding artwork was repainted in blue shades. Auth, navigation, API calls and data models are unchanged. Flutter analysis passed, all 58 widget/unit tests passed, and the Android debug APK built after the final changes. Visual acceptance on a physical phone and native iOS build remain pending. Preserve the unrelated untracked `.worktrees/` directory.
+
 ## 2026-12-21 — Mobile business pictures and member search
 
 The Flutter app now reads protected business pictures for the signed-in and visible peer profiles, feed post authors, the profile tab and member search. The existing on-device photo remains an owner-only override; unavailable or private pictures fall back to the framed icon. Picture futures are cached per signed-in session for five minutes with a 32-entry limit and invalidated after business editing or profile refresh. Search now has clearer hierarchy, lazy result rows, accessible controls and explicit loading/empty/error states. Dart analysis passed, all 56 Flutter tests passed, and the Android debug APK built. No connected-device or iOS visual acceptance was run. The unrelated `.worktrees/` folder was preserved.

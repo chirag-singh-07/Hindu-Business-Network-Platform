@@ -57,7 +57,7 @@ void main() {
       final action = find.byType(FilledButton);
       final theme = Theme.of(tester.element(action));
       expect(theme.colorScheme.brightness, Brightness.dark);
-      expect(theme.colorScheme.primary, const Color(0xffffab77));
+      expect(theme.colorScheme.primary, const Color(0xff82b7ff));
       expect(tester.getSize(action).height, greaterThanOrEqualTo(56));
       await tester.ensureVisible(action);
       await tester.pumpAndSettle();
@@ -77,7 +77,7 @@ void main() {
     expect(find.bySemanticsLabel('Introduction, page 1 of 3'), findsOneWidget);
     expect(
       Theme.of(tester.element(find.byType(FilledButton))).colorScheme.primary,
-      const Color(0xffc44609),
+      const Color(0xff1557b0),
     );
     await tester.fling(find.byType(MarketArt), const Offset(-200, 0), 800);
     await tester.pump();

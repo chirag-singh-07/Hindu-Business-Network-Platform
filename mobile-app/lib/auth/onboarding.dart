@@ -171,15 +171,7 @@ class Onboarding extends StatelessWidget {
 
   Widget _header(ThemeData theme) => Row(
     children: [
-      ClipOval(
-        child: Image.asset(
-          'assets/hbn.jpg',
-          width: 42,
-          height: 42,
-          fit: BoxFit.cover,
-          excludeFromSemantics: true,
-        ),
-      ),
+      const HbnBrandMark(size: 42),
       const SizedBox(width: 10),
       Expanded(
         child: Text(

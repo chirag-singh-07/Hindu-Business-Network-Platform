@@ -15,34 +15,34 @@ abstract final class HbnTheme {
 
   static final light = _build(
     const ColorScheme.light(
-      primary: Color(0xffc44609),
+      primary: Color(0xff1557b0),
       onPrimary: Colors.white,
-      primaryContainer: Color(0xffffe8d5),
-      onPrimaryContainer: Color(0xff30190e),
+      primaryContainer: Color(0xffdcecff),
+      onPrimaryContainer: Color(0xff123b75),
       surface: Colors.white,
-      onSurface: Color(0xff271d19),
-      onSurfaceVariant: Color(0xff695d55),
-      outline: Color(0xff917e72),
-      error: Color(0xffad2016),
-      tertiary: Color(0xff18614b),
+      onSurface: Color(0xff102239),
+      onSurfaceVariant: Color(0xff4b6078),
+      outline: Color(0xff687e99),
+      error: Color(0xffb42318),
+      tertiary: Color(0xff176b77),
     ),
-    const Color(0xfffff9f1),
+    const Color(0xfff5f9ff),
   );
 
   static final dark = _build(
     const ColorScheme.dark(
-      primary: Color(0xffffab77),
-      onPrimary: Color(0xff30190e),
-      primaryContainer: Color(0xff482919),
-      onPrimaryContainer: Color(0xffffab77),
-      surface: Color(0xff2a211c),
-      onSurface: Color(0xfffff5ec),
-      onSurfaceVariant: Color(0xffcdbdb1),
-      outline: Color(0xffa38f82),
-      error: Color(0xffffaba0),
-      tertiary: Color(0xff8ddfbd),
+      primary: Color(0xff82b7ff),
+      onPrimary: Color(0xff0b2444),
+      primaryContainer: Color(0xff1b3d68),
+      onPrimaryContainer: Color(0xffdcecff),
+      surface: Color(0xff162438),
+      onSurface: Color(0xfff4f8ff),
+      onSurfaceVariant: Color(0xffb9c9dc),
+      outline: Color(0xff94abc5),
+      error: Color(0xffffb4ab),
+      tertiary: Color(0xff84d3df),
     ),
-    const Color(0xff1c1613),
+    const Color(0xff0d1728),
   );
 
   static ThemeData _build(ColorScheme colors, Color canvas) {
@@ -220,6 +220,44 @@ class HbnPrimaryButton extends StatelessWidget {
               size: 20,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Keeps the supplied brand artwork intact while giving it a quiet entrance.
+class HbnBrandMark extends StatelessWidget {
+  const HbnBrandMark({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final primary = Theme.of(context).colorScheme.primary;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduced ? 1 : 0, end: 1),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 620),
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, child) => Opacity(
+        opacity: progress,
+        child: Transform.scale(scale: .88 + progress * .12, child: child),
+      ),
+      child: Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size < 60 ? 2 : 4),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: primary.withValues(alpha: .42), width: 1.5),
+        ),
+        child: ClipOval(
+          child: Image.asset(
+            'assets/hbn.jpg',
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+          ),
+        ),
       ),
     );
   }
