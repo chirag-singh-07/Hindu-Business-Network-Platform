@@ -1,0 +1,46 @@
+# BNI-inspired networking plan for HBN
+
+This is a feature inventory and build order, not a plan to copy another app's
+branding or chapter rules. HBN signup referral codes and ₹100 paid-renewal
+credit are separate from member-to-member business leads.
+
+## Phase 1 — Existing backend features in the Flutter app
+
+Connection requests, reviews, in-app notifications/preferences, city/state
+member filters and public business QR sharing are implemented locally.
+Backend and Flutter automated checks pass. Signed-in phone, live backend and
+iOS acceptance remain open. Review eligibility is the existing accepted
+connection rule; city/state search uses the existing Premium entitlement.
+
+## Phase 2 — Business lead referrals
+
+Build a separate lead-referral collection and member API with sender and
+recipient derived from authenticated member IDs, validated minimal lead
+details, explicit consent to share a third party's contact, a single current
+status and append-only status history. The recipient can accept, contact,
+close or mark no sale; the sender can see safe progress without unrelated
+contact fields. Include pagination, rate limits, duplicate handling, block
+and account-state checks, notification events, member web/Flutter screens,
+staff case tools and activity counts. Keep this separate from registration
+reward eligibility and money movement.
+
+## Phase 3 — One-to-ones and closed business
+
+Add meeting logs for two members with date, notes visibility and correction
+rules. Add Thank You for Closed Business records linked to eligible activity
+with private amount visibility, correction/reversal history and anti-abuse
+review. Show personal totals without exposing another business's revenue.
+
+## Phase 4 — Local groups, visitors and events
+
+Choose whether HBN uses formal chapters or city-based groups, and define
+membership, leadership, geography and attendance rules before schema work.
+Then add group discovery, invitations, visitor registration, event calendars
+and check-in with staff controls. Do not silently equate a city with a chapter.
+
+## Phase 5 — Education and delivery
+
+Define qualifying education credits and evidence/review policy, then add
+submissions and progress. Add device push only after provider credentials,
+consent, token lifecycle, delivery/retry and privacy rules are ready. The
+in-app inbox remains usable without push.

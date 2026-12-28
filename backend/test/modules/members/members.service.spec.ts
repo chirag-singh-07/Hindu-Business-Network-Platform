@@ -115,4 +115,25 @@ describe('MembersService peer profile visibility', () => {
     ).rejects.toThrow(NotFoundException);
     expect(businessProfiles.findOne).toHaveBeenCalledTimes(1);
   });
+
+  it('shares a business link identifier only for a public listing', async () => {
+    const businessId = new Types.ObjectId();
+    const select = jest.fn();
+    businessProfiles.findOne.mockReturnValue({ select });
+    select.mockResolvedValue({
+      _id: businessId,
+      userId,
+      visibility: BusinessProfileVisibility.Public,
+    });
+    const publicView = await service.getOwnBusinessProfile(userId.toString());
+    expect(publicView?.publicBusinessId).toBe(businessId.toString());
+
+    select.mockResolvedValue({
+      _id: businessId,
+      userId,
+      visibility: BusinessProfileVisibility.Members,
+    });
+    const privateView = await service.getOwnBusinessProfile(userId.toString());
+    expect(privateView?.publicBusinessId).toBeNull();
+  });
 });

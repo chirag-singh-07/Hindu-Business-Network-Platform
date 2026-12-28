@@ -1,5 +1,18 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-28 BNI-inspired member networking phase 1
+
+- [x] Send and manage connection requests from member search and a dedicated screen.
+- [x] Show paged in-app notifications and save server preferences.
+- [x] Read, write and remove eligible connected-member reviews.
+- [x] Search members by city/state under existing server Premium entitlement.
+- [x] Share a public business listing by QR, copied URL or WhatsApp. The backend omits its share ID for nonpublic businesses.
+- [ ] Verify signed-in flows on a physical phone and cross-client web screens.
+- [ ] Complete business-lead referrals, one-to-ones, TYFCB and networking stats.
+- [ ] Decide local group model before chapter-like visitor and event work.
+
+Backend typecheck/lint/build and 54 tests passed. Flutter analysis, 63 tests and Android debug APK build passed. No live VPS deployment or iOS build was performed.
+
 ## 2026-12-28 blue mobile theme and loading animation
 
 Approved the UI audit recommendations and the blue/white design system before editing. Replaced the app-wide warm light/dark theme colors, retinted the three onboarding scenes, and reused a framed logo entrance across the header, onboarding and authentication screens. Session checks use three animated dots with a static reduced-motion mode. The original logo image, API contracts, session logic and data models are unchanged. Flutter analysis passed, all 58 tests passed, and `flutter build apk --debug` passed. Physical-phone and iOS visual acceptance remain open.

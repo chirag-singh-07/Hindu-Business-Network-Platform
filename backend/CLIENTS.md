@@ -1,5 +1,16 @@
 # Connecting the HBN clients
 
+## Mobile networking additions (2026-12-28)
+
+The existing member-authenticated `/connections` lifecycle, `/reviews/:subject`,
+`/notifications/inbox`, `/notifications/preferences`, and city/state `/directory`
+filters are now exposed in Flutter. `GET /members/me/business-profile` adds
+`publicBusinessId: string | null`; `GET /members/:userId/business-profile`
+adds `publicBusinessId` only for a public listing. The ID refers to the
+existing `/businesses/:businessId` public page. No ID is returned for a
+private or members-only listing. The public endpoint remains the authority
+for current visibility and owner status when a shared link is opened.
+
 ## Peer profile presentation (2026-12-20)
 
 Authenticated member reads `GET /members/:userId/business-logo` and `GET /members/:userId/stats` support the peer profile page. Both reject hidden, blocked or inactive members; the picture also requires a member-visible business profile. The picture is served as no-store WebP. The counts response contains `posts`, `followers` and `following` only. Continue to use the peer profile and business projections for actual details; neither endpoint grants private contact, GSTIN or owner edit access.

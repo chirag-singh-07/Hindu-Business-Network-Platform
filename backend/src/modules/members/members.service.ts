@@ -57,6 +57,7 @@ type MemberProfileView = Pick<
 
 type BusinessProfileSelf = {
   userId: string;
+  publicBusinessId: string | null;
   businessName: string;
   businessType: string;
   industry: string;
@@ -96,7 +97,7 @@ type BusinessProfileView = Pick<
   | 'verificationStatus'
   | 'createdAt'
   | 'updatedAt'
-> & { contactEmail?: string; contactPhone?: string };
+> & { contactEmail?: string; contactPhone?: string; publicBusinessId?: string };
 
 export type PublicBusinessCard = {
   id: string;
@@ -668,6 +669,9 @@ export class MembersService {
 
     const view: BusinessProfileView = {
       userId: businessProfile.userId.toString(),
+      ...(businessProfile.visibility === BusinessProfileVisibility.Public
+        ? { publicBusinessId: businessProfile._id.toString() }
+        : {}),
       businessName: businessProfile.businessName,
       businessType: businessProfile.businessType,
       industry: businessProfile.industry,
@@ -714,9 +718,14 @@ export class MembersService {
     };
   }
 
-  private toBusinessProfileSelf(profile: BusinessProfile): BusinessProfileSelf {
+  private toBusinessProfileSelf(
+    profile: BusinessProfile & { _id: Types.ObjectId },
+  ): BusinessProfileSelf {
     return {
       userId: profile.userId.toString(),
+      publicBusinessId: profile.visibility === BusinessProfileVisibility.Public
+        ? profile._id.toString()
+        : null,
       businessName: profile.businessName,
       businessType: profile.businessType,
       industry: profile.industry,

@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:members/auth/session.dart';
+import 'package:members/core/theme/app_theme.dart';
+import 'package:members/directory/directory.dart';
+import 'package:members/feed/social.dart';
+import 'package:members/network.dart';
+import 'package:members/profile/connections_page.dart';
+import 'package:members/profile/notifications_page.dart';
+import 'package:members/profile/reviews_page.dart';
+
+class _Memory extends Vault {
+  String? token;
+  @override
+  Future<String?> read(String key) async => token;
+  @override
+  Future<void> save(String key, String? value) async => token = value;
+}
+
+class _FeatureApi extends Api {
+  final calls = <String>[];
+  final changes = <String>[];
+  static const peer = '507f1f77bcf86cd799439011';
+  @override
+  Future<Json> call(String path, {Json? body, String? bearer}) async {
+    calls.add(path);
+    if (path == 'auth/login') {
+      return {'accessToken': 'access', 'refreshToken': 'refresh'};
+    }
+    if (path.startsWith('directory?')) {
+      return {
+        'items': [
+          {
+            'userId': peer,
+            'displayName': 'Demo Studio',
+            'headline': 'Design',
+            'connection': null,
+          },
+        ],
+        'nextCursor': null,
+      };
+    }
+    if (path.startsWith('connections/requests?') ||
+        path.startsWith('connections?')) {
+      return {'items': <Json>[], 'nextCursor': null};
+    }
+    if (path.startsWith('notifications/inbox?')) {
+      return {
+        'items': [
+          {
+            'id': peer,
+            'kind': 'message',
+            'createdAt': '2026-12-28T10:00:00Z',
+            'seen': false,
+          },
+        ],
+        'nextCursor': null,
+      };
+    }
+    if (path == 'notifications/preferences') {
+      return {
+        'messages': true,
+        'connections': true,
+        'reviews': true,
+        'typing': false,
+        'presence': false,
+      };
+    }
+    if (path == 'connections/requests' && body != null) {
+      changes.add('request:${body['targetUserId']}');
+      return {'id': peer};
+    }
+    if (path.startsWith('reviews/') && body != null) {
+      changes.add('review:${body['rating']}');
+      return {'id': peer};
+    }
+    if (path.startsWith('reviews/')) {
+      return {
+        'items': <Json>[],
+        'count': 0,
+        'average': null,
+        'nextCursor': null,
+      };
+    }
+    return {};
+  }
+
+  @override
+  Future<Json> mutate(
+    String path, {
+    required String method,
+    Json? body,
+    String? bearer,
+  }) async {
+    changes.add('$method:$path');
+    if (path == 'notifications/preferences') return body!;
+    return {};
+  }
+}
+
+void main() {
+  late _FeatureApi api;
+  late Session session;
+  late Timeline model;
+  setUp(() async {
+    api = _FeatureApi();
+    session = Session(api, _Memory());
+    await session.login('login', {});
+    session.userId = '507f1f77bcf86cd799439012';
+    model = Timeline(Social(session));
+  });
+
+  testWidgets('Member search sends a connection request', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HbnTheme.light,
+        home: Scaffold(body: Directory(model)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('Connect'),
+      find.byType(ListView),
+      const Offset(0, -160),
+    );
+    await tester.tap(find.text('Connect'));
+    await tester.pumpAndSettle();
+    expect(api.changes, contains('request:${_FeatureApi.peer}'));
+    expect(find.text('Requested'), findsOneWidget);
+  });
+
+  testWidgets('Connection tabs call incoming, outgoing and accepted lists', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: ConnectionsPage(model)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No incoming requests'), findsOneWidget);
+    await tester.tap(find.text('Sent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Connected'));
+    await tester.pumpAndSettle();
+    expect(
+      api.calls.any((path) => path.contains('direction=incoming')),
+      isTrue,
+    );
+    expect(
+      api.calls.any((path) => path.contains('direction=outgoing')),
+      isTrue,
+    );
+    expect(api.calls.any((path) => path.startsWith('connections?')), isTrue);
+  });
+
+  testWidgets('Notification can be marked seen and preference saved', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: NotificationsPage(model)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New message'));
+    await tester.pumpAndSettle();
+    expect(api.changes, contains('PUT:notifications/seen/${_FeatureApi.peer}'));
+    await tester.dragUntilVisible(
+      find.text('Preferences'),
+      find.byType(ListView),
+      const Offset(0, -180),
+    );
+    final messages = find.widgetWithText(SwitchListTile, 'Messages');
+    await tester.ensureVisible(messages);
+    await tester.tap(messages);
+    await tester.pumpAndSettle();
+    expect(api.changes, contains('PUT:notifications/preferences'));
+  });
+
+  testWidgets('Review form submits to the member review endpoint', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HbnTheme.light,
+        home: ReviewsPage(session, _FeatureApi.peer),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Write a review'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Reliable and thoughtful partner.',
+    );
+    await tester.tap(find.text('Publish review'));
+    await tester.pumpAndSettle();
+    expect(api.changes, contains('review:5'));
+  });
+}

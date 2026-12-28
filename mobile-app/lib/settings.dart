@@ -8,6 +8,8 @@ import 'profile/account_info.dart';
 import 'profile/referrals_page.dart';
 import 'profile/requirements_page.dart';
 import 'profile/people_page.dart';
+import 'profile/connections_page.dart';
+import 'profile/notifications_page.dart';
 import 'profile/delete_request.dart';
 
 enum Destination {
@@ -157,6 +159,11 @@ class SettingsPage extends StatelessWidget {
                   child: Column(
                     children: [
                       extra(
+                        'Connections',
+                        CupertinoIcons.person_2_fill,
+                        ConnectionsPage(model),
+                      ),
+                      extra(
                         'Followers',
                         CupertinoIcons.person_2,
                         PeoplePage(model, followers: true),
@@ -169,7 +176,7 @@ class SettingsPage extends StatelessWidget {
                       extra(
                         'Notifications',
                         CupertinoIcons.bell,
-                        AccountInfo(model.api.session, membership: false),
+                        NotificationsPage(model),
                       ),
                       extra(
                         'Invite businesses',

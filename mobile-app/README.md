@@ -1,5 +1,17 @@
 # HBN Members
 
+## Member networking
+
+Find members by name, or apply city and state filters when your plan includes
+advanced directory search. A member result can send a connection request;
+Settings > Connections lists incoming, sent and accepted relationships with
+accept, decline, withdraw and remove actions. The backend controls transitions
+and visibility. Member profiles link to ratings and reviews; only accepted
+connections can publish a review. Settings > Notifications shows the paged
+in-app activity inbox and server-backed preferences. External push delivery
+is not configured. Public business profiles show a QR code, copy link and
+WhatsApp share button. Private or member-only businesses have no public link.
+
 The mobile interface uses a blue and white theme in light mode and a deep
 navy and blue theme in dark mode. The supplied HBN logo artwork is unchanged;
 its framed entrance animates on screen. Session checks show three animated

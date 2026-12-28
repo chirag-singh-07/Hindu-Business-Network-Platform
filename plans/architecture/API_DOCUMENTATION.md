@@ -1,5 +1,13 @@
 # API Documentation — Initial Contract
 
+## Public business share identifier
+
+Owner business reads include `publicBusinessId` only as a non-null value when
+the listing is Public. Peer business reads include that field only for Public
+listings. Mobile QR codes point to `/businesses/:businessId` on the landing
+site. The landing API rechecks current listing visibility and owner status
+on every request; a previously shared link can become unavailable.
+
 ## Peer profile presentation reads
 
 `GET /api/v1/members/:userId/business-logo` requires a member bearer token, rejects blocked or hidden profiles and businesses, and returns the visible business picture as metadata-free WebP with private no-store headers. `GET /api/v1/members/:userId/stats` requires a member bearer token, an active visible member profile and no block in either direction. It returns only visible follower/following counts and published post count, without private points, badges or reputation history. The member website combines these reads with existing filtered profile/business routes and the author feed.

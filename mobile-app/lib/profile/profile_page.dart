@@ -11,6 +11,8 @@ import 'profile_editor.dart';
 import '../feed/feed.dart';
 import 'people_page.dart';
 import 'profile_photo.dart';
+import 'reviews_page.dart';
+import 'profile_share.dart';
 
 void openMember(BuildContext context, Timeline model, String userId) {
   Navigator.push(
@@ -362,6 +364,19 @@ class _MyProfileState extends State<MyProfile> {
               label: Text(data == null ? 'Create profile' : 'Edit profile'),
             ),
           ],
+          if (data != null) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: () => Navigator.push<void>(
+                context,
+                CupertinoPageRoute(
+                  builder: (_) => ReviewsPage(widget.api.session, owner),
+                ),
+              ),
+              icon: const Icon(CupertinoIcons.star),
+              label: const Text('View member reviews'),
+            ),
+          ],
           if (cursors.values.any((v) => v != null))
             TextButton(
               onPressed: pending.isNotEmpty
@@ -521,6 +536,19 @@ class _MyProfileState extends State<MyProfile> {
                     ? CupertinoIcons.checkmark_seal_fill
                     : CupertinoIcons.checkmark_seal,
                 'Verification · $status',
+              ),
+            ],
+            if (data['publicBusinessId'] is String) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => showBusinessShare(
+                  context,
+                  businessId: data['publicBusinessId'] as String,
+                  businessName:
+                      data['businessName'] as String? ?? 'HBN business',
+                ),
+                icon: const Icon(CupertinoIcons.qrcode),
+                label: const Text('Share public business profile'),
               ),
             ],
             if (mine) ...[

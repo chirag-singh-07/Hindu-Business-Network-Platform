@@ -1,0 +1,270 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+import '../auth/session.dart';
+import '../core/member_widgets.dart';
+import '../core/theme/app_theme.dart';
+import '../network.dart';
+import 'connections_page.dart';
+import 'reviews_page.dart';
+
+class NotificationsPage extends StatefulWidget {
+  const NotificationsPage(this.model, {super.key});
+
+  final Timeline model;
+
+  @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  final items = <Json>[];
+  Json? preferences;
+  String? cursor;
+  String? error;
+  bool loading = false;
+  bool saving = false;
+  int revision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+    loadPreferences();
+  }
+
+  Future<void> load({bool more = false}) async {
+    if (loading && more) return;
+    final request = ++revision;
+    setState(() {
+      loading = true;
+      error = null;
+      if (!more) {
+        items.clear();
+        cursor = null;
+      }
+    });
+    try {
+      final query = Uri(
+        queryParameters: {
+          'limit': '20',
+          if (more && cursor != null) 'before': cursor!,
+        },
+      ).query;
+      final page = await widget.model.api.session.get(
+        'notifications/inbox?$query',
+      );
+      if (mounted && revision == request) {
+        setState(() {
+          items.addAll((page['items'] as List).cast<Json>());
+          cursor = page['nextCursor'] as String?;
+        });
+      }
+    } on Problem catch (e) {
+      if (mounted && revision == request) setState(() => error = e.message);
+    } finally {
+      if (mounted && revision == request) setState(() => loading = false);
+    }
+  }
+
+  Future<void> loadPreferences() async {
+    try {
+      final result = await widget.model.api.session.get(
+        'notifications/preferences',
+      );
+      if (mounted) setState(() => preferences = result);
+    } on Problem catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
+  Future<void> change(String key, bool value) async {
+    if (preferences == null || saving) return;
+    final before = Json.of(preferences!);
+    setState(() {
+      saving = true;
+      preferences = {...before, key: value};
+    });
+    try {
+      final updated = await widget.model.api.session.put(
+        'notifications/preferences',
+        preferences!,
+      );
+      if (mounted) setState(() => preferences = updated);
+      if (key != 'typing' && key != 'presence') await load();
+    } on Problem catch (e) {
+      if (mounted) {
+        setState(() => preferences = before);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  Future<void> open(Json item) async {
+    final id = item['id'] as String;
+    try {
+      await widget.model.api.session.put('notifications/seen/$id', {});
+      if (mounted) setState(() => item['seen'] = true);
+    } on Problem catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+      return;
+    }
+    if (!mounted) return;
+    if (item['kind'] == 'connection') {
+      await Navigator.push<void>(
+        context,
+        CupertinoPageRoute(builder: (_) => ConnectionsPage(widget.model)),
+      );
+      if (mounted) load();
+    } else if (item['kind'] == 'review') {
+      await Navigator.push<void>(
+        context,
+        CupertinoPageRoute(
+          builder: (_) =>
+              ReviewsPage(widget.model.api.session, widget.model.api.me),
+        ),
+      );
+    } else if (item['kind'] == 'message') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Open Chats to see your messages.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final gutter = HbnTheme.gutter(MediaQuery.sizeOf(context).width);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Notifications'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh notifications',
+            onPressed: load,
+            icon: const Icon(CupertinoIcons.refresh),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: RefreshIndicator.adaptive(
+              onRefresh: load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.all(gutter),
+                children: [
+                  Text(
+                    'Recent activity',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  if (loading && items.isEmpty)
+                    const Skeleton(LoadingShape.people)
+                  else if (error != null)
+                    MemberStatus(
+                      'Couldn’t load notifications',
+                      detail: error,
+                      retry: load,
+                      icon: CupertinoIcons.wifi_slash,
+                    )
+                  else if (items.isEmpty)
+                    const MemberStatus(
+                      'You’re all caught up',
+                      icon: CupertinoIcons.bell,
+                    )
+                  else ...[
+                    for (final item in items)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: GroupSurface(
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: colors.primaryContainer,
+                              child: Icon(switch (item['kind']) {
+                                'connection' => CupertinoIcons.person_add,
+                                'review' => CupertinoIcons.star,
+                                _ => CupertinoIcons.chat_bubble,
+                              }, color: colors.primary),
+                            ),
+                            title: Text(switch (item['kind']) {
+                              'connection' => 'New connection request',
+                              'review' => 'New review',
+                              _ => 'New message',
+                            }),
+                            subtitle: Text(
+                              item['createdAt'] is String
+                                  ? (item['createdAt'] as String)
+                                        .split('T')
+                                        .first
+                                  : 'Recent activity',
+                            ),
+                            trailing: item['seen'] == true
+                                ? null
+                                : Icon(
+                                    CupertinoIcons.circle_fill,
+                                    size: 9,
+                                    color: colors.primary,
+                                  ),
+                            onTap: () => open(item),
+                          ),
+                        ),
+                      ),
+                    if (cursor != null)
+                      OutlinedButton(
+                        onPressed: loading ? null : () => load(more: true),
+                        child: const Text('Load more'),
+                      ),
+                  ],
+                  const SizedBox(height: 24),
+                  Text(
+                    'Preferences',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  if (preferences == null)
+                    const Skeleton(LoadingShape.details)
+                  else
+                    GroupSurface(
+                      child: Column(
+                        children: [
+                          for (final entry in const {
+                            'messages': 'Messages',
+                            'connections': 'Connection requests',
+                            'reviews': 'Reviews',
+                            'typing': 'Share typing activity',
+                            'presence': 'Share online presence',
+                          }.entries)
+                            SwitchListTile.adaptive(
+                              title: Text(entry.value),
+                              value: preferences![entry.key] == true,
+                              onChanged: saving
+                                  ? null
+                                  : (value) => change(entry.key, value),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

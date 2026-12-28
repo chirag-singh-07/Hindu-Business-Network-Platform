@@ -190,7 +190,17 @@ void main() {
     addTearDown(t.view.reset);
     await start(t);
     await tap(t, find.text('Find'));
+    await t.dragUntilVisible(
+      find.text('Studio'),
+      find.byType(ListView).first,
+      const Offset(0, -160),
+    );
     expect(find.text('Studio'), findsOneWidget);
+    await t.dragUntilVisible(
+      find.byType(TextField).first,
+      find.byType(ListView).first,
+      const Offset(0, 160),
+    );
     await t.enterText(find.byType(TextField), 'none');
     await t.pump(const Duration(milliseconds: 500));
     await t.pumpAndSettle();

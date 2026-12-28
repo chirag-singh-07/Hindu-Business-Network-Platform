@@ -42,6 +42,10 @@ Added moderated business requirements with private member responses across the b
 
 # Changelog
 
+## 2026-12-28 — BNI-inspired mobile networking phase 1
+
+Connected Flutter to existing connection, review, notification and advanced member-directory endpoints. Added public-business QR/link sharing and a visibility-scoped `publicBusinessId` projection. Added UI action tests and a backend public-link privacy test. Backend typecheck, lint, build and 54 tests passed; Flutter analysis, 63 tests and Android debug build passed. Live member/device acceptance remains.
+
 ## 2026-12-28 — Mobile blue and white theme
 
 Changed Flutter's shared light and dark palettes to blue/white and navy/blue, retinted onboarding illustrations, animated the supplied logo's entrance and added a three-dot session loader. Motion respects the device's reduced-motion setting. Added loader widget tests. Flutter analysis, 58 tests and Android debug build passed; phone and iOS visual checks remain.

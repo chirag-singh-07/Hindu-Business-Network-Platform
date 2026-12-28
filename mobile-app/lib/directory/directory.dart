@@ -8,6 +8,7 @@ import '../network.dart';
 import '../auth/session.dart';
 import '../profile/profile_page.dart';
 import '../profile/profile_photo.dart';
+import '../profile/connections_page.dart';
 
 class Directory extends StatefulWidget {
   final Timeline model;
@@ -18,11 +19,37 @@ class Directory extends StatefulWidget {
 
 class _DirectoryState extends State<Directory> {
   String query = '';
+  String city = '', state = '';
+  bool showFilters = false;
   int rev = 0;
   String? cursor, error;
   Timer? timer;
   final rows = <Json>[];
   bool loading = false;
+  final connecting = <String>{};
+  final cityInput = TextEditingController();
+  final stateInput = TextEditingController();
+
+  Future<void> requestConnection(Json member) async {
+    final id = member['userId'] as String?;
+    if (id == null || !connecting.add(id)) return;
+    setState(() {});
+    try {
+      await widget.model.api.session.post('connections/requests', {
+        'targetUserId': id,
+      });
+      if (mounted) setState(() => member['connection'] = 'outgoing');
+    } on Problem catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } finally {
+      if (mounted) setState(() => connecting.remove(id));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -32,6 +59,8 @@ class _DirectoryState extends State<Directory> {
   @override
   void dispose() {
     search.dispose();
+    cityInput.dispose();
+    stateInput.dispose();
     timer?.cancel();
     super.dispose();
   }
@@ -43,11 +72,16 @@ class _DirectoryState extends State<Directory> {
       error = null;
     });
     try {
-      final page = await widget.model.api.page(
-        'directory',
-        query: query,
-        cursor: more ? cursor : null,
-      );
+      final params = Uri(
+        queryParameters: {
+          'limit': '20',
+          if (query.isNotEmpty) 'q': query,
+          if (city.isNotEmpty) 'city': city,
+          if (state.isNotEmpty) 'state': state,
+          if (more && cursor != null) 'before': cursor!,
+        },
+      ).query;
+      final page = await widget.model.api.session.get('directory?$params');
       if (!mounted || rev != request) return;
       if (!more) rows.clear();
       rows.addAll((page['items'] as List).cast<Json>());
@@ -71,6 +105,17 @@ class _DirectoryState extends State<Directory> {
       error = null;
     });
     timer = Timer(const Duration(milliseconds: 400), load);
+  }
+
+  void applyFilters() {
+    final nextCity = cityInput.text.trim();
+    final nextState = stateInput.text.trim();
+    if (city == nextCity && state == nextState) return;
+    setState(() {
+      city = nextCity;
+      state = nextState;
+    });
+    load();
   }
 
   @override
@@ -136,6 +181,61 @@ class _DirectoryState extends State<Directory> {
                 ),
               ),
               const SizedBox(height: 24),
+              GroupSurface(
+                child: ExpansionTile(
+                  title: const Text('Filter by location'),
+                  subtitle: city.isEmpty && state.isEmpty
+                      ? const Text('City and state filters may require Premium')
+                      : Text(
+                          [
+                            city,
+                            state,
+                          ].where((value) => value.isNotEmpty).join(', '),
+                        ),
+                  initiallyExpanded: showFilters,
+                  onExpansionChanged: (value) => showFilters = value,
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  children: [
+                    TextField(
+                      controller: cityInput,
+                      maxLength: 80,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'City',
+                        hintText: 'Enter a city',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: stateInput,
+                      maxLength: 80,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'State',
+                        hintText: 'Enter a state',
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            cityInput.clear();
+                            stateInput.clear();
+                            applyFilters();
+                          },
+                          child: const Text('Clear'),
+                        ),
+                        const Spacer(),
+                        FilledButton(
+                          onPressed: applyFilters,
+                          child: const Text('Apply filters'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
@@ -188,19 +288,49 @@ class _DirectoryState extends State<Directory> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                subtitle: headline.isEmpty
-                    ? Text(
-                        'View member profile',
-                        style: theme.textTheme.bodySmall,
-                      )
-                    : Text(
-                        headline,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium!.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      headline.isEmpty ? 'View member profile' : headline,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: colors.onSurfaceVariant,
                       ),
+                    ),
+                    if (id != null) ...[
+                      const SizedBox(height: 6),
+                      TextButton.icon(
+                        onPressed:
+                            connecting.contains(id) ||
+                                member['connection'] == 'outgoing' ||
+                                member['connection'] == 'accepted'
+                            ? null
+                            : member['connection'] == 'incoming'
+                            ? () => Navigator.push(
+                                context,
+                                CupertinoPageRoute<void>(
+                                  builder: (_) => ConnectionsPage(widget.model),
+                                ),
+                              )
+                            : () => requestConnection(member),
+                        icon: Icon(
+                          member['connection'] == null
+                              ? CupertinoIcons.person_add
+                              : CupertinoIcons.person_2,
+                          size: 17,
+                        ),
+                        label: Text(switch (member['connection']) {
+                          'incoming' => 'Respond to request',
+                          'outgoing' => 'Requested',
+                          'accepted' => 'Connected',
+                          _ => 'Connect',
+                        }),
+                      ),
+                    ],
+                  ],
+                ),
                 trailing: Icon(
                   CupertinoIcons.chevron_right,
                   size: 17,
@@ -221,7 +351,9 @@ class _DirectoryState extends State<Directory> {
         }
         if (rows.isEmpty) {
           return MemberStatus(
-            query.isEmpty ? 'No members to explore yet' : 'No matching members.',
+            query.isEmpty
+                ? 'No members to explore yet'
+                : 'No matching members.',
             icon: CupertinoIcons.person_2,
             detail: query.isEmpty
                 ? 'Check back as the network grows.'

@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — BNI-inspired mobile networking, first phase
+
+Flutter now exposes existing connection requests (send, accept, decline, withdraw, remove), a paged notification inbox with preferences, member ratings/reviews, city/state directory filters subject to the existing Premium entitlement, and QR/copy/WhatsApp sharing for public business listings. The backend adds `publicBusinessId` to owner business projections and public peer business projections only; private and member-only businesses receive no public link. This does not add BNI-style business-lead referrals, one-to-one logs, TYFCB, CEUs, chapters, visitors or events. Backend typecheck, lint, build and all 54 unit tests passed. Flutter analysis, all 63 tests and Android debug APK build passed. Physical-phone and iOS checks and signed-in live acceptance remain pending. Preserve the unrelated `.worktrees/` directory.
+
+Next: build business-lead referral workflow separately from signup referral credits, with owner-derived sender/recipient, consent-safe contact handling, status history and member/admin views. The remaining chapter/visitor/event model needs a product decision; see `plans/features/BNI_INSPIRED_NETWORKING.md`.
+
 ## 2026-12-28 — Flutter blue theme and loading motion
 
 The mobile UI now uses shared blue/white light colors and navy/blue dark colors. The supplied multicolored HBN logo remains unchanged, with a short reduced-motion-aware entrance and a blue frame in the header, onboarding, auth and session screens. The session check uses three pulsing blue dots, static with reduced motion; no artificial session delay was added. Onboarding artwork was repainted in blue shades. Auth, navigation, API calls and data models are unchanged. Flutter analysis passed, all 58 widget/unit tests passed, and the Android debug APK built after the final changes. Visual acceptance on a physical phone and native iOS build remain pending. Preserve the unrelated untracked `.worktrees/` directory.

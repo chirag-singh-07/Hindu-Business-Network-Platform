@@ -13,9 +13,20 @@ class Problem implements Exception {
 class Api {
   Future<Json> call(String path, {Json? body, String? bearer}) =>
       _call(path, body: body, bearer: bearer);
+  Future<Json> mutate(
+    String path, {
+    required String method,
+    Json? body,
+    String? bearer,
+  }) => _call(path, body: body, bearer: bearer, method: method);
   Future<Json> patch(String path, {String? bearer}) =>
       _call(path, bearer: bearer, method: 'PATCH');
-  Future<Json> _call(String path, {Json? body, String? bearer, String? method}) async {
+  Future<Json> _call(
+    String path, {
+    Json? body,
+    String? bearer,
+    String? method,
+  }) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
     Future<Json> run() async {
@@ -108,6 +119,11 @@ class Session {
       authorized((token) => api.call(path, bearer: token));
   Future<Json> post(String path, Json body) =>
       authorized((token) => api.call(path, bearer: token, body: body));
+  Future<Json> put(String path, Json body) => authorized(
+    (token) => api.mutate(path, bearer: token, body: body, method: 'PUT'),
+  );
+  Future<Json> delete(String path) =>
+      authorized((token) => api.mutate(path, bearer: token, method: 'DELETE'));
   Future<Json> patch(String path) =>
       authorized((token) => api.patch(path, bearer: token));
   Future<T> authorized<T>(Future<T> Function(String) request) async {
