@@ -2,6 +2,10 @@
 
 # HBN Member Website
 
+Learning & credits lets members submit a recent completed course with 1–10
+hours and an optional HTTPS proof link. Submissions stay pending until staff
+review; only approved hours count as internal HBN credits.
+
 The member workspace includes City groups & events. An event link from the
 landing site opens the matching event for a signed-in member to RSVP. A visitor
 can create a free verified account first; no guest contact form is stored.

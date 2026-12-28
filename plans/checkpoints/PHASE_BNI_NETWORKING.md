@@ -14,7 +14,20 @@
 - [x] Phase 4 local open city groups, public event pages, free-account visitor RSVP, capacity limits and staff check-in.
 - [x] Public event link carries the event ID through member sign-in, registration and email verification.
 - [ ] Phase 4 signed-in live API/browser/device acceptance, event cancellation notice and invitation flow.
-- [ ] Phase 5 education policy and optional push delivery.
+- [x] Phase 5 staff-reviewed internal learning-credit policy approved by owner.
+- [x] Phase 5 local submission, approval/reversal, progress, member web/Flutter and staff review slice.
+- [ ] Phase 5 signed-in live acceptance and optional push delivery policy/provider setup.
+
+Phase 4 cancellation follow-up: members can read their active/attended event
+registrations with the event title and cancelled status even after staff hide
+the public link. Backend 73 Jest tests, member web build, Flutter analysis,
+targeted cancellation widget tests and Android debug build passed before the
+Phase 5 changes.
+
+Phase 5 local checks: backend typecheck, lint, build and all 77 Jest tests
+passed; member website and admin panel typecheck, lint and production builds
+passed; Flutter analysis, all 69 widget/unit tests and Android debug APK build
+passed. No signed-in live, physical-phone or iOS acceptance was run.
 
 Verification: backend typecheck, lint, build and 62 Jest tests passed. Member
 website and admin panel typecheck, lint and production builds passed. Flutter

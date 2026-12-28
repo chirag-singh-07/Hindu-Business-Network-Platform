@@ -1,8 +1,21 @@
 # Current Status and AI Handoff
 
+## 2026-12-28 — Staff-reviewed learning credits, local slice
+
+Added private education submissions, server-computed approved-hour totals,
+staff approval/reversal with reason and history, and member web, Flutter and
+admin screens. The owner approved one internal credit per approved hour, at
+most ten per course. Pending/rejected submissions award zero. Backend
+typecheck, lint, build and all 77 Jest tests passed; member website and admin
+typecheck, lint and production builds passed. Flutter analysis, all 69 tests
+and Android debug build passed. Signed-in live acceptance, iOS build and push
+delivery remain open.
+
 ## 2026-12-28 — Open city groups and events, local slice
 
 Added public shareable city-group/event pages, member web and Flutter discovery/join/RSVP screens, staff group/event publishing and check-in UI, and a NestJS/MongoDB module for group membership and transactional capacity-limited event registration. Event links preserve the event through member sign-in, free registration and email verification. Free verified HBN accounts serve as visitor registration; no separate guest database was added. Groups are open across cities and are not formal chapters. Backend typecheck, lint, build and 72 tests; landing/member/admin builds; Flutter analysis, 67 tests and Android debug build passed. Signed-in live and iOS acceptance remain. See `plans/checkpoints/PHASE_BNI_NETWORKING.md`.
+
+Follow-up: member web and mobile registration lists show staff-cancelled events even after their public links are hidden. The owner approved staff-reviewed learning credits (one per approved hour, maximum ten per course); the local Phase 5 slice is described above.
 
 ## 2026-12-28 — One-to-one and closed-business activity, local slice
 

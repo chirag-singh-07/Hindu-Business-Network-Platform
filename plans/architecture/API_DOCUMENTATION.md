@@ -1,5 +1,20 @@
 # API Documentation — Initial Contract
 
+## Learning credits — local slice
+
+Member bearer routes `POST /api/v1/education`, `GET /education/me?before=`
+and `GET /education/progress` let an active verified member submit course
+attendance and see only their own records. Submission accepts a 32-character
+idempotency key, title (8–160), `YYYY-MM-DD` completion date within two years,
+integer hours (1–10), and an optional HTTPS proof URL. New submissions are
+pending and contribute zero credits. Progress sums hours only for approved
+rows. Staff browser routes `GET /api/v1/admin/education?status=&before=` and
+`PATCH /admin/education/:id/review` approve a pending submission or reject a
+pending/approved submission; rejection or reversal requires a reason of at
+least eight characters. Status changes are recorded in a private history.
+The proof URL and member identity are not public; credits represent HBN
+internal activity, not external certification.
+
 ## City groups and events — local slice
 
 Anonymous `GET /api/v1/city-groups/public` lists active groups with optional
@@ -9,6 +24,9 @@ city/state filters and `before` cursor; `/public/:slug` reads one group,
 member and staff identities. Member bearer routes `GET /city-groups/me` and
 `/me/rsvps` return the caller's membership and event registration pages.
 `POST`/`DELETE /city-groups/:groupId/join` join or leave an active group.
+The caller's `/me/rsvps` page returns active/attended registrations with an
+event snapshot, including a `cancelled` event status so attendees can see
+staff cancellation even when the public event link is hidden.
 `POST`/`DELETE /city-groups/events/:eventId/rsvp` register or cancel a free
 verified member account. RSVP is idempotent and reserves capacity inside a
 MongoDB transaction; full, past, cancelled and paused-group events reject new

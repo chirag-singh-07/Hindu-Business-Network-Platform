@@ -2,6 +2,10 @@
 
 # HBN Admin Panel
 
+Learning credits in Services lets staff review member course attendance,
+approve one internal credit per completed hour (maximum ten per course), or
+reverse an approved award with a reason. Proof links are staff-only.
+
 The admin authentication and console shell uses the shared NestJS backend API. In development the panel runs at `http://localhost:3003` and the API at `http://localhost:3000`.
 
 ## UI & Theme System

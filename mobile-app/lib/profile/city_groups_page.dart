@@ -18,6 +18,7 @@ class CityGroupsPage extends StatefulWidget {
 class _CityGroupsPageState extends State<CityGroupsPage> {
   final city = TextEditingController(), state = TextEditingController();
   List<Json>? groups;
+  List<Json> registrations = [];
   Set<String> joined = {};
   String? cursor, error, acting;
   String cityFilter = '', stateFilter = '';
@@ -58,6 +59,7 @@ class _CityGroupsPageState extends State<CityGroupsPage> {
       final results = await Future.wait([
         widget.session.get('city-groups/public?$query'),
         widget.session.get('city-groups/me'),
+        widget.session.get('city-groups/me/rsvps'),
       ]);
       if (mounted && request == revision) {
         setState(() {
@@ -68,6 +70,7 @@ class _CityGroupsPageState extends State<CityGroupsPage> {
               .map((row) => (row['group'] as Json?)?['id'] as String?)
               .whereType<String>()
               .toSet();
+          registrations = (results[2]['items'] as List).cast<Json>();
         });
       }
     } on Problem catch (e) {
@@ -123,6 +126,42 @@ class _CityGroupsPageState extends State<CityGroupsPage> {
                   'Meet members in open city groups. These are not exclusive chapters. Visitors register with a free verified HBN account.',
                 ),
                 const SizedBox(height: 14),
+                if (registrations.isNotEmpty) ...[
+                  Text(
+                    'My event registrations',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  for (final registration in registrations)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: GroupSurface(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              (registration['event'] as Json?)?['title']
+                                      as String? ??
+                                  'Event unavailable',
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              (registration['event'] as Json?)?['status'] ==
+                                      'cancelled'
+                                  ? 'Event cancelled'
+                                  : registration['status'] == 'attended'
+                                  ? 'Attended'
+                                  : 'Registered',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                ],
                 TextField(
                   controller: city,
                   textInputAction: TextInputAction.next,

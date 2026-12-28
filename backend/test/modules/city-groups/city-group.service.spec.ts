@@ -9,8 +9,8 @@ describe('CityGroupService event registration', () => {
   const session = { withTransaction: jest.fn(async (fn: () => Promise<void>) => fn()), endSession: jest.fn() };
   const groups = { find: jest.fn(), findOne: jest.fn(), exists: jest.fn() };
   const memberships = { findOneAndUpdate: jest.fn() };
-  const events = { findOneAndUpdate: jest.fn(), updateOne: jest.fn(), findOne: jest.fn() };
-  const rsvps = { findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), create: jest.fn() };
+  const events = { findOneAndUpdate: jest.fn(), updateOne: jest.fn(), findOne: jest.fn(), find: jest.fn() };
+  const rsvps = { findOne: jest.fn(), findOneAndUpdate: jest.fn(), updateOne: jest.fn(), create: jest.fn(), find: jest.fn() };
   const users = { exists: jest.fn() };
   const db = { startSession: jest.fn().mockResolvedValue(session) };
   const service = new CityGroupService(groups as never, memberships as never, events as never, rsvps as never, users as never, db as never);
@@ -44,5 +44,16 @@ describe('CityGroupService event registration', () => {
   it('does not allow a missing public event to be read', async () => {
     events.findOne.mockResolvedValue(null);
     await expect(service.publicEvent(eventId.toString())).rejects.toThrow(NotFoundException);
+  });
+  it('shows cancelled events to their registered members', async () => {
+    rsvps.find.mockReturnValue({ sort: () => ({ limit: async () => [
+      { _id: new Types.ObjectId(), eventId, status: 'going', checkedInAt: null },
+    ] }) });
+    events.find.mockResolvedValue([{ _id: eventId, groupId, status: 'cancelled', title: 'City evening' }]);
+    const result = await service.myRsvps(member.toString());
+    expect(rsvps.find).toHaveBeenCalledWith(expect.objectContaining({ memberId: member,
+      status: { $in: ['going', 'attended'] } }));
+    expect(result.items).toEqual([expect.objectContaining({ status: 'going',
+      event: expect.objectContaining({ status: 'cancelled', title: 'City evening' }) })]);
   });
 });

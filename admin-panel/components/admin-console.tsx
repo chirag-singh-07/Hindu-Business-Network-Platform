@@ -4,6 +4,7 @@ import { RequirementsReview } from "./admin/requirements"
 import { BusinessLeadsAdmin } from "./admin/business-leads"
 import { NetworkingReview } from "./admin/networking"
 import { CityGroupsAdmin } from "./admin/city-groups"
+import { EducationAdmin } from "./admin/education"
 import { SessionLoadingCard } from "@/components/auth/session-loading-card"
 
 import { Posts, Memberships } from "./admin/community"
@@ -79,6 +80,7 @@ const sections = [
   { label: "Business leads", icon: BriefcaseBusinessIcon, group: "Services" },
   { label: "Networking activity", icon: UsersRoundIcon, group: "Services" },
   { label: "City groups & events", icon: UsersRoundIcon, group: "Services" },
+  { label: "Learning credits", icon: Star, group: "Services" },
   { label: "Ad drafts", icon: Megaphone, group: "Services" },
   { label: "Content review", icon: FlagIcon, group: "System" },
   { label: "Activity log", icon: FileClockIcon, group: "System" },
@@ -560,6 +562,8 @@ export function AdminConsole() {
               <NetworkingReview />
             ) : section === "City groups & events" ? (
               <CityGroupsAdmin />
+            ) : section === "Learning credits" ? (
+              <EducationAdmin />
             ) : section === "Memberships" ? (
               <Memberships />
             ) : section === "Ad drafts" ? (

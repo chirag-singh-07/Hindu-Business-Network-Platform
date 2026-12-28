@@ -1,5 +1,9 @@
 # HBN Members
 
+Settings includes Learning & credits. Members can submit completed course
+attendance and track pending, approved or rejected reviews. Only approved
+hours count; these are internal HBN credits, not external certification.
+
 Settings includes City groups & events. Members can discover open groups,
 join or leave, view upcoming events, and register or cancel using their
 verified account. Public event links are available on the landing website.

@@ -15,7 +15,7 @@ class _Memory extends Vault {
 class _GroupsApi extends Api {
   static const groupId = '650000000000000000000003';
   static const eventId = '650000000000000000000004';
-  bool joined = false, registered = false;
+  bool joined = false, registered = false, eventCancelled = false;
   final actions = <String>[];
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
@@ -69,7 +69,14 @@ class _GroupsApi extends Api {
       return {
         'items': registered
             ? <Json>[
-                {'eventId': eventId, 'status': 'going'},
+                {
+                  'eventId': eventId,
+                  'status': 'going',
+                  'event': {
+                    'title': 'City networking evening',
+                    'status': eventCancelled ? 'cancelled' : 'published',
+                  },
+                },
               ]
             : <Json>[],
         'nextCursor': null,
@@ -130,5 +137,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.actions, contains('rsvp'));
     expect(find.text('Cancel registration'), findsOneWidget);
+  });
+  testWidgets('Cancelled event remains visible to its registrant', (
+    tester,
+  ) async {
+    final api = _GroupsApi()
+      ..registered = true
+      ..eventCancelled = true;
+    final session = Session(api, _Memory());
+    await session.login('login', {});
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: CityGroupsPage(session)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('My event registrations'), findsOneWidget);
+    expect(find.text('Event cancelled'), findsOneWidget);
   });
 }

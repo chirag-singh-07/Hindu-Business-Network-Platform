@@ -1,5 +1,14 @@
 # Database Documentation — MongoDB Logical Model
 
+## Education submissions
+
+`education_submissions` stores owner-derived member ID, a unique
+`(ownerId, clientId)` retry key, course title/date/hours, optional HTTPS proof
+URL, pending/approved/rejected status, staff review metadata and status
+history. Indexes support member and staff cursor lists. Only approved hours
+contribute to the member's internal credit total; a staff rejection of an
+approved record reverses that total without deleting the review trail.
+
 ## Open city groups and events, 2026-12-28
 
 `city_groups` has a unique public slug, location, description, staff creator

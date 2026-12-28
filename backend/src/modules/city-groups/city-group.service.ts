@@ -82,10 +82,13 @@ export class CityGroupService {
     return this.eventView(row);
   }
   async myRsvps(memberId: string, before?: string) {
-    const rows = await this.rsvps.find({ memberId: oid(memberId),
+    const rows = await this.rsvps.find({ memberId: oid(memberId), status: { $in: ['going', 'attended'] },
       ...(before ? { _id: { $lt: oid(before) } } : {}) }).sort({ _id: -1 }).limit(21);
+    const events = await this.events.find({ _id: { $in: rows.map(row => row.eventId) } });
+    const byId = new Map(events.map(row => [String(row._id), row]));
     return page(rows, row => ({ id: String(row._id), eventId: String(row.eventId),
-      status: row.status, checkedInAt: row.checkedInAt ?? null }));
+      status: row.status, checkedInAt: row.checkedInAt ?? null,
+      event: byId.has(String(row.eventId)) ? this.eventView(byId.get(String(row.eventId))!) : null }));
   }
   async rsvp(memberId: string, eventId: string) {
     const member = oid(memberId), event = oid(eventId);

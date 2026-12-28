@@ -1,3 +1,12 @@
+# 2026-12-28 — Learning credits and event cancellation visibility
+
+Added member course submissions, staff review/reversal and approved-only
+internal learning totals across backend, member web, mobile and admin. Event
+registrations now retain cancelled event details in member web/mobile views.
+Backend typecheck, lint, build and 77 Jest tests; member website and admin
+typecheck, lint and builds; Flutter analysis, 69 tests and Android debug build
+passed. Live acceptance and push delivery remain open.
+
 # 2026-12-28 — City groups, public event discovery and registration
 
 Added open city-group and event storage, shareable public landing pages, member web and Flutter join/RSVP screens, and admin publishing/check-in controls. Visitor registration uses a free verified account, with the event link carried through sign-in, registration and verification. Event capacity is reserved in a MongoDB transaction. Backend typecheck/lint/build and 72 tests, landing/member/admin builds, Flutter analysis and 67 tests, and Android debug build passed. Signed-in live acceptance remains.

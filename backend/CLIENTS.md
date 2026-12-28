@@ -1,5 +1,11 @@
 # Connecting the HBN clients
 
+`/education` accepts member course attendance with a stable 32-hex client ID,
+title, recent completion date, 1–10 hours and optional HTTPS proof link.
+`/education/me` and `/education/progress` are owner-only; pending courses earn
+zero credits. Staff browser routes under `/admin/education` review and may
+reverse approved credits with a reason. Credits are an HBN internal measure.
+
 `/city-groups/public` and related group/event reads are anonymous and power
 shareable landing pages. Free verified member accounts use `/city-groups/me`,
 `/me/rsvps`, group join/leave and event RSVP/cancel routes. Staff create and
