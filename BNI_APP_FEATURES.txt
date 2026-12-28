@@ -1,0 +1,65 @@
+BNI Connect Mobile - documented feature list
+Checked: 2026-12-21
+
+BNI Connect Mobile is BNI's member app. Features may vary by region,
+membership status, and chapter or leadership role. This list summarizes
+documented features; it is not an official or exhaustive product specification.
+
+MEMBER PROFILE AND DISCOVERY
+- Edit member and business profile details, including the bio.
+- Manage profile visibility, contact, language, and account settings.
+- Share a member profile using its QR code.
+- Search for members and view their profiles.
+- Make and manage member connections.
+
+REFERRALS AND NETWORKING ACTIVITY
+- Send and receive electronic referral slips.
+- Track the status of received referrals.
+- Record one-to-one meetings with members.
+- Record Thank You for Closed Business (TYFCB) activity.
+- Record Chapter Education Unit (CEU) activity.
+- Record supported cross-chapter referrals, one-to-ones, and TYFCB
+  within the same country.
+- View personal activity statistics and submitted slips.
+
+CHAPTERS, VISITORS, AND EVENTS
+- Invite and register visitors for chapter meetings.
+- Share visitor invitations by email, SMS, or social channels.
+- Find chapter meetings and view supported events.
+- Register for supported events, where available.
+
+COMMUNICATION AND ACCOUNT TOOLS
+- Send testimonials to eligible connected members.
+- Email members through the phone's email app.
+- Receive notifications for new referrals, referral status changes,
+  and certain member updates.
+- Use the new-user tour, tips, and available help tools.
+
+AVAILABILITY NOTES
+- Some Connect platform features, such as groups, may not be present
+  for every member in the mobile app.
+- BNI Academy is a separate learning platform.
+- Do not assume an Instagram-style feed, in-app chat, or payments are
+  universally available in BNI Connect Mobile.
+
+SOURCES
+Official app listing:
+https://apps.apple.com/in/app/bni-connect-mobile/id1212875170
+
+BNI mobile app walkthrough:
+https://support.bniconnect.com/hc/en-us/articles/44459885905933-BNI-Tech-Talk-BNI-Connect-Mobile-App-Part-1-March-20-2026
+
+BNI slips program overview:
+https://support.bniconnect.com/hc/en-us/articles/219067637-BNI-SLIPS-PROGRAM-OVERVIEW
+
+BNI visitor process:
+https://support.bniconnect.com/hc/en-us/articles/219067417-Overview-of-the-Visitor-Process
+
+BNI cross-chapter activity:
+https://support.bniconnect.com/hc/en-us/articles/115002592751-RECORDING-CROSS-CHAPTER-ACTIVITY
+
+BNI search and connections walkthrough:
+https://support.bniconnect.com/hc/en-us/articles/43683480216589-BNI-Tech-Talk-Search-Connections-and-Groups-Feb-20-2026
+
+BNI member benefits:
+https://www.bni.com/exclusive-member-benefits/
