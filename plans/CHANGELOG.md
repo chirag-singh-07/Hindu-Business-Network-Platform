@@ -1,3 +1,11 @@
+# 2026-12-29 — Member website blue visual refresh
+
+Matched the member website to the mobile app's approved blue/navy direction
+with semantic light/dark tokens, a theme switch, glass treatment for the member
+shell, and refined navigation, notification, profile, composer and session
+screens. Preserved existing API and session behavior. Verification is recorded
+in Phase 12.
+
 # 2026-12-29 — Mobile session-loading screen
 
 Replaced the three-dot session loader with a lightweight animated halo around

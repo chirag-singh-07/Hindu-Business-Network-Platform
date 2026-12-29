@@ -99,14 +99,14 @@ export function CreatePostForm() {
     <div className="mx-auto w-full max-w-3xl pb-10">
       <Link
         href="/member"
-        className="mb-5 inline-flex items-center gap-2 rounded-full border border-border/70 bg-white/80 px-3.5 py-2 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/20 hover:text-primary"
+        className="mb-5 inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/80 px-3.5 py-2 text-sm font-medium text-muted-foreground shadow-sm transition hover:border-primary/20 hover:text-primary"
       >
         <ArrowLeft className="size-4" /> Back to community feed
       </Link>
-      <div className="relative mb-6 overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-white via-orange-50/80 to-amber-100/70 p-5 shadow-sm sm:p-7">
-        <div className="pointer-events-none absolute -right-8 -top-12 size-40 rounded-full bg-white/80 blur-2xl" />
+      <div className="relative mb-6 overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-card via-accent/70 to-secondary p-5 shadow-sm sm:p-7">
+        <div className="pointer-events-none absolute -right-8 -top-12 size-40 rounded-full bg-card/80 blur-2xl" />
         <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/75 px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-primary uppercase">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/75 px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-primary uppercase">
             <Send className="size-3.5" /> Share with HBN
           </span>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -154,8 +154,8 @@ export function CreatePostForm() {
         </Alert>
       )}
 
-      <Card className="overflow-hidden rounded-3xl border-border/70 bg-white/90 shadow-sm">
-        <div className="h-1 bg-gradient-to-r from-orange-300 via-amber-200 to-orange-100" />
+      <Card className="overflow-hidden rounded-3xl border-border/70 bg-card/90 shadow-sm">
+        <div className="h-1 bg-gradient-to-r from-primary via-primary/50 to-accent" />
         <CardContent className="p-5 sm:p-7">
           <CheckedForm onSubmit={submit}>
             <fieldset disabled={busy} className="min-w-0">

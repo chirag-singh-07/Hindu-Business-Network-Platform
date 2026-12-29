@@ -167,7 +167,7 @@ function ProfileCanvas({
         className="overflow-hidden rounded-[28px] border bg-card shadow-sm"
         aria-label={own ? "My profile" : `${name}'s profile`}
       >
-        <div className="relative h-32 bg-gradient-to-br from-primary via-primary/80 to-amber-300 sm:h-44">
+        <div className="relative h-32 bg-gradient-to-br from-primary via-primary/80 to-accent sm:h-44">
           <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_30%,white_0,transparent_35%),radial-gradient(circle_at_80%_80%,white_0,transparent_30%)]" />
         </div>
         <div className="relative px-4 pb-6 sm:px-8">

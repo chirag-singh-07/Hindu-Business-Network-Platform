@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Smartphone } from "lucide-react";
+import { BellRing, BookOpenCheck, CalendarX2, Handshake, MessageCircle, Smartphone, Star, UsersRound, type LucideIcon } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
 import {
   Card,
@@ -28,6 +28,19 @@ type Alert = {
   seen: boolean;
 };
 type Device = { id: string; platform: string; expiresAt: string };
+const alertIcons = {
+  connection: UsersRound,
+  review: Star,
+  message: MessageCircle,
+  "business-lead": Handshake,
+  "event-cancelled": CalendarX2,
+  "education-approved": BookOpenCheck,
+  "education-rejected": BookOpenCheck,
+} satisfies Record<Alert["kind"], LucideIcon>;
+function AlertKindIcon({ kind }: { kind: Alert["kind"] }) {
+  const Icon = alertIcons[kind];
+  return <Icon className="size-5" aria-hidden="true" />;
+}
 const labels: [keyof Preferences, string, string][] = [
   ["messages", "Messages", "New messages in eligible conversations"],
   ["connections", "Connection requests", "Requests to connect with you"],
@@ -85,6 +98,13 @@ export function NotificationCenter() {
           devices.refresh();
         }}
       />
+      <div className="member-glass flex items-center gap-4 rounded-[28px] p-5 sm:p-6">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/20"><BellRing className="size-5" /></span>
+        <div className="min-w-0">
+          <p className="font-semibold tracking-tight">Stay in the loop</p>
+          <p className="text-sm text-muted-foreground">{alerts.loading ? "Checking recent activity…" : `${alerts.data?.items.filter((item) => !item.seen).length ?? 0} new updates in your current inbox page`}</p>
+        </div>
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Preferences</CardTitle>
@@ -144,12 +164,14 @@ export function NotificationCenter() {
             {alerts.data?.items.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 border-b pb-3 last:border-0"
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 transition-colors sm:p-4 ${item.seen ? "bg-card/60" : "border-primary/20 bg-accent/55"}`}
               >
                 <a
                   href={openAlert(item.kind)}
-                  className="min-h-10 flex-1 rounded-lg p-2 hover:bg-accent"
+                  className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl p-1 hover:text-primary"
                 >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary shadow-sm"><AlertKindIcon kind={item.kind} /></span>
+                  <span className="min-w-0">
                   <span className="font-medium capitalize">
                     {item.kind === "connection"
                       ? "Connection request"
@@ -169,6 +191,7 @@ export function NotificationCenter() {
                   <span className="block text-xs text-muted-foreground">
                     {date(item.createdAt)}
                     {item.seen ? " · Seen" : " · New"}
+                  </span>
                   </span>
                 </a>
                 {!item.seen && (

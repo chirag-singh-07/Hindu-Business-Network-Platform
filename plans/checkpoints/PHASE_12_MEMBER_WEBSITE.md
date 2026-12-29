@@ -1,5 +1,15 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-29 blue visual refresh
+
+Updated semantic light/dark colors, system-aware theme switching, the shared
+member shell and navigation, auth theme access, notification cards, session
+loading/retry UI, profile banner and post composer. The work changes presentation
+only; no request, route or model contract changed. The theme persists through
+`next-themes`. Reduced-motion preferences stop decorative animation. Typecheck,
+lint, production build and all five field-rule tests passed. Signed-in browser
+visual review is still pending; no live member data was changed.
+
 ## 2026-12-20 full peer profile
 
 Explore, follower and connection profile links now open the same mobile-responsive layout as My profile. Peer fields come from visibility-filtered API projections, the business picture uses a protected read, counts and posts come from the backend, and owner edit controls are absent. Reviews and blocking remain available on the full peer view. Backend typecheck, lint, build and all 53 tests passed, including nine focused profile/privacy cases. Member website typecheck, lint and production build passed. Deployed `6d8ba9f` on the VPS. A signed-in demo member read another demo member's visible profile/business, two posts, counts and WebP business picture; private contacts were absent and anonymous picture read returned 401. Landing, member, admin and VPS panel returned 200; listening sockets stayed at 34. Browser/mobile visual acceptance remains pending.

@@ -1,5 +1,15 @@
 # Current Status and AI Handoff
 
+## 2026-12-29 — Member website blue visual refresh
+
+The member website now uses shared blue/navy light and dark color roles to match
+the approved mobile visual direction. Its public, auth and member shells offer a
+light/dark toggle; the member navigation, session loader, activity inbox, profile
+banner and post composer use the new surfaces and spacing. The session gate has
+an immediate HBN logo halo, reduced-motion support and clearer retry state.
+Member API requests, routes, data models and authentication behavior are
+unchanged. See Phase 12 for checks and any remaining visual review.
+
 ## 2026-12-29 — Faster-feeling mobile session screen
 
 The session-check UI now shows the HBN logo immediately inside a lightweight

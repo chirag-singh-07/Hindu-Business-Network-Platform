@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { ArrowLeft, ArrowRight, HeartHandshake, ShieldCheck } from "lucide-react"
+import { ThemeControl } from "@/components/site/theme-control"
 
 export function AuthFrame({ children, mode }: { children: ReactNode; mode: "login" | "register" | "recovery" }) {
   const titles = {
@@ -29,9 +30,10 @@ export function AuthFrame({ children, mode }: { children: ReactNode; mode: "logi
         <div className="relative flex justify-between text-xs text-primary-foreground/70"><Link href="/">← Back to HBN</Link><span>© {new Date().getFullYear()} HBN</span></div>
       </aside>
       <section className="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-14 xl:px-24">
-        <div className="flex items-center justify-between lg:justify-end">
+        <div className="flex items-center justify-between gap-3 lg:justify-end">
           <Link href="/" className="flex items-center gap-2 text-sm text-muted-foreground lg:hidden"><Image src="/hbn-logo.jpg" alt="" width={36} height={36} className="size-9 rounded-full object-cover" />Hindu Business Network</Link>
           <Link href="/" className="hidden items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground lg:flex"><ArrowLeft />Back to home</Link>
+          <ThemeControl />
         </div>
         <div className={`mx-auto flex w-full flex-1 flex-col justify-center py-12 ${mode === "register" ? "max-w-md sm:max-w-xl lg:max-w-2xl" : "max-w-md"}`}>{children}</div>
         <div className="flex justify-center gap-5 text-xs text-muted-foreground"><Link href="/privacy-policy" className="hover:text-foreground">Privacy</Link><Link href="/terms-of-service" className="hover:text-foreground">Terms</Link><Link href="/legal" className="hover:text-foreground">Legal centre</Link></div>

@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { ThemeControl } from "@/components/site/theme-control";
 import { signOut } from "@/lib/member-session";
 import { CreatePostForm } from "./create-post-form";
 import {
@@ -86,7 +87,7 @@ function Navigation({ view }: { view: View }) {
   return (
     <nav
       aria-label="Member navigation"
-      className="member-scroll flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible"
+      className="member-scroll flex gap-1.5 overflow-x-auto lg:flex-col lg:overflow-visible"
     >
       {links.map(([slug, name, Icon]) => (
         <Link
@@ -98,9 +99,9 @@ function Navigation({ view }: { view: View }) {
               node.parentElement.scrollLeft = node.offsetLeft - 24;
           }}
           className={cn(
-            "flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors",
+            "flex min-h-11 shrink-0 items-center gap-2.5 rounded-2xl px-3.5 text-sm font-medium transition-[background-color,color,transform,box-shadow] duration-200 motion-safe:hover:translate-x-0.5",
             view === slug
-              ? "bg-primary text-primary-foreground shadow-sm"
+              ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
               : "text-muted-foreground hover:bg-accent hover:text-foreground",
           )}
         >
@@ -134,8 +135,8 @@ export function MemberWorkspace({ view }: { view: View }) {
   const profile = useData<Profile | null>("/members/me/profile");
   const { run, busy } = useAction();
   return (
-    <div className="min-h-svh bg-muted/40 text-foreground">
-      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
+    <div className="member-stage min-h-svh text-foreground">
+      <header className="member-glass sticky top-0 z-20 border-x-0 border-t-0 shadow-sm">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/member" className="flex min-w-0 items-center gap-3">
             <Image
@@ -144,17 +145,18 @@ export function MemberWorkspace({ view }: { view: View }) {
               width={40}
               height={40}
               priority
-              className="rounded-full"
+              className="rounded-full ring-2 ring-primary/20"
             />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold tracking-tight">
                 <span className="sm:hidden">HBN</span>
                 <span className="hidden sm:inline">Hindu Business Network</span>
               </p>
-              <p className="truncate text-xs text-primary">Member space</p>
+              <p className="truncate text-xs font-medium text-primary">Member space</p>
             </div>
           </Link>
           <div className="flex items-center gap-1 sm:gap-3">
+            <ThemeControl />
             <Button
               nativeButton={false}
               render={<Link href="/member/create-post" />}
@@ -185,7 +187,7 @@ export function MemberWorkspace({ view }: { view: View }) {
             </Button>
           </div>
         </div>
-        <div className="relative px-2 pb-2 lg:hidden">
+        <div className="relative px-3 pb-2 lg:hidden">
           <Navigation view={view} />
         </div>
       </header>
@@ -195,8 +197,8 @@ export function MemberWorkspace({ view }: { view: View }) {
           view === "feed" && "xl:grid-cols-[220px_minmax(0,1fr)_268px]",
         )}
       >
-        <aside className="member-scroll sticky top-24 hidden max-h-[calc(100dvh-7rem)] min-w-0 overflow-y-auto lg:grid lg:gap-4">
-          <Link href="/member/profile" className="min-w-0 px-2">
+        <aside className="member-glass member-scroll sticky top-24 hidden max-h-[calc(100dvh-7rem)] min-w-0 overflow-y-auto rounded-[28px] p-3 lg:grid lg:gap-4">
+          <Link href="/member/profile" className="min-w-0 rounded-2xl bg-accent/50 p-3 transition-colors hover:bg-accent">
             <Person
               name={profile.data?.displayName || "My account"}
               info={profile.data?.headline || me.email}
@@ -244,7 +246,7 @@ export function MemberWorkspace({ view }: { view: View }) {
           ) : view === "settings" ? (
             <AccountSettings />
           ) : (
-            <Suspense fallback={<p>Loading...</p>}>
+            <Suspense fallback={<p role="status" className="p-5 text-sm text-muted-foreground">Loading member space…</p>}>
               <DirectoryPage view={view} me={me.id} />
             </Suspense>
           )}

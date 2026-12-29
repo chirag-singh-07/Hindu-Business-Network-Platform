@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowRight, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { ThemeControl } from "@/components/site/theme-control"
 
 const navLinks = [
   { href: "/#spaces", label: "Explore" },
@@ -30,6 +31,7 @@ export function SiteHeader() {
         <details className="group relative shrink-0 xl:hidden">
           <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden">Menu<ChevronDown className="size-4 transition-transform group-open:rotate-180" /></summary>
           <nav aria-label="Mobile navigation" className="absolute right-0 top-full z-50 mt-2 grid min-w-56 gap-1 rounded-xl border bg-popover p-2 text-sm shadow-xl">
+            <div className="flex items-center justify-between px-2 text-xs text-muted-foreground">Appearance <ThemeControl /></div>
             {navLinks.map((link) => <Link key={link.href} href={link.href} className="rounded-lg px-3 py-2.5 transition-colors hover:bg-muted">{link.label}</Link>)}
             <Link href="/legal" className="rounded-lg px-3 py-2.5 transition-colors hover:bg-muted">Legal centre</Link>
             <Separator className="my-1" />
@@ -38,6 +40,7 @@ export function SiteHeader() {
           </nav>
         </details>
         <div className="hidden shrink-0 items-center gap-2 sm:flex">
+          <ThemeControl />
           <Button variant="ghost" render={<Link href="/member" />} nativeButton={false}>Member space</Button>
           <Button variant="ghost" render={<Link href="/login" />} nativeButton={false}>Log in</Button>
           <Button render={<Link href="/register" />} nativeButton={false}>Join HBN<ArrowRight data-icon="inline-end" /></Button>
