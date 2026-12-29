@@ -296,13 +296,14 @@ class HbnPrimaryButton extends StatelessWidget {
 
 /// Keeps the supplied brand artwork intact while giving it a quiet entrance.
 class HbnBrandMark extends StatelessWidget {
-  const HbnBrandMark({super.key, required this.size});
+  const HbnBrandMark({super.key, required this.size, this.entrance = true});
 
   final double size;
+  final bool entrance;
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    final reduced = !entrance || MediaQuery.disableAnimationsOf(context);
     final primary = Theme.of(context).colorScheme.primary;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduced ? 1 : 0, end: 1),

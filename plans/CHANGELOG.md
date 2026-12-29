@@ -1,3 +1,11 @@
+# 2026-12-29 — Mobile session-loading screen
+
+Replaced the three-dot session loader with a lightweight animated halo around
+the existing HBN logo, updated the loading copy to “Opening your HBN space…”,
+and refined the paused state. The logo is visible from the first frame; reduced
+motion makes the halo static. No artificial wait or authentication/API change
+was added. Updated compact and motion tests; verification is in Phase 11.
+
 # 2026-12-29 — Mobile visual system and notifications
 
 Approved the read-only mobile UI audit and blue/glass design. Refined shared

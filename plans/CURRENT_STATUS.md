@@ -1,5 +1,17 @@
 # Current Status and AI Handoff
 
+## 2026-12-29 — Faster-feeling mobile session screen
+
+The session-check UI now shows the HBN logo immediately inside a lightweight
+animated halo, with the clearer copy “Opening your HBN space…”, a short welcome
+headline and a private-access cue. Reduced-motion settings stop the halo.
+Failure retains retry/sign-out and uses a static error halo. The animation
+adds no minimum display time and does not alter refresh, membership checks,
+session storage or backend calls. Flutter verification and Android build
+results are in the Phase 11 checkpoint. The earlier notification-sound export
+and locked-phone visual review remain open.
+
+
 ## 2026-12-29 — Mobile visual system and notifications, local slice
 
 After the owner approved the UI audit and blue/glass design, the Flutter app

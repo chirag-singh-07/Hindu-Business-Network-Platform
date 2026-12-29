@@ -245,7 +245,7 @@ void main() {
     api.valid = 'refresh0';
     api.offline = true;
     await start(t);
-    expect(find.text('Session check paused'), findsOneWidget);
+    expect(find.text('Connection paused'), findsOneWidget);
     expect(find.text('Offline'), findsOneWidget);
     expect(vault.data['refresh'], 'refresh0');
     api.offline = false;

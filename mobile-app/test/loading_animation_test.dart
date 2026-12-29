@@ -29,37 +29,56 @@ void main() {
     );
   }
 
-  testWidgets('Session loading dots animate and fit a compact screen', (
-    tester,
-  ) async {
-    await show(tester);
-    final dots = find.descendant(
-      of: find.byType(HbnLoadingDots),
-      matching: find.byType(Container),
+  testWidgets(
+    'Session halo animates while the logo stays available immediately',
+    (tester) async {
+      await show(tester);
+      expect(find.byType(HbnBrandMark), findsOneWidget);
+      expect(find.text('Opening your HBN space…'), findsOneWidget);
+      final halo = tester.widget<CustomPaint>(
+        find.byKey(const Key('session-halo')),
+      );
+      final painter = halo.painter! as HbnSessionHaloPainter;
+      final before = painter.progress.value;
+      await tester.pump(const Duration(milliseconds: 180));
+      expect(painter.progress.value, isNot(before));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Reduced motion keeps the halo static', (tester) async {
+    await show(tester, reduced: true);
+    final halo = tester.widget<CustomPaint>(
+      find.byKey(const Key('session-halo')),
     );
-    expect(dots, findsNWidgets(3));
-    expect(find.text('Checking your session…'), findsOneWidget);
-    Color first() =>
-        (tester.widget<Container>(dots.first).decoration! as BoxDecoration)
-            .color!;
-    final before = first();
-    await tester.pump(const Duration(milliseconds: 180));
-    expect(first(), isNot(before));
+    final painter = halo.painter! as HbnSessionHaloPainter;
+    final before = painter.progress.value;
+    await tester.pump(const Duration(seconds: 2));
+    expect(painter.progress.value, before);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Reduced motion keeps the loading mark static', (tester) async {
-    await show(tester, reduced: true);
-    final dots = find.descendant(
-      of: find.byType(HbnLoadingDots),
-      matching: find.byType(Container),
+  testWidgets('Paused check keeps retry and sign out accessible', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: HbnTheme.dark,
+        home: Scaffold(
+          body: SessionStatus(
+            error: 'Please check your connection.',
+            onRetry: () {},
+            onLogout: () {},
+          ),
+        ),
+      ),
     );
-    Color first() =>
-        (tester.widget<Container>(dots.first).decoration! as BoxDecoration)
-            .color!;
-    final before = first();
-    await tester.pump(const Duration(seconds: 2));
-    expect(first(), before);
+    expect(find.text('Connection paused'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

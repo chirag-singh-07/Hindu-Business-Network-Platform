@@ -1,5 +1,11 @@
 # HBN Members
 
+The session-opening screen shows the HBN logo immediately with a small animated
+halo and the message “Opening your HBN space…”. It leaves as soon as the
+existing account checks finish; there is no minimum animation delay. Reduced
+motion keeps the halo still, and a failed check offers Retry and Sign out.
+
+
 ## Visual system and notifications
 
 The app follows the system light/dark appearance with an animated theme change.

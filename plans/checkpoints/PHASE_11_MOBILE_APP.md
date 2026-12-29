@@ -1,5 +1,18 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-29 session-loading polish
+
+- [x] Show the existing HBN logo immediately with an isolated, inexpensive animated halo.
+- [x] Replace technical session-check copy with “Opening your HBN space…” and preserve retry/sign-out on failure.
+- [x] Respect reduced motion and compact/large-text layouts without adding a minimum loading delay.
+- [ ] Review the loader in light and dark mode on a physical phone when unlocked.
+
+Flutter analysis passed with no issues, all 75 Flutter tests passed, and
+`flutter build apk --debug` produced an APK. The phone was not connected during
+this check, so the updated loader was not installed or visually reviewed on a
+physical device. Session/API contracts are unchanged.
+
+
 ## 2026-12-29 approved visual system and notification UI
 
 - [x] Audit the current mobile UI, then obtain approval for the recommendations and blue/glass design system.

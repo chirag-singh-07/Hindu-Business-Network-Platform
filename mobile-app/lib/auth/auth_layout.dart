@@ -217,110 +217,208 @@ class SessionStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final loading = error == null;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 24),
-        const Center(child: HbnBrandMark(size: 84)),
-        const SizedBox(height: 24),
         Text(
-          loading ? 'Hindu Business Network' : 'Session check paused',
+          'HBN MEMBERS',
           textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall!.copyWith(
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: colors.primary,
             fontWeight: FontWeight.w800,
-            letterSpacing: -.6,
+            letterSpacing: 2.1,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
+        Center(child: HbnSessionMark(active: loading)),
+        const SizedBox(height: 28),
+        Text(
+          loading ? 'Your network awaits.' : 'Connection paused',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineMedium!.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
         if (loading) ...[
           Semantics(
             liveRegion: true,
             child: Text(
-              'Checking your session…',
+              'Opening your HBN space…',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge,
             ),
           ),
           const SizedBox(height: 24),
-          const HbnLoadingDots(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(CupertinoIcons.lock_shield, size: 16, color: colors.primary),
+              const SizedBox(width: 7),
+              Flexible(
+                child: Text(
+                  'Private member access',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium,
+                ),
+              ),
+            ],
+          ),
         ] else ...[
+          const SizedBox(height: 12),
           AuthMessage(error!, isError: true),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           HbnPrimaryButton(label: 'Retry', onPressed: onRetry),
           const SizedBox(height: 8),
           TextButton(onPressed: onLogout, child: const Text('Sign out')),
         ],
-        const SizedBox(height: 24),
       ],
     );
   }
 }
 
-class HbnLoadingDots extends StatefulWidget {
-  const HbnLoadingDots({super.key});
+class HbnSessionMark extends StatefulWidget {
+  const HbnSessionMark({super.key, required this.active});
+
+  final bool active;
 
   @override
-  State<HbnLoadingDots> createState() => _HbnLoadingDotsState();
+  State<HbnSessionMark> createState() => _HbnSessionMarkState();
 }
 
-class _HbnLoadingDotsState extends State<HbnLoadingDots>
+class _HbnSessionMarkState extends State<HbnSessionMark>
     with SingleTickerProviderStateMixin {
-  late final AnimationController pulse = AnimationController(
+  late final AnimationController motion = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1050),
+    duration: const Duration(milliseconds: 1180),
   );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      pulse.stop();
-    } else if (!pulse.isAnimating) {
-      pulse.repeat();
+    syncMotion();
+  }
+
+  @override
+  void didUpdateWidget(HbnSessionMark oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active != widget.active) syncMotion();
+  }
+
+  void syncMotion() {
+    if (widget.active && !MediaQuery.disableAnimationsOf(context)) {
+      if (!motion.isAnimating) motion.repeat();
+    } else {
+      motion.stop();
+      motion.value = 0;
     }
   }
 
   @override
   void dispose() {
-    pulse.dispose();
+    motion.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    return ExcludeSemantics(
-      child: AnimatedBuilder(
-        animation: pulse,
-        builder: (context, _) => Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+    final colors = Theme.of(context).colorScheme;
+    return RepaintBoundary(
+      child: SizedBox.square(
+        dimension: 158,
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            for (var i = 0; i < 3; i++)
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withValues(
-                    alpha: reduced
-                        ? 1
-                        : .35 +
-                              .65 *
-                                  (1 +
-                                      math.sin(
-                                        2 * math.pi * (pulse.value - i / 3),
-                                      )) /
-                                  2,
-                  ),
-                ),
+            CustomPaint(
+              key: const Key('session-halo'),
+              size: const Size.square(158),
+              painter: HbnSessionHaloPainter(
+                progress: motion,
+                color: widget.active ? colors.primary : colors.error,
+                track: colors.primaryContainer,
+                active: widget.active,
               ),
+            ),
+            Container(
+              width: 116,
+              height: 116,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [colors.surface, colors.primaryContainer],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: .12),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: const HbnBrandMark(size: 92, entrance: false),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+class HbnSessionHaloPainter extends CustomPainter {
+  HbnSessionHaloPainter({
+    required this.progress,
+    required this.color,
+    required this.track,
+    required this.active,
+  }) : super(repaint: progress);
+
+  final Animation<double> progress;
+  final Color color, track;
+  final bool active;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2 - 6;
+    final ring = Rect.fromCircle(center: center, radius: radius);
+    final base = Paint()
+      ..color = track.withValues(alpha: .75)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    canvas.drawCircle(center, radius, base);
+    final accent = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      ring,
+      -math.pi / 2 + (active ? 2 * math.pi * progress.value : 0),
+      active ? math.pi * .66 : math.pi * 1.5,
+      false,
+      accent,
+    );
+    for (var index = 0; index < 3; index++) {
+      final angle = -math.pi / 2 + index * math.pi * 2 / 3;
+      final point = center + Offset(math.cos(angle), math.sin(angle)) * 63;
+      canvas.drawCircle(
+        point,
+        3.1,
+        Paint()..color = color.withValues(alpha: index == 0 ? .75 : .28),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant HbnSessionHaloPainter oldDelegate) =>
+      color != oldDelegate.color ||
+      track != oldDelegate.track ||
+      active != oldDelegate.active ||
+      progress != oldDelegate.progress;
 }
