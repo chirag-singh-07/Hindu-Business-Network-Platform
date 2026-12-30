@@ -9,6 +9,10 @@
 !**/.env.example
 atlas-credentials.env
 /private/
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+**/*firebase*service-account*.json
 
 # Flutter / Dart generated files
 **/.dart_tool/

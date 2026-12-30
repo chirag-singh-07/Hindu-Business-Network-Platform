@@ -1,3 +1,11 @@
+# 2026-12-30 — City event reports and reminders
+
+Added a staff-only city group activity report and a one-time, in-app event
+reminder for registered attendees. Member web and Flutter inboxes display it
+and lead to City groups. Added focused tests and an isolated HTTP acceptance
+covering count projection, reminder timing and duplicate prevention. No
+external push or email is sent.
+
 # 2026-12-30 — Live HBN networking release
 
 Built and deployed the backend, landing, member and admin release at `9b5a21e`

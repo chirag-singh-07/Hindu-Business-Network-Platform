@@ -33,7 +33,7 @@ fictional sample figures for UI review. The optional
 `lib/dashboard/preview.dart` entry point blocks live API calls and marks its
 sample data visibly. Normal app launch always uses the signed-in backend.
 
-Notifications includes event cancellation and learning review notices that
+Notifications includes event reminders, event cancellation and learning review notices that
 open the related screens. Event cards can share a public registration link
 through WhatsApp, with a copied-link fallback.
 

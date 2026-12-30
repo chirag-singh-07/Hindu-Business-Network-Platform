@@ -3,12 +3,14 @@
 ## Durable service notices — local slice
 
 The member-only `GET /api/v1/notifications/inbox` now includes
-`event-cancelled`, `education-approved`, and `education-rejected` kinds with
+`event-cancelled`, `event-reminder`, `education-approved`, and `education-rejected` kinds with
 an activity title and a newly created notice ID. The existing
 `PUT /notifications/seen/:id` cursor marks them seen. Event cancellation
 creates notices for active registrants atomically with the staff status
 change; staff education review creates its notice atomically with the credit
-decision. These are in-app notices only, without email or device push.
+decision. Staff may send one in-app reminder to each currently registered
+attendee 1–48 hours before a published event. These are in-app notices only,
+without email or device push.
 
 ## Learning credits — local slice
 
@@ -42,7 +44,13 @@ verified member account. RSVP is idempotent and reserves capacity inside a
 MongoDB transaction; full, past, cancelled and paused-group events reject new
 registrations. Admin browser routes under `/api/v1/admin/city-groups` create,
 list and pause groups, create event drafts, publish/cancel events, list RSVPs,
-and check in a registered member during the event window. No anonymous guest
+and check in a registered member during the event window. Staff-only
+`GET /admin/city-groups/:groupId/report` returns joined member, event,
+going and attended counts without personal details.
+`POST /admin/city-groups/events/:eventId/reminder` creates a durable,
+idempotent `event-reminder` notice for each currently going attendee. It
+requires a published event in an active group starting in 1–48 hours and
+returns the number of newly notified members. No anonymous guest
 contact record or exclusive chapter role exists.
 
 ## Networking activity — local slice

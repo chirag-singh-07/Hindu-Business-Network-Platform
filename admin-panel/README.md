@@ -2,6 +2,11 @@
 
 # HBN Admin Panel
 
+City groups & events includes a live group activity report with joined,
+event, RSVP and check-in counts. Staff can send one in-app reminder to each
+current registrant 1–48 hours before a published event. Repeating the action
+does not create duplicate notices. This does not send email or phone push.
+
 Learning credits in Services lets staff review member course attendance,
 approve one internal credit per completed hour (maximum ten per course), or
 reverse an approved award with a reason. Proof links are staff-only.

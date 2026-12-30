@@ -91,6 +91,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     'review' => 'New review',
     'business-lead' => 'New business lead',
     'event-cancelled' => 'Event cancelled',
+    'event-reminder' => 'Event coming up',
     'education-approved' => 'Learning credits approved',
     'education-rejected' => 'Learning review changed',
     _ => 'New message',
@@ -101,6 +102,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     'review' => CupertinoIcons.star,
     'business-lead' => CupertinoIcons.briefcase,
     'event-cancelled' => CupertinoIcons.calendar,
+    'event-reminder' => CupertinoIcons.calendar,
     'education-approved' => CupertinoIcons.check_mark_circled,
     'education-rejected' => CupertinoIcons.book,
     _ => CupertinoIcons.chat_bubble,
@@ -274,7 +276,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
           builder: (_) => BusinessLeadsPage(widget.model.api.session),
         ),
       );
-    } else if (item['kind'] == 'event-cancelled') {
+    } else if (item['kind'] == 'event-cancelled' ||
+        item['kind'] == 'event-reminder') {
       await Navigator.push<void>(
         context,
         CupertinoPageRoute(

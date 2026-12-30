@@ -1,5 +1,25 @@
 # Current Status and AI Handoff
 
+## 2026-12-30 — City event reminders and staff reporting, local slice
+
+Staff can see per-city-group live joined member, event, going and attended
+counts without receiving member details. For a published event in an active
+group, staff can send one durable in-app reminder per currently registered
+member 1–48 hours before its start. Repeating the action creates no duplicate
+notice. Member web and Flutter notification inboxes label the reminder and
+open City groups. Public invitation links and free-account RSVP are already
+live. This slice has not yet been deployed. Razorpay Test Mode webhook setup
+was deferred by the owner, so checkout stays disabled. Phone push also awaits
+a Firebase project and private client/server configuration. The generated
+original notification cue could not be transferred into the project, so it
+is not installed. Android USB device and iOS build acceptance remain open.
+
+Backend typecheck/lint/build, all 82 Jest tests and the isolated replica-set
+networking API check passed. Admin and member web typecheck, lint and build,
+Flutter analysis and its initial 75-test suite passed. The targeted reminder
+widget test passed with the other nine networking widget tests, and the
+Android debug APK built successfully. Final admin lint/build passed.
+
 ## 2026-12-30 — BNI networking release on the HBN VPS
 
 Deployed `9b5a21e` with the HBN-only `/srv/hbn/repo/deploy.sh` release workflow.

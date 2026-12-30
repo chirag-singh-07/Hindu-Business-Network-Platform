@@ -174,6 +174,38 @@ export class CityGroupService {
       ...(before ? { _id: { $lt: oid(before) } } : {}) }).sort({ _id: -1 }).limit(21);
     return page(rows, row => this.eventView(row));
   }
+  async groupReport(groupId: string) {
+    const group = await this.groups.findById(oid(groupId));
+    if (!group) throw new NotFoundException('Group unavailable');
+    const eventIds = await this.events.distinct('_id', { groupId: group._id });
+    const [joinedMembers, totalEvents, publishedEvents, going, attended] = await Promise.all([
+      this.memberships.countDocuments({ groupId: group._id, status: 'joined' }),
+      this.events.countDocuments({ groupId: group._id }),
+      this.events.countDocuments({ groupId: group._id, status: 'published' }),
+      this.rsvps.countDocuments({ eventId: { $in: eventIds }, status: 'going' }),
+      this.rsvps.countDocuments({ eventId: { $in: eventIds }, status: 'attended' }),
+    ]);
+    return { group: this.groupView(group), joinedMembers, totalEvents, publishedEvents, going, attended };
+  }
+  async remindAttendees(eventId: string) {
+    const event = await this.events.findById(oid(eventId));
+    const now = Date.now();
+    if (!event || event.status !== 'published' || event.startsAt.getTime() < now + 60 * 60_000 ||
+      event.startsAt.getTime() > now + 48 * 60 * 60_000 ||
+      !await this.groups.exists({ _id: event.groupId, status: 'active' }))
+      throw new ConflictException('Reminder is available 1 to 48 hours before an active event');
+    const attendees = await this.rsvps.find({ eventId: event._id, status: 'going' }).select('memberId').lean();
+    if (!attendees.length) return { notified: 0 };
+    const actions = attendees.map(attendee => ({
+      updateOne: {
+        filter: { ownerId: attendee.memberId, kind: 'event-reminder' as const, relatedId: event._id },
+        update: { $setOnInsert: { ownerId: attendee.memberId, kind: 'event-reminder' as const, relatedId: event._id, title: event.title } },
+        upsert: true,
+      },
+    }));
+    const result = await this.notices.bulkWrite(actions, { ordered: false });
+    return { notified: result.upsertedCount };
+  }
   async eventStatus(eventId: string, status: 'published' | 'cancelled') {
     if (status === 'cancelled') {
       const session = await this.db.startSession();

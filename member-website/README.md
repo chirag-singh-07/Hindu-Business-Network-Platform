@@ -7,7 +7,7 @@ dark themes follow the device by default and can be changed from the public,
 auth and member headers. The member shell, activity inbox and session loading
 screen retain the existing API and authentication behavior.
 
-The member inbox now shows event cancellation and learning review notices.
+The member inbox now shows event reminders, event cancellation and learning review notices.
 City event cards can share their public registration links on WhatsApp.
 
 Learning & credits lets members submit a recent completed course with 1–10

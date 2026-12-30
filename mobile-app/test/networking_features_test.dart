@@ -25,6 +25,7 @@ class _FeatureApi extends Api {
   bool leadConnection = false;
   bool wonLead = false;
   bool serviceNotice = false;
+  String serviceNoticeKind = 'event-cancelled';
   static const peer = '507f1f77bcf86cd799439011';
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
@@ -98,7 +99,7 @@ class _FeatureApi extends Api {
           serviceNotice
               ? {
                   'id': peer,
-                  'kind': 'event-cancelled',
+                  'kind': serviceNoticeKind,
                   'title': 'City networking evening',
                   'createdAt': '2026-12-28T10:00:00Z',
                   'seen': false,
@@ -246,6 +247,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('City networking evening'), findsOneWidget);
     await tester.tap(find.text('Event cancelled'));
+    await tester.pumpAndSettle();
+    expect(api.changes, contains('PUT:notifications/seen/${_FeatureApi.peer}'));
+    expect(find.text('City groups & events'), findsOneWidget);
+  });
+
+  testWidgets('Event reminder notice opens city groups', (tester) async {
+    api.serviceNotice = true;
+    api.serviceNoticeKind = 'event-reminder';
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: NotificationsPage(model)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('City networking evening'), findsOneWidget);
+    await tester.tap(find.text('Event coming up'));
     await tester.pumpAndSettle();
     expect(api.changes, contains('PUT:notifications/seen/${_FeatureApi.peer}'));
     expect(find.text('City groups & events'), findsOneWidget);

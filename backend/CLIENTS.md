@@ -1,7 +1,7 @@
 # Connecting the HBN clients
 
 The member `notifications/inbox` includes durable `event-cancelled`,
-`education-approved`, and `education-rejected` items with `title`. Their IDs
+`event-reminder`, `education-approved`, and `education-rejected` items with `title`. Their IDs
 are new at decision time and work with the existing seen-through endpoint.
 Event and learning notice links open City groups or Learning & credits. No
 email or external device push is sent for these service notices.
@@ -16,6 +16,8 @@ reverse approved credits with a reason. Credits are an HBN internal measure.
 shareable landing pages. Free verified member accounts use `/city-groups/me`,
 `/me/rsvps`, group join/leave and event RSVP/cancel routes. Staff create and
 publish groups/events and check in RSVP members through admin browser routes.
+Staff can read a group activity report and send a one-time in-app reminder
+1–48 hours before an event. The reminder is visible in the member inbox.
 City groups are open and not formal chapters. Event seats use MongoDB
 transactions; production requires the existing replica-set prerequisite.
 

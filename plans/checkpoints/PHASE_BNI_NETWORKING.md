@@ -1,5 +1,20 @@
 # BNI-inspired HBN networking checkpoint
 
+## 2026-12-30 — City group reporting and reminders
+
+- [x] Staff-only per-group counts for joined members, events, going RSVPs and
+  attended check-ins, without personal details.
+- [x] Staff-triggered one-time in-app reminder 1–48 hours before an active,
+  published event; duplicate requests are idempotent.
+- [x] Member web and Flutter inbox labels and City groups navigation.
+- [x] Focused service tests, disposable replica-set HTTP test, 82 backend
+  tests, web typecheck/lint/build, Flutter analysis/widget tests and Android
+  debug APK passed.
+- [ ] Phone push and original notification sound in the app; Firebase project
+  configuration and sound export are unavailable.
+- [ ] Physical Android and iOS acceptance.
+
+
 ## 2026-12-30 VPS rollout and read-only acceptance
 
 Release `9b5a21e` built the four HBN apps, created the new indexes and passed

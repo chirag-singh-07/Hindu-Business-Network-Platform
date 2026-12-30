@@ -100,7 +100,7 @@ async function check() {
       description: 'Open city group for isolated integration acceptance.',
     }, 201, true);
     assert.equal(group.status, 'active');
-    const startsAt = new Date(Date.now() + 2 * 24 * 60 * 60_000);
+    const startsAt = new Date(Date.now() + 26 * 60 * 60_000);
     const endsAt = new Date(startsAt.getTime() + 2 * 60 * 60_000);
     const event = await call('post', `admin/city-groups/${group.id}/events`, staff.token, {
       title: 'City business evening', description: 'An open networking evening for local businesses.',
@@ -114,6 +114,12 @@ async function check() {
     await call('post', `city-groups/events/${event.id}/rsvp`, first.token, null, 201);
     await call('post', `city-groups/events/${event.id}/rsvp`, second.token, null, 409);
     assert.equal((await db.model('CityGroupEvent').findById(event.id)).rsvpCount, 1);
+    const report = await call('get', `admin/city-groups/${group.id}/report`, staff.token, null, 200, true);
+    assert.equal(report.totalEvents, 1);
+    assert.equal(report.going, 1);
+    assert.equal((await call('post', `admin/city-groups/events/${event.id}/reminder`, staff.token, {}, 201, true)).notified, 1);
+    assert.equal((await call('post', `admin/city-groups/events/${event.id}/reminder`, staff.token, {}, 201, true)).notified, 0);
+    assert.equal((await call('get', 'notifications/inbox', first.token)).items.some(item => item.kind === 'event-reminder'), true);
     await call('patch', `admin/city-groups/events/${event.id}/status`, staff.token,
       { status: 'cancelled' }, 200, true);
     await call('get', `city-groups/public/events/${event.id}`, null, null, 404);
@@ -157,7 +163,7 @@ async function check() {
     await call('patch', `admin/education/${submission.id}/review`, staff.token,
       { status: 'rejected', reason: 'Duplicate course attendance' }, 409, true);
     const storedNotices = await db.model('MemberNotice').find({});
-    assert.equal(storedNotices.length, 3);
+    assert.equal(storedNotices.length, 4);
     assert.equal(storedNotices.every((notice) => String(notice.ownerId) === first.id), true);
     assert.equal(await db.model('MemberNotice').countDocuments({ ownerId: second.id }), 0);
     console.log('Education review, reversal, privacy and durable notices passed');

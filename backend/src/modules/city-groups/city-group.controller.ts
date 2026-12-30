@@ -46,6 +46,9 @@ export class CityGroupAdminController {
   @Get(':groupId/events') events(@Req() req: SessionRequest, @Param('groupId') groupId: string, @Query('before') before?: string) {
     this.browser(req); return this.service.adminEvents(groupId, before);
   }
+  @Get(':groupId/report') report(@Req() req: SessionRequest, @Param('groupId') groupId: string) {
+    this.browser(req); return this.service.groupReport(groupId);
+  }
   @Post(':groupId/events') createEvent(@Req() req: SessionRequest, @Param('groupId') groupId: string, @Body() dto: CreateCityEventDto) {
     return this.service.createEvent(this.browser(req), groupId, dto);
   }
@@ -54,6 +57,9 @@ export class CityGroupAdminController {
   }
   @Get('events/:eventId/rsvps') rsvps(@Req() req: SessionRequest, @Param('eventId') eventId: string, @Query('before') before?: string) {
     this.browser(req); return this.service.adminRsvps(eventId, before);
+  }
+  @Post('events/:eventId/reminder') reminder(@Req() req: SessionRequest, @Param('eventId') eventId: string) {
+    this.browser(req); return this.service.remindAttendees(eventId);
   }
   @Post('events/:eventId/check-in/:memberId') checkIn(@Req() req: SessionRequest, @Param('eventId') eventId: string, @Param('memberId') memberId: string) {
     return this.service.checkIn(this.browser(req), eventId, memberId);

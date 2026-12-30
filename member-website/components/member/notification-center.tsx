@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BellRing, BookOpenCheck, CalendarX2, Handshake, MessageCircle, Smartphone, Star, UsersRound, type LucideIcon } from "lucide-react";
+import { BellRing, BookOpenCheck, CalendarDays, CalendarX2, Handshake, MessageCircle, Smartphone, Star, UsersRound, type LucideIcon } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
 import {
   Card,
@@ -22,7 +22,7 @@ type Preferences = {
 };
 type Alert = {
   id: string;
-  kind: "connection" | "review" | "message" | "business-lead" | "event-cancelled" | "education-approved" | "education-rejected";
+  kind: "connection" | "review" | "message" | "business-lead" | "event-cancelled" | "event-reminder" | "education-approved" | "education-rejected";
   title?: string;
   createdAt: string;
   seen: boolean;
@@ -34,6 +34,7 @@ const alertIcons = {
   message: MessageCircle,
   "business-lead": Handshake,
   "event-cancelled": CalendarX2,
+  "event-reminder": CalendarDays,
   "education-approved": BookOpenCheck,
   "education-rejected": BookOpenCheck,
 } satisfies Record<Alert["kind"], LucideIcon>;
@@ -78,7 +79,7 @@ export function NotificationCenter() {
   const openAlert = (kind: Alert["kind"]) =>
     kind === "connection"
       ? "/member/connections?tab=incoming"
-      : kind === "event-cancelled"
+      : kind === "event-cancelled" || kind === "event-reminder"
         ? "/member/city-groups"
       : kind === "education-approved" || kind === "education-rejected"
         ? "/member/education"
@@ -177,6 +178,8 @@ export function NotificationCenter() {
                       ? "Connection request"
                       : item.kind === "event-cancelled"
                         ? "Event cancelled"
+                      : item.kind === "event-reminder"
+                        ? "Event coming up"
                       : item.kind === "education-approved"
                         ? "Learning credits approved"
                       : item.kind === "education-rejected"
