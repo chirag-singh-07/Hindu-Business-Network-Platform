@@ -1,5 +1,20 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-30 VPS test key installation
+
+Installed the Razorpay test key ID and secret only in
+`/srv/hbn/shared/backend.env` (mode 0600), with backup
+`/srv/hbn/shared/backend.env.bak-razorpay-20261230T073711Z`. The live
+`PAYMENT_PROVIDER` remains unset/default disabled and there is no webhook
+secret, so checkout is still off. Restarted only `hbn-api.service`; local and
+public API health passed, public catalog returned `checkoutAvailable=false`,
+and the landing, member login, admin login and VPS panel returned HTTP 200.
+HBN API, site, member and admin services were all active afterward. No order or
+payment was created. The existing web and Flutter clients need no embedded
+keys: they use the backend-provided publishable key at checkout. Next: obtain
+and configure a matching test webhook secret, exercise signed webhook/capture
+and refund flows, then enable test checkout only after acceptance.
+
 ## 2026-12-29 Razorpay test configuration
 
 The owner's test key ID and secret were placed in the ignored local backend

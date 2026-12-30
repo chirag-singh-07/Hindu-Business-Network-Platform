@@ -1,3 +1,11 @@
+# 2026-12-30 — HBN VPS Razorpay test key configuration
+
+Installed the owner-supplied test key pair in HBN's private VPS backend
+environment after a mode-0600 backup. Restarted only the HBN API and verified
+API health, HBN web endpoints, panel access and disabled checkout. No frontend
+bundle, webhook setting or unrelated site was changed; no secrets were added
+to Git.
+
 # 2026-12-29 — Razorpay test configuration guidance
 
 Configured the ignored local backend environment with the owner's Razorpay

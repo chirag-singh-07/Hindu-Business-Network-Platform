@@ -1,5 +1,20 @@
 # Current Status and AI Handoff
 
+## 2026-12-30 — Razorpay test keys installed on HBN VPS
+
+The owner's Razorpay test key pair is now in `/srv/hbn/shared/backend.env` on
+the VPS (mode 0600), in addition to the ignored local backend `.env`. The
+member website and Flutter app still receive only the publishable key from a
+pending backend order; no client configuration or code changed. The live
+backend environment was backed up privately as
+`/srv/hbn/shared/backend.env.bak-razorpay-20261230T073711Z` before an atomic
+update. Only `hbn-api.service` was restarted. Live API health, landing, member
+login, admin login and VPS panel returned HTTP 200; all four HBN application
+services remained active. The live catalog still reports
+`checkoutAvailable=false`. No Razorpay webhook secret is configured and the
+provider remains disabled on the VPS. No payment or order was created. Other
+sites and their services were not changed.
+
 ## 2026-12-29 — Razorpay test key local setup
 
 The owner supplied a Razorpay test key pair. It is stored only in the ignored
