@@ -1,5 +1,20 @@
 # Current Status and AI Handoff
 
+## 2026-12-30 — Membership member website release
+
+The existing membership purchase and badge work from `246a78c` was deployed
+through HBN's scoped release script to
+`/srv/hbn/releases/246a78c-WsQpBl6f`. The VPS build passed for backend,
+landing, member website, and admin panel; the release created missing indexes
+and reported all four HBN services healthy. Public landing, member
+`/member/membership`, admin login, and API health returned HTTP 200 after
+activation. The public catalog returned `checkoutAvailable=false`,
+`providerReady=false`, monthly total ₹590 and annual total ₹5,664. No payment
+was created, no production checkout was enabled, and no unrelated site or
+service was changed. Signed-in member purchase and profile visual acceptance
+remain open until the owner configures the deferred Razorpay test webhook.
+
+
 ## 2026-12-30 — Membership purchase UI and active badge, local work
 
 The member website and Flutter app now show Free, monthly, and annual plans with

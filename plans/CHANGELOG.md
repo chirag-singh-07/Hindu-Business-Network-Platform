@@ -1,3 +1,12 @@
+# 2026-12-30 — Membership member website release
+
+Deployed the existing member membership screens, active paid badge API, and
+admin provider-readiness controls from `246a78c` on the HBN VPS. Backend,
+landing, member and admin production builds and HBN service health passed.
+Public member membership, admin login, landing and API routes returned 200.
+Checkout remains disabled pending Razorpay test webhook acceptance; signed-in
+payment testing remains open.
+
 # 2026-12-30 — Membership purchase and badge UI
 
 Added server-derived active Premium badges to own and peer profiles. Refined

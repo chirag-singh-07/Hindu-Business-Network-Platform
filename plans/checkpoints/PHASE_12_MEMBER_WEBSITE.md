@@ -1,5 +1,15 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-30 live membership release
+
+Released the previously built member membership UI from `246a78c` at
+`/srv/hbn/releases/246a78c-WsQpBl6f`. VPS backend, landing, member and admin
+builds passed and the scoped HBN release reported healthy services. Public
+`/member/membership` returned HTTP 200. The catalog still reports checkout
+unavailable because the test webhook is deferred. Signed-in browser purchase,
+refund and badge visual checks remain open.
+
+
 ## 2026-12-30 membership purchase screens
 
 The member billing page now shows Free, monthly and annual plans, tax-inclusive

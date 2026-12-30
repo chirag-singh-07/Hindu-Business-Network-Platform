@@ -1,5 +1,15 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-30 member website rollout
+
+Membership UI and backend active badge logic from `246a78c` were deployed to
+the HBN VPS. The new release passed production builds and HBN health checks;
+public catalog prices are ₹590 monthly and ₹5,664 annually including tax.
+`checkoutAvailable` and `providerReady` remain false. No order or charge was
+created. Signed-in payment acceptance still requires the deferred Razorpay
+test webhook.
+
+
 ## 2026-12-30 purchase UI and active badge
 
 Member web and Flutter show current plans, the exact prepared order total,
