@@ -1,5 +1,17 @@
 # BNI-inspired HBN networking checkpoint
 
+## 2026-12-30 VPS rollout and read-only acceptance
+
+Release `9b5a21e` built the four HBN apps, created the new indexes and passed
+HBN service health checks. Public city-group route and new member feature pages
+returned HTTP 200. A fictional demo member logged in, read lead stats/sent and
+received lists, networking stats/meeting and deal lists, own groups/RSVPs,
+education progress/submissions and the notification inbox, then logged out.
+No live test records were written. Public groups are empty, so RSVP and event
+invitation behavior cannot be exercised on the live host yet. Staff read/write,
+member write and physical-device acceptance remain pending. The previous code
+release remains available for rollback.
+
 ## Phase 6 — Acceptance and release readiness
 
 - [x] Disposable replica-set HTTP check for connection, lead, meeting and deal
@@ -8,7 +20,7 @@
   links, owner-only cancellation notices and seen state.
 - [x] Disposable replica-set HTTP check for education approval, reversal,
   private progress and decision notices.
-- [ ] Production index and service rollout with rollback checks.
+- [x] Production index and HBN service rollout with prior code release retained.
 - [ ] Signed-in live member and staff browser acceptance.
 - [ ] Physical Android phone and invitation delivery checks; iOS build and
   acceptance on macOS.

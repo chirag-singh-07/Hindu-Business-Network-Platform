@@ -1,5 +1,13 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-30 VPS release
+
+Member website release `9b5a21e` is live with blue light/dark styling and the
+business lead, networking, city-group and education pages. The login and new
+route URLs returned HTTP 200. One fictional demo account passed signed-in
+read-only API checks and signed out; full browser visual, mutation and phone
+acceptance still remain.
+
 ## 2026-12-29 blue visual refresh
 
 Updated semantic light/dark colors, system-aware theme switching, the shared

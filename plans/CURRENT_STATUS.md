@@ -1,5 +1,26 @@
 # Current Status and AI Handoff
 
+## 2026-12-30 — BNI networking release on the HBN VPS
+
+Deployed `9b5a21e` with the HBN-only `/srv/hbn/repo/deploy.sh` release workflow.
+Backend, landing, member and admin builds passed on the VPS; production indexes
+were created for leads, meetings, deals, city groups, notices and education.
+The release switched to `/srv/hbn/releases/9b5a21e-IoBzsIAx`, with the prior
+`6d8ba9f` release retained for rollback. All four HBN user services were active
+and the API, landing, public city-group page, member feature routes, admin login
+and VPS panel returned HTTP 200. Public city groups currently have no records.
+A fictional demo member signed in and read lead, networking, city-group,
+education and notification APIs successfully, then signed out. No live lead,
+deal, event, education or payment record was created; staff browser, live write
+and physical-phone acceptance remain open. The deployment touched only HBN
+services, not unrelated sites.
+
+Razorpay test keys remain private on the VPS. A mode-0600 test webhook secret was
+prepared at `/srv/hbn/shared/razorpay-test-webhook.secret`, but is not active in
+the backend environment. The owner will configure the matching Razorpay Test
+Mode webhook later. `PAYMENT_PROVIDER` remains disabled and the live catalog
+still reports `checkoutAvailable=false`; no test checkout was attempted.
+
 ## 2026-12-30 — Razorpay test keys installed on HBN VPS
 
 The owner's Razorpay test key pair is now in `/srv/hbn/shared/backend.env` on

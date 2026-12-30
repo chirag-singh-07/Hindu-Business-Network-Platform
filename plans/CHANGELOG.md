@@ -1,3 +1,12 @@
+# 2026-12-30 — Live HBN networking release
+
+Built and deployed the backend, landing, member and admin release at `9b5a21e`
+using the HBN-only VPS updater. Created the new production indexes and passed
+public health/page checks plus signed-in read-only demo member checks for leads,
+networking, groups, learning and notices. No production test activity was
+created. Prepared a private Razorpay Test Mode webhook secret; its dashboard
+configuration and provider activation remain deferred by the owner.
+
 # 2026-12-30 — HBN VPS Razorpay test key configuration
 
 Installed the owner-supplied test key pair in HBN's private VPS backend

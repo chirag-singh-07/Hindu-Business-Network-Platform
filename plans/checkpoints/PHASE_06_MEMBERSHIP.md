@@ -1,5 +1,13 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-30 Test webhook deferred
+
+The latest HBN release is live. A private test webhook secret file was prepared
+on the VPS but has not been added to the backend environment or configured in
+Razorpay Test Mode. The owner will configure the matching dashboard webhook
+later. `PAYMENT_PROVIDER` remains disabled and the public catalog reports
+`checkoutAvailable=false`. No test payment was created.
+
 ## 2026-12-30 VPS test key installation
 
 Installed the Razorpay test key ID and secret only in
