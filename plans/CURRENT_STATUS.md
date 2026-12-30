@@ -1,5 +1,17 @@
 # Current Status and AI Handoff
 
+## 2026-12-29 — Razorpay test key local setup
+
+The owner supplied a Razorpay test key pair. It is stored only in the ignored
+local `backend/.env`, with `PAYMENT_PROVIDER=razorpay`. No key or secret was
+committed or copied into the member website or Flutter app; both already read
+the publishable key ID from the backend's pending checkout response. The local
+webhook secret is not configured, so provider readiness and checkout remain
+off. A read-only Razorpay test API request authenticated successfully (HTTP
+200); no order or charge was created. Backend typecheck, lint, build and focused
+provider tests passed. VPS SSH authentication was unavailable from this session,
+so the live backend configuration is unchanged. See Phase 06 for rollout gates.
+
 ## 2026-12-29 — Member website blue visual refresh
 
 The member website now uses shared blue/navy light and dark color roles to match

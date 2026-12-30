@@ -1,5 +1,21 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-29 Razorpay test configuration
+
+The owner's test key ID and secret were placed in the ignored local backend
+`.env` only, with the Razorpay provider selected. The member web and Flutter
+checkout implementations already consume `publicKey` from the pending backend
+order response, so no client key is stored or compiled. The webhook secret is
+still missing and the admin checkout switch stays off. VPS SSH login was not
+available from this session; live services were not changed. A read-only
+Razorpay test API request returned HTTP 200 with the local credentials; no
+order or charge was created. Backend typecheck, lint, build and both focused
+provider tests passed. Next: configure a matching Razorpay test webhook secret
+on the backend and provider dashboard,
+verify signed capture/refund flows end to end, then consider enabling test
+checkout through the super admin control. Never enable live checkout using
+test credentials.
+
 ## 2026-12-20 VPS release check
 
 Commit `8cecf96` was deployed to the four HBN services and production indexes were created. Live commerce catalog returned the expected ₹590 monthly and ₹5,664 annual tax-inclusive prices with `checkoutAvailable: false`. Anonymous payment and admin-referral reads returned 401. Razorpay credentials are absent on the VPS; test-mode payment, webhook, refund and referral-credit redemption remain release gates before checkout can be enabled.

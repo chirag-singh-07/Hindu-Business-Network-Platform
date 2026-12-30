@@ -1,3 +1,11 @@
+# 2026-12-29 — Razorpay test configuration guidance
+
+Configured the ignored local backend environment with the owner's Razorpay
+test key pair and selected the provider. Clarified server-only secrets and the
+existing dynamic publishable-key flow for web and Flutter clients. Checkout
+still needs a matching webhook secret and live server configuration; no secrets
+were committed.
+
 # 2026-12-29 — Member website blue visual refresh
 
 Matched the member website to the mobile app's approved blue/navy direction

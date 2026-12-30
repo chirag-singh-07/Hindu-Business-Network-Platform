@@ -12,6 +12,14 @@ replace signed-in browser and phone acceptance after rollout.
 
 ## Checkout and business exchange
 
+Razorpay test credentials belong only in the untracked backend `.env` (or the
+server's private environment). The member website and Flutter app receive the
+publishable key ID from the backend's pending checkout response; neither client
+needs a separate Razorpay environment variable. Keep the secret key and webhook
+secret off all frontends. A key ID and secret alone do not enable checkout: add
+the matching webhook secret and configure the Razorpay dashboard webhook before
+the super admin enables the checkout switch. Never use test keys for live charges.
+
 Checkout stays disabled until the server has `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`, the webhook is configured at `/api/v1/commerce/webhook`, a test payment is reconciled end to end, and a super admin enables checkout. Configure webhook events `payment.captured` and `order.paid`. Secrets stay on the server. Run `node scripts/production-indexes.cjs` against transaction-capable MongoDB before rollout. `npm run test:commerce-integration` exercises captured membership and credit accounting with an isolated fake provider. The billing UI currently downloads a payment record, not a final tax invoice. Business requirements use staff review before public display. See `CLIENTS.md` and `plans/features/BUSINESS_REQUIREMENTS.md`.
 
 The [member policy contracts](CLIENTS.md#member-policies-and-apis) cover score reconciliation, business profile review and the free sponsored pilot. These workflows require a transaction-capable MongoDB deployment and the model indexes from scripts/production-indexes.cjs before traffic. Check for legacy string IDs in profile collections before rollout. The schemas now explicitly cast profile and audit references to MongoDB ObjectIds. Run npm run test:integration for isolated coverage.
