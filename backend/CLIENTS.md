@@ -68,6 +68,16 @@ Public `GET /api/v1/commerce/catalog` supplies prices in minor INR units, tax, r
 
 All routes below use the /api/v1 prefix. Use the member bearer for self-service and the super-admin bearer with X-Client-Type browser for /admin routes. Paginated reads accept limit (1–50, default 20) and before (previous nextCursor). POST returns 201, GET and PATCH return 200. Refresh the relevant queue on a 409 stale decision.
 
+### Active membership badge and exact order review
+
+The public `GET /commerce/catalog` includes `providerReady` as a boolean,
+without revealing provider secrets. Member clients must show the exact
+owner-scoped order total returned by checkout, including any referral credit,
+before opening Razorpay. `GET /membership/me` returns `badge: "premium"` only
+for an active in-period Premium subscription. Visible peer profile reads return
+`membershipBadge: "premium"` or `null`. Paid membership does not imply staff
+business verification.
+
 ### Points and badges
 
 - GET /members/me/stats adds points and badges. GET /members/me/reputation returns current, rules, items and nextCursor. Items contain revision, version, profile, verification, reviews, total, signed delta and createdAt. The first entry records the starting balance. On either read the API reconciles live facts transactionally and appends only changed component balances to reputation_ledger. Changes between reads are combined. A unique owner/revision index prevents duplicate credits.

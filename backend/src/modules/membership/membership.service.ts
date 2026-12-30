@@ -87,6 +87,7 @@ export class MembershipService {
     if (!activeSubscription && !latestSubscription) {
       return {
         tier: MembershipTier.Free,
+        badge: null,
         subscriptionStatus: "none" as const,
         planCode: "free",
         planVersion: 1,
@@ -108,6 +109,7 @@ export class MembershipService {
 
     return {
       tier: isPremium ? MembershipTier.Premium : MembershipTier.Free,
+      badge: isPremium ? 'premium' : null,
       subscriptionStatus,
       planCode: subscription.planSnapshot.code,
       planVersion: subscription.planSnapshot.version,

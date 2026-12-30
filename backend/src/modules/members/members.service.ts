@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import sharp from 'sharp';
 import { normalizeBusinessLogo } from './business-logo';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import { ReferralCredit } from '../commerce/referral-credit.schema';
+import { MembershipService } from '../membership/membership.service';
 import type {
   CreateBusinessProfileDto,
   UpdateBusinessProfileDto,
@@ -53,7 +55,7 @@ type MemberProfileSelf = {
 type MemberProfileView = Pick<
   MemberProfileSelf,
   'userId' | 'displayName' | 'headline' | 'bio' | 'createdAt' | 'updatedAt'
-> & { city?: string; state?: string; countryCode?: string };
+> & { city?: string; state?: string; countryCode?: string; membershipBadge: 'premium' | null };
 
 type BusinessProfileSelf = {
   userId: string;
@@ -138,7 +140,8 @@ export class MembersService {
     private readonly users: Model<User>,
     @InjectModel(ReferralCredit.name)
     private readonly referralCredits: Model<ReferralCredit>,
-    @InjectModel('MemberBlock') private readonly blocks?: Model<Block>,
+    @InjectModel('MemberBlock') private readonly blocks: Model<Block>,
+    @Inject(MembershipService) private readonly membership: MembershipService,
   ) {}
 
   async getReferralDashboard(userId: string) {
@@ -487,6 +490,7 @@ export class MembersService {
       displayName: profile.displayName,
       headline: profile.headline,
       bio: profile.bio,
+      membershipBadge: null,
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
     };
@@ -495,6 +499,8 @@ export class MembersService {
       view.state = profile.state;
       view.countryCode = profile.countryCode;
     }
+    const current = await this.membership.getCurrentMembership(userId);
+    view.membershipBadge = current.tier === 'premium' ? 'premium' : null;
     return view;
   }
 

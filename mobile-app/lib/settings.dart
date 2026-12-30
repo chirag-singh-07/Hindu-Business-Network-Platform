@@ -4,7 +4,7 @@ import 'core/member_widgets.dart';
 import 'core/theme/app_theme.dart';
 import 'feed/feed.dart';
 import 'network.dart';
-import 'profile/account_info.dart';
+import 'profile/billing_page.dart';
 import 'profile/referrals_page.dart';
 import 'profile/requirements_page.dart';
 import 'profile/business_leads_page.dart';
@@ -215,7 +215,7 @@ class SettingsPage extends StatelessWidget {
                       extra(
                         'Membership',
                         CupertinoIcons.star,
-                        AccountInfo(model.api.session, membership: true),
+                        BillingPage(model.api.session),
                       ),
                     ],
                   ),

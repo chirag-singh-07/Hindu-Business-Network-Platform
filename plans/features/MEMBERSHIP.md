@@ -1,5 +1,16 @@
 # Membership and Entitlements — Initial Backend Slice
 
+## Purchase UI and paid badge, 2026-12-30
+
+The public commerce catalog also returns `providerReady` as a boolean. Member
+clients show the exact order total returned by `POST /commerce/checkout`,
+including any renewal credit, before opening Razorpay. `GET /membership/me`
+returns `badge: "premium"` only while a Premium subscription is active and in
+period. Visible peer profiles expose `membershipBadge` under the same rule.
+This badge is separate from staff-reviewed business verification. Test Mode
+checkout remains disabled until the deferred webhook and payment acceptance.
+
+
 ## Commerce and credits update, 2026-12-20
 
 Checkout confirmation verifies the signed Razorpay response against a server-created order and independently queries captured provider status before activating premium. Signed raw-body webhooks can reconcile captures when the client closes. Checkout remains disabled by default until keys, webhook, test payment and billing details pass release review. A direct referral produces one ₹100 credit after the referred member's captured purchase passes its refund window; a later renewal consumes one credit before tax. The member website and Flutter app use the same backend purchase and refund records. See `backend/CLIENTS.md` and `plans/features/REFERRALS.md`.

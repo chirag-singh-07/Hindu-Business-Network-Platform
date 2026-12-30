@@ -1,5 +1,19 @@
 # Phase 06 — MEMBERSHIP
 
+## 2026-12-30 purchase UI and active badge
+
+Member web and Flutter show current plans, the exact prepared order total,
+server-confirmed payment outcomes, payment history, status reconciliation, and
+refund requests. The backend returns `badge: "premium"` from `/membership/me`
+only for an active in-period Premium subscription. Visible peer profiles expose
+`membershipBadge: "premium"` under the same rule. Paid membership is distinct
+from staff-reviewed business verification. Checkout remains off until the test
+webhook is configured and signed capture, refund, and renewal-credit paths pass
+merchant acceptance. Backend typecheck, lint, build and all 84 Jest tests
+passed, including active/expired badge cases. Merchant checkout acceptance
+remains open.
+
+
 ## 2026-12-30 Test webhook deferred
 
 The latest HBN release is live. A private test webhook secret file was prepared

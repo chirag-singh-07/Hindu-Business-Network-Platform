@@ -1,5 +1,15 @@
 # Phase 12 — MEMBER WEBSITE
 
+## 2026-12-30 membership purchase screens
+
+The member billing page now shows Free, monthly and annual plans, tax-inclusive
+totals, Premium benefits, exact prepared-order review, payment result states,
+history, reconciliation and refund requests. My profile and visible peer
+profiles show a server-derived active Premium badge. Checkout stays disabled
+until the deferred test webhook is configured and accepted. Signed-in browser
+payment acceptance is pending. Typecheck, lint and production build passed.
+
+
 ## 2026-12-30 VPS release
 
 Member website release `9b5a21e` is live with blue light/dark styling and the

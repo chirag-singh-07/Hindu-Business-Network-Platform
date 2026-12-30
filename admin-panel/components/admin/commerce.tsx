@@ -14,6 +14,7 @@ type Settings = {
   revision: number; monthlyAmountMinor: number; annualDiscountPercent: number;
   taxPercent: number; refundDays: number; whatsappNumber: string;
   checkoutEnabled: boolean; checkoutAvailable: boolean;
+  providerReady: boolean; provider: string;
 }
 type Payment = {
   id: string; userId: string; interval: string; totalMinor: number;
@@ -38,7 +39,7 @@ function SettingsForm({ initial, saved }: { initial: Settings; saved: () => void
         taxPercent: Number(form.get("tax")),
         refundDays: Number(form.get("refund")),
         whatsappNumber: String(form.get("whatsapp")).trim(),
-        checkoutEnabled: form.get("enabled") === "on",
+        checkoutEnabled: initial.providerReady ? form.get("enabled") === "on" : initial.checkoutEnabled,
       })
       saved()
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save settings.") }
@@ -52,8 +53,9 @@ function SettingsForm({ initial, saved }: { initial: Settings; saved: () => void
       <Field><FieldLabel htmlFor="tax">Tax (%)</FieldLabel><Input id="tax" name="tax" type="number" min="0" max="50" step="1" required defaultValue={initial.taxPercent} disabled={busy} /></Field>
       <Field><FieldLabel htmlFor="refund">Refund request window (days)</FieldLabel><Input id="refund" name="refund" type="number" min="0" max="180" step="1" required defaultValue={initial.refundDays} disabled={busy} /><FieldDescription>New prices and terms apply to new orders. Existing payments retain their original terms.</FieldDescription></Field>
       <Field><FieldLabel htmlFor="whatsapp">Official WhatsApp number</FieldLabel><Input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" maxLength={15} pattern="[1-9][0-9]{7,14}" placeholder="Country code and number, without +" defaultValue={initial.whatsappNumber} disabled={busy} /><FieldDescription>Leave empty to hide public WhatsApp contact buttons.</FieldDescription></Field>
-      <Field><div className="flex items-center gap-3"><input id="enabled" name="enabled" type="checkbox" className="size-5 accent-primary" defaultChecked={initial.checkoutEnabled} disabled={busy} /><FieldLabel htmlFor="enabled">Enable paid checkout</FieldLabel></div></Field>
-      <FieldDescription>Server credentials must be configured before enabling checkout. Never enter payment secrets here.</FieldDescription>
+      <Field><div className="flex items-center gap-3"><input id="enabled" name="enabled" type="checkbox" className="size-5 accent-primary" defaultChecked={initial.checkoutEnabled} disabled={busy || !initial.providerReady} /><FieldLabel htmlFor="enabled">Enable paid checkout</FieldLabel></div></Field>
+      {!initial.providerReady && <Alert><AlertTitle>Payment setup incomplete</AlertTitle><AlertDescription>Checkout remains off until the server has matching provider credentials and a webhook secret. Never enter payment secrets here.</AlertDescription></Alert>}
+      {initial.providerReady && <FieldDescription>Provider credentials are present. Verify test checkout and webhook delivery before enabling member purchases.</FieldDescription>}
       <Button disabled={busy} type="submit">{busy && <Spinner data-icon="inline-start" />}Save settings</Button>
     </FieldGroup>
   </form>

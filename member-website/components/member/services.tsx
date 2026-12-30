@@ -1,5 +1,6 @@
 "use client";
 import { Billing } from "./billing";
+import { Check, Crown } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/ui/toast-provider";
 import {
@@ -277,15 +278,6 @@ export function Account({
     </>
   );
 }
-type Catalog = {
-  code: string;
-  displayName: string;
-  version: number;
-  entitlements: string[];
-  priceAmountMinor: number;
-  currencyCode: string | null;
-  billingInterval: string | null;
-};
 const features: Record<string, string> = {
   "chat.send": "Direct messages",
   "contact.view.premium": "Premium contact access",
@@ -293,41 +285,32 @@ const features: Record<string, string> = {
 };
 export function Membership() {
   const r = useData<Plan>("/membership/me");
-  const plans = useData<Catalog[]>("/membership/plans");
   return (
-    <>
+    <div className="grid gap-5">
       <Title
         title="Membership"
-        refresh={() => {
-          r.refresh();
-          plans.refresh();
-        }}
+        refresh={r.refresh}
       />
       <State {...r}>
         {r.data && (
           <Card>
-            <CardHeader>
-              <CardTitle>Current plan</CardTitle>
-              <CardDescription>
-                {r.data.planCode} ·{" "}
-                {r.data.subscriptionStatus === "none"
-                  ? "No subscription"
-                  : r.data.subscriptionStatus.replaceAll("_", " ")}
-              </CardDescription>
+            <CardHeader className="gap-3">
+              <Badge className="w-fit" variant={r.data.tier === "premium" ? "default" : "secondary"}>
+                {r.data.tier === "premium" ? <><Crown /> Premium member</> : "Free member"}
+              </Badge>
+              <CardTitle className="text-2xl">{r.data.tier === "premium" ? "Your Premium membership is active" : "Your free membership is active"}</CardTitle>
+              <CardDescription>{r.data.tier === "premium" ? "Your badge and benefits stay active through the current membership period." : "Explore Premium plans below when you are ready to grow your network."}</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-3">
-              <div>
-                <Badge>{r.data.tier}</Badge>
-              </div>
+            <CardContent className="grid gap-3 text-sm">
               {r.data.currentPeriodEnd && (
-                <p>Period ends {date(r.data.currentPeriodEnd)}</p>
+                <p className="font-medium">Current period ends {date(r.data.currentPeriodEnd)}</p>
               )}
               {r.data.entitlements.map((e) => (
-                <p key={e}>{features[e] ?? e}</p>
+                <p key={e} className="flex items-center gap-2"><Check className="size-4 text-primary" aria-hidden="true" />{features[e] ?? e}</p>
               ))}
               {!r.data.entitlements.length && (
                 <p className="text-sm text-muted-foreground">
-                  No premium features active.
+                  Your basic profile and community access remain available.
                 </p>
               )}
             </CardContent>
@@ -335,32 +318,7 @@ export function Membership() {
         )}
       </State>
       <Billing onPaid={r.refresh} />
-      <h2 className="text-xl font-semibold">Community plans</h2>
-      <State {...plans}>
-        {plans.data?.map((p) => (
-          <Card key={p.code + p.version}>
-            <CardHeader>
-              <CardTitle>{p.displayName}</CardTitle>
-              <CardDescription>
-                {p.currencyCode
-                  ? new Intl.NumberFormat(undefined, {
-                      style: "currency",
-                      currency: p.currencyCode,
-                    }).format(p.priceAmountMinor / 100)
-                  : "Free"}{" "}
-                {p.billingInterval}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm">
-                {p.entitlements.map((e) => features[e] ?? e).join(" · ") ||
-                  "Community feed, profiles and connections"}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </State>
-    </>
+    </div>
   );
 }
 type Draft = {

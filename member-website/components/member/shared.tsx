@@ -36,6 +36,7 @@ import { memberApiFetch } from "@/lib/member-session";
 export type Page<T> = { items: T[]; nextCursor: string | null };
 export type Profile = {
   displayName: string;
+  membershipBadge?: "premium" | null;
   headline?: string;
   bio?: string;
   city?: string;

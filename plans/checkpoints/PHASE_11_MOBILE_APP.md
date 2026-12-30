@@ -1,5 +1,17 @@
 # Phase 11 — Flutter Mobile App Integration
 
+## 2026-12-30 membership purchase screens
+
+The Billing screen now shows Free, monthly and annual plans; active Premium
+status; the exact prepared Razorpay order including tax and renewal credit;
+confirmed, pending and failed result states; history; sync; and refund requests.
+Dashboard and Settings lead directly to it. Own and peer profiles show the
+server-derived paid badge separately from business review. Checkout remains
+disabled by the backend until the deferred webhook and payment tests pass.
+Flutter analysis, all 78 tests, and the Android debug build passed.
+Physical device payment acceptance remains open.
+
+
 ## 2026-12-29 session-loading polish
 
 - [x] Show the existing HBN logo immediately with an isolated, inexpensive animated halo.

@@ -65,6 +65,7 @@ class _MyProfileState extends State<MyProfile> {
   final cursors = <String, String?>{};
   final pending = <String>{}, failed = <String>{};
   bool about = false;
+  String? ownMembershipBadge;
   @override
   void initState() {
     super.initState();
@@ -76,9 +77,25 @@ class _MyProfileState extends State<MyProfile> {
     await Future.wait([
       load(member),
       load(business),
+      if (mine) loadMembership(),
       loadPage('posts'),
       if (mine) ...[loadPage('followers'), loadPage('following')],
     ]);
+  }
+
+  Future<void> loadMembership() async {
+    try {
+      final current = await widget.api.session.get('membership/me');
+      if (mounted) {
+        setState(
+          () => ownMembershipBadge = current['tier'] == 'premium'
+              ? 'premium'
+              : null,
+        );
+      }
+    } on Problem {
+      if (mounted) setState(() => ownMembershipBadge = null);
+    }
   }
 
   Future<void> loadPage(String key, {bool more = false}) async {
@@ -340,6 +357,23 @@ class _MyProfileState extends State<MyProfile> {
               ),
             ),
           ),
+          if ((mine ? ownMembershipBadge : data?['membershipBadge']) ==
+              'premium') ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(
+                avatar: Icon(
+                  CupertinoIcons.star_circle_fill,
+                  size: 18,
+                  color: c.primary,
+                ),
+                label: const Text('Premium member'),
+                backgroundColor: c.primaryContainer,
+                side: BorderSide.none,
+              ),
+            ),
+          ],
           if (headline.isNotEmpty)
             Text(
               headline,

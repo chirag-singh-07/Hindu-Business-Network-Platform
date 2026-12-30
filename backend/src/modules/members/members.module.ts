@@ -7,6 +7,7 @@ import { ReferralsController } from './referrals.controller';
 import { MembersRoleGuard } from './members-role.guard';
 import { MembersService } from './members.service';
 import { IdentityModule } from '../identity/identity.module';
+import { MembershipModule } from '../membership/membership.module';
 import { User, UserSchema } from '../identity/schemas/user.schema';
 import { ReferralCredit, ReferralCreditSchema } from '../commerce/referral-credit.schema';
 import {
@@ -21,6 +22,7 @@ import {
 @Module({
   imports: [
     IdentityModule,
+    MembershipModule,
     MongooseModule.forFeature([
       { name: 'MemberBlock', schema: blockSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },

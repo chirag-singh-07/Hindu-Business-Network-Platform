@@ -16,7 +16,7 @@ import 'auth/gate.dart';
 import 'feed/feed.dart';
 import 'directory/directory.dart';
 import 'dashboard/dashboard_page.dart';
-import 'profile/account_info.dart';
+import 'profile/billing_page.dart';
 import 'profile/business_leads_page.dart';
 import 'profile/city_groups_page.dart';
 import 'profile/connections_page.dart';
@@ -208,7 +208,7 @@ class _HomeState extends State<Home> {
       case DashboardAction.education:
         await openPage(EducationPage(session));
       case DashboardAction.membership:
-        await openPage(AccountInfo(session, membership: true));
+        await openPage(BillingPage(session));
       case DashboardAction.saved:
       case DashboardAction.myPosts:
         if (action == DashboardAction.myPosts &&

@@ -11,17 +11,20 @@ describe('MembersService peer profile visibility', () => {
   const businessProfiles = { findOne: jest.fn() };
   const users = { exists: jest.fn() };
   const blocks = { exists: jest.fn() };
+  const membership = { getCurrentMembership: jest.fn() };
   const service = new MembersService(
     memberProfiles as never,
     businessProfiles as never,
     users as never,
     {} as never,
     blocks as never,
+    membership as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
     blocks.exists.mockResolvedValue(null);
+    membership.getCurrentMembership.mockResolvedValue({ tier: 'free' });
   });
 
   it('hides a member profile when its owner is not active', async () => {
@@ -83,6 +86,9 @@ describe('MembersService peer profile visibility', () => {
     expect(view).toMatchObject({ userId: userId.toString(), displayName: 'Public Name' });
     expect(view).not.toHaveProperty('fullName');
     expect(view).not.toHaveProperty('city');
+    expect(view.membershipBadge).toBeNull();
+    membership.getCurrentMembership.mockResolvedValue({ tier: 'premium' });
+    await expect(service.getMemberProfile(userId.toString())).resolves.toMatchObject({ membershipBadge: 'premium' });
   });
 
   it('looks up a business picture by the signed-in owner only', async () => {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   BriefcaseBusiness,
+  Crown,
   Grid3X3,
   MapPin,
   Pencil,
@@ -16,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { memberApiFetch } from "@/lib/member-session";
 import { Account } from "./services";
-import { State, useData, useList, type Page, type Profile } from "./shared";
+import { State, useData, useList, type Page, type Plan, type Profile } from "./shared";
 import { Story, type Post } from "./story";
 
 type Business = {
@@ -108,11 +109,13 @@ function ProfileCanvas({
   profile,
   me,
   peerId,
+  ownBadge,
   children,
 }: {
   profile: ReturnType<typeof useData<Profile | null>>;
   me: string;
   peerId?: string;
+  ownBadge?: "premium" | null;
   children?: ReactNode;
 }) {
   const own = !peerId;
@@ -153,6 +156,7 @@ function ProfileCanvas({
     .filter(Boolean)
     .join(", ");
   const selectedPost = posts.data?.items.find((post) => post.id === selected);
+  const premium = own ? ownBadge === "premium" : profile.data?.membershipBadge === "premium";
 
   if (profile.loading || profile.error)
     return (
@@ -211,6 +215,7 @@ function ProfileCanvas({
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                 {name}
               </h1>
+              {premium && <Badge><Crown /> Premium member</Badge>}
               {business.data?.verificationStatus === "verified" && (
                 <Badge variant="secondary">
                   <ShieldCheck /> Verified business
@@ -470,7 +475,8 @@ export function OwnProfile({
   profile: ReturnType<typeof useData<Profile | null>>;
   me: string;
 }) {
-  return <ProfileCanvas profile={profile} me={me} />;
+  const membership = useData<Plan>("/membership/me");
+  return <ProfileCanvas profile={profile} me={me} ownBadge={membership.data?.tier === "premium" ? "premium" : null} />;
 }
 
 export function PeerProfile({

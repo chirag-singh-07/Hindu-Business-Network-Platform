@@ -1,3 +1,12 @@
+# 2026-12-30 — Membership purchase and badge UI
+
+Added server-derived active Premium badges to own and peer profiles. Refined
+member web and Flutter plan, exact-order review, checkout, payment result,
+payment history, and refund screens. Admin settings now show provider readiness
+before enabling checkout. Added focused membership and Flutter widget tests.
+Live checkout stays disabled pending the deferred Razorpay test webhook and
+end-to-end acceptance.
+
 # 2026-12-30 — City event reports and reminders
 
 Added a staff-only city group activity report and a one-time, in-app event

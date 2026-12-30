@@ -1,5 +1,22 @@
 # Current Status and AI Handoff
 
+## 2026-12-30 — Membership purchase UI and active badge, local work
+
+The member website and Flutter app now show Free, monthly, and annual plans with
+server prices, tax, refund terms, and server-reported Premium benefits. Both
+prepare an owner-scoped order and show its exact final total, including any
+eligible direct-referral credit, before opening Razorpay. They show confirmed,
+pending, and failed results, payment history, status checks, and refund actions.
+The admin commerce screen blocks the checkout switch while the provider is not
+ready. Own and peer member profiles display a paid Premium badge only while the
+backend reports an active in-period subscription; the separate business review
+badge is unchanged. The live checkout remains disabled until the owner adds the
+deferred Razorpay test webhook and the payment flow is accepted end to end.
+Backend typecheck, lint, build and all 84 Jest tests passed. Member and admin
+typecheck, lint and production builds passed. Flutter analysis and all 78
+widget/unit tests and Android debug build passed. No merchant payment was
+created or production checkout enabled.
+
 ## 2026-12-30 — City event reminders and staff reporting, local slice
 
 Staff can see per-city-group live joined member, event, going and attended

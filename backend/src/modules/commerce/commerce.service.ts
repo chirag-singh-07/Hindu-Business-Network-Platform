@@ -71,6 +71,7 @@ export class CommerceService {
     const config = await this.config();
     return {
       ...config, provider: this.gateway.name,
+      providerReady: this.gateway.ready(),
       checkoutAvailable: config.checkoutEnabled && this.gateway.ready(),
       plans: [quote(config, 'monthly'), quote(config, 'annual')],
       entitlements: [...PREMIUM_ENTITLEMENTS],
