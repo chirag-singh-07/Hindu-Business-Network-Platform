@@ -10,6 +10,9 @@
 - [x] Focused service tests, disposable replica-set HTTP test, 82 backend
   tests, web typecheck/lint/build, Flutter analysis/widget tests and Android
   debug APK passed.
+- [x] Deployed `6ea3e0e` with HBN-only updater; four HBN services active and
+  public endpoints healthy. No production reminder was sent because there are
+  no live public city groups yet.
 - [ ] Phone push and original notification sound in the app; Firebase project
   configuration and sound export are unavailable.
 - [ ] Physical Android and iOS acceptance.

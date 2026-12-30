@@ -8,8 +8,12 @@ group, staff can send one durable in-app reminder per currently registered
 member 1–48 hours before its start. Repeating the action creates no duplicate
 notice. Member web and Flutter notification inboxes label the reminder and
 open City groups. Public invitation links and free-account RSVP are already
-live. This slice has not yet been deployed. Razorpay Test Mode webhook setup
-was deferred by the owner, so checkout stays disabled. Phone push also awaits
+live. This slice was deployed as `6ea3e0e` to
+`/srv/hbn/releases/6ea3e0e-04jbfzer`. All four HBN user services were active;
+API health, public city groups, landing city groups, member login and admin
+login returned HTTP 200. The public catalog reported checkout unavailable.
+Razorpay Test Mode webhook setup was deferred by the owner, so checkout stays
+disabled. Phone push also awaits
 a Firebase project and private client/server configuration. The generated
 original notification cue could not be transferred into the project, so it
 is not installed. Android USB device and iOS build acceptance remain open.

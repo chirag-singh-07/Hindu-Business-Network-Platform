@@ -4,7 +4,9 @@ Added a staff-only city group activity report and a one-time, in-app event
 reminder for registered attendees. Member web and Flutter inboxes display it
 and lead to City groups. Added focused tests and an isolated HTTP acceptance
 covering count projection, reminder timing and duplicate prevention. No
-external push or email is sent.
+external push or email is sent. Deployed as `6ea3e0e`; all four HBN services
+were active and public API, landing, member and admin checks returned 200.
+Checkout remained disabled.
 
 # 2026-12-30 — Live HBN networking release
 
