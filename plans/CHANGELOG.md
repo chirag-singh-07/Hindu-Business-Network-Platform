@@ -1,10 +1,3 @@
-# 2026-12-31 — Local creative skill installation
-
-Installed the user-provided Survival Story Studio v3 archive in the project's
-`.agents/skills/` folder. Added a Git ignore rule for its private reference
-media. Verified the skill files and references without running its scripts.
-No product code or VPS deployment changed.
-
 # 2026-12-30 — Membership member website release
 
 Deployed the existing member membership screens, active paid badge API, and

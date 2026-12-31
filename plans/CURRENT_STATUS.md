@@ -1,18 +1,5 @@
 # Current Status and AI Handoff
 
-## 2026-12-31 — Local Survival Story Studio skill
-
-Installed the user-provided Survival Story Studio v3 skill under
-`.agents/skills/survival-story-studio/` with its 35 archived files. Its bundled
-reference media is marked private by the package, so the complete skill folder
-is excluded from Git by `.gitignore` and remains local to this workstation.
-Verified `SKILL.md`, install notes, references and assets exist and Git ignores
-the folder. The archive was inspected before extraction; bundled scripts and
-media were not executed. No HBN application code or runtime changed, so app
-typecheck, lint, build and tests were not applicable. A new Codex session may
-be needed to discover the locally installed skill.
-
-
 ## 2026-12-30 — Membership member website release
 
 The existing membership purchase and badge work from `246a78c` was deployed

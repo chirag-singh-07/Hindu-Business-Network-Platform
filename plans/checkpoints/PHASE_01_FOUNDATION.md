@@ -1,14 +1,5 @@
 # Phase 01 — Foundation and Backend Scaffold
 
-## 2026-12-31 local skill setup
-
-The user-provided Survival Story Studio v3 skill is installed locally in
-`.agents/skills/survival-story-studio/`. Its 35 files include private reference
-media, so `.gitignore` excludes the whole folder from the public repository.
-The skill manifest, install notes, references and assets were checked. No HBN
-runtime, API, schema or dependency changed; application checks were not needed.
-
-
 ## 2026-12-20 deployed public requirements
 
 The four-service VPS release of commit `8cecf96` passed health checks. Public `/api/v1/requirements/public` and `/requirements` returned 200; the live list is empty. Owner/admin requirement routes returned 401 without authentication. Public content and signed-in review behavior need acceptance once records exist.
