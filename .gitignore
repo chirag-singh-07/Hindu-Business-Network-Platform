@@ -27,3 +27,6 @@ atlas-credentials.env
 **/.idea/
 **/.DS_Store
 **/Thumbs.db
+
+# Locally installed skill with private reference media
+.agents/skills/survival-story-studio/
