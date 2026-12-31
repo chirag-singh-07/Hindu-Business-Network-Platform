@@ -1,7 +1,7 @@
-import { Body, Controller, ForbiddenException, Get, Headers, Inject, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, Headers, Inject, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { AuthGuard } from '../identity/auth.guard';
 import { AdminRoleGuard } from '../identity/admin-role.guard';
 import { SuperAdminGuard } from '../admin/super-admin.guard';
@@ -32,6 +32,15 @@ export class CommerceController {
   payments(@Req() req: MemberRequest, @Query('before') before?: string) {
     return this.commerce.list(req.user.id, before);
   }
+  @Get('payments/:id/receipt')
+  @UseGuards(AuthGuard, MembershipRoleGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  async receipt(@Req() req: MemberRequest, @Param('id') id: string, @Res() res: Response) {
+    const file = await this.commerce.receipt(req.user.id, id);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${file.filename}"`,
+      'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+    res.send(file.data);
+  }
   @Post('payments/:id/sync')
   @UseGuards(AuthGuard, MembershipRoleGuard)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
@@ -60,7 +69,7 @@ export class CommerceAdminController {
     return req.user.id;
   }
   @Get('settings') settings(@Req() req: MemberRequest) {
-    this.actor(req); return this.commerce.catalog();
+    this.actor(req); return this.commerce.adminSettings();
   }
   @Patch('settings') update(@Req() req: MemberRequest, @Body() dto: CommerceSettingsDto) {
     return this.commerce.updateConfig(this.actor(req), dto);

@@ -648,3 +648,6 @@ Added a disposable MongoDB replica-set integration suite with synthetic users, s
 # 2026-12-19 — VPS deployment of commerce and referral release
 
 Deployed `563f16f` to all four HBN services and verified public health, commerce pricing, directory, refund, member login and admin login routes. Added the missing HBN landing runtime API configuration on the VPS so dynamic prices and refund days render correctly. The prior HBN release remains available for rollback. Paid checkout remains disabled pending live gateway setup and verification. Hindi support is deferred by owner request.
+# 2026-12-31 — Renewal notices and owner-scoped PDF receipts
+
+Added in-app Premium renewal/expiry notices to the existing web and Flutter inboxes, an authenticated PDF payment receipt endpoint, member web download, and mobile share/save. Super-admin billing settings now store supplier identity fields and snapshot them for new orders. The PDF is labeled a payment receipt, not a GST tax invoice. Live payment and webhook testing remain deferred; checkout was not enabled.

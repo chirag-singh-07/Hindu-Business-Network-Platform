@@ -15,6 +15,7 @@ class _Memory extends Vault {
 class _BillingApi extends Api {
   bool checkoutAvailable = false;
   bool premium = false;
+  List<Json> payments = [];
 
   @override
   Future<Json> call(String path, {Json? body, String? bearer}) async {
@@ -29,7 +30,7 @@ class _BillingApi extends Api {
       };
     }
     if (path == 'commerce/payments') {
-      return {'items': <Json>[], 'nextCursor': null};
+      return {'items': payments, 'nextCursor': null};
     }
     if (path == 'commerce/catalog') {
       return {
@@ -105,6 +106,28 @@ void main() {
     expect(find.text('Tax (18%)'), findsOneWidget);
     expect(find.text('Total to pay'), findsOneWidget);
     expect(find.text('Prepare secure order'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('confirmed payments offer the authenticated PDF receipt', (
+    tester,
+  ) async {
+    api.payments = [
+      {
+        'id': '507f1f77bcf86cd799439011',
+        'interval': 'monthly',
+        'status': 'paid',
+        'totalMinor': 59000,
+        'creditAppliedMinor': 0,
+        'receiptNumber': 'HBN-507F1F77BCF86CD799439011',
+      },
+    ];
+    await tester.pumpWidget(
+      MaterialApp(theme: HbnTheme.light, home: BillingPage(session)),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Save or share receipt'), 200);
+    expect(find.text('Save or share receipt'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

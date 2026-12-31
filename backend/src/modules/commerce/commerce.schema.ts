@@ -11,6 +11,10 @@ export class CommerceSettings {
   @Prop({ required: true }) refundDays!: number;
   @Prop({ default: '' }) whatsappNumber!: string;
   @Prop({ default: false }) checkoutEnabled!: boolean;
+  @Prop({ default: '' }) supplierLegalName!: string;
+  @Prop({ default: '' }) supplierAddress!: string;
+  @Prop({ default: '' }) supplierGstin!: string;
+  @Prop({ default: '' }) supplierSac!: string;
 }
 export const CommerceSettingsSchema = SchemaFactory.createForClass(CommerceSettings);
 
@@ -41,6 +45,7 @@ export class PaymentOrder {
   @Prop({ required: true }) totalMinor!: number;
   @Prop({ required: true }) taxPercent!: number;
   @Prop({ required: true }) refundDays!: number;
+  @Prop({ type: MongoSchema.Types.Mixed, default: null }) supplierSnapshot!: { legalName: string; address: string; gstin: string; sac: string } | null;
   @Prop({ type: Date, default: null }) paidAt!: Date | null;
   @Prop({ type: Date, default: null }) refundRequestedAt!: Date | null;
   @Prop({ type: String, default: null }) refundId!: string | null;

@@ -1,6 +1,28 @@
-import { DEFAULT_COMMERCE, periodEnd, quote, quoteWithCredit } from '../../../src/modules/commerce/commerce.service';
+import { CommerceService, DEFAULT_COMMERCE, periodEnd, quote, quoteWithCredit } from '../../../src/modules/commerce/commerce.service';
 
 describe('commerce terms', () => {
+  it('keeps supplier billing details out of the public catalog', async () => {
+    const settings = { findOne: jest.fn().mockReturnValue({ lean: async () => ({
+      ...DEFAULT_COMMERCE, supplierLegalName: 'Private Supplier', supplierAddress: 'Private Address',
+      supplierGstin: '22AAAAA0000A1Z5', supplierSac: '999999',
+    }) }) };
+    const gateway = { name: 'razorpay', ready: () => false };
+    const service = new CommerceService({} as never, settings as never, {} as never,
+      {} as never, {} as never, {} as never, {} as never, {} as never, gateway as never);
+    const catalog = await service.catalog();
+    expect(JSON.stringify(catalog)).not.toContain('Private Supplier');
+    expect(JSON.stringify(catalog)).not.toContain('Private Address');
+    expect(JSON.stringify(catalog)).not.toContain('22AAAAA0000A1Z5');
+  });
+  it('does not expose taxable checkout without supplier tax details', async () => {
+    const settings = { findOne: jest.fn().mockReturnValue({ lean: async () => ({
+      ...DEFAULT_COMMERCE, checkoutEnabled: true,
+    }) }) };
+    const gateway = { name: 'razorpay', ready: () => true };
+    const service = new CommerceService({} as never, settings as never, {} as never,
+      {} as never, {} as never, {} as never, {} as never, {} as never, gateway as never);
+    expect((await service.catalog()).checkoutAvailable).toBe(false);
+  });
   it('calculates the approved monthly and discounted annual totals in minor units', () => {
     expect(quote(DEFAULT_COMMERCE, 'monthly')).toEqual({
       interval: 'monthly', subtotalMinor: 50000, taxMinor: 9000,

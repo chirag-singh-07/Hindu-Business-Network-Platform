@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../auth/session.dart';
 import '../core/member_widgets.dart';
@@ -85,6 +86,41 @@ class _BillingPageState extends State<BillingPage> {
       if (mounted) setState(() => error = problem.message);
     } finally {
       if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> shareReceipt(Json order) async {
+    final id = order['id'] as String?;
+    final number = order['receiptNumber'] as String?;
+    if (id == null || number == null) return;
+    setState(() => busy = true);
+    try {
+      final bytes = await widget.session.bytes('commerce/payments/$id/receipt');
+      if (!mounted) return;
+      final box = context.findRenderObject() as RenderBox?;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              bytes,
+              mimeType: 'application/pdf',
+              name: '$number.pdf',
+            ),
+          ],
+          fileNameOverrides: ['$number.pdf'],
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } on Problem catch (problem) {
+      if (mounted) setState(() => error = problem.message);
+    } on Object {
+      if (mounted) {
+        setState(() => error = 'Could not open the share options. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -759,6 +795,12 @@ class _BillingPageState extends State<BillingPage> {
                     SelectableText(
                       order['receiptNumber'] as String,
                       style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  if (order['receiptNumber'] is String)
+                    TextButton.icon(
+                      onPressed: busy ? null : () => shareReceipt(order),
+                      icon: const Icon(CupertinoIcons.arrow_down_doc),
+                      label: const Text('Save or share receipt'),
                     ),
                   if (amount(order, 'creditAppliedMinor') > 0)
                     Text(

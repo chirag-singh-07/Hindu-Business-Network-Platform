@@ -10,6 +10,7 @@ import 'reviews_page.dart';
 import 'business_leads_page.dart';
 import 'city_groups_page.dart';
 import 'education_page.dart';
+import 'billing_page.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage(this.model, {super.key});
@@ -94,6 +95,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
     'event-reminder' => 'Event coming up',
     'education-approved' => 'Learning credits approved',
     'education-rejected' => 'Learning review changed',
+    'membership-renewal-week' => 'Membership renewal',
+    'membership-renewal-day' => 'Membership renewal',
+    'membership-expired' => 'Membership expired',
     _ => 'New message',
   };
 
@@ -105,6 +109,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
     'event-reminder' => CupertinoIcons.calendar,
     'education-approved' => CupertinoIcons.check_mark_circled,
     'education-rejected' => CupertinoIcons.book,
+    'membership-renewal-week' => CupertinoIcons.creditcard,
+    'membership-renewal-day' => CupertinoIcons.creditcard,
+    'membership-expired' => CupertinoIcons.creditcard,
     _ => CupertinoIcons.chat_bubble,
   };
 
@@ -290,6 +297,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
         context,
         CupertinoPageRoute(
           builder: (_) => EducationPage(widget.model.api.session),
+        ),
+      );
+    } else if ((item['kind'] as String? ?? '').startsWith('membership-')) {
+      await Navigator.push<void>(
+        context,
+        CupertinoPageRoute(
+          builder: (_) => BillingPage(widget.model.api.session),
         ),
       );
     } else if (item['kind'] == 'message') {

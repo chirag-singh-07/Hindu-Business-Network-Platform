@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -11,6 +12,47 @@ class Problem implements Exception {
 }
 
 class Api {
+  Future<Uint8List> bytes(String path, {required String bearer}) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.getUrl(
+        Uri.parse('https://api.hindubusinessnetwork.in/api/v1/$path'),
+      );
+      request.headers.set('X-Client-Type', 'mobile');
+      request.headers.set('Authorization', 'Bearer $bearer');
+      final response = await request.close().timeout(
+        const Duration(seconds: 25),
+      );
+      if (response.statusCode == 401) {
+        throw const Problem('Sign in again.', 401);
+      }
+      if (response.statusCode != 200 ||
+          response.headers.contentType?.mimeType != 'application/pdf') {
+        throw Problem(
+          'The receipt is unavailable. Try again shortly.',
+          response.statusCode,
+        );
+      }
+      final output = BytesBuilder(copy: false);
+      await for (final chunk in response.timeout(const Duration(seconds: 25))) {
+        output.add(chunk);
+        if (output.length > 2000000) {
+          throw const Problem('The receipt is too large to open.');
+        }
+      }
+      return output.takeBytes();
+    } on Problem {
+      rethrow;
+    } on Object {
+      throw const Problem(
+        'Could not reach HBN. Check your connection and try again.',
+      );
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   Future<Json> call(String path, {Json? body, String? bearer}) =>
       _call(path, body: body, bearer: bearer);
   Future<Json> mutate(
@@ -117,6 +159,8 @@ class Session {
   void Function()? onExpired;
   Future<Json> get(String path) =>
       authorized((token) => api.call(path, bearer: token));
+  Future<Uint8List> bytes(String path) =>
+      authorized((token) => api.bytes(path, bearer: token));
   Future<Json> post(String path, Json body) =>
       authorized((token) => api.call(path, bearer: token, body: body));
   Future<Json> put(String path, Json body) => authorized(

@@ -197,3 +197,8 @@ Next: verify Resend sender-domain ownership and live email delivery, review secu
 ## 2026-12-19 member billing
 
 Membership now reads the commerce catalog, shows before-tax and total prices, starts a Razorpay checkout only when server-enabled, checks captured payment status through the backend, lists payment records and submits refund requests. The refund policy link redirects to the public site. No live gateway keys or test payment were used. Checkout is disabled by default.
+## 2026-12-31 payment receipt and renewal notices
+
+The member billing page downloads the backend-issued authenticated PDF instead of serializing a client-made JSON record. The notification inbox links Premium renewal/expiry notices to Membership. Signed-in browser acceptance remains pending.
+
+Member website typecheck, lint and production build passed. Live signed-in receipt download remains untested because checkout is disabled and no live paid order was created.

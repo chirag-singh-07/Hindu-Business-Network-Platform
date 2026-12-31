@@ -1,5 +1,11 @@
 # Current Status and AI Handoff
 
+## 2026-12-31 — Renewal notices and payment receipt, local work
+
+The backend creates period-scoped, duplicate-safe Premium renewal/expiry notices when a member opens the activity inbox (7 days, 24 hours, or after expiry). The member website and Flutter inboxes link these to membership. Confirmed owner-scoped payments now have a server-generated PDF receipt; website download and mobile share/save use the authenticated endpoint. Super-admin commerce settings now accept supplier legal name, address, GSTIN and SAC, and new orders retain a supplier snapshot. These fields are restricted to the admin settings response. Taxable checkout requires all four supplier fields. The receipt is explicitly **not** a GST tax invoice; GST invoice numbering, tax split/place-of-supply, recipient requirements and legal review remain open. Checkout remains disabled pending Razorpay Test Mode webhook setup and acceptance. No live payment or VPS deployment occurred in this slice. Next: finish the GST invoice policy and numbering model, configure the deferred test webhook, then run a signed-in test purchase and refund acceptance.
+
+Backend typecheck, lint, production build and ten focused commerce/receipt/notice tests passed; the earlier full Jest suite passed before the final notice-filter refinement. Member and admin typecheck, lint and production builds passed. Flutter analysis, 78 existing tests, the focused receipt widget test, and the Android debug build passed. No live payment was created.
+
 ## 2026-12-30 — Membership member website release
 
 The existing membership purchase and badge work from `246a78c` was deployed

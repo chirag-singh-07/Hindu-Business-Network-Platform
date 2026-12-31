@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsInt, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 export class CommerceSettingsDto {
   @IsInt() @Min(0) revision!: number;
   @IsInt() @Min(100) @Max(10000000) monthlyAmountMinor!: number;
@@ -7,6 +7,10 @@ export class CommerceSettingsDto {
   @IsInt() @Min(0) @Max(180) refundDays!: number;
   @IsString() @Matches(/^$|^[1-9][0-9]{7,14}$/) whatsappNumber!: string;
   @IsBoolean() checkoutEnabled!: boolean;
+  @IsOptional() @IsString() @MaxLength(120) supplierLegalName?: string;
+  @IsOptional() @IsString() @MaxLength(300) supplierAddress?: string;
+  @IsOptional() @IsString() @Matches(/^$|^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/) supplierGstin?: string;
+  @IsOptional() @IsString() @Matches(/^$|^[0-9]{4,8}$/) supplierSac?: string;
 }
 export class CheckoutDto {
   @IsIn(['monthly', 'annual']) interval!: 'monthly' | 'annual';

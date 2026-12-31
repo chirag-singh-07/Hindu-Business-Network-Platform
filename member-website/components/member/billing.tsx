@@ -12,6 +12,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/components/ui/toast-provider";
+import { memberApiFetch } from "@/lib/member-session";
 
 type Interval = "monthly" | "annual";
 type Quote = { interval: Interval; subtotalMinor: number; taxMinor: number; totalMinor: number };
@@ -141,11 +142,16 @@ export function Billing({ onPaid }: { onPaid: () => void }) {
     finally { setBusy(false); }
   }
 
-  function downloadRecord(payment: Payment) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payment, null, 2)], { type: "application/json" }));
-    const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = `${payment.receiptNumber ?? payment.id}.json`; anchor.click();
-    URL.revokeObjectURL(url);
+  async function downloadRecord(payment: Payment) {
+    setError("");
+    try {
+      const response = await memberApiFetch(`/commerce/payments/${payment.id}/receipt`);
+      if (!response.ok) throw new Error("Could not download the payment receipt.");
+      const url = URL.createObjectURL(await response.blob());
+      const anchor = document.createElement("a");
+      anchor.href = url; anchor.download = `${payment.receiptNumber ?? payment.id}.pdf`; anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not download the payment receipt."); }
   }
 
   const monthly = catalog.data?.plans.find((plan) => plan.interval === "monthly");
@@ -189,7 +195,7 @@ export function Billing({ onPaid }: { onPaid: () => void }) {
 
     <Card><CardHeader><CardTitle>Payments & records</CardTitle><CardDescription>Check a pending order before starting another purchase.</CardDescription></CardHeader><CardContent className="grid gap-3"><State {...payments}>{payments.data?.items.length === 0 && <p className="text-sm text-muted-foreground">No payments yet. Your free membership remains available.</p>}{payments.data?.items.map((payment) => <Card key={payment.id}><CardHeader><div className="flex flex-wrap items-center justify-between gap-2"><CardTitle>{payment.interval === "annual" ? "Annual" : "Monthly"} Premium</CardTitle><Badge variant="secondary">{payment.status.replaceAll("_", " ")}</Badge></div><CardDescription>{payment.receiptNumber ?? `Order ${payment.id}`}</CardDescription></CardHeader><CardContent className="grid gap-3"><p className="text-lg font-semibold">{money(payment.totalMinor)}</p>{payment.creditAppliedMinor > 0 && <p className="text-sm text-muted-foreground">Referral credit applied: {money(payment.creditAppliedMinor)}</p>}
       {payment.status === "pending" && <div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void checkStatus(payment)}><RefreshCw data-icon="inline-start" />Check status</Button><Button variant="outline" disabled={busy || !ready || !catalog.data?.checkoutAvailable} onClick={() => { setBusy(true); openCheckout(payment); }}>Resume checkout</Button></div>}
-      {payment.receiptNumber && <Button variant="outline" className="w-fit" onClick={() => downloadRecord(payment)}><ReceiptText data-icon="inline-start" />Download payment record</Button>}
+      {payment.receiptNumber && <Button variant="outline" className="w-fit" onClick={() => void downloadRecord(payment)}><ReceiptText data-icon="inline-start" />Download payment receipt</Button>}
       {payment.status === "paid" && <form onSubmit={(event) => void requestRefund(payment, event)}><FieldGroup><Field><FieldLabel htmlFor={`reason-${payment.id}`}>Reason for refund</FieldLabel><textarea id={`reason-${payment.id}`} name="reason" className="min-h-24 w-full rounded-lg border bg-background p-3 text-sm" placeholder="Tell us why you are requesting a refund" required minLength={5} maxLength={500} disabled={busy} /></Field><Button type="submit" variant="outline" disabled={busy}>Request refund</Button></FieldGroup></form>}
     </CardContent></Card>)}</State></CardContent></Card>
   </section>;

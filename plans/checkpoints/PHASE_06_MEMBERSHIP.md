@@ -108,3 +108,8 @@ Payment provider, prices/currency, tax, renewal, grace, cancellation/refund, and
 
 ## Next phase dependency
 Next: review effective-tier edge cases; then get provider/commercial/audit decisions before implementing checkout, webhooks, subscription mutations, or premium grants. Keep Phase 03 profile privacy and database runtime verification gates visible. This phase remains incomplete until billing, policy, and applicable client/admin requirements are evidenced or explicitly descoped.
+## 2026-12-31 receipt and reminder slice
+
+Added token-owner scoped `GET /commerce/payments/:id/receipt` for captured orders, with a no-store PDF payment record. Supplier legal name, address, GSTIN and SAC are editable only by a super admin and are snapshotted on newly created orders. Member notification reads create one durable renewal notice per subscription period at the seven-day and one-day windows, and an expiry notice after the period ends. Actual recurring payments are not configured. Tax-invoice compliance and live Razorpay webhook acceptance remain open; checkout stays disabled.
+
+Backend typecheck, lint, build and ten focused commerce/receipt/notice tests passed. Owner-only receipt access, PDF format, public catalog supplier redaction, taxable checkout gating and stable notice keys were covered. Live payment acceptance remains open.

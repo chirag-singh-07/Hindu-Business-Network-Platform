@@ -169,3 +169,8 @@ The backend owns permissions and private field access. Client contracts follow O
 
 ## Next dependency
 Next verify installed app session persistence and gallery publishing with an approved test account. See `../mobile-app/MOBILE_APP_PRD.md` and `../development/RECOMMENDED_AI_SKILLS.md`.
+## 2026-12-31 membership document and notices
+
+The notification inbox labels renewal/expiry notices and opens Billing. Billing retrieves owner-scoped PDF receipt bytes through the renewable bearer session and offers the operating system share/save sheet. No payment credentials are stored on the device. Device acceptance remains pending.
+
+Flutter analysis, the existing 78 tests, the focused three-test billing suite and Android debug APK build passed on Windows. iOS build and device share-sheet acceptance remain open.

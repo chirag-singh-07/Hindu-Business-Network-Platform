@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BellRing, BookOpenCheck, CalendarDays, CalendarX2, Handshake, MessageCircle, Smartphone, Star, UsersRound, type LucideIcon } from "lucide-react";
+import { BellRing, BookOpenCheck, CalendarDays, CalendarX2, Crown, Handshake, MessageCircle, Smartphone, Star, UsersRound, type LucideIcon } from "lucide-react";
 import { useToast } from "@/components/ui/toast-provider";
 import {
   Card,
@@ -22,7 +22,7 @@ type Preferences = {
 };
 type Alert = {
   id: string;
-  kind: "connection" | "review" | "message" | "business-lead" | "event-cancelled" | "event-reminder" | "education-approved" | "education-rejected";
+  kind: "connection" | "review" | "message" | "business-lead" | "event-cancelled" | "event-reminder" | "education-approved" | "education-rejected" | "membership-renewal-week" | "membership-renewal-day" | "membership-expired";
   title?: string;
   createdAt: string;
   seen: boolean;
@@ -37,6 +37,9 @@ const alertIcons = {
   "event-reminder": CalendarDays,
   "education-approved": BookOpenCheck,
   "education-rejected": BookOpenCheck,
+  "membership-renewal-week": Crown,
+  "membership-renewal-day": Crown,
+  "membership-expired": Crown,
 } satisfies Record<Alert["kind"], LucideIcon>;
 function AlertKindIcon({ kind }: { kind: Alert["kind"] }) {
   const Icon = alertIcons[kind];
@@ -83,6 +86,8 @@ export function NotificationCenter() {
         ? "/member/city-groups"
       : kind === "education-approved" || kind === "education-rejected"
         ? "/member/education"
+      : kind.startsWith("membership-")
+        ? "/member/membership"
       : kind === "business-lead"
         ? "/member/business-leads"
       : kind === "review"
@@ -186,6 +191,8 @@ export function NotificationCenter() {
                         ? "Learning review changed"
                       : item.kind === "business-lead"
                         ? "New business lead"
+                      : item.kind.startsWith("membership-")
+                        ? "Membership update"
                       : item.kind === "message"
                         ? "New message"
                         : "New review"}

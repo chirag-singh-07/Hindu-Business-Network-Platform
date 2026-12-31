@@ -5,6 +5,7 @@ import { MembershipModule } from '../membership/membership.module';
 import { User, UserSchema } from '../identity/schemas/user.schema';
 import { BusinessLead, BusinessLeadSchema } from '../business-leads/business-lead.schema';
 import { MemberNotice, MemberNoticeSchema } from './member-notice.schema';
+import { Subscription, SubscriptionSchema } from '../membership/schemas/subscription.schema';
 import {
   Connection,
   ConnectionSchema,
@@ -51,6 +52,7 @@ import { ModerationService } from './moderation.service';
       { name: User.name, schema: UserSchema },
       { name: BusinessLead.name, schema: BusinessLeadSchema },
       { name: MemberNotice.name, schema: MemberNoticeSchema },
+      { name: Subscription.name, schema: SubscriptionSchema },
       { name: MemberProfile.name, schema: MemberProfileSchema },
       { name: Post.name, schema: PostSchema },
       { name: PostComment.name, schema: PostCommentSchema },

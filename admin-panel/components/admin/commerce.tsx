@@ -15,6 +15,7 @@ type Settings = {
   taxPercent: number; refundDays: number; whatsappNumber: string;
   checkoutEnabled: boolean; checkoutAvailable: boolean;
   providerReady: boolean; provider: string;
+  supplierLegalName: string; supplierAddress: string; supplierGstin: string; supplierSac: string;
 }
 type Payment = {
   id: string; userId: string; interval: string; totalMinor: number;
@@ -40,6 +41,10 @@ function SettingsForm({ initial, saved }: { initial: Settings; saved: () => void
         refundDays: Number(form.get("refund")),
         whatsappNumber: String(form.get("whatsapp")).trim(),
         checkoutEnabled: initial.providerReady ? form.get("enabled") === "on" : initial.checkoutEnabled,
+        supplierLegalName: String(form.get("supplierName") ?? "").trim(),
+        supplierAddress: String(form.get("supplierAddress") ?? "").trim(),
+        supplierGstin: String(form.get("supplierGstin") ?? "").trim().toUpperCase(),
+        supplierSac: String(form.get("supplierSac") ?? "").trim(),
       })
       saved()
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save settings.") }
@@ -53,9 +58,14 @@ function SettingsForm({ initial, saved }: { initial: Settings; saved: () => void
       <Field><FieldLabel htmlFor="tax">Tax (%)</FieldLabel><Input id="tax" name="tax" type="number" min="0" max="50" step="1" required defaultValue={initial.taxPercent} disabled={busy} /></Field>
       <Field><FieldLabel htmlFor="refund">Refund request window (days)</FieldLabel><Input id="refund" name="refund" type="number" min="0" max="180" step="1" required defaultValue={initial.refundDays} disabled={busy} /><FieldDescription>New prices and terms apply to new orders. Existing payments retain their original terms.</FieldDescription></Field>
       <Field><FieldLabel htmlFor="whatsapp">Official WhatsApp number</FieldLabel><Input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" maxLength={15} pattern="[1-9][0-9]{7,14}" placeholder="Country code and number, without +" defaultValue={initial.whatsappNumber} disabled={busy} /><FieldDescription>Leave empty to hide public WhatsApp contact buttons.</FieldDescription></Field>
+      <div className="rounded-xl border bg-muted/30 p-4"><h3 className="font-semibold">Billing supplier details</h3><p className="mt-1 text-sm text-muted-foreground">These details are saved with new payment orders. Existing records keep their original snapshot. Receipts remain payment records; tax invoices require a separate GST review.</p></div>
+      <Field><FieldLabel htmlFor="supplierName">Registered legal name</FieldLabel><Input id="supplierName" name="supplierName" maxLength={120} placeholder="Registered business or organization name" defaultValue={initial.supplierLegalName} disabled={busy} /></Field>
+      <Field><FieldLabel htmlFor="supplierAddress">Registered billing address</FieldLabel><Input id="supplierAddress" name="supplierAddress" maxLength={300} placeholder="Street, city, state and postal code" defaultValue={initial.supplierAddress} disabled={busy} /></Field>
+      <Field><FieldLabel htmlFor="supplierGstin">GSTIN</FieldLabel><Input id="supplierGstin" name="supplierGstin" maxLength={15} pattern="[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]" placeholder="Leave blank if not registered" defaultValue={initial.supplierGstin} disabled={busy} /></Field>
+      <Field><FieldLabel htmlFor="supplierSac">Service accounting code</FieldLabel><Input id="supplierSac" name="supplierSac" inputMode="numeric" maxLength={8} pattern="[0-9]{4,8}" placeholder="4 to 8 digits" defaultValue={initial.supplierSac} disabled={busy} /></Field>
       <Field><div className="flex items-center gap-3"><input id="enabled" name="enabled" type="checkbox" className="size-5 accent-primary" defaultChecked={initial.checkoutEnabled} disabled={busy || !initial.providerReady} /><FieldLabel htmlFor="enabled">Enable paid checkout</FieldLabel></div></Field>
       {!initial.providerReady && <Alert><AlertTitle>Payment setup incomplete</AlertTitle><AlertDescription>Checkout remains off until the server has matching provider credentials and a webhook secret. Never enter payment secrets here.</AlertDescription></Alert>}
-      {initial.providerReady && <FieldDescription>Provider credentials are present. Verify test checkout and webhook delivery before enabling member purchases.</FieldDescription>}
+      {initial.providerReady && <FieldDescription>Provider credentials are present. Complete supplier tax fields for taxable checkout, then verify test checkout and webhook delivery before enabling member purchases.</FieldDescription>}
       <Button disabled={busy} type="submit">{busy && <Spinner data-icon="inline-start" />}Save settings</Button>
     </FieldGroup>
   </form>

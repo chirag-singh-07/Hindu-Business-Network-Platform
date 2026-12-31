@@ -10,10 +10,12 @@ import { PREMIUM_ENTITLEMENTS } from '../membership/membership.service';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import { ReferralCredit } from './referral-credit.schema';
 import { CommerceWebhookEvent } from './commerce-webhook.schema';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 export const DEFAULT_COMMERCE = {
   revision: 0, monthlyAmountMinor: 50000, annualDiscountPercent: 20,
   taxPercent: 18, refundDays: 7, whatsappNumber: '', checkoutEnabled: false,
+  supplierLegalName: '', supplierAddress: '', supplierGstin: '', supplierSac: '',
 };
 export function quote(settings: typeof DEFAULT_COMMERCE, interval: 'monthly' | 'annual') {
   const subtotalMinor = interval === 'annual'
@@ -29,6 +31,10 @@ export function quoteWithCredit(settings: typeof DEFAULT_COMMERCE,
   const subtotalMinor = base.subtotalMinor - creditAppliedMinor;
   const taxMinor = Math.round(subtotalMinor * settings.taxPercent / 100);
   return { ...base, subtotalMinor, taxMinor, totalMinor: subtotalMinor + taxMinor, creditAppliedMinor };
+}
+function taxDetailsReady(settings: typeof DEFAULT_COMMERCE) {
+  return settings.taxPercent === 0 || !!(settings.supplierLegalName && settings.supplierAddress &&
+    settings.supplierGstin && settings.supplierSac);
 }
 export function periodEnd(start: Date, interval: string): Date {
   const result = new Date(start);
@@ -65,17 +71,29 @@ export class CommerceService {
       annualDiscountPercent: row.annualDiscountPercent, taxPercent: row.taxPercent,
       refundDays: row.refundDays, whatsappNumber: row.whatsappNumber,
       checkoutEnabled: row.checkoutEnabled,
+      supplierLegalName: row.supplierLegalName ?? '', supplierAddress: row.supplierAddress ?? '',
+      supplierGstin: row.supplierGstin ?? '', supplierSac: row.supplierSac ?? '',
     } : { ...DEFAULT_COMMERCE };
   }
-  async catalog() {
-    const config = await this.config();
+  private catalogView(config: typeof DEFAULT_COMMERCE) {
+    const publicConfig = {
+      revision: config.revision, monthlyAmountMinor: config.monthlyAmountMinor,
+      annualDiscountPercent: config.annualDiscountPercent, taxPercent: config.taxPercent,
+      refundDays: config.refundDays, whatsappNumber: config.whatsappNumber,
+      checkoutEnabled: config.checkoutEnabled,
+    };
     return {
-      ...config, provider: this.gateway.name,
+      ...publicConfig, provider: this.gateway.name,
       providerReady: this.gateway.ready(),
-      checkoutAvailable: config.checkoutEnabled && this.gateway.ready(),
+      checkoutAvailable: config.checkoutEnabled && this.gateway.ready() && taxDetailsReady(config),
       plans: [quote(config, 'monthly'), quote(config, 'annual')],
       entitlements: [...PREMIUM_ENTITLEMENTS],
     };
+  }
+  async catalog() { return this.catalogView(await this.config()); }
+  async adminSettings() {
+    const config = await this.config();
+    return { ...this.catalogView(config), ...config };
   }
   async updateConfig(actor: string, dto: CommerceSettingsDto) {
     if (dto.checkoutEnabled && !this.gateway.ready())
@@ -85,7 +103,15 @@ export class CommerceService {
         const current = await this.settings.findOne({ key: 'hbn' }).session(session);
         if ((current?.revision ?? 0) !== dto.revision)
           throw new ConflictException('Settings changed. Reload before saving.');
-        const settings = { ...dto, revision: dto.revision + 1 };
+        const settings = {
+          ...dto, revision: dto.revision + 1,
+          supplierLegalName: dto.supplierLegalName?.trim() ?? current?.supplierLegalName ?? '',
+          supplierAddress: dto.supplierAddress?.trim() ?? current?.supplierAddress ?? '',
+          supplierGstin: dto.supplierGstin?.trim().toUpperCase() ?? current?.supplierGstin ?? '',
+          supplierSac: dto.supplierSac?.trim() ?? current?.supplierSac ?? '',
+        };
+        if (settings.checkoutEnabled && !taxDetailsReady(settings))
+          throw new BadRequestException('Complete supplier tax details before enabling taxable checkout');
         await this.settings.updateOne({ key: 'hbn' }, { $set: settings }, { upsert: true, session });
         await this.changes.create([{ actorId: id(actor), revision: settings.revision, settings }], { session });
       });
@@ -94,7 +120,7 @@ export class CommerceService {
         throw new ConflictException('Settings changed. Reload before saving.');
       throw error;
     }
-    return this.catalog();
+    return this.adminSettings();
   }
 
   private view(order: PaymentOrder) {
@@ -115,7 +141,7 @@ export class CommerceService {
     const previous = await this.orders.findOne({ userId: owner, requestKey: dto.requestKey });
     if (previous) return this.view(previous);
     const settings = await this.config();
-    if (!settings.checkoutEnabled || !this.gateway.ready())
+    if (!settings.checkoutEnabled || !this.gateway.ready() || !taxDetailsReady(settings))
       throw new ServiceUnavailableException('Paid membership is not available yet');
     if (settings.revision !== dto.settingsRevision)
       throw new ConflictException('Pricing changed. Review the current total before paying.');
@@ -127,6 +153,8 @@ export class CommerceService {
         provider: this.gateway.name, status: 'creating',
         settingsRevision: settings.revision, ...amounts,
         taxPercent: settings.taxPercent, refundDays: settings.refundDays,
+        supplierSnapshot: { legalName: settings.supplierLegalName, address: settings.supplierAddress,
+          gstin: settings.supplierGstin, sac: settings.supplierSac },
       });
     } catch (error) {
       if ((error as { code?: number }).code === 11000) {
@@ -179,6 +207,43 @@ export class CommerceService {
     }).sort({ _id: -1 }).limit(21);
     return { items: rows.slice(0, 20).map(row => this.view(row)),
       nextCursor: rows.length > 20 ? String(rows[19]!._id) : null };
+  }
+
+  async receipt(userId: string, orderId: string) {
+    const order = await this.orders.findOne({ _id: id(orderId), userId: id(userId) });
+    if (!order) throw new NotFoundException('Payment not found');
+    if (!order.paidAt || !['paid', 'refund_requested', 'refunding', 'refunded'].includes(order.status))
+      throw new BadRequestException('A receipt is available only for a completed payment');
+    const buyer = await this.users.findById(order.userId).select('email').lean();
+    const number = `HBN-${String(order._id).toUpperCase()}`;
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage([595, 842]);
+    const regular = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const blue = rgb(0.08, 0.27, 0.58);
+    page.drawRectangle({ x: 0, y: 789, width: 595, height: 53, color: blue });
+    page.drawText('HINDU BUSINESS NETWORK', { x: 42, y: 810, size: 16, font: bold, color: rgb(1, 1, 1) });
+    const clean = (value: string) => value.replace(/[^\x20-\x7E]/g, ' ').slice(0, 85);
+    const line = (label: string, value: string, y: number) => {
+      page.drawText(label, { x: 42, y, size: 10, font: regular, color: rgb(.4, .45, .53) });
+      page.drawText(clean(value), { x: 190, y, size: 10, font: bold, color: rgb(.1, .16, .25) });
+    };
+    page.drawText('Payment receipt', { x: 42, y: 750, size: 22, font: bold, color: blue });
+    page.drawText('This is a payment record, not a GST tax invoice.', { x: 42, y: 726, size: 10, font: regular });
+    line('Receipt number', number, 680);
+    line('Paid on', order.paidAt.toISOString().slice(0, 10), 656);
+    line('Current member email', buyer?.email ?? '', 632);
+    line('Membership', `HBN Premium - ${order.interval}`, 608);
+    line('Provider', order.provider, 584);
+    line('Payment reference', order.paymentId ?? '', 560);
+    line('Plan amount', `INR ${(order.subtotalMinor + (order.creditAppliedMinor ?? 0)) / 100}`, 510);
+    if (order.creditAppliedMinor) line('Referral credit', `INR ${order.creditAppliedMinor / 100}`, 486);
+    line(`Tax charged (${order.taxPercent}%)`, `INR ${order.taxMinor / 100}`, 462);
+    line('Total paid', `INR ${order.totalMinor / 100}`, 426);
+    line('Payment status', order.status.replaceAll('_', ' '), 390);
+    if (order.status === 'refunded') line('Refund reference', order.refundId ?? '', 366);
+    page.drawText('Keep this receipt with your payment records.', { x: 42, y: 70, size: 10, font: regular });
+    return { filename: `${number}.pdf`, data: Buffer.from(await pdf.save()) };
   }
 
   async synchronize(userId: string, orderId: string, expectedPaymentId?: string) {

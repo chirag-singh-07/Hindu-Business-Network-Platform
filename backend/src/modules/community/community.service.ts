@@ -18,7 +18,9 @@ import {
 } from '../connections/schemas/connection.schema';
 import { User, UserRole, UserStatus } from '../identity/schemas/user.schema';
 import { BusinessLead } from '../business-leads/business-lead.schema';
-import { MemberNotice } from './member-notice.schema';
+import { MemberNotice, type MemberNoticeKind } from './member-notice.schema';
+import { Subscription, SubscriptionStatus } from '../membership/schemas/subscription.schema';
+import { createHash } from 'node:crypto';
 import {
   MemberProfile,
   MemberProfileVisibility,
@@ -107,7 +109,30 @@ export class CommunityService {
     @Inject(MembershipService) private readonly membership: MembershipService,
     @Optional() @InjectModel(BusinessLead.name) private readonly leads?: Model<BusinessLead>,
     @Optional() @InjectModel(MemberNotice.name) private readonly notices?: Model<MemberNotice>,
+    @Optional() @InjectModel(Subscription.name) private readonly subscriptions?: Model<Subscription>,
   ) {}
+  private async membershipNotices(me: Types.ObjectId): Promise<Date | null> {
+    if (!this.notices || !this.subscriptions) return null;
+    const subscription = await this.subscriptions.findOne({ userId: me, status: SubscriptionStatus.Active })
+      .select('_id currentPeriodEnd').lean();
+    if (!subscription) return null;
+    const end = subscription.currentPeriodEnd;
+    const remaining = end.getTime() - Date.now();
+    const day = 86400000;
+    const kinds: { kind: 'membership-renewal-week' | 'membership-renewal-day' | 'membership-expired'; title: string }[] = [];
+    if (remaining > day && remaining <= 7 * day)
+      kinds.push({ kind: 'membership-renewal-week', title: 'Premium expires within 7 days. Renew to keep your benefits.' });
+    if (remaining > 0 && remaining <= day)
+      kinds.push({ kind: 'membership-renewal-day', title: 'Premium expires within 24 hours. Renew to keep your benefits.' });
+    if (remaining <= 0 && remaining > -30 * day)
+      kinds.push({ kind: 'membership-expired', title: 'Your Premium period has ended. Renew to restore your benefits.' });
+    for (const notice of kinds) {
+      const digest = createHash('sha256').update(`${subscription._id}:${end.toISOString()}:${notice.kind}`).digest('hex').slice(0, 24);
+      await this.notices.updateOne({ ownerId: me, kind: notice.kind, relatedId: new Types.ObjectId(digest) },
+        { $setOnInsert: { title: notice.title, periodEnd: end } }, { upsert: true });
+    }
+    return end;
+  }
   private async hidden(me: Types.ObjectId) {
     const blocks = await this.blocks
       .find({ $or: [{ owner: me }, { peer: me }] })
@@ -745,6 +770,8 @@ export class CommunityService {
   }
   async alerts(user: string, q: PageDto) {
     const me = oid(user);
+    const membershipPeriodEnd = await this.membershipNotices(me);
+    const membershipKinds: MemberNoticeKind[] = ['membership-renewal-week', 'membership-renewal-day', 'membership-expired'];
     const [prefs, hidden] = await Promise.all([
       this.preferences.findOne({ owner: me }).lean(),
       this.hidden(me),
@@ -780,7 +807,10 @@ export class CommunityService {
         : null,
       this.leads ? this.leads.find({ ...older(q), recipientId: me, senderId: { $nin: hidden } })
         .select('_id createdAt').sort({ _id: -1 }).limit(q.limit + 1) : [],
-      this.notices ? this.notices.find({ ...older(q), ownerId: me })
+      this.notices ? this.notices.find({ ...older(q), ownerId: me, $or: [
+        { kind: { $nin: membershipKinds } },
+        ...(membershipPeriodEnd ? [{ kind: { $in: membershipKinds }, periodEnd: membershipPeriodEnd }] : []),
+      ] })
         .select('_id kind title createdAt').sort({ _id: -1 }).limit(q.limit + 1) : [],
     ]);
     const entries = [
