@@ -174,3 +174,8 @@ Next verify installed app session persistence and gallery publishing with an app
 The notification inbox labels renewal/expiry notices and opens Billing. Billing retrieves owner-scoped PDF receipt bytes through the renewable bearer session and offers the operating system share/save sheet. No payment credentials are stored on the device. Device acceptance remains pending.
 
 Flutter analysis, the existing 78 tests, the focused three-test billing suite and Android debug APK build passed on Windows. iOS build and device share-sheet acceptance remain open.
+## 2027-01-01 timed membership prompt
+
+Home now delays an optional Premium dialog by one minute. It checks current server tier and checkout availability, avoids interrupting another route or a keyboard interaction, and saves the current local day per member when the checkbox is chosen. The CTA opens the existing Billing screen. The dialog is scrollable on compact screens and follows light/dark theme colors.
+
+Flutter analysis and two focused widget tests passed; the Android debug APK built. iOS and physical-device popup acceptance remain open.

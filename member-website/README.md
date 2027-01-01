@@ -2,6 +2,9 @@
 
 # HBN Member Website
 
+When paid checkout is available, a signed-in Free member may see a Premium plans prompt after one minute. It appears once per tab session; “Don’t show again today” is saved for that account on this browser through the local calendar day. The prompt opens `/member/membership` and never starts a payment itself.
+
+
 The member website shares the mobile app's blue/navy visual direction. Light and
 dark themes follow the device by default and can be changed from the public,
 auth and member headers. The member shell, activity inbox and session loading

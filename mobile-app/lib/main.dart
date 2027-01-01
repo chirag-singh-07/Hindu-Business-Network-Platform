@@ -17,6 +17,7 @@ import 'feed/feed.dart';
 import 'directory/directory.dart';
 import 'dashboard/dashboard_page.dart';
 import 'profile/billing_page.dart';
+import 'profile/membership_prompt.dart';
 import 'profile/business_leads_page.dart';
 import 'profile/city_groups_page.dart';
 import 'profile/connections_page.dart';
@@ -243,7 +244,7 @@ class _HomeState extends State<Home> {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final width = MediaQuery.sizeOf(context).width;
     final gutter = HbnTheme.gutter(width);
-    return Scaffold(
+    final page = Scaffold(
       body: SafeArea(
         bottom: keyboard,
         child: Center(
@@ -339,6 +340,11 @@ class _HomeState extends State<Home> {
               onSelect: select,
               onCreate: create,
             ),
+    );
+    return MembershipPromptHost(
+      session: widget.api.session,
+      onViewPlans: () => openPage(BillingPage(widget.api.session)),
+      child: page,
     );
   }
 }

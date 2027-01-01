@@ -1,5 +1,8 @@
 # HBN Members
 
+When the backend enables checkout, a signed-in Free member may see a Premium plans prompt one minute after entering Home. It opens Billing and can be hidden for the current local day on this device and member account. The offer never starts a payment directly.
+
+
 The session-opening screen shows the HBN logo immediately with a small animated
 halo and the message “Opening your HBN space…”. It leaves as soon as the
 existing account checks finish; there is no minimum animation delay. Reduced

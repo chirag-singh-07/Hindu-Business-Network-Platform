@@ -202,3 +202,8 @@ Membership now reads the commerce catalog, shows before-tax and total prices, st
 The member billing page downloads the backend-issued authenticated PDF instead of serializing a client-made JSON record. The notification inbox links Premium renewal/expiry notices to Membership. Signed-in browser acceptance remains pending.
 
 Member website typecheck, lint and production build passed. Live signed-in receipt download remains untested because checkout is disabled and no live paid order was created.
+## 2027-01-01 timed membership prompt
+
+The authenticated member layout now waits a minute before checking membership and checkout. An eligible Free member can view plans or dismiss a modal, with a per-account local-day checkbox. A browser tab sees it at most once per session. No offer appears while paid checkout is disabled.
+
+Member website typecheck, lint and production build passed. The live paid offer cannot be accepted in a signed-in browser until checkout is enabled.

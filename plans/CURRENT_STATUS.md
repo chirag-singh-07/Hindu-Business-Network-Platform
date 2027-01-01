@@ -1,5 +1,12 @@
 # Current Status and AI Handoff
 
+## 2027-01-01 — Timed Premium prompt, local work
+
+The signed-in member website and Flutter home now wait one minute before checking the server's effective membership and commerce catalog. Free members see a Premium plans prompt only when `checkoutAvailable` is true. The prompt appears once per browser tab or app session; a checked “Don’t show again today” choice suppresses it for the current local calendar day on that device and member account. The CTA opens the existing membership screen, where exact prices and checkout are handled. No backend route, price or entitlement rule changed. The current live checkout remains disabled, so this prompt will not appear on the VPS until payment setup and acceptance are complete. No deployment occurred in this slice.
+
+Member website typecheck, lint and production build passed. Flutter analysis and two focused widget tests passed, including a 320×568 layout and daily dismissal; the Android debug build passed. Live signed-in purchase acceptance and iOS build remain open.
+
+
 ## 2026-12-31 — Renewal notices and payment receipt, local work
 
 The backend creates period-scoped, duplicate-safe Premium renewal/expiry notices when a member opens the activity inbox (7 days, 24 hours, or after expiry). The member website and Flutter inboxes link these to membership. Confirmed owner-scoped payments now have a server-generated PDF receipt; website download and mobile share/save use the authenticated endpoint. Super-admin commerce settings now accept supplier legal name, address, GSTIN and SAC, and new orders retain a supplier snapshot. These fields are restricted to the admin settings response. Taxable checkout requires all four supplier fields. The receipt is explicitly **not** a GST tax invoice; GST invoice numbering, tax split/place-of-supply, recipient requirements and legal review remain open. Checkout remains disabled pending Razorpay Test Mode webhook setup and acceptance. No live payment or VPS deployment occurred in this slice. Next: finish the GST invoice policy and numbering model, configure the deferred test webhook, then run a signed-in test purchase and refund acceptance.

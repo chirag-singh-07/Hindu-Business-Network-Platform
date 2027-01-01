@@ -651,3 +651,6 @@ Deployed `563f16f` to all four HBN services and verified public health, commerce
 # 2026-12-31 — Renewal notices and owner-scoped PDF receipts
 
 Added in-app Premium renewal/expiry notices to the existing web and Flutter inboxes, an authenticated PDF payment receipt endpoint, member web download, and mobile share/save. Super-admin billing settings now store supplier identity fields and snapshot them for new orders. The PDF is labeled a payment receipt, not a GST tax invoice. Live payment and webhook testing remain deferred; checkout was not enabled.
+# 2027-01-01 — Timed member Premium prompt
+
+Added a one-minute, once-per-session membership prompt to the member website and Flutter home. It checks backend tier and checkout availability, links to the existing plan screen, and supports a per-account, per-device “Don’t show again today” choice. No offer is shown while checkout is unavailable.
